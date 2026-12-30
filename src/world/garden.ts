@@ -3,7 +3,7 @@ import { type Brush, blend, bone, ink, sides } from '../render/paint'
 import { PI, TAU, V, atan2, cos, hypot, max, sin, sqrt } from '../game/math'
 import { azure, brass, brassDark, gold, goldHot, navy0, navy1, navy2, navy3, slate } from './shipPlan'
 
-// The glass garden: the piece of Ireland the company keeps while it takes the rest. A ribbed glass dome on its own deck
+// The glass garden: the piece of living land the company keeps while it takes the rest. A ribbed glass dome on its own deck
 // off the nave (ship.ts), a bed of real ground in the middle of it, and round that the machinery that keeps it alive.
 // Everything is measured here: what is drawn from the stage's own shapes (below), the turf, leaf, water and glass
 // (gardenLand.ts) and what stops a scavenger (map.ts). In the prop's own axes +z is the way in from the nave, and an

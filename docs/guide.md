@@ -209,7 +209,7 @@ island, rooms off the halls and the main room, and two galleries down the mother
 - **Island**: the hold of a carrier that broke up on the shore, and the bones of a sea giant. Two fallen ribs are the way up on to its back.
 - **Server halls**: the cooling plant.
 - **Main room**: the practice street, the village built again indoors to rehearse on.
-- **Mothership**: the glass garden, a piece of Ireland the company keeps under a dome.
+- **Mothership**: the glass garden, a piece of living land the company keeps under a dome.
 
 From the moor on, benches out there sell **upgrades** for cells and one of them sells a **drone slot**. The village has
 none yet, and no enemies either.
@@ -390,8 +390,8 @@ works the first time you meet one.
   again.
 - A guardian that falls leaves a drone of its own. It joins for free, brings its own slot, cannot be damaged
   and is never lost. A card shows it, what it does and what else the guardian gave.
-- Guardians leave no drone on the last area. Defeating the last guardian ends the run: the company is destroyed and the
-  scavenger dies with it, and the last screen says so.
+- Guardians leave no drone on the last area. Defeating the last guardian ends the run and destroys the company. The
+  last scene shows what becomes of the scavenger, without a word.
 - A guardian takes the measure of your fleet the first time it wakes: the more drones alive, and
   the higher their levels, the more life and plating it has. It makes no difference whether you walk up to it or a shot or a drone's fire reaches it first
   on its own ground, so two fleets of one size meet one guardian. The bog, the first, takes half as much of that

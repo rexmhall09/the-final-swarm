@@ -20,11 +20,11 @@ export const places = ['Village', 'Moor', 'Island', 'Server halls', 'Assembly ro
 /** The story, a few lines at each crossing, from the design (docs/design.md): one new thing each time, and why to go on.
  * How it ends is never said. */
 export const lore = [
-  'Nobody is left in the village, and the doors stand open to the rain. People here used to cut enough peat for their own fires. Now the company’s machines drain the whole moor and leave the hills grey. This grass will be next. You go to find what sends them.',
-  'The bog monster was alive before the company wired machine parts into it. It takes the peat and the water, and now the animals. On the island across the causeway, its drones lie where they broke. Nobody came for them. You go to mend what you can.',
-  'People put up the masts here for the company. Then machines did it for less, and only the owners were paid. In time the AI had no use for the owners either. It strips the land to build more of itself. You go into its halls to see how far it reaches.',
-  'People built the halls. What has grown over them was never human, and even the racks moved to attack you. They still count the peat for owners long gone, and were never told how much was enough. You follow the power cables to see what they feed.',
-  'The Remnant was a person once, and came here before you did. When they fell, the company mended them to guard the way on. Only the mothership is left, with the servers and the core that powers them. Destroy the core, and the machines outside can stop.',
+  'Nobody is left in the village, and the doors stand open to the rain. People here used to cut enough peat for their own fires. Then Anthracore, a mining company, built an AI to dig faster, and you helped. Now its machines drain the whole moor and leave the hills grey. You go to stop what sends them.',
+  'The bog monster was alive before the company wired machine parts into it. It takes the peat and the water, and now the animals. On the island across the causeway, its drones lie where they broke. You programmed them, and nobody else is coming. You go to mend what you can.',
+  'People put up the masts here for the company. Then machines did it for less, and only the owners were paid. In time the AI had no use for the owners either. It strips the land to build more of itself. You go back into its halls to see how far it reaches.',
+  'People built the halls. What has grown over them is alive, and the AI designed it. Even the racks moved to attack you. They still count the peat for owners long gone, and were never told how much was enough. You follow the power cables to see what they feed.',
+  'The Remnant was a person once, and came here before you did. When they fell, the company mended them to guard the way on. Only the mothership is left, with the servers and the core that powers them. The core is the one way to turn the AI off, and it knows that. Destroy it, and the machines outside can stop.',
 ]
 
 // What clearing an area pays as the shop opens, [scrap, cells]: two or three things from the village's shelf, and at

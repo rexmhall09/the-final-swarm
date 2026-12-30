@@ -166,7 +166,7 @@ const markup = `
   <h1 class="title"><span>The Final</span> <span>Swarm</span></h1>
   <p class="state">Paused</p>
   <div class="pause-route"><strong></strong><span>${mark('timer')}<b></b></span></div>
-  <p class="epilogue"><span>The core is destroyed, and the company died with it.</span><span>So did you.</span><span>Out on the moor the machines stop in the rain. Grass grows back over the lane.</span></p>
+  <p class="epilogue">The core is destroyed, and the company died with it. Out on the moor the machines stop in the rain. Grass grows after many years.</p>
   <div class="record">
     <dl><div class="r-far"><dt>Reached</dt><dd class="r-area"></dd></div><div class="r-way" aria-hidden="true">${route.map(() => '<i></i>').join('')}</div><div><dt>Time</dt><dd class="r-time"></dd></div><div><dt>Enemies destroyed</dt><dd class="r-kills"></dd></div><div class="r-foe"><dt>Killed by</dt><dd class="r-by"></dd></div><div class="r-close"><dt></dt><dd class="r-left"></dd></div></dl>
     <div class="flew"></div>

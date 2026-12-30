@@ -415,7 +415,7 @@ export function ship() {
   camp(24, 26, 'Guard', 2)
   camp(30, 0, 'Hunter', 3)
 
-  // The piece of Ireland the company keeps (garden.ts). The best of it is up on the ring beam, past the length that fell.
+  // The piece of living land the company keeps (garden.ts). The best of it is up on the ring beam, past the length that fell.
   m.prop('garden', gx, gs, 26, 10, 26, -PI / 2, false, 0)
   m.cache(
     [gx - 9.7, gs - 4.1, 'Upgrade', Up.MoreDroneSlots, 3.4],

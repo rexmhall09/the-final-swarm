@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "A browser game: cross a stripped Ireland, repair wrecked drones and take the swarm to the mothership.",
+  "description": "A browser game: cross a land stripped bare, repair wrecked drones and take the swarm to the mothership.",
   "homepage": "https://swarm.rexmhall.com/",
   "repository": {
     "type": "git",

@@ -5,18 +5,22 @@ What the game set out to be, written before and while it was built. Where it dif
 
 ## In one line
 
-A hooded scavenger, as far as they know the last human, crosses a stripped, misty land, part Ireland and part Scottish Highlands,
+A hooded scavenger, as far as they know the last human, crosses a stripped, misty land of bog, moor and sea cliffs,
 with a growing swarm of drones to destroy the AI that ruined the world. About an hour, third person,
 in the art style and vibe of Risk of Rain, with original assets.
 
 ## Story
 
-- Civilisation has collapsed and almost nothing is left. The "company" is entirely AI: alien monsters and machines.
+- Civilisation has collapsed and almost nothing is left. The company, Anthracore, was a mining company that built an AI
+  to dig faster. Now it is entirely AI. The growth in its halls is living matter the AI designed.
 - The AI is stripping the world: mining and draining it, leaving the land grey and dead.
-- The scavenger goes after it because it is corrupting the world, and they want to live in peace.
+- The AI is afraid of being turned off. This is only hinted at, never explained.
+- The scavenger worked for the company, helped build the AI and programmed the drones, which is why wrecked ones still
+  follow them. They go after it out of guilt.
 - The ending: the scavenger enters the drone mothership, destroys its power core and blows it up, and dies in
   the explosion, which ends humanity. Keep this subtle, never spelled out.
-- The story is told through the places only: no dialogue, no logs, no text anywhere.
+- The story is told mostly through the places. A few plain lines in the tutorial, at each crossing and at the end speak
+  to the player as "you" (`lesson.ts`, `market.ts`, `interface.ts`). There is no dialogue and there are no signs or logs.
 - The area 4 mini-boss, a cyborg that was once a person, quietly hints that the scavenger isn't the first.
 
 ## Structure
@@ -29,14 +33,14 @@ Difficulty rises with time and with each area. Dying restarts the whole game, an
 | Start | Abandoned village: a quiet opening | none | short |
 | 1 | Remote surface: bog, coast and cliffs, hills with stone walls | Bog monster wired with machine parts | ~15 min |
 | 2 | The island, across a causeway or bridge: part steep rock (stone huts, steps, ruins built in), part low green land (fallen masts, wrecked machines, dead drones). Most drones are found here | Tower defence: an old mast turned living turret, with drones around it | ~15 min |
-| 3 | Facility: endless server halls, half grown over by alien AI architecture | The halls themselves: racks and walls that move and attack | shorter |
+| 3 | Facility: endless server halls, half grown over by living matter the AI designed | The halls themselves: racks and walls that move and attack | shorter |
 | 4 | The facility's main room | A twisted human: a cyborg that was once a person | shorter |
 | 5 | Inside the drone mothership (holds the AI servers), with cyborg defenders | The power core: destroy it to blow up the ship | shorter |
 
 Pacing: longer outside, quicker in the facility, so it gets tense near the end.
 
-The surface looks old and new at once and isn't any real place, with no text or signs. The land is a mix of
-Ireland and the Scottish Highlands, and very misty.
+The surface looks old and new at once and isn't any real place, with no text or signs. It is never said
+where or when it is. The land is bog, moor and sea cliffs, and very misty.
 
 ## The scavenger
 
@@ -115,7 +119,7 @@ Each area has one or more unique monsters of its own: stronger than regular enem
 - **Facility (server halls, main room, mothership):**
   - Mimic rack: looks like an ordinary server rack until it opens up and attacks.
   - Cooling-pipe thing: lives in the cooling pipes and sprays freezing coolant.
-  - Data swarm: a cloud of tiny alien machines that eats drones.
+  - Data swarm: a cloud of tiny machines that eats drones.
 
 ## Look and sound
 
