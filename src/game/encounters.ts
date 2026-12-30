@@ -42,8 +42,13 @@ function place(g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcemen
     q.y = g.map.ground(q.x, q.z)
     if (kind === 'Sea') q.y = -1.8
     if (q.y < -5) continue
-    if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind))
+    if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind)) {
       g.map.resolve(q, 0.86, 2, 0.2)
+      // Between two shelves each can push it back into the other: a pack leaves out whoever has no room to stand.
+      const room = q.clone()
+      g.map.resolve(room, 0.5, 2, 0.2)
+      if (reinforcement && hypot(room.x - q.x, room.z - q.z) > 0.1) continue
+    }
     q.y = kind === 'Sea' ? q.y : g.map.ground(q.x, q.z)
     if (q.y < -5) continue
     const e = g.spawn(kind, q, false, yaw)
