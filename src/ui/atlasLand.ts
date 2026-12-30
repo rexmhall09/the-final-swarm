@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { Landscape } from './map'
 import { clamp, hash, max, min, mix, noise, smooth } from '../game/math'
 
@@ -119,7 +120,7 @@ const washes = [
 ]
 
 export function relief(m: Landscape, box: { x0: number; x1: number; z0: number; z1: number }): Land {
-  const step = m.area === 0 ? 2 : 4
+  const step = m.area === Area.Village ? 2 : 4
   const x0 = Math.floor(box.x0 / step) * step - 88,
     z0 = Math.floor(box.z0 / step) * step - 88
   const w = Math.ceil((box.x1 + 88 - x0) / step),
@@ -134,7 +135,7 @@ export function relief(m: Landscape, box: { x0: number; x1: number; z0: number; 
       const x = x0 + i * step,
         z = z0 + j * step,
         k = i + j * stride
-      const y = m.area === 2 && z > -152 && Math.abs(x) <= 8 ? m.ground(x, z) : m.sample(x, z)
+      const y = m.area === Area.Island && z > -152 && Math.abs(x) <= 8 ? m.ground(x, z) : m.sample(x, z)
       const sea = m.water(x, z),
         edge = i === 0 || j === 0 || i === w || j === h
       raw[k] = max(y, sea)
@@ -179,11 +180,11 @@ export function relief(m: Landscape, box: { x0: number; x1: number; z0: number; 
       reach(k, i - 1, j + 1, 1.41)
     }
   const depth = soften(far, stride, 2).map((d) => -d)
-  const wide = m.area === 0 ? 1 : 2.1
+  const wide = m.area === Area.Village ? 1 : 2.1
   const shoals = [4.5, 9.5, 16].map((d) => outline(depth, -d * wide))
 
   // The wash, from curved patches of the survey so that none of its squares show.
-  const unit = m.area === 0 ? 4 : 5
+  const unit = m.area === Area.Village ? 4 : 5
   const page = document.createElement('canvas')
   page.width = w * unit
   page.height = h * unit

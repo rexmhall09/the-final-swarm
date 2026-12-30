@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import './fieldGuide.css'
 import { type Family, families, upgrades } from '../game/catalog'
 import { bounds, draw, markers, relief, Sheet, symbol } from './chart'
@@ -290,7 +291,7 @@ export class Field {
     if (old && old.zoom > 1) Object.assign(this.sheet, { x: old.x, z: old.z, zoom: old.zoom })
     if (g.map !== this.land) {
       this.land = g.map
-      this.ground = g.area < 3 ? relief(g.map, box) : undefined
+      this.ground = g.area < Area.Halls ? relief(g.map, box) : undefined
     }
     this.paint()
   }

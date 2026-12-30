@@ -27,6 +27,7 @@ import {
 } from './audioForge'
 import { degree, type Key } from './audioScore'
 import { classicCool, classicFire, classicHot } from './audioClassic'
+import { Area } from '../game/ids'
 import { type Family, recording } from './audioSamples'
 
 /** What a recipe may know about the moment it is played in. */
@@ -292,7 +293,7 @@ export const RECIPES: Record<Sound, Recipe> = {
   // And coming down: two feet a moment apart, the ground giving, the pack settling.
   land: {
     takes: 4,
-    version: (x) => (x.area >= 3 ? 'deck' : 'ground'),
+    version: (x) => (x.area >= Area.Halls ? 'deck' : 'ground'),
     recorded: (k, v) => recorded(k, v === 'deck' ? 'deck' : 'thump', LAND_LEVEL),
     make(k) {
       const p = vary(0.07),

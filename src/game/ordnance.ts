@@ -1,3 +1,4 @@
+import { Area, Bot } from './ids'
 import { named } from './strains'
 import { mastered } from './levels'
 import type { Landscape } from '../ui/map'
@@ -168,7 +169,7 @@ export function arriving(g: Run, e: Enemy, dt: number) {
   e.arriving = max(0, was - dt)
   // Earth outdoors and hot metal indoors, thrown up as it breaks through; a flash once it is here.
   if (!e.flying && Math.floor(was * 11) !== Math.floor(e.arriving * 11))
-    g.sparks(plus(e.p, 0, 0.25 - e.height), g.area < 3 ? 0x6a5236 : ember, 4, 3.4)
+    g.sparks(plus(e.p, 0, 0.25 - e.height), g.area < Area.Halls ? 0x6a5236 : ember, 4, 3.4)
   if (!e.arriving) e.flash = 1
   return e.arriving > 0
 }
@@ -251,16 +252,16 @@ export function rounds(g: Run, dt: number) {
     }
     // The Barrier holds only so many at once: a guardian's fire wears it down twice as fast.
     const toll = b.heavy ? 2 : 1
-    if (g.counts[6] && g.ward >= toll && b.v.dot(g.facing) < -b.v.length() * 0.25) {
+    if (g.counts[Bot.Barrier] && g.ward >= toll && b.v.dot(g.facing) < -b.v.length() * 0.25) {
       const zone = chest.clone().addScaledVector(g.facing, 1.12)
       const rel = pointOn(before, b.p, zone).sub(zone)
-      if (abs(rel.dot(g.facing)) < 0.35 && rel.length() < 1.48 + g.counts[6] * 0.23) {
+      if (abs(rel.dot(g.facing)) < 0.35 && rel.length() < 1.48 + g.counts[Bot.Barrier] * 0.23) {
         g.ward -= toll
         g.sparks(b.p, 0x74ffe0, 8)
-        for (const d of g.fleet) if (d.type === 6) d.pulse = 1
+        for (const d of g.fleet) if (d.type === Bot.Barrier) d.pulse = 1
         g.cue('block', b.p)
         // A level 3 Barrier sends it back.
-        const back = mastered(g, 6) && g.nearest(b.p, 45)
+        const back = mastered(g, Bot.Barrier) && g.nearest(b.p, 45)
         if (back) {
           g.beam(b.p, back.p, 0x74ffe0, 0.06, 0.16)
           g.hit(back, b.damage * 1.5, b.p)

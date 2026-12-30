@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { bots, exclusive, exclusives, family, given, relics, roles, upgrades } from './catalog'
 import type { Drone, Run } from './session'
 import { stackText } from './stacks'
@@ -39,7 +40,6 @@ export const rewards: [scrap: number, cells: number][] = [
 export const tunePrice = [3, 6, 8, 10, 12]
 // More drone slots may be bought again and again in a visit, each one dearer than the last by this much.
 export const SLOT_STEP = 2
-export const slotStack = upgrades.indexOf('More drone slots')
 export const slotSize = 1
 // The exchange: eight scrap buys a cell, a cell sells for four. Fields prices put a cell near four scrap (a repair is
 // two cells, a build eight scrap), so buying cells costs twice that and selling loses nothing more. At six, the scrap a
@@ -47,20 +47,46 @@ export const slotSize = 1
 export const SCRAP_PER_CELL = 8
 export const SCRAP_FOR_CELL = 4
 
-const doubleJump = upgrades.indexOf('Double jump')
-const heavyStack = upgrades.indexOf('Stronger heavy shot')
 // Upgrades in groups, so a shelf mixes them. More drone slots has a place of its own, and what only raises the takings,
 // or helps drones that are bought or hacked, is found in crates, never sold here.
 export type Group = 'gun' | 'power' | 'drones' | 'body' | 'yield'
 const groups: Record<Group, number[]> = {
-  gun: [0, 1, 2, 3, 4, 5, 6, 7, 8],
-  power: [heavyStack, 32, 33, 34, 35],
-  drones: [9, 10, 12, 13, 16],
-  body: [17, 18, 19, 20, 21, 22, 23, 24],
-  yield: [14, 15, 25, 26, 27, 28, 29, 30],
+  gun: [
+    Up.FasterFire,
+    Up.MoreDamage,
+    Up.BiggerShots,
+    Up.PiercingShots,
+    Up.BouncingShots,
+    Up.CriticalHits,
+    Up.LongerRange,
+    Up.LessOverheating,
+    Up.AimAssist,
+  ],
+  power: [Up.StrongerHeavyShot, Up.KillsExplode, Up.TwoHeavyShots, Up.StrongerInTheAir, Up.BurningShots],
+  drones: [Up.DroneDamage, Up.DroneHealth, Up.DronesRepairThemselves, Up.DroneFireRate, Up.DronesGetASmallShield],
+  body: [
+    Up.MaxHealth,
+    Up.HealthRegen,
+    Up.MoveSpeed,
+    Up.DoubleJump,
+    Up.FasterDashRecharge,
+    Up.Armour,
+    Up.HealOnKill,
+    Up.LongerSprint,
+  ],
+  yield: [
+    Up.CheaperDrones,
+    Up.StrongerHackedDrones,
+    Up.MoreScrapFromKills,
+    Up.MorePowerCells,
+    Up.CheaperHacks,
+    Up.BetterCrates,
+    Up.BiggerPickupRange,
+    Up.ScrapWhenADroneDies,
+  ],
 }
 export const group = (n: number) =>
-  n === slotStack ? 'drones' : ((Object.keys(groups) as Group[]).find((k) => groups[k].includes(n)) ?? 'gun')
+  n === Up.MoreDroneSlots ? 'drones' : ((Object.keys(groups) as Group[]).find((k) => groups[k].includes(n)) ?? 'gun')
 /** Whether an upgrade makes the scavenger stronger, rather than the drones. */
 export const own = (n: number) => ['gun', 'power', 'body'].includes(group(n))
 export { family }
@@ -128,9 +154,9 @@ export function shelf(i: number, u: number[], rnd: () => number = Math.random): 
   const fresh = groups.power.filter((n) => !u[n])
   pick(groups.gun)
   pick(fresh.length ? fresh : groups.power)
-  if (i === 0 && !u[doubleJump]) add(doubleJump)
+  if (i === 0 && !u[Up.DoubleJump]) add(Up.DoubleJump)
   else pick(groups.body)
-  add(slotStack, true)
+  add(Up.MoreDroneSlots, true)
   pick(groups.drones)
   pick(groups.drones)
   return out
@@ -180,9 +206,9 @@ export function state(t: Tune, p: Purse): State {
 // An upgrade stack's side effects, as a crate hands it over in the run.
 function stack(g: Run, n: number) {
   g.u[n]++
-  if (n === 17) g.hp += 30
-  if (n === 10) for (const d of [...g.fleet, ...g.hold]) if (d.hp > 0) d.hp += 18
-  if (n === 16) for (const d of [...g.fleet, ...g.hold]) if (d.hp > 0) d.shield += 13
+  if (n === Up.MaxHealth) g.hp += 30
+  if (n === Up.DroneHealth) for (const d of [...g.fleet, ...g.hold]) if (d.hp > 0) d.hp += 18
+  if (n === Up.DronesGetASmallShield) for (const d of [...g.fleet, ...g.hold]) if (d.hp > 0) d.shield += 13
 }
 /** Buys a stack off the shelf, if it can be bought now. */
 export function buy(g: Run, v: Visit, t: Tune) {
@@ -214,7 +240,7 @@ export function exchange(p: Pick<Purse, 'scrap' | 'cells'>, way: Way) {
 export function tuneText(t: Tune, p: Purse) {
   const n = t.bought && !t.repeat ? t.got : given(t.n, p.u),
     had = p.u[n]
-  if (n === slotStack) {
+  if (n === Up.MoreDroneSlots) {
     const cap = p.cap
     return { name: 'Drone slot', line: `Slots ${cap} → ${cap + slotSize}`, had }
   }

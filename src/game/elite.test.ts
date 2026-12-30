@@ -1,6 +1,6 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { exclusives } from './catalog'
-import { BOTHY, CAIRN, GANNET, HEARTH, KILN, LODESTONE, MAGPIE, RIME, STARLING, SWIFT } from './elite'
 import { distance, heading, plus, V } from './math'
 import { Run } from './session'
 import { fleet } from './scavenger'
@@ -28,11 +28,22 @@ const pack = (g: Run, n = 4, far = 8) =>
   })
 
 test('the ten are numbered in the catalog’s order', () => {
-  expect([GANNET, STARLING, KILN, CAIRN, LODESTONE, HEARTH, BOTHY, SWIFT, RIME, MAGPIE]).toEqual(exclusives)
+  expect([
+    Bot.Gannet,
+    Bot.Starling,
+    Bot.Kiln,
+    Bot.Cairn,
+    Bot.Lodestone,
+    Bot.Hearth,
+    Bot.Bothy,
+    Bot.Swift,
+    Bot.Rime,
+    Bot.Magpie,
+  ]).toEqual(exclusives)
 })
 
 test('the fighters hurt what is near: Gannet, Starling, Kiln, Cairn and Lodestone', () => {
-  for (const type of [GANNET, STARLING, KILN, CAIRN, LODESTONE]) {
+  for (const type of [Bot.Gannet, Bot.Starling, Bot.Kiln, Bot.Cairn, Bot.Lodestone]) {
     const g = quiet()
     g.companion(type, plus(g.p, 0, 2)).cd = 0
     const foes = pack(g)
@@ -44,7 +55,7 @@ test('the fighters hurt what is near: Gannet, Starling, Kiln, Cairn and Lodeston
 
 test('a Gannet dives on the toughest, a Starling spreads over many', () => {
   const g = quiet()
-  g.companion(GANNET, plus(g.p, 0, 2)).cd = 0
+  g.companion(Bot.Gannet, plus(g.p, 0, 2)).cd = 0
   const small = g.spawn('Crawler', plus(g.p, 2, 0, -6)),
     big = g.spawn('Guard', plus(g.p, -2, 0, -7))
   small.alert = big.alert = true
@@ -52,7 +63,7 @@ test('a Gannet dives on the toughest, a Starling spreads over many', () => {
   expect(big.life).toBeLessThan(big.max)
   expect(small.life).toBe(small.max)
   const h = quiet()
-  h.companion(STARLING, plus(h.p, 0, 2)).cd = 0
+  h.companion(Bot.Starling, plus(h.p, 0, 2)).cd = 0
   const foes = pack(h, 5)
   steps(h, 2)
   expect(foes.filter((e) => e.life < e.max).length).toBe(5)
@@ -60,7 +71,7 @@ test('a Gannet dives on the toughest, a Starling spreads over many', () => {
 
 test('a Lodestone drags a scattered pack into one knot', () => {
   const g = quiet()
-  g.companion(LODESTONE, plus(g.p, 0, 2)).cd = 0
+  g.companion(Bot.Lodestone, plus(g.p, 0, 2)).cd = 0
   const f = heading(g.yaw),
     side = heading(g.yaw + Math.PI / 2)
   const foes = [-3.5, 3.5].map((x) => {
@@ -76,7 +87,7 @@ test('a Lodestone drags a scattered pack into one knot', () => {
 
 test('a Hearth pours half the health back below a third, then waits', () => {
   const g = quiet()
-  g.companion(HEARTH, plus(g.p, 0, 2)).cd = 0
+  g.companion(Bot.Hearth, plus(g.p, 0, 2)).cd = 0
   g.hp = g.maxHP * 0.6
   steps(g, 60)
   expect(g.hp).toBe(g.maxHP * 0.6)
@@ -90,7 +101,7 @@ test('a Hearth pours half the health back below a third, then waits', () => {
 
 test('a Bothy raises a dome that stops what is fired at the scavenger', () => {
   const g = quiet()
-  g.companion(BOTHY, plus(g.p, 0, 2)).cd = 0
+  g.companion(Bot.Bothy, plus(g.p, 0, 2)).cd = 0
   const shoot = () => {
     const from = plus(g.chest, 0, 0, -8)
     g.projectiles.push({
@@ -113,7 +124,7 @@ test('a Bothy raises a dome that stops what is fired at the scavenger', () => {
 
 test('a Swift brings the dash back twice as fast and cuts what the dash passes', () => {
   const g = quiet()
-  g.companion(SWIFT, plus(g.p, 0, 2))
+  g.companion(Bot.Swift, plus(g.p, 0, 2))
   g.dodgeCd = 1
   fleet(g, 0.1)
   expect(g.dodgeCd).toBeCloseTo(0.9)
@@ -130,7 +141,7 @@ test('a Rime draws the heat off the gun', () => {
   g.heat = 0.8
   steps(g, 60)
   expect(g.heat).toBe(0.8)
-  g.companion(RIME, plus(g.p, 0, 2))
+  g.companion(Bot.Rime, plus(g.p, 0, 2))
   steps(g, 60)
   expect(g.heat).toBeCloseTo(0.8 - 0.21, 2)
 })
@@ -148,7 +159,7 @@ test('a Magpie leaves one more scrap at each kill near the scavenger', () => {
   }
   const plain = kill(quiet(3)),
     g = quiet(3)
-  g.companion(MAGPIE, plus(g.p, 0, 2))
+  g.companion(Bot.Magpie, plus(g.p, 0, 2))
   expect(kill(g)).toBe(plain + 10)
   // Each kill only once.
   steps(g, 30)
@@ -157,7 +168,7 @@ test('a Magpie leaves one more scrap at each kill near the scavenger', () => {
 
 test('a Cairn sets down beside the scavenger in a fight and stays while they do', () => {
   const g = quiet()
-  const d = g.companion(CAIRN, plus(g.p, 0, 2))
+  const d = g.companion(Bot.Cairn, plus(g.p, 0, 2))
   pack(g, 1, 20)
   steps(g, 60)
   const at = d.p.clone()
@@ -172,7 +183,7 @@ test('a Cairn sets down beside the scavenger in a fight and stays while they do'
 
 test('a landed Cairn sits level, and to move it hops up and back down', () => {
   const g = quiet()
-  const d = g.companion(CAIRN, plus(g.p, 0, 2))
+  const d = g.companion(Bot.Cairn, plus(g.p, 0, 2))
   pack(g, 1, 20)
   steps(g, 90)
   const at = d.p.clone()
@@ -201,7 +212,7 @@ test('a landed Cairn sits level, and to move it hops up and back down', () => {
 
 test('an EMP does nothing to a guardian: it stuns only what comes with one, and waits when nothing does', () => {
   const g = quiet()
-  g.companion(9, plus(g.p, 0, 2)).cd = 0
+  g.companion(Bot.EMP, plus(g.p, 0, 2)).cd = 0
   const boss = g.spawn('Bog', plus(g.p, 0, 0, -9), true)
   boss.alert = true
   steps(g, 60)

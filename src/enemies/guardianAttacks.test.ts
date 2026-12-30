@@ -1,6 +1,7 @@
+import { Bot } from '../game/ids'
 import { expect, setDefaultTimeout, test } from 'bun:test'
 import { ARENA } from '../game/arena'
-import { bots, upgrades } from '../game/catalog'
+import { upgrades } from '../game/catalog'
 import { chamber } from '../world/chamber'
 import { halls } from '../world/facility'
 import { GANTRY } from './guardians'
@@ -19,7 +20,6 @@ setDefaultTimeout(60000)
 // Each guardian's fight, run in the sim with the scavenger alone on its ground and never firing back.
 
 type Make = () => Landscape
-const LIFT = bots.indexOf('Lift')
 const fights: [Kind, Make][] = [
   ['Bog', moor],
   ['Mast', island],
@@ -121,7 +121,7 @@ test('each guardian uses its own attacks, three or more, with more of them as it
 test('a scavenger hanging in the air under Lift drones is still attacked, and knocked down', () => {
   for (const [kind, make] of fights) {
     const { g, e } = alone(make, 16)
-    for (let i = 0; i < 8; i++) g.companion(LIFT, g.chest)
+    for (let i = 0; i < 8; i++) g.companion(Bot.Lift, g.chest)
     let hits = 0,
       dropped = 0,
       high = 0
@@ -130,12 +130,12 @@ test('a scavenger hanging in the air under Lift drones is still attacked, and kn
       g.immune = 0
       e.life = e.max * 0.5
       const up = lift(g) > 2.6
-      const held = g.fleet.filter((d) => d.type === LIFT && d.spent).length
+      const held = g.fleet.filter((d) => d.type === Bot.Lift && d.spent).length
       tick(g, { ...idle(bearing(g.p, e.home) + PI / 2), jump: g.grounded && k % 20 === 0, hover: true })
       if (up) {
         high++
         if (g.hp < g.maxHP) hits++
-        if (g.fleet.filter((d) => d.type === LIFT && d.spent).length > held + 1) dropped++
+        if (g.fleet.filter((d) => d.type === Bot.Lift && d.spent).length > held + 1) dropped++
       }
     }
     // They were up there most of the time they could be, and it found them there.
@@ -171,7 +171,7 @@ test('the sea monster at the crossing grabs a scavenger out of the air, and spou
   h.wave = 1e9
   h.u[upgrades.indexOf('More drone slots')] = 20
   h.p.set(q.x, h.map.ground(q.x, q.z), q.z)
-  for (let i = 0; i < 6; i++) h.companion(LIFT, h.chest)
+  for (let i = 0; i < 6; i++) h.companion(Bot.Lift, h.chest)
   const s = h.spawn('Sea', new V(11, -1.8, q.z - 7))
   s.alert = true
   let caught = 0
@@ -256,7 +256,7 @@ test('the halls’ heart rides its gantry east, west, north and south, and turns
 test('nothing a guardian does takes it off its ground or into the scenery', () => {
   for (const [kind, make] of fights) {
     const { g, e } = alone(make, 16)
-    for (let i = 0; i < 6; i++) g.companion(LIFT, g.chest)
+    for (let i = 0; i < 6; i++) g.companion(Bot.Lift, g.chest)
     const m = g.map
     let burst = false
     fight(

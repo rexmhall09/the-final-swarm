@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { PUMP, type Landscape, type Prop } from '../ui/map'
 import { Brush, blend, hot, ink, iron, mint, rust, sides, steel } from '../render/paint'
 import { cottage } from './cottages'
@@ -825,7 +826,7 @@ export function ruins(m: Landscape, p: Prop, b: Brush, near = true) {
       return dressing(m, b, p, near)
     case 'crash':
       // The island draws its wrecks with its relics (relics.ts); the moor's are drawn here.
-      if (m.area === 2) return
+      if (m.area === Area.Island) return
       return wreck(m, p, b, near)
     case 'stake':
     case 'turf':

@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import { bots, exclusive, relic } from './catalog'
 import { fleet } from './scavenger'
@@ -12,7 +13,7 @@ const fresh = (seed = 7) => {
   const g = new Run(moor(), seed)
   g.foes.length = 0
   g.stock.length = 0
-  g.u[11] = 40
+  g.u[Up.MoreDroneSlots] = 40
   return g
 }
 const at = (g: Run, type: number, level = 1) => {
@@ -164,7 +165,7 @@ test('a level 3 Fixer saves a drone once, then has to rest', () => {
 test('a guardian measures a raised swarm as a bigger one', () => {
   const size = (level: number) => {
     const g = new Run(moor(), 9)
-    g.u[11] = 40
+    g.u[Up.MoreDroneSlots] = 40
     for (let i = 0; i < 5; i++) at(g, 0, level)
     g.rouse(g.guardian!)
     return g.guardian!.max

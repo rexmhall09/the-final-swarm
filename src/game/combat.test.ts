@@ -1,3 +1,4 @@
+import { Bot, Up } from './ids'
 import { expect, test } from 'bun:test'
 import { Landscape } from '../ui/map'
 import { V, plus } from './math'
@@ -33,12 +34,12 @@ test('a fresh run has only the opening cells; area changes retain a working flee
   // A loose cell is walked over, not used.
   for (const l of [...g.stock]) if (l.kind !== 'Cell') g.acquire(l)
   expect(g.cells).toBe(0)
-  expect(g.u[8]).toBe(1)
-  const fleet = g.counts[0]
+  expect(g.u[Up.AimAssist]).toBe(1)
+  const fleet = g.counts[Bot.Gunner]
   expect(fleet).toBeGreaterThan(0)
   g.enter(moor())
-  expect(g.counts[0]).toBe(fleet)
-  expect(g.u[1]).toBe(1)
+  expect(g.counts[Bot.Gunner]).toBe(fleet)
+  expect(g.u[Up.MoreDamage]).toBe(1)
   expect(g.clear).toBe(false)
   expect(g.guardian?.type).toBe('Bog')
   const fresh = new Run(village(), 16)
@@ -50,8 +51,8 @@ test('hitscan stops at cover from the shoulder and drone shots respect the same 
   const g = box()
   g.map.block(0, 8, 8, 7, 0.27, 0.25)
   const target = g.spawn('Hunter', new V(0, 0, -16))
-  g.companion(1, g.chest).cd = 0
-  g.u[8] = 5
+  g.companion(Bot.HeavyGunner, g.chest).cd = 0
+  g.u[Up.AimAssist] = 5
   const i = { ...idle(), fire: true, pitch: 0.066 }
   move(g, i, 0.016)
   weapon(g, i, 0.016)
@@ -72,8 +73,8 @@ test('piercing, bounce and the fifth stack affect separate targets', () => {
     g.spawn('Hunter', new V(6, 0, -16)),
   ]
   const i = { ...idle(), pitch: -0.07, fire: true }
-  g.u[3] = g.u[4] = 1
-  g.u[8] = 5
+  g.u[Up.PiercingShots] = g.u[Up.BouncingShots] = 1
+  g.u[Up.AimAssist] = 5
   move(g, i, 0.016)
   weapon(g, i, 0.016)
   expect(targets.every((e) => e.life < e.max)).toBe(true)
@@ -114,7 +115,7 @@ test('directional barrier passes rear fire, shield soaks damage, dash avoids hit
     })
     rounds(g, 1 / 60)
   }
-  g.companion(6, new V(4, 1, 0))
+  g.companion(Bot.Barrier, new V(4, 1, 0))
   send(-3)
   expect(g.hp).toBe(g.maxHP)
   send(3)
@@ -143,14 +144,14 @@ test('directional barrier passes rear fire, shield soaks damage, dash avoids hit
 })
 test('drones actually mend, shield, salvage, point out crates, stun, slow, pull, pin and lift', () => {
   const g = box()
-  g.u[11] = 20
-  const d = g.companion(0, g.chest)
+  g.u[Up.MoreDroneSlots] = 20
+  const d = g.companion(Bot.Gunner, g.chest)
   for (let n = 1; n < 15; n++) g.companion(n, g.chest).cd = 0
   const e = g.spawn('Soldier', new V(0, 0, -9))
   g.hp -= 10
   d.hp -= 20
   g.drop(new V(9, 0, 0), 'Scrap')
-  g.drop(new V(8, 0, 0), 'Upgrade', 2)
+  g.drop(new V(8, 0, 0), 'Upgrade', Up.BiggerShots)
   for (let j = 0; j < 75; j++) {
     g.collect(idle(), 1 / 60)
     fleet(g, 1 / 60)
@@ -172,18 +173,18 @@ test('drones actually mend, shield, salvage, point out crates, stun, slow, pull,
 })
 test('an unaffordable hack never consumes a wreck; hacked units get an independent shield', () => {
   const g = box()
-  g.drop(g.p, 'Hack', 1)
+  g.drop(g.p, 'Hack', Bot.HeavyGunner)
   const h = g.stock[0]
   expect(g.acquire(h)).toBe(false)
   expect(g.stock.length).toBe(1)
-  g.u[27] = 1
-  g.u[16] = 1
+  g.u[Up.CheaperHacks] = 1
+  g.u[Up.DronesGetASmallShield] = 1
   expect(g.acquire(h)).toBe(true)
   const d = g.fleet[0]
   expect(d.hacked).toBe(true)
   g.damageBot(d, 12)
   expect(d.hp).toBe(g.botHealth)
-  g.u[30] = 2
+  g.u[Up.ScrapWhenADroneDies] = 2
   g.damageBot(d, 1000)
   g.damageBot(d, 1000)
   expect(g.scrap).toBe(8)
@@ -200,7 +201,7 @@ test('the sea tether can be evaded and a caught drone can be freed with gunfire'
   e.elapsed = e.windup
   crossing(g, e, 0.016)
   expect(g.anchor).toBeUndefined()
-  const d = g.companion(4, g.chest)
+  const d = g.companion(Bot.Fixer, g.chest)
   e.cd = 0
   g.dash = 0
   crossing(g, e, 0.016)
@@ -266,32 +267,32 @@ test('a marked rack wall pushes once, while a dash through it avoids the impact'
 test('Better crates adds stacks only to a free crate, never to a depot sale, a slot or itself', () => {
   const g = box()
   // Twelve stacks: a free crate always hands over a second stack, and a third one time in three.
-  g.u[28] = 12
-  g.drop(g.p, 'Upgrade', 1)
+  g.u[Up.BetterCrates] = 12
+  g.drop(g.p, 'Upgrade', Up.MoreDamage)
   g.acquire(g.stock[0])
-  expect(g.u[1]).toBeGreaterThanOrEqual(2)
-  g.drop(g.p, 'Upgrade', 28)
+  expect(g.u[Up.MoreDamage]).toBeGreaterThanOrEqual(2)
+  g.drop(g.p, 'Upgrade', Up.BetterCrates)
   g.acquire(g.stock[0])
-  expect(g.u[28]).toBe(13)
+  expect(g.u[Up.BetterCrates]).toBe(13)
   g.cells = 99
-  g.drop(g.p, 'Tune', 0)
+  g.drop(g.p, 'Tune', Up.FasterFire)
   g.acquire(g.stock[0])
-  expect(g.u[0]).toBe(1)
+  expect(g.u[Up.FasterFire]).toBe(1)
   g.scrap = 999
   g.drop(g.p, 'Slot', 0)
   g.acquire(g.stock[0])
-  expect(g.u[11]).toBe(1)
+  expect(g.u[Up.MoreDroneSlots]).toBe(1)
   // A crate for a full Aim assist stack gives Longer range instead, with the bonus.
-  g.u[8] = 5
-  g.drop(g.p, 'Upgrade', 8)
+  g.u[Up.AimAssist] = 5
+  g.drop(g.p, 'Upgrade', Up.AimAssist)
   g.acquire(g.stock[0])
-  expect(g.u[8]).toBe(5)
-  expect(g.u[6]).toBeGreaterThanOrEqual(2)
+  expect(g.u[Up.AimAssist]).toBe(5)
+  expect(g.u[Up.LongerRange]).toBeGreaterThanOrEqual(2)
 })
 test('a crate whose extra stacks would fill Aim assist or Cheaper hacks past full hands the rest to the neighbour', () => {
   const g = box()
   // Thirteen Better crates: every free crate gives at least two stacks.
-  g.u[28] = 13
+  g.u[Up.BetterCrates] = 13
   for (const [kind, limit, neighbour] of [
     [8, 5, 6],
     [27, 2, 26],
@@ -309,7 +310,7 @@ test('Faster fire shoots faster and heats less per shot, and Bigger shots reach 
   const g = box()
   const i = { ...idle(), fire: true }
   const heat = (fire: number) => {
-    g.u[0] = fire
+    g.u[Up.FasterFire] = fire
     g.heat = 0
     g.fireCd = 0
     weapon(g, i, 0.016)
@@ -323,14 +324,14 @@ test('Faster fire shoots faster and heats less per shot, and Bigger shots reach 
   expect(quick.shot / quick.wait).toBeGreaterThan(slow.shot / slow.wait)
   // A target just wider than the beam and the lock-on lets through is missed, then hit with Bigger shots.
   const aim = { ...idle(), pitch: -0.07, fire: true }
-  g.u[0] = 0
+  g.u[Up.FasterFire] = 0
   const target = g.spawn('Crawler', new V(g.p.x + 3, 0, -12))
   move(g, aim, 0.016)
-  g.u[2] = 0
+  g.u[Up.BiggerShots] = 0
   g.fireCd = 0
   weapon(g, aim, 0.016)
   expect(target.life).toBe(target.max)
-  g.u[2] = 6
+  g.u[Up.BiggerShots] = 6
   g.fireCd = 0
   weapon(g, aim, 0.016)
   expect(target.life).toBeLessThan(target.max)
@@ -379,7 +380,7 @@ test('the target under the crosshair takes the shot before a near miss, with or 
     [5, true],
   ] as const) {
     const g = box()
-    g.u[8] = stacks
+    g.u[Up.AimAssist] = stacks
     const far = g.spawn('Soldier', new V(0, 0, -30))
     const i = sight(g, far.p, { touch })
     // A crawler just off the line of fire, much nearer.
@@ -418,7 +419,7 @@ test('a tap of the trigger always fires once, and a held trigger keeps its pace'
   expect(e.life).toBeLessThan(life)
   // One tap is one shot, however short the cycle.
   life = e.life
-  g.u[0] = 9
+  g.u[Up.FasterFire] = 9
   for (let k = 0; k < 40; k++) weapon(g, { ...i, fire: false }, 1 / 60)
   expect(life - e.life).toBeLessThan(shot * 2.1)
 })
@@ -589,7 +590,7 @@ test('a Salvage drone flies out to scrap, brings it in and comes back; scrap no 
   expect(g.stock.includes(piece)).toBe(true)
   expect(piece.p.distanceTo(at)).toBeLessThan(1)
   expect(g.scrap).toBe(0)
-  g.companion(7, g.chest)
+  g.companion(Bot.Salvage, g.chest)
   let reach = 0,
     jump = 0,
     steps = 0
@@ -612,7 +613,7 @@ test('a Salvage drone flies out to scrap, brings it in and comes back; scrap no 
 test('a Salvage drone gives up on scrap it cannot reach and comes back', () => {
   const g = box()
   g.foes.length = 0
-  g.companion(7, g.chest)
+  g.companion(Bot.Salvage, g.chest)
   const d = g.fleet[0]
   g.drop(plus(g.p, 9, 0.4, 0), 'Scrap')
   const piece = g.stock[g.stock.length - 1]

@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { Landscape, Prop } from '../ui/map'
 import { Brush, blend, iron, rust, sides } from '../render/paint'
 import { PI, V, max, min, seeded } from '../game/math'
@@ -168,7 +169,7 @@ export function surround(m: Landscape, b: Brush, p: Prop, near: boolean, ruin: b
   const side = ruin ? -1 : 1
   spot(b, p, side * r, 0, f - 0.8, (-side * PI) / 2, () => ivy(b, rnd, 0, p.h * 0.68, 0.45))
   if (ruin) spot(b, p, r - 0.78, 0, f, 0, () => ivy(b, rnd, 0, p.h * 0.89, 0.42))
-  if (m.area !== 0) return
+  if (m.area !== Area.Village) return
   for (const [kind, x, z, yaw] of yards[p.seed] ?? []) {
     const at = b.world(x, 0, z)
     spot(b, p, x, m.ground(at.x, at.z) - p.p.y, z, yaw, () => {

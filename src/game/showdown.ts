@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import type { Enemy, Run, Stuff } from './session'
 import { type V, cos, hash, max, mix, plus, sin, smooth, TAU } from './math'
 
@@ -31,7 +32,7 @@ export function waking(g: Run, e: Enemy, dt: number) {
   // Dust and grit come off it as it moves for the first time.
   if (Math.floor(was * 7) !== Math.floor(g.entrance * 7)) {
     const a = hash(Math.floor(was * 7), e.seed) * TAU
-    g.sparks(plus(e.p, cos(a) * e.size, e.size * 0.5, sin(a) * e.size), g.area < 3 ? 0xb8a98a : 0xffb27a, 6, 4)
+    g.sparks(plus(e.p, cos(a) * e.size, e.size * 0.5, sin(a) * e.size), g.area < Area.Halls ? 0xb8a98a : 0xffb27a, 6, 4)
     e.flash = max(e.flash, 0.5)
   }
 }

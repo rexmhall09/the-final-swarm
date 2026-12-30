@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import { expect, test } from 'bun:test'
 import { alarmStatus, handful, PACKS, pools, siege, underway } from './alarm'
 import { chamber } from '../world/chamber'
@@ -33,7 +34,8 @@ test('every area but the village has an alarm post well off the way through', ()
     const m = build(),
       posts = m.stock.filter((l) => l[2] === 'Alarm')
     expect(posts.length).toBeGreaterThan(0)
-    for (const [x, s] of posts) expect(m.route(x, -s).dist).toBeGreaterThan(m.area < 3 ? 25 : m.area < 5 ? 18 : 6)
+    for (const [x, s] of posts)
+      expect(m.route(x, -s).dist).toBeGreaterThan(m.area < Area.Halls ? 25 : m.area < Area.Ship ? 18 : 6)
   }
 })
 

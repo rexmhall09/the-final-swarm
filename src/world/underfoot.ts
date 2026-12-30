@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { roofed, sump } from './cave'
 import { GARDEN, wet as fromStream } from './garden'
 import { GRID, type Landscape } from '../ui/map'
@@ -174,14 +175,14 @@ export function underfoot(m: Landscape, p: V, rain: number, plan: Pools | undefi
   out.wet = 0
   out.water = 'none'
   out.y = y
-  if (m.area >= 3) {
+  if (m.area >= Area.Halls) {
     out.made = 'metal'
     if (plan && abs(y) < 0.05 && pooled(plan, x, z)) {
       out.water = 'puddle'
       out.wet = 1
     }
     // The bed of the glass garden is real ground, kept watered, with a stream through it.
-    if (m.area === 5)
+    if (m.area === Area.Ship)
       for (const o of m.props) {
         if (o.kind !== 'garden') continue
         const dx = x - o.p.x,
@@ -209,7 +210,7 @@ export function underfoot(m: Landscape, p: V, rain: number, plan: Pools | undefi
   }
   const up = y - ground > 0.16
   // The broken causeway is laid stone, though the land takes it for ground (map.ts).
-  const laid = m.area === 2 && z > -152 && z <= 10
+  const laid = m.area === Area.Island && z > -152 && z <= 10
   out.made = up ? material(m, p) : laid || roofed(m, x, y, z) ? 'stone' : 'earth'
   if (rain > 0 && !sheltered(m, x, y + 0.15, z)) {
     out.wet = smooth(0.02, 0.5, rain)
@@ -231,7 +232,7 @@ export function underfoot(m: Landscape, p: V, rain: number, plan: Pools | undefi
 const here: Underfoot = { made: 'earth', wet: 0, water: 'none', y: 0 }
 /** The colour of the loose bits a jump or a landing throws up: `dry` on dry ground, water where it is wet. */
 export function grit(g: Run, dry: number) {
-  if (g.area > 2) return 0xb3cdd4
+  if (g.area > Area.Island) return 0xb3cdd4
   const rain = weather(g.area, clamp(g.progress / g.map.length))?.rain ?? 0
   return underfoot(g.map, g.p, rain, undefined, here).wet > 0.5 ? 0xbfd3da : dry
 }

@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import { trace } from '../ui/atlasLand'
 import { bind, keptSetup, plainSetup } from '../input/binds'
@@ -6,7 +7,7 @@ import { chamber } from '../world/chamber'
 import { bounds, markers, Sheet } from '../ui/chart'
 import { halls } from '../world/facility'
 import { island } from '../world/island'
-import { group, slotStack } from './market'
+import { group } from './market'
 import { keep, restore } from './save'
 import { Run } from './session'
 import { ship } from '../world/ship'
@@ -161,7 +162,7 @@ test('upgrades show the effect in force for every stack on the same scale as a s
     expect(effect.length).toBeGreaterThan(2)
     expect(stackText(n, 2).startsWith(effect + ' → ')).toBe(true)
   }
-  expect(group(slotStack)).toBe('drones')
+  expect(group(Up.MoreDroneSlots)).toBe('drones')
 })
 
 test('adding the map never steals M from an older custom layout', () => {

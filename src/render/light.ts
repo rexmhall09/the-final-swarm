@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import * as T from 'three'
 import { V, smooth } from '../game/math'
 import { rgb, type Scenery } from './paint'
@@ -1322,15 +1323,15 @@ export class Lighting {
     // Indoors the key is only the general light from the ceiling. The fixtures' own pools,
     // baked by rooms(), carry the rest, so the floor falls dark between them.
     // The assembly floor is darker between its lamps, so the warm pools stand out of it.
-    u.key.value.multiplyScalar(area === 4 ? 0.4 : area >= 3 ? 0.44 : 0.74)
-    if (area >= 3) u.ambient.value.multiplyScalar(area === 4 ? 0.68 : 0.72)
-    u.well.value = Number(area === 4)
+    u.key.value.multiplyScalar(area === Area.Chamber ? 0.4 : area >= Area.Halls ? 0.44 : 0.74)
+    if (area >= Area.Halls) u.ambient.value.multiplyScalar(area === Area.Chamber ? 0.68 : 0.72)
+    u.well.value = Number(area === Area.Chamber)
     u.room.value.fromArray(rooms[area])
     // Indoors the general light falls from the ceiling almost straight down, so a column or a
     // rack throws a short pool of shade at its foot rather than a long band across the floor.
-    if (area >= 3) u.sun.value.set(-0.2, 0.97, -0.08).normalize()
-    else u.sun.value.set(area === 2 ? 0.52 : -0.52, area === 0 ? 0.225 : 0.49, -0.72).normalize()
-    u.interior.value = Number(area >= 3)
+    if (area >= Area.Halls) u.sun.value.set(-0.2, 0.97, -0.08).normalize()
+    else u.sun.value.set(area === Area.Island ? 0.52 : -0.52, area === Area.Village ? 0.225 : 0.49, -0.72).normalize()
+    u.interior.value = Number(area >= Area.Halls)
     u.density.value = density
     u.rain.value = 0
   }

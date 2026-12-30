@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { cradleContacts } from './cradle'
 import { bank } from './facility'
 import { Landscape, type Knot, type Prop, type PropKind } from '../ui/map'
@@ -400,7 +401,12 @@ export function ship() {
     plinth(d, off, PI / 2)
   put('glass', -14, -32.4, 6, 7, 0.5, PI / 2)
   put('glass', 24, 32.4, 6, 7, 0.5, PI / 2)
-  m.cache([-28, -9, 'Upgrade', 14], [-23, -20, 'Repair', 10], [28, 31, 'Upgrade', 23], [23, 20, 'Build', 12])
+  m.cache(
+    [-28, -9, 'Upgrade', Up.CheaperDrones],
+    [-23, -20, 'Repair', Bot.SlowField],
+    [28, 31, 'Upgrade', Up.HealOnKill],
+    [23, 20, 'Build', Bot.Anchor],
+  )
   camp(-80, 0, 'Soldier', 3)
   camp(-45, -27, 'Leech')
   camp(-14, -26, 'Guard')
@@ -412,42 +418,42 @@ export function ship() {
   // The piece of Ireland the company keeps (garden.ts). The best of it is up on the ring beam, past the length that fell.
   m.prop('garden', gx, gs, 26, 10, 26, -PI / 2, false, 0)
   m.cache(
-    [gx - 9.7, gs - 4.1, 'Upgrade', 11, 3.4],
-    [gx - 1.4, gs - 0.6, 'Upgrade', 18, 0.88],
-    [gx - 3.5, gs + 8.7, 'Repair', 3],
+    [gx - 9.7, gs - 4.1, 'Upgrade', Up.MoreDroneSlots, 3.4],
+    [gx - 1.4, gs - 0.6, 'Upgrade', Up.HealthRegen, 0.88],
+    [gx - 3.5, gs + 8.7, 'Repair', Bot.Healer],
   )
   m.camp([gx + 2.6, gs + 4.9, 'Snapper', 1, PI / 2], [gx + 7.5, gs - 5, 'Guard', 1, PI / 2])
 
-  cache(10 - OUTER, 2, 'Upgrade', 17)
-  cache(64, -11, 'Upgrade', 0)
-  cache(112, -20, 'Upgrade', 9)
-  cache(170, -13, 'Repair', 3)
-  cache(185, 9, 'Upgrade', 1)
-  cache(228, 17, 'Upgrade', 5)
-  cache(298, 12, 'Build', 0)
-  cache(328, -10.5, 'Upgrade', 22)
-  cache(392, 10.5, 'Upgrade', 8)
-  m.cache([-94, 380, 'Build', 9], [80, 408, 'Alarm', 0])
+  cache(10 - OUTER, 2, 'Upgrade', Up.MaxHealth)
+  cache(64, -11, 'Upgrade', Up.FasterFire)
+  cache(112, -20, 'Upgrade', Up.DroneDamage)
+  cache(170, -13, 'Repair', Bot.Healer)
+  cache(185, 9, 'Upgrade', Up.MoreDamage)
+  cache(228, 17, 'Upgrade', Up.CriticalHits)
+  cache(298, 12, 'Build', Bot.Gunner)
+  cache(328, -10.5, 'Upgrade', Up.Armour)
+  cache(392, 10.5, 'Upgrade', Up.AimAssist)
+  m.cache([-94, 380, 'Build', Bot.EMP], [80, 408, 'Alarm', 0])
   // Benches that sell, off to the sides.
   m.cache(
-    [-26, -74, 'Tune', 18],
+    [-26, -74, 'Tune', Up.HealthRegen],
     [28, -26, 'Slot', 0],
-    [-27, 119, 'Tune', 1],
-    [26, 216, 'Tune', 34],
-    [15, 294, 'Tune', 9],
-    [-101, 366, 'Tune', 17],
+    [-27, 119, 'Tune', Up.MoreDamage],
+    [26, 216, 'Tune', Up.StrongerInTheAir],
+    [15, 294, 'Tune', Up.DroneDamage],
+    [-101, 366, 'Tune', Up.MaxHealth],
     [27, 2, 'Cell', 1],
     [-26, 105, 'Cell', 1],
     [27, 230, 'Scrap', 0],
     [-9, 291, 'Cell', 1],
   )
-  cache(457, -11, 'Upgrade', 20)
-  cache(515, 7, 'Upgrade', 10)
-  cache(553, -12, 'Trade', 13)
-  cache(585, -15, 'Upgrade', 13)
-  cache(650, -14, 'Repair', 5)
-  cache(680, -11, 'Upgrade', 21)
-  cache(698, 7, 'Upgrade', 18)
+  cache(457, -11, 'Upgrade', Up.DoubleJump)
+  cache(515, 7, 'Upgrade', Up.DroneHealth)
+  cache(553, -12, 'Trade', Bot.Lift)
+  cache(585, -15, 'Upgrade', Up.DroneFireRate)
+  cache(650, -14, 'Repair', Bot.Shield)
+  cache(680, -11, 'Upgrade', Up.FasterDashRecharge)
+  cache(698, 7, 'Upgrade', Up.HealthRegen)
 
   camp(72, 4, 'Soldier', 3)
   camp(98, 0, 'Hunter', 4)

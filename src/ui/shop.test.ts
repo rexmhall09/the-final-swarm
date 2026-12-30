@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { shopDue } from '../app/flow'
@@ -63,7 +64,7 @@ test('leaving the village opens the shop once, before the moor; the run waits wh
 test('every crossing up to the mothership has its shop, and the ship’s end has none', () => {
   const seen = new Set<number>()
   const g = new Run(village(), 4)
-  for (let area = 0; area <= 5; area++) {
+  for (let area = 0; area <= Area.Ship; area++) {
     g.area = area
     g.transition = true
     expect(shopDue('play', g, seen)).toBe(area < crossings)
@@ -71,7 +72,7 @@ test('every crossing up to the mothership has its shop, and the ship’s end has
     expect(shopDue('play', g, seen)).toBe(false)
   }
   g.transition = false
-  g.area = 0
+  g.area = Area.Village
   expect(shopDue('play', g, new Set())).toBe(false)
 })
 

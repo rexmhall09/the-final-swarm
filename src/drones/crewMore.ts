@@ -1,3 +1,4 @@
+import { Bot } from '../game/ids'
 import { PI, glow, mix, model, part, pop, push, rod, shift, smooth, turn } from './crewParts'
 import {
   COPPER,
@@ -35,29 +36,29 @@ const BEAM = 0xfff3a6
 
 export function more(type: number) {
   switch (type) {
-    case 14:
+    case Bot.Booster:
       return booster()
-    case 15:
+    case Bot.Splitter:
       return splitter()
-    case 16:
+    case Bot.Scatter:
       return scatter()
-    case 17:
+    case Bot.Lancer:
       return lancer()
-    case 18:
+    case Bot.Arc:
       return arc()
-    case 19:
+    case Bot.Mortar:
       return mortar()
-    case 20:
+    case Bot.Mire:
       return mire()
-    case 21:
+    case Bot.Beacon:
       return beacon()
-    case 22:
+    case Bot.Warden:
       return warden()
-    case 23:
+    case Bot.Echo:
       return echo()
-    case 24:
+    case Bot.Riposte:
       return riposte()
-    case 25:
+    case Bot.Thresher:
       return thresher()
     default:
       return picket()

@@ -11,6 +11,7 @@ import { Kit } from './audioForge'
 import { clearRecordings, FAMILIES, type Family, setRecordings } from './audioSamples'
 import { degree, KEYS } from './audioScore'
 import { EVENTS } from './audioWorld'
+import { Area } from '../game/ids'
 import type { Cue, Sound } from '../game/session'
 
 // The game's weather, waves, gusts and tune are chance (`Math.random`). Every test here starts from its own seed,
@@ -1231,7 +1232,7 @@ test('the music has chords: it moves from one to the next, and stays in its key'
     const { ctx, mix, n } = fresh()
     n.beds.disconnect()
     n.events.disconnect()
-    const take = run(mix, ctx, 52, () => calm({ area, indoors: area > 2 })),
+    const take = run(mix, ctx, 52, () => calm({ area, indoors: area > Area.Island })),
       m = mono(take),
       key = KEYS[area],
       scale = Array.from({ length: 7 }, (_, d) => degree(key, d)),

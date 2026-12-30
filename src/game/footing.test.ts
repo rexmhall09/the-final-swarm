@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import { expect, test } from 'bun:test'
 import { chamber } from '../world/chamber'
 import { DROP, RUNWAY, margin, refuge, runway } from './footing'
@@ -169,7 +170,7 @@ test('the ship lane that looped: stepping off its west lip holding forward is on
   const m = ship()
   for (const style of ['forward', 'strafe', 'sprint']) {
     const g = new Run(m, 3)
-    g.area = 5
+    g.area = Area.Ship
     g.t = 1800
     g.hp = 1e9
     g.p.set(-90, m.ground(-90, -380), -380)

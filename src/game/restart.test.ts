@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import { outcome, steering } from '../app/flow'
 import { V } from './math'
@@ -61,8 +62,8 @@ test('a new run carries nothing over from the one that died', () => {
   const old = new Run(moor(), 14)
   old.scrap = 400
   old.cells = 30
-  old.u[0] = 3
-  old.u[11] = 2
+  old.u[Up.FasterFire] = 3
+  old.u[Up.MoreDroneSlots] = 2
   old.hp = 2
   old.damage(30, new V(1, 0, 0))
   old.tell('Need more scrap')

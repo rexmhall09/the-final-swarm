@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import * as T from 'three'
 import { V, PI, abs, cos, hypot, max, min, seeded, sin, smooth, TAU } from '../game/math'
 import { blend } from './paint'
@@ -116,7 +117,7 @@ export class Debris {
     const { made, wet } = this.under
     alpha *= (1 - wet) * (made === 'earth' ? 1 : made === 'stone' ? 0.6 : made === 'wood' ? 0.4 : 0)
     if (alpha < 0.03) return
-    const c = made !== 'earth' ? 0xaeaaa0 : g.area === 1 ? 0xa89c84 : 0xb3a78e
+    const c = made !== 'earth' ? 0xaeaaa0 : g.area === Area.Moor ? 0xa89c84 : 0xb3a78e
     for (let i = 0; i < n; i++) {
       const a = this.rnd() * TAU
       const s = speed * (0.4 + 0.6 * this.rnd())
@@ -162,7 +163,7 @@ export class Debris {
       )
     }
     // The puddles outdoors open a ring of their own under each boot (light.ts).
-    if (water === 'deep' || (standing && (g.area >= 3 || this.rain <= 0)))
+    if (water === 'deep' || (standing && (g.area >= Area.Halls || this.rain <= 0)))
       this.put(RIPPLE, at, 0, 0, 0, 0.42, 0.5 + 0.7 * force, 0xb4cbd3, 0xb4cbd3, 0.38)
     if (force < 0.15 && !standing) return
     const mist = force > 0.45 ? 3 : force > 0.25 ? 2 : 1
@@ -256,7 +257,7 @@ export class Debris {
         )
     this.splash(g, p, 0.6, back.x, back.z)
     if (made !== 'metal' || wet > 0.3) return
-    if (g.area === 5) {
+    if (g.area === Area.Ship) {
       // The ship's floors are polished: a thin breath along them, and nothing struck from them.
       for (let i = 0; i < 2; i++)
         this.put(PUFF, p, back.x * (1.6 + i), 0.08, back.z * (1.6 + i), 0.4, 0.4, 0xb4bccb, 0xb4bccb, 0.12)
@@ -292,7 +293,7 @@ export class Debris {
       }
     }
     const y = m.ground(p.x, p.z)
-    if (g.area >= 3) return 'metal'
+    if (g.area >= Area.Halls) return 'metal'
     const level = m.water(p.x, p.z)
     if (p.y < max(y, level) + 0.32) return level > y + 0.02 ? 'water' : 'earth'
     return material(m, p)

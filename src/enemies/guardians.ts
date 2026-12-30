@@ -1,3 +1,4 @@
+import { Area, Bot } from '../game/ids'
 import { named } from '../game/strains'
 import {
   V,
@@ -20,7 +21,7 @@ import {
 } from '../game/math'
 import { type Attack, BITE, enraged, type Enemy, RAGE, Run } from '../game/session'
 import { ARENA } from '../game/arena'
-import { bots, relic } from '../game/catalog'
+import { relic } from '../game/catalog'
 import { aimFoot, begin, dread, fan, impact, lift, pace, summon, zone } from '../game/ordnance'
 import { within } from '../game/range'
 import { frenzy, leap, pursue, recover } from '../game/encounters'
@@ -50,8 +51,7 @@ import { unleash } from '../game/orders'
 //            sweeping beams (low, and one at a flier's height), pillar rain, drain pulse (rings, shards, and it pulls
 //            the power out of the Lift drones)
 
-const LIFT = bots.indexOf('Lift'),
-  frost = 0x9de8ff,
+const frost = 0x9de8ff,
   ember = 0xff6a3d
 
 // The share of full health a guardian gives back as it reaches each new stage.
@@ -94,7 +94,7 @@ function grounding(g: Run, from: V, reach = 70) {
   if (g.grounded) return 0
   let n = 0
   for (const d of g.fleet) {
-    if (d.type !== LIFT || d.hp <= 0 || d.spent || distance(d.p, from) > reach) continue
+    if (d.type !== Bot.Lift || d.hp <= 0 || d.spent || distance(d.p, from) > reach) continue
     d.spent = true
     d.hurt = 1
     g.beam(from, d.p, frost, 0.11, 0.45)
@@ -302,7 +302,7 @@ function ray(g: Run, e: Enemy, offset: number, width: number, power: number, del
   const a = e.aim + offset,
     p = new V(e.p.x, floorOf(e) + high, e.p.z),
     q = p.clone().addScaledVector(heading(a), ARENA + 8)
-  if (g.area < 3) q.y = g.map.ground(q.x, q.z) + high
+  if (g.area < Area.Halls) q.y = g.map.ground(q.x, q.z) + high
   zone(g, sweep ? 'sweep' : 'ray', p, q, width, power * dread(g), delay, sweep ? 2.21 : 0.48, sweep)
 }
 // Beyond this a guardian that cannot walk throws its ground at the scavenger, and a walking one does the same to

@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { CAVE } from './cave'
 import { Landscape, type Knot } from '../ui/map'
 import { atan2, hypot } from '../game/math'
@@ -277,24 +278,24 @@ export function moor() {
   m.cache([-34, 156, 'Alarm', 0], [-82, 272, 'Alarm', 0])
   m.cache(
     // A shield drone down at the edge of the causeway, a crate spilled from the transport, a cell by the pump.
-    [4.4, 30, 'Repair', 5],
-    [-11, 95, 'Upgrade', 1],
+    [4.4, 30, 'Repair', Bot.Shield],
+    [-11, 95, 'Upgrade', Up.MoreDamage],
     [36, 83.35, 'Cell', 0, 3.4],
     // On the decks of the lookouts.
-    [-34, 20, 'Upgrade', 19, 7],
-    [42, 244, 'Upgrade', 9, 8],
-    [-22, 316, 'Upgrade', 16, 7],
+    [-34, 20, 'Upgrade', Up.MoveSpeed, 7],
+    [42, 244, 'Upgrade', Up.DroneDamage, 8],
+    [-22, 316, 'Upgrade', Up.DronesGetASmallShield, 7],
     // A cache on the cliff side of the cutting, and one in the lee of the head dyke.
-    [58, 178, 'Upgrade', 24],
+    [58, 178, 'Upgrade', Up.LongerSprint],
     [-20, 246, 'Cell', 0],
     // On top of the tor, and the Lift drone that came down on the cliff ledge.
-    [4, 204, 'Upgrade', 20],
-    [74, 222, 'Repair', 13],
+    [4, 204, 'Upgrade', Up.DoubleJump],
+    [74, 222, 'Repair', Bot.Lift],
     // A bench in the lee of the longhouse, and a crate on the longhouse's floor.
-    [16, 274, 'Build', 9],
-    [16, 280.4, 'Upgrade', 17, 3],
+    [16, 274, 'Build', Bot.EMP],
+    [16, 280.4, 'Upgrade', Up.MaxHealth, 3],
     // A repair drone at the lip of the hollow, and a cell inside the stone ring.
-    [-44, 346, 'Repair', 3],
+    [-44, 346, 'Repair', Bot.Healer],
     [18, 424, 'Cell', 0],
   )
   // Heather and gorse on the dry ground by the flow's pools, where the peat stalkers lie as cushions among them.
@@ -388,7 +389,7 @@ function barrow(m: Landscape) {
   }
   m.prop('stake', x + 17, s + 7, 1, 1.6, 5, 0.4)
   m.prop('stake', x + 18, s - 7, 1, 1.6, 5, 2.6)
-  m.cache([x - 1.6, s, 'Upgrade', 11], [x - 11, s + 2, 'Cell', 0])
+  m.cache([x - 1.6, s, 'Upgrade', Up.MoreDroneSlots], [x - 11, s + 2, 'Cell', 0])
   m.camp([x + 21, s, 'Golem'], [x + 4, s - 18, 'Hunter', 3])
 }
 // The hollow tor out on the level ground over the sea (cave.ts), its mouth to the road and a narrow way out behind.
@@ -413,8 +414,8 @@ function cavern(m: Landscape) {
   )
   m.prop('cave', x, s, CAVE.w, CAVE.h, CAVE.d, yaw)
   m.cache(
-    [...at(-11.3, -1.8), 'Upgrade', 4, CAVE.shelf + 0.05],
-    [...at(1.4, 1.6), 'Upgrade', 14, CAVE.h + 0.1],
+    [...at(-11.3, -1.8), 'Upgrade', Up.BouncingShots, CAVE.shelf + 0.05],
+    [...at(1.4, 1.6), 'Upgrade', Up.CheaperDrones, CAVE.h + 0.1],
     [...at(3.2, -10.7), 'Cell', 0],
   )
   m.camp([...at(-2, -1), 'Listener'], [...at(4, 25), 'Hunter', 3])
@@ -472,7 +473,12 @@ function approach(m: Landscape) {
     [6, -74, 1.8],
   ])
     m.prop('heather', x, s, w, 0.7, w, x)
-  m.cache([-62.2, -51.6, 'Upgrade', 12, 3], [-52, -55, 'Repair', 2], [-84, -4, 'Upgrade', 6], [-86, 8, 'Cell', 0])
+  m.cache(
+    [-62.2, -51.6, 'Upgrade', Up.DronesRepairThemselves, 3],
+    [-52, -55, 'Repair', Bot.RapidGunner],
+    [-84, -4, 'Upgrade', Up.LongerRange],
+    [-86, 8, 'Cell', 0],
+  )
   m.camp([-2, -50, 'Hunter', 2], [-50, -52, 'Crawler', 4], [-60, -44, 'Hunter', 2], [-78, 2, 'Crawler', 3])
 
   // The open moor, for whoever leaves the road: something to see from the way at every stretch, and something at it.
@@ -504,27 +510,27 @@ function approach(m: Landscape) {
   ])
     m.prop('cairn', x, s, 1.5, 1.4, 1.4, yaw)
   m.cache(
-    [-100, -106, 'Upgrade', 13, 7],
-    [-114, 55, 'Upgrade', 21, 7],
-    [-82, 242, 'Upgrade', 5, 8],
-    [42, -64, 'Upgrade', 25, 3],
-    [-54, 157, 'Upgrade', 10, 3],
+    [-100, -106, 'Upgrade', Up.DroneFireRate, 7],
+    [-114, 55, 'Upgrade', Up.FasterDashRecharge, 7],
+    [-82, 242, 'Upgrade', Up.CriticalHits, 8],
+    [42, -64, 'Upgrade', Up.MoreScrapFromKills, 3],
+    [-54, 157, 'Upgrade', Up.DroneHealth, 3],
     [-109, 35, 'Scrap', 0, 3],
-    [41.5, -92, 'Repair', 0],
-    [-100, 137, 'Repair', 11],
-    [-102, 273, 'Repair', 15],
+    [41.5, -92, 'Repair', Bot.Gunner],
+    [-100, 137, 'Repair', Bot.Harpoon],
+    [-102, 273, 'Repair', Bot.Splitter],
     [-114, -19, 'Cell', 0],
     [-37, 9, 'Cell', 0],
     [-55, 85, 'Scrap', 0],
     [-84, 209, 'Cell', 0],
     [-114, 298, 'Scrap', 0],
     // Benches that sell: an upgrade for cells, room for a drone for scrap.
-    [-60, -84, 'Tune', 0],
-    [49, 29, 'Tune', 18],
+    [-60, -84, 'Tune', Up.FasterFire],
+    [49, 29, 'Tune', Up.HealthRegen],
     [-98, 26, 'Slot', 0],
-    [47, 141, 'Tune', 2],
-    [-92, 224, 'Tune', 31],
-    [50, 305, 'Tune', 9],
+    [47, 141, 'Tune', Up.BiggerShots],
+    [-92, 224, 'Tune', Up.StrongerHeavyShot],
+    [50, 305, 'Tune', Up.DroneDamage],
   )
   m.camp(
     [-92, -100, 'Hunter', 3],

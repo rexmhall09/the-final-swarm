@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import {
   bots,
@@ -38,7 +39,7 @@ test('a run starts with a few slots and each More drone slots stack adds one', (
   const g = fresh()
   expect(g.cap).toBe(SLOTS)
   expect(SLOTS).toBe(3)
-  g.u[11] = 2
+  g.u[Up.MoreDroneSlots] = 2
   expect(g.cap).toBe(SLOTS + 2)
 })
 

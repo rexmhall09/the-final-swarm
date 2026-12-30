@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { type Landscape, type Prop, SEA } from '../ui/map'
 import { blend } from '../render/paint'
 import { clamp, cos, hash, max, min, seeded, sin, sqrt, TAU } from '../game/math'
@@ -296,7 +297,7 @@ function tone(c: number, i: number, k: number) {
 
 // The tile mesh gets the crag; `turf` is the grass of this part of the world.
 export function crag(m: Landscape, p: Prop, out: Skin) {
-  const turf = m.area === 2 ? [0x4d8a4a, 0x62984c] : [0x66813c, 0x86923f],
+  const turf = m.area === Area.Island ? [0x4d8a4a, 0x62984c] : [0x66813c, 0x86923f],
     ox = p.p.x,
     oz = p.p.z
   const tri = (a: Pt, b: Pt, c: Pt, ca: number, cb: number, cc: number, mark: number) => {

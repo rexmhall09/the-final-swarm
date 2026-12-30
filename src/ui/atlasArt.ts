@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { Landscape, Prop, PropKind, Rect } from './map'
 import { cos, hash, max, min, PI, sin, TAU } from '../game/math'
 
@@ -394,7 +395,7 @@ export function plan(c: Pen, m: Landscape, k: number, shadow: [x: number, z: num
   floors('#4f7a7a2e', 12)
   const hatch = c.createPattern(hatching(), 'repeat')!
   hatch.setTransform(new DOMMatrix().scale(px / 2))
-  if (m.area < 5) floors(hatch, 11)
+  if (m.area < Area.Ship) floors(hatch, 11)
   floors('#10282d', 4.4)
   floors('#efe2bd', 2.6)
   floors('#33473f', 1.1)

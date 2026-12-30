@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { ambience, mute, type Mood, play, soundOn, setVolume } from '../audio/audio'
 import { actionOf, codeOf, keptSetup, type Setup } from '../input/binds'
 import { chamber } from '../world/chamber'
@@ -489,7 +490,7 @@ function sound(dt: number) {
     return
   }
   const m = mood,
-    outside = g.area < 3
+    outside = g.area < Area.Halls
   m.area = g.area
   m.yaw = g.viewYaw
   m.indoors = !outside
@@ -498,7 +499,9 @@ function sound(dt: number) {
   m.flash = sky ? lightning(g.t, sky.storm) : 0
   m.roof = outside && sheltered(g.map, g.p.x, g.p.y + 1.6, g.p.z)
   // The sea is loud on the causeway and at the island's edge, and faint from the moor.
-  m.sea = outside ? clamp(1 - (g.p.y - SEA) / (g.area === 2 ? 26 : 12)) * (g.area === 2 ? 1 : 0.5) : 0
+  m.sea = outside
+    ? clamp(1 - (g.p.y - SEA) / (g.area === Area.Island ? 26 : 12)) * (g.area === Area.Island ? 1 : 0.5)
+    : 0
   m.fight = min(1, g.fight / 1.6)
   m.boss = !!g.boss
   m.health = g.hp / g.maxHP

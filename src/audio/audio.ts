@@ -57,6 +57,7 @@ import {
 import type { Kit } from './audioForge'
 import { loadRecordings } from './audioSamples'
 import { KEYS, Score } from './audioScore'
+import { Area } from '../game/ids'
 import { FAR, HUSH, World } from './audioWorld'
 
 export interface Mood {
@@ -472,7 +473,7 @@ export class Mix extends Rig {
     this.aim(n.send.gain, SEND[area], 0.8)
     this.aim(n.events.gain, FAR[area] * 0.1, 1.5)
     // The room: open country or a hall. The one not in use is taken out of the graph.
-    const inside = area > 2 ? 1 : 0
+    const inside = area > Area.Island ? 1 : 0
     if (inside !== this.room) {
       this.room = inside
       const [use, rest] = inside ? [n.steel, n.open] : [n.open, n.steel]
@@ -514,7 +515,7 @@ export class Mix extends Rig {
           if (seen.has(version)) continue
           seen.add(version)
           // The end of the game is only made in the place it happens.
-          if (kind === 'breach' && area < 5) continue
+          if (kind === 'breach' && area < Area.Ship) continue
           this.bank.want(kind, version, recipe.takes, () => forge(recipe, this.bank.kit(half), version, x), half)
         }
     }

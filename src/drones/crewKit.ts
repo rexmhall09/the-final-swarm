@@ -1,3 +1,4 @@
+import { Bot } from '../game/ids'
 import type { CrewForm } from './crewForms'
 import { PI, glow, mix, model, part, pop, push, rod, shift, turn } from './crewParts'
 
@@ -80,7 +81,7 @@ export function rotor(
     0,
     roll + K.roll + 0.05 * K.live * sin(K.t * 1.5 + own * 1.7),
   )
-  if (shroud === IVORY || (K.type > 26 && shroud === IVORY2)) shroud = K.C
+  if (shroud === IVORY || (K.type > Bot.Picket && shroud === IVORY2)) shroud = K.C
   const reach = kind === 0 ? 0.41 * d : 0.46 * d
   if (kind === 0) model('duct', shroud, 0, 0, 0, d)
   else if (kind === 1) model('hoop', shroud, 0, 0, 0, d * 1.04)

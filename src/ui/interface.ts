@@ -1,3 +1,4 @@
+import { Area, Bot, Up } from '../game/ids'
 import type { Camera } from 'three'
 import {
   type Action,
@@ -83,8 +84,6 @@ const pad = (name: 'fire' | 'jump' | 'dash' | 'heavy' | 'use', extra = '') =>
 const fill = '<i class="wait"></i>'
 // The stroke through a pad whose gun is jammed.
 const seize = '<i class="seize"></i>'
-// Drone types the HUD reads by name, so a longer catalogue never moves them.
-const liftType = bots.indexOf('Lift')
 const gauge = (name: string, d: string) =>
   `<g class="${name}"><path class="track" d="${d}"/><path class="level" pathLength="100" d="${d}"/></g>`
 /** A control as it looks under the hand: a mouse with its button lit, or a key. */
@@ -901,7 +900,7 @@ export class Interface {
 
     // Passing a gate: into fog outdoors, into the dark once the way leads inside.
     if (g.crossing) {
-      if (!this.fade) this.flag('dark', this.veil, 'dark', g.area >= 2)
+      if (!this.fade) this.flag('dark', this.veil, 'dark', g.area >= Area.Island)
       this.fade = smooth(0, 0.66, g.crossing)
     } else this.fade = max(0, this.fade - dt * 1.2)
     this.fog('veil', this.veil, this.fade)
@@ -955,7 +954,7 @@ export class Interface {
       shots = g.spare + (g.lanceCd <= 0 ? 1 : 0),
       loaded = shots > 0
     // With Two heavy shots, how many are ready, beside the bar and on the pad.
-    const held = g.u[33] ? shots : -1
+    const held = g.u[Up.TwoHeavyShots] ? shots : -1
     if (this.put('held', held)) e.held.textContent = e.heavyPad.dataset.held = held < 0 ? '' : '' + held
     if (this.put('lance', q(clamp(charging), 100))) e.lance.style.setProperty('--cd', '' + q(clamp(charging), 100))
     if (this.flag('loaded', e.lance, 'idle', loaded) && loaded) flash(e.lance)
@@ -975,7 +974,7 @@ export class Interface {
     if (heat && this.put('heatN', q(min(1, g.heat), 50)))
       e.heatLevel.style.strokeDashoffset = '' + (100 - 100 * q(min(1, g.heat), 50))
     this.flag('hot', e.reticle, 'hot', g.hot)
-    const lifts = g.counts[liftType],
+    const lifts = g.counts[Bot.Lift],
       aloft = lifts > 0 && !g.grounded
     this.flag('lift', e.lift, 'on', aloft)
     const left = aloft ? q(clamp(carrying(g) / carried(g)), 50) : 0
@@ -1101,7 +1100,7 @@ export class Interface {
 
     // A guardian's name as it wakes, and the name of each place as it is entered.
     const wakes = g.entrance > 0.15 && !!boss,
-      enters = !wakes && g.area > 0 && g.local > 0.5 && g.local < 4.2
+      enters = !wakes && g.area > Area.Village && g.local > 0.5 && g.local < 4.2
     if ((wakes || enters) && this.put('herald', wakes ? 10 + g.area : g.area)) {
       this.at('.herald b').textContent = wakes ? guardNames[g.area] : (places[g.area] ?? 'Mothership')
       this.at('.herald p').textContent = wakes ? advice[g.area] : arrivals[g.area]
@@ -1258,7 +1257,7 @@ export class Interface {
           ? ''
           : g.clear
             ? 'Go through the gate'
-            : g.area === 5
+            : g.area === Area.Ship
               ? 'Destroy the power core'
               : `Destroy the ${guardNames[g.area].replace('Living', 'living').replace('Bog', 'bog')}`
     const far = g.clear ? distance(g.p, g.map.goal) : g.guardian ? distance(g.p, g.guardian.home) : 0,

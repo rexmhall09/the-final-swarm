@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { Landscape } from '../ui/map'
 import { cos, PI, plus, sin, V } from './math'
@@ -25,7 +26,7 @@ test('all six claw ledges and all five outer fin tops are reachable by flying fr
     g.p.set(goal.x - sin(yaw) * 3.2, 0, goal.z + cos(yaw) * 3.2)
     g.flightBase = g.p.y
     g.safe.copy(g.p)
-    g.companion(13, g.p)
+    g.companion(Bot.Lift, g.p)
     // Launch beside the support, approach its crest with the stick and
     // let go of Lift when level. No position edits during the flight.
     let released = false

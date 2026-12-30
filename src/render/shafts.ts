@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import * as T from 'three'
 import { skylight } from '../world/cave'
 import { min } from '../game/math'
@@ -81,7 +82,7 @@ export class Shafts {
       this.mesh = undefined
     }
     const sky = skylight(m)
-    if (m.area < 3 && !sky) return
+    if (m.area < Area.Halls && !sky) return
     const all: { x: number; y: number; z: number; yaw: number; w: number; d: number; c: T.Color; k: number }[] = []
     if (sky) all.push({ ...sky, c: rgb(0xc4d6dc), k: 1.15 })
     else

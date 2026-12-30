@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { Landscape, type Knot } from '../ui/map'
 import { islandGrass } from './islandGrass'
 import { atan2, cos, hypot, sin } from '../game/math'
@@ -630,45 +631,45 @@ export function island() {
   m.cache(
     // A loose piece on the causeway, and a crate left where it comes ashore.
     [-1, 58, 'Scrap', 0],
-    [2, 124, 'Upgrade', 24],
+    [2, 124, 'Upgrade', Up.LongerSprint],
     // A shield drone washed up by the watch hut, and a cell on the quay.
-    [12, 172, 'Repair', 5],
+    [12, 172, 'Repair', Bot.Shield],
     [-2, 160, 'Cell', 0],
     // The lower hold: a bench where a Lift drone can be built, a crate below the crag, and one on the ledge.
-    [-62, 186, 'Build', 13],
+    [-62, 186, 'Build', Bot.Lift],
     [-37, 180, 'Scrap', 0],
-    [-58, 170, 'Upgrade', 2],
-    [-46, 160, 'Upgrade', 13],
+    [-58, 170, 'Upgrade', Up.BiggerShots],
+    [-46, 160, 'Upgrade', Up.DroneFireRate],
     // The upper hold, and the ledge on the spine above it.
-    [-56, 240, 'Repair', 4],
-    [-104, 244, 'Upgrade', 18],
+    [-56, 240, 'Repair', Bot.Fixer],
+    [-104, 244, 'Upgrade', Up.HealthRegen],
     [-72, 246, 'Scrap', 0],
     [-78, 224, 'Cell', 0],
     // The saddle and the ledge beside the high gate.
-    [-110, 284, 'Upgrade', 21],
-    [-110, 308, 'Upgrade', 23, 7],
-    [-102, 291, 'Build', 15],
+    [-110, 284, 'Upgrade', Up.FasterDashRecharge],
+    [-110, 308, 'Upgrade', Up.HealOnKill, 7],
+    [-102, 291, 'Build', Bot.Splitter],
     // The cleft, and the hermit's bench on the knoll.
-    [-54, 304, 'Upgrade', 0],
-    [-86, 322, 'Build', 17],
-    [-40, 326, 'Repair', 7],
+    [-54, 304, 'Upgrade', Up.FasterFire],
+    [-86, 322, 'Build', Bot.Lancer],
+    [-40, 326, 'Repair', Bot.Salvage],
     [-30, 350, 'Cell', 0],
     // The low shore.
-    [14, 364, 'Repair', 14],
+    [14, 364, 'Repair', Bot.Booster],
     // On top of the crane frame, up its ladder.
-    [19.4, 382.7, 'Upgrade', 10, 16],
-    [48, 384, 'Build', 16],
-    [72, 400, 'Repair', 9],
-    [-24, 428, 'Upgrade', 22],
+    [19.4, 382.7, 'Upgrade', Up.DroneHealth, 16],
+    [48, 384, 'Build', Bot.Scatter],
+    [72, 400, 'Repair', Bot.EMP],
+    [-24, 428, 'Upgrade', Up.Armour],
     [2, 444, 'Scrap', 0],
     [26, 420, 'Cell', 0],
-    [66, 472, 'Upgrade', 19, 7],
-    [86, 428, 'Repair', 1],
-    [-14, 496, 'Build', 18],
+    [66, 472, 'Upgrade', Up.MoveSpeed, 7],
+    [86, 428, 'Repair', Bot.HeavyGunner],
+    [-14, 496, 'Build', Bot.Arc],
     // In the guardian's ground.
-    [4, 488, 'Upgrade', 20],
+    [4, 488, 'Upgrade', Up.DoubleJump],
     [72, 508, 'Cell', 0],
-    [40, 452, 'Repair', 11],
+    [40, 452, 'Repair', Bot.Harpoon],
   )
   m.camp(
     [11, 71, 'Sea'],
@@ -723,13 +724,13 @@ export function island() {
   ])
     m.prop('heather', x, s, w, 0.8, w, x)
   m.cache(
-    [40, -53, 'Upgrade', 3, 3],
-    [50, -52, 'Repair', 2],
-    [-66, -56, 'Upgrade', 12, 7],
+    [40, -53, 'Upgrade', Up.PiercingShots, 3],
+    [50, -52, 'Repair', Bot.RapidGunner],
+    [-66, -56, 'Upgrade', Up.DronesRepairThemselves, 7],
     [-60, -50, 'Cell', 0],
-    [31, 266, 'Upgrade', 6],
+    [31, 266, 'Upgrade', Up.LongerRange],
     [16, 278, 'Cell', 0],
-    [32, 282, 'Build', 8],
+    [32, 282, 'Build', Bot.Seeker],
   )
   m.camp(
     [-12, -96, 'Hunter', 3],
@@ -758,21 +759,21 @@ export function island() {
   ])
     m.prop('cairn', x, s, 1.4, 1.3, 1.4, yaw)
   m.cache(
-    [71, -104, 'Upgrade', 13, 7],
-    [75, 378, 'Upgrade', 33, 8],
-    [43, 322, 'Upgrade', 34, 3],
-    [-42, -94, 'Repair', 16],
-    [81, 392, 'Repair', 19],
+    [71, -104, 'Upgrade', Up.DroneFireRate, 7],
+    [75, 378, 'Upgrade', Up.TwoHeavyShots, 8],
+    [43, 322, 'Upgrade', Up.StrongerInTheAir, 3],
+    [-42, -94, 'Repair', Bot.Scatter],
+    [81, 392, 'Repair', Bot.Mortar],
     [-34, -70, 'Cell', 0],
     [38, 298, 'Cell', 0],
     [59, 409, 'Scrap', 0],
     [-35, 382, 'Scrap', 0],
     // Benches that sell.
-    [50, -89, 'Tune', 1],
+    [50, -89, 'Tune', Up.MoreDamage],
     [-89, 196, 'Slot', 0],
-    [44, 350, 'Tune', 13],
-    [33, 373, 'Tune', 17],
-    [-36, 407, 'Tune', 32],
+    [44, 350, 'Tune', Up.DroneFireRate],
+    [33, 373, 'Tune', Up.MaxHealth],
+    [-36, 407, 'Tune', Up.KillsExplode],
   )
   m.camp(
     [64, -98, 'Hunter', 3],
@@ -790,13 +791,17 @@ export function island() {
     [2, 474, 2.1],
   ])
     m.prop('stones', x, s, 1, 1.1, 2.6, yaw)
-  m.cache([-4.4, 462.4, 'Upgrade', 31, 5], [-8.9, 466.9, 'Repair', 12, 0.45])
+  m.cache([-4.4, 462.4, 'Upgrade', Up.StrongerHeavyShot, 5], [-8.9, 466.9, 'Repair', Bot.Anchor, 0.45])
   m.camp([5, 452, 'Golem'], [-14, 454, 'Crawler', 4], [-9.2, 463.4, 'Crate', 1, 0.8], [-13.6, 470.8, 'Crate', 1, 0.8])
   // On the high ground west of the lower hold, over the rim of the crag: the bones of something that swam here once, its
   // open mouth to the climb up. The company has only just started on it.
   m.prop('leviathan', -105, 171, 11, 9, 45, -1.4, false, 33.6)
   // Out on its brow, at the back of the ribs, and by what the company has sawn off.
-  m.cache([-90.8, 168.6, 'Upgrade', 32, 7], [-113.5, 172.5, 'Repair', 17], [-98.5, 158, 'Scrap', 0])
+  m.cache(
+    [-90.8, 168.6, 'Upgrade', Up.KillsExplode, 7],
+    [-113.5, 172.5, 'Repair', Bot.Lancer],
+    [-98.5, 158, 'Scrap', 0],
+  )
   m.camp([-104, 156, 'Harvester'], [-107, 188, 'Crawler', 4], [-95.5, 163, 'Traitor'])
   m.grass = [...islandGrass, ...[coast, ferry, point].flatMap((way) => verge(m, islandGrass, way))]
   return m.finish()

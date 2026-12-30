@@ -27,7 +27,8 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Runs the game with live reload |
 | `npm run build` | Builds the site into `dist/`: plain files, for any static host, at a root or in a folder |
-| `npm run check` | Type-checks |
+| `npm run check` | Type-checks, and finds code nothing uses |
+| `npm run format` | Formats everything with Prettier |
 | `npm test` | Runs the tests (needs [Bun](https://bun.sh); they simulate whole fights, so they take a few minutes) |
 
 Add `?dev` to the address and `window.drone` can skip ahead: `drone.cross()` walks through the area's gate.

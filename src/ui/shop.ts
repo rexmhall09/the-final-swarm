@@ -1,3 +1,4 @@
+import { Up } from '../game/ids'
 import './shop.css'
 import { bots, families, rarities, rarity } from '../game/catalog'
 import { lampOf } from '../drones/crew'
@@ -15,7 +16,6 @@ import {
   places,
   SCRAP_FOR_CELL,
   SCRAP_PER_CELL,
-  slotStack,
   state,
   take,
   tuneText,
@@ -281,7 +281,7 @@ export class Shop {
     const shelf = this.at('.shop-tunes')
     shelf.querySelectorAll('.tune').forEach((el) => el.remove())
     // The scavenger's side comes first on the shelf, up to the drone slot.
-    const half = v.shelf.findIndex((t) => t.n === slotStack)
+    const half = v.shelf.findIndex((t) => t.n === Up.MoreDroneSlots)
     v.shelf.forEach((t, i) =>
       this.at(i < half ? '.side[data-who=you]' : '.side[data-who=drones]').insertAdjacentHTML(
         'beforeend',

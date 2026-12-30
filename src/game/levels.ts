@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { type Rarity, rarity } from './catalog'
 import type { Drone, Run } from './session'
 
@@ -75,8 +76,8 @@ export const mastered = (g: Pick<Run, 'fleet'>, type: number) =>
   g.fleet.find((d) => d.type === type && up(d) && master(d))
 
 /** What the Shields hold, and how many shots the Barriers can stop before they have to refill. */
-export const bubble = (g: Pick<Run, 'fleet'>) => 28 * weight(g, 5)
-export const wards = (g: Pick<Run, 'fleet'>) => 3 * weight(g, 6)
+export const bubble = (g: Pick<Run, 'fleet'>) => 28 * weight(g, Bot.Shield)
+export const wards = (g: Pick<Run, 'fleet'>) => 3 * weight(g, Bot.Barrier)
 
 /** What a level 2 or 3 drone has had spent on it. */
 export function spentOn(d: Pick<Drone, 'level' | 'type'>) {

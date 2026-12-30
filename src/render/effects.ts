@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { sheltered } from '../world/weather'
 import * as T from 'three'
 import { Brush, amber, blend, hot, ice, ink, iron, mint, rgb, rust, steel, yellow, sides } from './paint'
@@ -303,7 +304,7 @@ export class Effects {
   circle(g: Run, p: V, c: number, r: number, opacity: number, solid = false) {
     const q = plus(p, 0, 0.08)
     this.flare.put(q, flat, 2 * r, 2 * r, c, opacity, solid ? 3 : 1)
-    if (!solid && r > 1.6 && g.area < 3 && p.y <= g.map.ground(p.x, p.z) + 0.45) {
+    if (!solid && r > 1.6 && g.area < Area.Halls && p.y <= g.map.ground(p.x, p.z) + 0.45) {
       const n = min(60, Math.ceil(r * 3) + 16)
       let last: V | undefined
       for (let j = 0; j <= n; j++) {
@@ -349,7 +350,7 @@ export class Effects {
   }
   sky(g: Run, t: number) {
     const p = g.p,
-      outside = g.area < 3,
+      outside = g.area < Area.Halls,
       b = this.brush
     b.place(root)
     // The fog's horizontal drift is independent of the player and camera.

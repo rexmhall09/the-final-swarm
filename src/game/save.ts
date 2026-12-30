@@ -1,3 +1,4 @@
+import { Bot, Up } from './ids'
 import { recall } from './blight'
 import { bots, exclusive, relic, upgrades } from './catalog'
 import { mind } from './elite'
@@ -76,7 +77,7 @@ export function keep(g: Run, beside: Beside): string | undefined {
     d.hacked ? 1 : 0,
     cut(d.cd),
     d.level,
-    d.type === 4 ? cut(mind(d).left) : 0,
+    d.type === Bot.Fixer ? cut(mind(d).left) : 0,
   ]
   return JSON.stringify({
     version: VERSION,
@@ -174,7 +175,7 @@ function read(s: Data, maps: (() => Landscape)[]): Kept {
     check(number(n) && (k === 'pitch' || k === 'shieldDelay' || n >= 0))
     g[k] = n
   }
-  check(whole(g.spare, g.u[33] + 1) && g.stamina <= 1 && g.reach <= 9 && Math.abs(g.pitch) <= 1.3)
+  check(whole(g.spare, g.u[Up.TwoHeavyShots] + 1) && g.stamina <= 1 && g.reach <= 9 && Math.abs(g.pitch) <= 1.3)
   g.hot = s.hot === true
   g.tired = s.tired === true
   for (const kind of list(s.met ?? [])) {
@@ -202,7 +203,7 @@ function read(s: Data, maps: (() => Landscape)[]): Kept {
   for (const { rescue, ...d } of [...flying, ...stowed]) {
     const made = g.companion(d.type, new V(g.p.x, g.p.y + 2, g.p.z), d.hacked)
     Object.assign(made, d)
-    if (rescue && d.type === 4) mind(made).left = rescue
+    if (rescue && d.type === Bot.Fixer) mind(made).left = rescue
   }
   const all = [...g.fleet, ...g.hold].sort((a, b) => a.uid - b.uid)
   g.fleet = all.slice(0, flying.length)

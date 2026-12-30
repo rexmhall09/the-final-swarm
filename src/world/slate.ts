@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { Painter } from './crowns'
 import type { Landscape } from '../ui/map'
 import { cos, hash, min, sin } from '../game/math'
@@ -57,7 +58,7 @@ const cut = [
 type Point = [x: number, y: number, z: number, colour: number]
 
 export function paving(m: Landscape, out: Painter, left: number, back: number, size: number) {
-  if (m.area !== 0) return
+  if (m.area !== Area.Village) return
   const put = ([x, y, z, c]: Point) => out.vertex(x, y, z, 0, 1, 0, c, 4)
   for (const [i, [x, north, w, d, turn]] of flags.entries()) {
     const z = -north

@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import { distance, max, min } from './math'
 import { type Intent, clearOfGround, pull, Run } from './session'
 import { move, weapon, fleet } from './scavenger'
@@ -85,7 +86,7 @@ export function tick(g: Run, i: Intent, dt = step) {
   for (const e of g.foes) clearOfGround(g.map, e)
   if (!g.active) return
   g.collect(i, dt)
-  if (g.area < 5 && g.clear && g.door > 0.65 && g.p.distanceTo(g.map.goal) < 5.6) {
+  if (g.area < Area.Ship && g.clear && g.door > 0.65 && g.p.distanceTo(g.map.goal) < 5.6) {
     g.crossing = 0.001
     g.cue('door')
   }

@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { expect, test } from 'bun:test'
 import { Scene, Vector3 } from 'three'
 import { skylight } from './cave'
@@ -8,7 +9,7 @@ import { moor } from '../game/surface'
 import { breeze, Footfalls, lightning, sheltered, weather } from './weather'
 
 test('the sky over each place outdoors changes without a jump, and always lets the way be seen', () => {
-  for (let area = 0; area < 3; area++) {
+  for (let area = 0; area < Area.Halls; area++) {
     let last = weather(area, 0)!
     const seen = new Set<string>()
     for (let i = 1; i <= 500; i++) {

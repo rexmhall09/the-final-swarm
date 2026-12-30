@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import { abs, atan2, floor, hypot, max, min, V } from './math'
 import type { Landscape } from '../ui/map'
 import type { Enemy, Run } from './session'
@@ -93,7 +94,7 @@ class Field {
     if (!this.cell(b)) return false
     if (k > 3 && !(this.cell(a + DX[k]) && this.cell(a + DZ[k] * SIDE))) return false
     // Up the land it climbs as it walks; onto cover only what it can step up from where it stands.
-    return this.floor[b] - this.floor[a] <= (this.open[b] === 3 ? 0.29 : this.map.area > 2 ? 0.37 : 1.2)
+    return this.floor[b] - this.floor[a] <= (this.open[b] === 3 ? 0.29 : this.map.area > Area.Island ? 0.37 : 1.2)
   }
   push(i: number, d: number) {
     if (this.size >= this.heap.length) return
@@ -317,7 +318,7 @@ function walk(
   const dx = tx - x,
     dz = tz - z,
     n = Math.ceil(hypot(dx, dz) / 0.25),
-    rise = m.area > 2 ? 0.37 : 1.2
+    rise = m.area > Area.Island ? 0.37 : 1.2
   for (let s = 1; s <= n; s++) {
     const u = x + (dx * s) / n,
       v = z + (dz * s) / n

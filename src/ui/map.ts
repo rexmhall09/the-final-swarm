@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { GrassSheet } from '../world/grass'
 import { abs, atan2, clamp, cos, floor, hash, hypot, max, min, mix, noise, sin, smooth, V } from '../game/math'
 import { caveBlocks } from '../world/cave'
@@ -395,7 +396,7 @@ export class Landscape {
     return new V(x, this.ground(x, z), z)
   }
   water(x: number, z: number) {
-    if (this.area > 2) return outside
+    if (this.area > Area.Island) return outside
     for (const pool of this.pools) if (belly(x, -z, pool) < 1.08) return pool[4]
     return SEA
   }
@@ -460,7 +461,7 @@ export class Landscape {
     const r = this.route(x, z),
       s = -z
     // A level road of broken causeway is modelled separately from the island.
-    if (this.area === 2 && s < LANDING) return this.headland(x, s)
+    if (this.area === Area.Island && s < LANDING) return this.headland(x, s)
     const off = smooth(2, 24, r.dist)
     const edge = r.dist - r.width
     let y =
@@ -494,7 +495,7 @@ export class Landscape {
     // East of the road the land drops to the sea. The road bends west further on, and the point nearest a
     // far corner of it must not carve a chasm out of the western mountain.
     const east = x > r.x && !(s < 240 && x < -12)
-    const fall = this.area === 2 && edge > 0 && (east || s > 1170)
+    const fall = this.area === Area.Island && edge > 0 && (east || s > 1170)
     const mountains = 21 + 26 * noise(x * 0.032, z * 0.032) + 9 * noise(x * 0.12, z * 0.12)
     if (fall) y = mix(y, -13, smooth(0, 9, edge))
     else y += ridge * mountains * smooth(-4, 22, coast)
@@ -529,13 +530,13 @@ export class Landscape {
     return abs(a * r.c + b * r.s) <= r.w + inflate && abs(-a * r.s + b * r.c) <= r.d + inflate
   }
   ground(x: number, z: number) {
-    if (this.area >= 3) {
+    if (this.area >= Area.Halls) {
       for (const p of this.holes) if (this.inside(p, x, z)) return -18
       let top = outside
       for (const r of this.rooms) if (this.inside(r, x, z)) top = max(top, r.top)
       return top
     }
-    if (this.area === 2 && -z < LANDING) {
+    if (this.area === Area.Island && -z < LANDING) {
       if (!(-z < -10 || abs(x) > 4.9 || (-z > 99 && -z < 102 && x < 2.4))) return 0
       // South of the causeway is the shore it leaves from.
       if (-z > 0 && (x > -16 || -z < LANDING - apron)) return -14
@@ -625,7 +626,7 @@ export class Landscape {
     this.props.push({ kind, p: new V(x, base, -s), yaw, w, h, d, seed: this.props.length + 91 * this.area })
     if (solid) {
       const footing = kind === 'gutted' || kind === 'cottage' || kind === 'hut' ? 7 : 0.45
-      const width = kind === 'blade' && this.area === 5 ? w * 1.15 : w
+      const width = kind === 'blade' && this.area === Area.Ship ? w * 1.15 : w
       if (kind === 'gutted') {
         this.ruin(x, s, w, h, d, yaw, base, footing)
         return
@@ -645,7 +646,7 @@ export class Landscape {
         const intact = this.props[this.props.length - 1].seed % 3 !== 0
         if (intact) body.top += h * 0.12
         roundSolid(body, h * (intact ? 0.85 : 0.73))
-      } else if (kind === 'blade' && this.area === 5) {
+      } else if (kind === 'blade' && this.area === Area.Ship) {
         roundSolid(body, h)
       }
     }
@@ -840,7 +841,7 @@ export class Landscape {
     const dry = (u: number, v: number) => {
       return this.ground(u, -v) > this.water(u, -v) + 0.7 && this.route(u, -v).dist > 3.5
     }
-    if (this.area > 2 || dry(x, s)) return [x, s]
+    if (this.area > Area.Island || dry(x, s)) return [x, s]
     const turn = hash(x * 3.1, s * 1.7) * 6.28
     for (let d = 2; d <= 30; d += 1.5)
       for (let i = 0; i < 16; i++) {

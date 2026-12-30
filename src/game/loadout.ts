@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { bots, families, family, type Family, rarity, rarityOrder, relic } from './catalog'
 import { wards } from './levels'
 import type { Drone, Run } from './session'
@@ -34,7 +35,7 @@ export function stow(g: Loadout, d: Drone) {
   g.fleet.splice(i, 1)
   g.counts[d.type]--
   d.holding = d.snared = false
-  if (d.type === 6) g.ward = Math.min(g.ward, wards(g))
+  if (d.type === Bot.Barrier) g.ward = Math.min(g.ward, wards(g))
   g.hold.push(d)
   return true
 }

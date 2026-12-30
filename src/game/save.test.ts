@@ -1,3 +1,4 @@
+import { Bot, Up } from './ids'
 import { expect, test } from 'bun:test'
 import { bots, firstExclusive } from './catalog'
 import { chamber } from '../world/chamber'
@@ -27,14 +28,14 @@ const play = (g: Run, n: number) => {
 test('every area is gone back to where it was left, with what the run owns', () => {
   for (const [area, make] of maps.entries()) {
     const g = new Run(make(), 5)
-    g.u[11] = 2
-    g.u[17] = 1
+    g.u[Up.MoreDroneSlots] = 2
+    g.u[Up.MaxHealth] = 1
     g.hp = 77
     g.scrap = 41
     g.cells = 9
     for (const type of [0, 3, 6, firstExclusive]) g.companion(type, g.p)
-    g.companion(7, g.p)
-    g.companion(8, g.p)
+    g.companion(Bot.Salvage, g.p)
+    g.companion(Bot.Seeker, g.p)
     play(g, 90)
     g.fleet[1].hp = 21
     const r = back(g)
@@ -139,7 +140,7 @@ test('a jump and a look at the drones before a save still count', () => {
 
 test('older saves without the additional fields and drones without a rescue clock can be resumed', () => {
   const g = new Run(village(), 5)
-  g.companion(4, g.p)
+  g.companion(Bot.Fixer, g.p)
   play(g, 10)
   const data = JSON.parse(keep(g, plain)!)
   data.fleet[0].length = 6
@@ -189,7 +190,7 @@ test('a run that is over, or has not begun, is not kept', () => {
 
 test('a save that is broken, altered or from another version is passed over', () => {
   const g = new Run(moor(), 5)
-  g.companion(2, g.p)
+  g.companion(Bot.RapidGunner, g.p)
   play(g, 5)
   const text = keep(g, plain)!
   for (const bad of [null, '', '{', 'null', '[]', '7', text.slice(0, -9)]) expect(restore(bad, maps)).toBeUndefined()
@@ -216,7 +217,7 @@ test('a save that is broken, altered or from another version is passed over', ()
 
 test('a place rebuilt by an update starts again from its beginning, with everything the run owns', () => {
   const g = new Run(moor(), 5)
-  g.companion(2, g.p)
+  g.companion(Bot.RapidGunner, g.p)
   play(g, 5)
   g.p.z -= 60
   const n = restore(JSON.stringify({ ...JSON.parse(keep(g, plain)!), sign: 'older' }), maps)!.g
@@ -245,7 +246,7 @@ test('the tutorial goes on from its step, even in the middle of its fight', () =
 test('Continue keeps ready heavy shots, weapon heat, camera and the ground already explored', () => {
   const g = new Run(moor(), 3)
   play(g, 5)
-  g.u[33] = 2
+  g.u[Up.TwoHeavyShots] = 2
   Object.assign(g, {
     spare: 2,
     lanceCd: 1.5,
@@ -295,10 +296,10 @@ test('returning mid-chase, a false crate still owes the scrap it stole', () => {
 test('a swallowed drone stays with its snapper across a save, and a Fixer really frees it', () => {
   const g = new Run(village(), 3)
   play(g, 1)
-  const dead = g.companion(0, g.p)
+  const dead = g.companion(Bot.Gunner, g.p)
   g.damageBot(dead, 999)
-  const d = g.companion(3, g.p),
-    fixer = g.companion(4, g.p)
+  const d = g.companion(Bot.Healer, g.p),
+    fixer = g.companion(Bot.Fixer, g.p)
   fixer.level = 3
   d.snared = true
   d.hp = 1
@@ -323,7 +324,7 @@ test('a swallowed drone stays with its snapper across a save, and a Fixer really
 test('a sliver of life never rounds down to an unreadable save or a dead drone', () => {
   const g = new Run(moor(), 5)
   play(g, 1)
-  g.hp = g.companion(0, g.p).hp = g.guardian!.life = 0.0001
+  g.hp = g.companion(Bot.Gunner, g.p).hp = g.guardian!.life = 0.0001
   const n = back(g)!.g
   expect(n.hp).toBeGreaterThan(0)
   expect(n.guardian!.life).toBeGreaterThan(0)
@@ -346,7 +347,7 @@ test('a run on the moor of three harvesters goes on where it was, with the three
   // Raise this with GREW in save.ts if the moor is changed again, or the runs it carries begin again.
   expect(JSON.parse(keep(n, plain)!).sign).toBe('615.234,45,47,743')
   expect<number[]>(n.p.toArray()).toEqual(s.p)
-  expect([n.scrap, n.cells, n.u[0], n.t]).toEqual([77, s.cells, 3, s.t])
+  expect([n.scrap, n.cells, n.u[Up.FasterFire], n.t]).toEqual([77, s.cells, 3, s.t])
   expect(n.fleet.map((d) => d.type)).toEqual([0, 3, 8])
   expect(n.stock.map((l) => [l.kind, l.n, ...l.p.toArray()])).toEqual(
     s.stock.map(([kind, n, p]) => [kind, n, ...(p as number[])]) as never,
@@ -415,7 +416,7 @@ test('nobody left where a new stack or harvester now stands comes back inside it
     ]
     for (const [x, z] of spots) {
       const at = [x, m.ground(x, z), z],
-        n = carried(s, { p: at, stock: [['Upgrade', 0, [x, at[1] + 0.58, z], 1, 0]] }),
+        n = carried(s, { p: at, stock: [['Upgrade', Up.FasterFire, [x, at[1] + 0.58, z], 1, 0]] }),
         q = n.p.clone(),
         top = m.resolve(q, 0.43, 1.92, 0.33)
       expect(Math.hypot(q.x - n.p.x, q.z - n.p.z)).toBeLessThan(0.02)

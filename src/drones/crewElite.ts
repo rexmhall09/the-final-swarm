@@ -1,3 +1,4 @@
+import { Bot } from '../game/ids'
 import { PI, glow, grow, mix, model, part, pop, push, shift, smooth, turn } from './crewParts'
 import { COPPER, INNARD, IVORY2, K, METAL, STEEL_LT, TAU, body, eye, muzzle, pylon, rotor, visor } from './crewKit'
 
@@ -10,23 +11,23 @@ const { sin, cos } = Math
 /** Draws shop drone `type` at the current transform, from how it is doing in `K`. */
 export function elite(type: number) {
   switch (type) {
-    case 27:
+    case Bot.Gannet:
       return gannet()
-    case 28:
+    case Bot.Starling:
       return starling()
-    case 29:
+    case Bot.Kiln:
       return kiln()
-    case 30:
+    case Bot.Cairn:
       return cairn()
-    case 31:
+    case Bot.Lodestone:
       return lodestone()
-    case 32:
+    case Bot.Hearth:
       return hearth()
-    case 33:
+    case Bot.Bothy:
       return bothy()
-    case 34:
+    case Bot.Swift:
       return swift()
-    case 35:
+    case Bot.Rime:
       return rime()
     default:
       return magpie()

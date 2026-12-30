@@ -1,3 +1,4 @@
+import { Bot } from '../game/ids'
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { chamber } from './chamber'
@@ -138,7 +139,7 @@ test('indoors the ceiling is solid: carried up off the highest cover, the scaven
     const m = make()
     const g = new Run(m, 1)
     g.foes = []
-    for (let k = 0; k < 3; k++) g.companion(13, g.p)
+    for (let k = 0; k < 3; k++) g.companion(Bot.Lift, g.p)
     const wrong: string[] = []
     for (const b of m.blocks) {
       const surf = m.floorBelow(b.x, b.top + 0.01, b.z),

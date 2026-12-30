@@ -1,3 +1,4 @@
+import { Bot } from '../game/ids'
 import { Vector3 } from 'three'
 import type { BotPose, Draw } from '../game/rig'
 import {
@@ -165,14 +166,14 @@ function rig(draw: Draw, pose: BotPose, type: number, drop: number) {
   K.p = p
   K.lit = lit
   K.L = mix(mix(mix(0x191e21, LAMPS[type], lit), 0xffffff, p * 0.4), 0xff2414, num(pose.malice ?? 0))
-  K.load = clamp((type === 13 ? 1 : 0.45) * p + 0.4 * hurt) * live
+  K.load = clamp((type === Bot.Lift ? 1 : 0.45) * p + 0.4 * hurt) * live
   // the paint on a wreck has weathered and dulled
   K.C = off ? mix(COATS[type] ?? IVORY, 0x6a6458, 0.42) : (COATS[type] ?? IVORY)
   K.slack = off ? 1 : smooth(0.05, 0.6, death)
 
   // A hit knocks it over to one side and it rights itself as the hurt fades: a lurch, never a buzz.
   const shake = hurt * live * (type & 1 ? 1 : -1)
-  const hold = type === 13 ? 1 - p : 1 // a Lift drone carrying the scavenger keeps still
+  const hold = type === Bot.Lift ? 1 - p : 1 // a Lift drone carrying the scavenger keeps still
   // a wreck aims at nothing
   const pitch = off ? 0 : num(pose.pitch)
   const bank = off ? 0 : clamp(num(pose.bank), -0.6, 0.6)
@@ -204,36 +205,36 @@ function rig(draw: Draw, pose: BotPose, type: number, drop: number) {
   tint(hurt * 0.55, off ? 0.3 : 0.5 * death, 0.9 * smooth(0.1, 1, death))
 
   switch (type) {
-    case 0:
+    case Bot.Gunner:
       return gunner()
-    case 1:
+    case Bot.HeavyGunner:
       return heavy()
-    case 2:
+    case Bot.RapidGunner:
       return rapid()
-    case 3:
+    case Bot.Healer:
       return repair()
-    case 4:
+    case Bot.Fixer:
       return mender()
-    case 5:
+    case Bot.Shield:
       return shield()
-    case 6:
+    case Bot.Barrier:
       return barrier()
-    case 7:
+    case Bot.Salvage:
       return salvage()
-    case 8:
+    case Bot.Seeker:
       return seeker()
-    case 9:
+    case Bot.EMP:
       return emp()
-    case 10:
+    case Bot.SlowField:
       return slowField()
-    case 11:
+    case Bot.Harpoon:
       return harpoon()
-    case 12:
+    case Bot.Anchor:
       return anchor()
-    case 13:
+    case Bot.Lift:
       return lift(pitch, bank)
     default:
-      if (type < 27) more(type)
+      if (type < Bot.Gannet) more(type)
       else elite(type)
   }
 }

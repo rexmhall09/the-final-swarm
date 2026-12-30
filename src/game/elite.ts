@@ -1,4 +1,5 @@
-import { firstExclusive, GROWTH } from './catalog'
+import { Bot, Up } from './ids'
+import { GROWTH } from './catalog'
 import { V, PI, atan2, bearing, clamp, cos, distance, heading, max, min, plus, sin } from './math'
 import { haul } from './encounters'
 import { better, master } from './levels'
@@ -10,17 +11,6 @@ import type { Drone, Enemy, Run } from './session'
 // does, or does it far harder: strong enough to be worth the choice, never enough to play the run alone. They are
 // kept like a guardian's drone: their own slot, never broken, never hunted. fleet() in scavenger.ts calls elite()
 // once a step for each of them, after it has moved them in formation.
-
-export const GANNET = firstExclusive,
-  STARLING = firstExclusive + 1,
-  KILN = firstExclusive + 2,
-  CAIRN = firstExclusive + 3,
-  LODESTONE = firstExclusive + 4,
-  HEARTH = firstExclusive + 5,
-  BOTHY = firstExclusive + 6,
-  SWIFT = firstExclusive + 7,
-  RIME = firstExclusive + 8,
-  MAGPIE = firstExclusive + 9
 
 const white = 0xfff7e0,
   starling = 0xd9c8ff,
@@ -34,9 +24,9 @@ const white = 0xfff7e0,
   magpie = 0x8ab4ff
 
 // How hard a shop drone hits: Drone damage counts, as for every drone. They are never hacked.
-const might = (g: Run, d: Drone) => bonus(g, 'gun', 1.25) * (1 + g.u[9] * GROWTH) * better(d)
+const might = (g: Run, d: Drone) => bonus(g, 'gun', 1.25) * (1 + g.u[Up.DroneDamage] * GROWTH) * better(d)
 // And how often: Drone fire rate counts too.
-const rate = (g: Run) => 1 + 0.16 * g.u[13]
+const rate = (g: Run) => 1 + 0.16 * g.u[Up.DroneFireRate]
 const sight = (g: Run, from: V, e: Enemy) => g.map.trace(from, e.p) > 0.985
 // The enemy the drones were sent at, if this one can reach it from where it is.
 const ordered = (g: Run, d: Drone) => (g.prey && g.prey.life > 0 && sight(g, d.p, g.prey) ? g.prey : undefined)
@@ -97,32 +87,32 @@ export const BLAZE = 4
 const fire = (d: Drone) => (master(d) ? 6 : 4)
 export const blazes = (g: Run) =>
   g.fleet.flatMap((d) => {
-    const m = d.type === KILN && d.hp > 0 ? minds.get(d) : undefined
+    const m = d.type === Bot.Kiln && d.hp > 0 ? minds.get(d) : undefined
     return m?.at && m.left > 0 ? [{ at: m.at, left: m.left, reach: fire(d) }] : []
   })
 
 export function elite(g: Run, d: Drone, dt: number) {
   const m = mind(d)
   switch (d.type) {
-    case GANNET:
+    case Bot.Gannet:
       return gannet(g, d)
-    case STARLING:
+    case Bot.Starling:
       return flock(g, d)
-    case KILN:
+    case Bot.Kiln:
       return kiln(g, d, m, dt)
-    case CAIRN:
+    case Bot.Cairn:
       return cairn(g, d, m, dt)
-    case LODESTONE:
+    case Bot.Lodestone:
       return lodestone(g, d)
-    case HEARTH:
+    case Bot.Hearth:
       return hearth(g, d, m, dt)
-    case BOTHY:
+    case Bot.Bothy:
       return bothy(g, d, m, dt)
-    case SWIFT:
+    case Bot.Swift:
       return swift(g, d, m, dt)
-    case RIME:
+    case Bot.Rime:
       return rime(g, d, dt)
-    case MAGPIE:
+    case Bot.Magpie:
       return pick(g, d, m)
   }
 }

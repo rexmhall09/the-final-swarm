@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { V, PI, clamp, cos, distance, max, plus, sin } from './math'
 import type { Drone, Enemy, Run } from './session'
 
@@ -17,12 +18,12 @@ const SEEN = 48
 /** Whether a drone goes where it is sent: every one that attacks, the shop's own among them, the Harpoon and the Anchor. */
 export const sent = (d: Drone) =>
   d.hp > 0 &&
-  (d.type <= 2 ||
-    d.type === 11 ||
-    d.type === 12 ||
-    (d.type >= 15 && d.type <= 21) ||
-    d.type === 25 ||
-    (d.type >= 27 && d.type <= 31))
+  (d.type <= Bot.RapidGunner ||
+    d.type === Bot.Harpoon ||
+    d.type === Bot.Anchor ||
+    (d.type >= Bot.Splitter && d.type <= Bot.Beacon) ||
+    d.type === Bot.Thresher ||
+    (d.type >= Bot.Gannet && d.type <= Bot.Lodestone))
 
 /** What the drones that have been sent fight round: the enemy they were sent at, or the spot they hold. */
 export const hub = (g: Run) => (g.order === 'attack' ? g.prey?.p : g.order === 'hold' ? g.post : undefined)
@@ -126,7 +127,7 @@ export function keep(g: Run) {
 export function station(g: Run, d: Drone, i: number, center: V) {
   if (g.order === 'follow' || !sent(d)) return
   // The long guns stand off; the rest close in.
-  const long = d.type === 1 || d.type === 17 || d.type === 19 || d.type === 20
+  const long = d.type === Bot.HeavyGunner || d.type === Bot.Lancer || d.type === Bot.Mortar || d.type === Bot.Mire
   const spread = (i % 2 ? 1 : -1) * (0.25 + 0.42 * Math.floor(i / 2)),
     bob = 0.25 * sin(g.t * 2.1 + i * 1.9)
   let at: V
@@ -139,7 +140,7 @@ export function station(g: Run, d: Drone, i: number, center: V) {
   if (g.order === 'attack' && g.prey) {
     const e = g.prey,
       a = Math.atan2(center.z - e.p.z, center.x - e.p.x) + clamp(spread, -PI * 0.8, PI * 0.8),
-      r = e.size + (long ? 10 : d.type === 25 ? 2.6 : 5.5)
+      r = e.size + (long ? 10 : d.type === Bot.Thresher ? 2.6 : 5.5)
     at = plus(e.p, cos(a) * r, 1.4 + (i % 3) * 0.5 + bob, sin(a) * r)
   } else if (g.post) {
     const a = i * 2.4 + g.t * 0.25,

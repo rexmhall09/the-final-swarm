@@ -1,3 +1,4 @@
+import { Area, Bot, Up } from '../game/ids'
 import type { Plan } from './indoor'
 
 const PI = Math.PI
@@ -15,7 +16,7 @@ const PI = Math.PI
 // breach in the floor the growth rises out of, and the old battery bay on its plinth. A short corridor leads into
 // the Heart Hall, where the halls themselves wait on their rails before the way out.
 export const hallsPlan: Plan = {
-  area: 3,
+  area: Area.Halls,
   route: [
     [-42, -53, 0, 8],
     [-10, -53, 0, 8],
@@ -434,37 +435,37 @@ export const hallsPlan: Plan = {
   stock: [
     [32, 56, 'Alarm', 0],
     // The dock, the cage store and the side rooms.
-    [26, -61, 'Upgrade', 15],
-    [25, -50, 'Repair', 9],
+    [26, -61, 'Upgrade', Up.StrongerHackedDrones],
+    [25, -50, 'Repair', Bot.EMP],
     [-14, -39, 'Cell', 1],
-    [54, 68, 'Upgrade', 14],
-    [54, 45, 'Build', 5],
+    [54, 68, 'Upgrade', Up.CheaperDrones],
+    [54, 45, 'Build', Bot.Shield],
     // The top of the tower, the end of the high walk, and a drone left on the floor under it.
-    [75.4, 60.6, 'Upgrade', 33, 10.9],
+    [75.4, 60.6, 'Upgrade', Up.TwoHeavyShots, 10.9],
     [66, 82, 'Cell', 1, 10.9],
-    [90.4, 78, 'Repair', 10],
-    [-114, 126, 'Upgrade', 2],
+    [90.4, 78, 'Repair', Bot.SlowField],
+    [-114, 126, 'Upgrade', Up.BiggerShots],
     [-104, 134, 'Cell', 1],
-    [-39, 190, 'Upgrade', 12],
-    [-22, 40, 'Upgrade', 11],
-    [16, 44.6, 'Upgrade', 9],
-    [8.7, 67.9, 'Repair', 4],
-    [-22, 91, 'Repair', 5],
-    [-52, 100, 'Build', 17],
-    [-40, 110, 'Repair', 3],
+    [-39, 190, 'Upgrade', Up.DronesRepairThemselves],
+    [-22, 40, 'Upgrade', Up.MoreDroneSlots],
+    [16, 44.6, 'Upgrade', Up.DroneDamage],
+    [8.7, 67.9, 'Repair', Bot.Fixer],
+    [-22, 91, 'Repair', Bot.Shield],
+    [-52, 100, 'Build', Bot.Lancer],
+    [-40, 110, 'Repair', Bot.Healer],
     [-74.5, 135, 'Cell', 1],
-    [-39, 166, 'Upgrade', 1],
-    [-65, 184, 'Build', 15],
+    [-39, 166, 'Upgrade', Up.MoreDamage],
+    [-65, 184, 'Build', Bot.Splitter],
     // Benches that sell, each at the end of an aisle that leads nowhere else.
-    [12, -64, 'Tune', 1],
-    [24, 72, 'Tune', 3],
+    [12, -64, 'Tune', Up.MoreDamage],
+    [24, 72, 'Tune', Up.PiercingShots],
     [-114, 117, 'Slot', 0],
-    [-83, 114, 'Tune', 32],
-    [-87, 153, 'Tune', 9],
-    [-22, 65, 'Upgrade', 27],
+    [-83, 114, 'Tune', Up.KillsExplode],
+    [-87, 153, 'Tune', Up.DroneDamage],
+    [-22, 65, 'Upgrade', Up.CheaperHacks],
     [24, 30, 'Cell', 1],
     [56, 56, 'Cell', 1],
-    [-88, 168, 'Upgrade', 28],
+    [-88, 168, 'Upgrade', Up.BetterCrates],
     [-34, 137, 'Scrap', 0],
   ],
   camps: [

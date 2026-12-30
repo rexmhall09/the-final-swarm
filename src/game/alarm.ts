@@ -1,3 +1,4 @@
+import { Area, Up } from './ids'
 import { given } from './catalog'
 import type { Kind } from '../ui/map'
 import { type V, cos, distance, heading, max, plus, sin, TAU } from './math'
@@ -21,12 +22,27 @@ const BREATH = 2.5
 /** Seconds after which the fight goes on, whatever is still about. */
 const PATIENCE = 45
 /** How many of the upgrade a pick gives. A drone slot is worth more, and comes singly. */
-export const handful = (n: number) => (n === 11 ? 1 : 2)
+export const handful = (n: number) => (n === Up.MoreDroneSlots ? 1 : 2)
 /** What can come up: for the gun, for the scavenger and for the drones. */
 export const pools = [
-  [0, 1, 3, 5, 31, 32, 35],
-  [17, 18, 19, 21, 22, 23],
-  [9, 10, 11, 12, 13, 16],
+  [
+    Up.FasterFire,
+    Up.MoreDamage,
+    Up.PiercingShots,
+    Up.CriticalHits,
+    Up.StrongerHeavyShot,
+    Up.KillsExplode,
+    Up.BurningShots,
+  ],
+  [Up.MaxHealth, Up.HealthRegen, Up.MoveSpeed, Up.FasterDashRecharge, Up.Armour, Up.HealOnKill],
+  [
+    Up.DroneDamage,
+    Up.DroneHealth,
+    Up.MoreDroneSlots,
+    Up.DronesRepairThemselves,
+    Up.DroneFireRate,
+    Up.DronesGetASmallShield,
+  ],
 ]
 // What answers, by area.
 const callers: Kind[][] = [
@@ -84,14 +100,17 @@ function call(g: Run, l: Loot, place: Place) {
   const last = l.n === 1,
     kinds = callers[g.area],
     // Two groups, and on the first three places a third in the last pack; one of that pack is a stronger kind.
-    groups = last && g.area < 4 ? 3 : 2,
+    groups = last && g.area < Area.Chamber ? 3 : 2,
     from = g.rnd() * TAU,
     first = g.foes.length
   let sent = 0
   for (let k = 0; k < 42 && sent < groups; k++) {
     const at = l.p
       .clone()
-      .addScaledVector(heading(from + (sent * TAU) / groups + k * 0.7), g.area > 2 ? 11 - (k % 7) : 19 + (k % 4))
+      .addScaledVector(
+        heading(from + (sent * TAU) / groups + k * 0.7),
+        g.area > Area.Island ? 11 - (k % 7) : 19 + (k % 4),
+      )
     at.y = g.map.ground(at.x, at.z)
     if (at.y < -4 || Math.abs(at.y - l.p.y) > 5 || g.map.resolve(at, 0.8, 2, 0.24) > at.y + 0.33) continue
     if (distance(at, g.p) < 4.5) continue

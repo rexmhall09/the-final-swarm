@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import { expect, test } from 'bun:test'
 import { sealed } from './arena'
 import { bots, relics } from './catalog'
@@ -259,7 +260,7 @@ function journey(seed: number): Report {
     if (e) {
       if (!woke) say(`asleep${area}`, `area ${area}: the guardian never woke`)
       if (e.life > 0) say(`alive${area}`, `area ${area}: the guardian was never brought down`)
-      else if (area < 5) {
+      else if (area < Area.Ship) {
         if (!g.clear) say(`clear${area}`, `area ${area}: the guardian fell but the area is not clear`)
         if (sealed(g)) say(`open${area}`, `area ${area}: its ground stayed closed after it fell`)
         if (m.seal && m.seal.top > m.seal.bottom) say(`gate${area}`, `area ${area}: the gate stayed shut`)
@@ -270,7 +271,7 @@ function journey(seed: number): Report {
     }
     if (seen > 900)
       say(`lists${area}`, `area ${area}: ${seen} beams, rings, bursts, sounds, rounds and hazards at once`)
-    if (area === 5) break
+    if (area === Area.Ship) break
     if (!g.transition) {
       say(
         `gate${area}x`,
