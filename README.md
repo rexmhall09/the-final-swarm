@@ -9,7 +9,7 @@ Go fork it and use it for your own thing, or do whatever you want with it.
 
 **[Play it in your browser](https://rexmhall.com/the-final-swarm/)**
 
-You're a scavenger crossing what's left of Ireland. Repair wrecked drones, build a swarm and take it to the mothership.
+You're a scavenger crossing a land stripped bare by the company you used to work for. Repair wrecked drones, build a swarm and take it to the mothership.
 A run is about an hour. It works with a keyboard and mouse, a controller, or on a phone.
 
 ## Run it

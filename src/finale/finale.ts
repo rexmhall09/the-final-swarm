@@ -444,7 +444,7 @@ class Stage {
     const c = this.cloth,
       tips = this.tree.tips,
       foot = height(TREE.x, TREE.z)
-    const rags = [0x8d97a8, 0x8c4a3e, 0xa39a78, 0xb9b2a0, 0x5d6884]
+    const rags = [0x8d97a8, 0x8c4a3e, 0xa39a78, 0xb9b2a0]
     // Ties on outer twigs, low enough to be seen, one per limb.
     const chosen = tips
       .map((tip, i) => ({ tip, i }))

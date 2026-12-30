@@ -29,11 +29,16 @@ const steps: Step[] = [
     pads: ['stick'],
   },
   { title: 'Jump, then dash', keys: ['jump', 'dash'], pads: ['jump', 'dash'] },
-  { title: 'Shoot the scout', lore: 'The company is all AI now. It hunts what moves.', keys: ['fire'], pads: ['fire'] },
+  {
+    title: 'Shoot the scout',
+    lore: 'You worked for Anthracore. The company is all AI now.',
+    keys: ['fire'],
+    pads: ['fire'],
+  },
   { title: 'Break its armour', keys: ['heavy'], pads: ['heavy'] },
   {
     title: 'Mend the drone',
-    lore: 'The company left it to rust. It will follow whoever mends it.',
+    lore: 'The company left it to rust. You programmed it, so it still follows you.',
     keys: ['use'],
     pads: ['use'],
   },
@@ -43,12 +48,7 @@ const steps: Step[] = [
   { title: 'Open the crate', keys: ['use'], pads: ['use'] },
   { title: 'Aim at a hunter and send them', lore: 'These ones shoot back.', keys: ['attack'], pads: ['hold'] },
   { title: 'Destroy the hunters', keys: ['fire', 'heavy', 'dash'], pads: ['fire', 'heavy', 'dash'] },
-  {
-    title: 'Go through the gate',
-    lore: 'It is stripping the world bare. You only want to live in peace.',
-    keys: [],
-    pads: [],
-  },
+  { title: 'Go through the gate', lore: 'It is stripping the world bare. You helped build it.', keys: [], pads: [] },
 ]
 export const lessons = steps.length
 const [WALK, MOVE, SHOOT, HEAVY, WAKE, BUILD, DRONES, POST, CRATE, SEND, FIGHT, GATE] = steps.keys()
