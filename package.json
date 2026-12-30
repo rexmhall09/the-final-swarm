@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "description": "A browser game: cross a land stripped bare, repair wrecked drones and take the swarm to the mothership.",
-  "homepage": "https://swarm.rexmhall.com/",
+  "homepage": "https://thefinalswarm.rexmhall.com/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rexmhall09/the-final-swarm.git"

@@ -3,7 +3,7 @@ import type { Landscape, Prop } from '../ui/map'
 import { cos, hash, max, min, sin } from '../game/math'
 
 // Indoors, the light on the floor comes from the fixtures: a pool under each ceiling lamp,
-// a cold spill along the front of each rack bank, a red bleed round the alien growth,
+// a cold spill along the front of each rack bank, a red bleed round the living growth,
 // fire round the assembly wells and gold round the ship's inlays. They are baked once
 // per map into a floor-plan texture the interior shader reads. Its alpha marks where
 // the floor is wet or oily, which the shader turns into puddles that reflect the lamps.

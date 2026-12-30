@@ -582,7 +582,7 @@ void main(){
           float quick=step(.5,hash12(vec2(floor(clock*(5.+id*4.)),id*91.)));
           k=mix(1.,id<.22?mix(.4,1.,slow):id<.3?mix(.5,1.,quick):1.,room.y);
         }
-        // Light runs up the alien growth like blood.
+        // Light runs up the living growth like blood.
         if(c.r>.8 && c.r>c.g*1.75)k*=.72+.28*sin(vP.y*.9-clock*2.2+id*6.);
         c*=k;
         glow*=k;
