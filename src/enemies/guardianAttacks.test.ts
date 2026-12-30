@@ -1,6 +1,7 @@
+import { Bot } from '../game/ids'
 import { expect, setDefaultTimeout, test } from 'bun:test'
 import { ARENA } from '../game/arena'
-import { bots, upgrades } from '../game/catalog'
+import { upgrades } from '../game/catalog'
 import { chamber } from '../world/chamber'
 import { halls } from '../world/facility'
 import { GANTRY } from './guardians'
@@ -19,7 +20,6 @@ setDefaultTimeout(60000)
 // Each guardian's fight, run in the sim with the scavenger alone on its ground and never firing back.
 
 type Make = () => Landscape
-const LIFT = bots.indexOf('Lift')
 const fights: [Kind, Make][] = [
   ['Bog', moor],
   ['Mast', island],
@@ -76,16 +76,22 @@ test('each guardian uses its own attacks, three or more, with more of them as it
     const used = new Set<string>(),
       byPhase: Set<Attack>[] = [new Set(), new Set(), new Set()]
     let last: Attack = 'none'
-    fight(g, e, 30, (k) => circling(g, e, 15, k), () => {
-      if (e.action !== last && e.action !== 'none') {
-        byPhase[e.phase].add(e.action)
-        used.add(e.action)
+    fight(
+      g,
+      e,
+      30,
+      (k) => circling(g, e, 15, k),
+      () => {
+        if (e.action !== last && e.action !== 'none') {
+          byPhase[e.phase].add(e.action)
+          used.add(e.action)
+          for (const h of g.hazards) used.add('hazard:' + h.kind)
+        }
         for (const h of g.hazards) used.add('hazard:' + h.kind)
-      }
-      for (const h of g.hazards) used.add('hazard:' + h.kind)
-      for (const p of g.projectiles) used.add('shot:' + p.style)
-      last = e.action
-    })
+        for (const p of g.projectiles) used.add('shot:' + p.style)
+        last = e.action
+      },
+    )
     const attacks = [...used].filter((s) => !s.includes(':'))
     expect(attacks.length).toBeGreaterThanOrEqual(4)
     // The last phase draws on at least as many moves as the first.
@@ -115,7 +121,7 @@ test('each guardian uses its own attacks, three or more, with more of them as it
 test('a scavenger hanging in the air under Lift drones is still attacked, and knocked down', () => {
   for (const [kind, make] of fights) {
     const { g, e } = alone(make, 16)
-    for (let i = 0; i < 8; i++) g.companion(LIFT, g.chest)
+    for (let i = 0; i < 8; i++) g.companion(Bot.Lift, g.chest)
     let hits = 0,
       dropped = 0,
       high = 0
@@ -124,12 +130,12 @@ test('a scavenger hanging in the air under Lift drones is still attacked, and kn
       g.immune = 0
       e.life = e.max * 0.5
       const up = lift(g) > 2.6
-      const held = g.fleet.filter((d) => d.type === LIFT && d.spent).length
+      const held = g.fleet.filter((d) => d.type === Bot.Lift && d.spent).length
       tick(g, { ...idle(bearing(g.p, e.home) + PI / 2), jump: g.grounded && k % 20 === 0, hover: true })
       if (up) {
         high++
         if (g.hp < g.maxHP) hits++
-        if (g.fleet.filter((d) => d.type === LIFT && d.spent).length > held + 1) dropped++
+        if (g.fleet.filter((d) => d.type === Bot.Lift && d.spent).length > held + 1) dropped++
       }
     }
     // They were up there most of the time they could be, and it found them there.
@@ -165,7 +171,7 @@ test('the sea monster at the crossing grabs a scavenger out of the air, and spou
   h.wave = 1e9
   h.u[upgrades.indexOf('More drone slots')] = 20
   h.p.set(q.x, h.map.ground(q.x, q.z), q.z)
-  for (let i = 0; i < 6; i++) h.companion(LIFT, h.chest)
+  for (let i = 0; i < 6; i++) h.companion(Bot.Lift, h.chest)
   const s = h.spawn('Sea', new V(11, -1.8, q.z - 7))
   s.alert = true
   let caught = 0
@@ -204,24 +210,30 @@ test('the halls’ heart rides its gantry east, west, north and south, and turns
     yaw = e.yaw,
     facing = 0,
     frames = 0
-  fight(g, e, 25, (k) => circling(g, e, 14, k), () => {
-    x0 = Math.min(x0, e.p.x)
-    x1 = Math.max(x1, e.p.x)
-    z0 = Math.min(z0, e.p.z)
-    z1 = Math.max(z1, e.p.z)
-    turned += Math.abs(arc(yaw, e.yaw))
-    yaw = e.yaw
-    if (e.stun <= 0) {
-      frames++
-      if (Math.abs(arc(e.yaw, bearing(e.p, g.p))) < 0.5) facing++
-    }
-    // Always on its gantry, at its height, inside the hall.
-    expect(e.p.x).toBeGreaterThanOrEqual(home.x - GANTRY.west - 1e-6)
-    expect(e.p.x).toBeLessThanOrEqual(home.x + GANTRY.east + 1e-6)
-    expect(e.p.z).toBeGreaterThanOrEqual(home.z - GANTRY.north - 1e-6)
-    expect(e.p.z).toBeLessThanOrEqual(home.z + GANTRY.south + 1e-6)
-    expect(e.p.y).toBeCloseTo(home.y, 5)
-  })
+  fight(
+    g,
+    e,
+    25,
+    (k) => circling(g, e, 14, k),
+    () => {
+      x0 = Math.min(x0, e.p.x)
+      x1 = Math.max(x1, e.p.x)
+      z0 = Math.min(z0, e.p.z)
+      z1 = Math.max(z1, e.p.z)
+      turned += Math.abs(arc(yaw, e.yaw))
+      yaw = e.yaw
+      if (e.stun <= 0) {
+        frames++
+        if (Math.abs(arc(e.yaw, bearing(e.p, g.p))) < 0.5) facing++
+      }
+      // Always on its gantry, at its height, inside the hall.
+      expect(e.p.x).toBeGreaterThanOrEqual(home.x - GANTRY.west - 1e-6)
+      expect(e.p.x).toBeLessThanOrEqual(home.x + GANTRY.east + 1e-6)
+      expect(e.p.z).toBeGreaterThanOrEqual(home.z - GANTRY.north - 1e-6)
+      expect(e.p.z).toBeLessThanOrEqual(home.z + GANTRY.south + 1e-6)
+      expect(e.p.y).toBeCloseTo(home.y, 5)
+    },
+  )
   expect(x1 - x0).toBeGreaterThan(10)
   expect(z1 - z0).toBeGreaterThan(10)
   expect(turned).toBeGreaterThan(2 * PI)
@@ -244,25 +256,31 @@ test('the halls’ heart rides its gantry east, west, north and south, and turns
 test('nothing a guardian does takes it off its ground or into the scenery', () => {
   for (const [kind, make] of fights) {
     const { g, e } = alone(make, 16)
-    for (let i = 0; i < 6; i++) g.companion(LIFT, g.chest)
+    for (let i = 0; i < 6; i++) g.companion(Bot.Lift, g.chest)
     const m = g.map
     let burst = false
-    fight(g, e, 25, (k) => ({ ...circling(g, e, 18, k), hover: k % 600 > 300, jump: k % 600 === 301 || k % 97 === 0 }), () => {
-      expect(hypot(e.p.x - e.home.x, e.p.z - e.home.z)).toBeLessThan(ARENA - 2)
-      const ground = m.ground(e.p.x, e.p.z)
-      expect(ground).toBeGreaterThan(-4)
-      if (e.mobile) {
-        // Never sunk into the ground, never inside cover, but for the Remnant bursting up through its shelves at a flier.
-        expect(e.p.y).toBeGreaterThan(ground + e.height - 0.6)
-        const foot = new V(e.p.x, e.p.y - Math.min(e.height, 0.96), e.p.z)
-        const was = foot.clone()
-        m.resolve(foot, e.size * 0.64, e.size * 1.4, 0.22)
-        // The step its burst ends on is still part of it: it is put clear on the next.
-        const bursting = e.type === 'Remnant' && e.action === 'rush' && !!e.special
-        if (!bursting && !burst) expect(hypot(foot.x - was.x, foot.z - was.z)).toBeLessThan(0.6)
-        burst = bursting
-      }
-    })
+    fight(
+      g,
+      e,
+      25,
+      (k) => ({ ...circling(g, e, 18, k), hover: k % 600 > 300, jump: k % 600 === 301 || k % 97 === 0 }),
+      () => {
+        expect(hypot(e.p.x - e.home.x, e.p.z - e.home.z)).toBeLessThan(ARENA - 2)
+        const ground = m.ground(e.p.x, e.p.z)
+        expect(ground).toBeGreaterThan(-4)
+        if (e.mobile) {
+          // Never sunk into the ground, never inside cover, but for the Remnant bursting up through its shelves at a flier.
+          expect(e.p.y).toBeGreaterThan(ground + e.height - 0.6)
+          const foot = new V(e.p.x, e.p.y - Math.min(e.height, 0.96), e.p.z)
+          const was = foot.clone()
+          m.resolve(foot, e.size * 0.64, e.size * 1.4, 0.22)
+          // The step its burst ends on is still part of it: it is put clear on the next.
+          const bursting = e.type === 'Remnant' && e.action === 'rush' && !!e.special
+          if (!bursting && !burst) expect(hypot(foot.x - was.x, foot.z - was.z)).toBeLessThan(0.6)
+          burst = bursting
+        }
+      },
+    )
     expect(e.life).toBeGreaterThan(0)
     expect(kind).toBe(e.type)
   }

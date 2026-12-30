@@ -2,8 +2,7 @@
 export const icons = {
   gun: 'M7.1 1h1.8v3.6H7.1zM7.1 11.4h1.8V15H7.1zM1 7.1h3.6v1.8H1zM11.4 7.1H15v1.8h-3.6zM8 5.8 10.2 8 8 10.2 5.8 8z',
   care: 'M6 1.5h4v4.5h4.5v4H10v4.5H6V10H1.5V6H6z',
-  guard:
-    'M8 1 14.2 3.4V8c0 3.6-2.6 6.1-6.2 7.1C4.4 14.1 1.8 11.6 1.8 8V3.4zM8 3.6v9.2c2.2-.9 3.6-2.6 3.6-4.8V5z',
+  guard: 'M8 1 14.2 3.4V8c0 3.6-2.6 6.1-6.2 7.1C4.4 14.1 1.8 11.6 1.8 8V3.4zM8 3.6v9.2c2.2-.9 3.6-2.6 3.6-4.8V5z',
   salvage:
     'M1.8 2h4.1v6.6a2.1 2.1 0 0 0 4.2 0V2h4.1v6.6a6.2 6.2 0 0 1-12.4 0zM1.8 3.6v1.5h4.1V3.6zM10.1 3.6v1.5h4.1V3.6z',
   control: 'M9.6 1 3 9.1h4.3L5.9 15l7.1-8.4H8.7z',
@@ -30,12 +29,9 @@ export const icons = {
 export const icon = (d: string) =>
   `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`
 export const check = icon('M1.6 8.4 3.2 6.8l3 3 6.6-6.6 1.6 1.6-8.2 8.2z')
-export const arrow = icon('M1 7h10.2L7.6 3.4 8.9 2.1 14.8 8l-5.9 5.9-1.3-1.3L11.2 9H1z')
-
 
 // A drone seen from the front, small enough to leave room under it for what is raised.
-const small =
-  'M1 2h5v1.5H1zM10 2h5v1.5h-5zM3.4 3.5h1.5l1.7 1.5-1 1zM12.6 3.5h-1.5L9.4 5l1 1zM8 3.5l3 2.8L8 9.1 5 6.3z'
+const small = 'M1 2h5v1.5H1zM10 2h5v1.5h-5zM3.4 3.5h1.5l1.7 1.5-1 1zM12.6 3.5h-1.5L9.4 5l1 1zM8 3.5l3 2.8L8 9.1 5 6.3z'
 const heart = 'M8 14.6 2 8.4C.2 6.3 1 2.6 4 2c1.7-.3 3.1.5 4 1.9C8.9 2.5 10.3 1.7 12 2c3 .6 3.8 4.3 2 6.4z'
 const cell = 'M5.4 1h5.2v1.7h2.6V15H2.8V2.7h2.6z'
 // The mark on an upgrade, in the order of the catalog: a picture of what it does.

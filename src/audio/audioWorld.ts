@@ -8,7 +8,25 @@
 import type { Mood } from './audio'
 import { type Kit, type Mode, ping, type Shot } from './audioForge'
 import { degree, type Key, KEYS } from './audioScore'
-import { type Bank, Bed, cos, exp, floor, max, min, PI, pick, random, type Rig, rnd, sin, smooth, sqrt, unit } from './audioVoice'
+import { Area } from '../game/ids'
+import {
+  type Bank,
+  Bed,
+  cos,
+  exp,
+  floor,
+  max,
+  min,
+  PI,
+  pick,
+  random,
+  type Rig,
+  rnd,
+  sin,
+  smooth,
+  sqrt,
+  unit,
+} from './audioVoice'
 
 /** Each place's beds are set so that every place sounds about as loud as the next, whatever is in it. */
 const TRIM = [0.88, 0.47, 0.43, 1, 1, 1]
@@ -23,7 +41,13 @@ export const HUSH = 6.8
  * Two channels of single small sounds, each somewhere of its own between the ears. A few dozen are made and
  * each is used many times over: nobody can tell one raindrop from another, only that there are thousands.
  */
-function grains(k: Kit, seconds: number, count: number, grain: () => Float32Array, level: () => number): [Float32Array, Float32Array] {
+function grains(
+  k: Kit,
+  seconds: number,
+  count: number,
+  grain: () => Float32Array,
+  level: () => number,
+): [Float32Array, Float32Array] {
   const l = k.buf(seconds),
     r = k.buf(seconds),
     n = l.length,
@@ -47,18 +71,31 @@ function grains(k: Kit, seconds: number, count: number, grain: () => Float32Arra
 const TEXTURES: Record<string, (k: Kit) => Shot> = {
   // Foam: more bubbles than can be counted, bursting.
   foam(k) {
-    return grains(k, 5, 15000, () => ping(k, rnd(2800, 9500), rnd(0.0006, 0.002), 0.2), () => 0.04 + 0.3 * random() ** 3)
+    return grains(
+      k,
+      5,
+      15000,
+      () => ping(k, rnd(2800, 9500), rnd(0.0006, 0.002), 0.2),
+      () => 0.04 + 0.3 * random() ** 3,
+    )
   },
   // Shingle: pebbles knocking as the water drags them back down.
   shingle(k) {
-    return grains(k, 5, 1100, () => ping(k, rnd(1300, 4600), rnd(0.0012, 0.005), 0.9), () => 0.03 + 0.6 * random() ** 4)
+    return grains(
+      k,
+      5,
+      1100,
+      () => ping(k, rnd(1300, 4600), rnd(0.0012, 0.005), 0.9),
+      () => 0.03 + 0.6 * random() ** 4,
+    )
   },
 }
 
 // ───────────────────────────── what happens now and then, far off ─────────────────────────────
 
 const knock = (k: Kit, hz: number, tau: number) => k.hit(k.bp(k.noise(tau * 7 + 0.004, 'pink'), hz, 1.2), tau, 0.0005)
-const low = (k: Kit, from: number, to: number, tau: number) => k.hit(k.osc(tau * 9, 'sine', [0, from, tau * 1.6, to], 0), tau, 0.004)
+const low = (k: Kit, from: number, to: number, tau: number) =>
+  k.hit(k.osc(tau * 9, 'sine', [0, from, tau * 1.6, to], 0), tau, 0.004)
 function rings(k: Kit, seconds: number, list: Mode[]) {
   const out = k.buf(seconds),
     blow = k.hit(k.noise(0.02), 0.002, 0.0003)
@@ -75,7 +112,18 @@ export const EVENTS: Record<string, (k: Kit, key: Key) => Shot> = {
   // speakers; the rumble above that is what a laptop or a phone can play, so it has to carry the sound by itself.
   thunder(k) {
     const len = rnd(5, 7),
-      out = k.env(k.lp(k.noise(len, 'brown'), [0, 170, 0.6, 210, len, 80]), [0, 0, 0.2, 0.8, 1, 0.55, len * 0.5, 0.3, len, 0])
+      out = k.env(k.lp(k.noise(len, 'brown'), [0, 170, 0.6, 210, len, 80]), [
+        0,
+        0,
+        0.2,
+        0.8,
+        1,
+        0.55,
+        len * 0.5,
+        0.3,
+        len,
+        0,
+      ])
     k.norm(out, 0.6)
     for (let i = 0, t = 0.05; i < 7 && t < len - 1.8; i++, t += rnd(0.25, 0.75)) {
       const far = 1 / (1 + 0.28 * i),
@@ -90,7 +138,17 @@ export const EVENTS: Record<string, (k: Kit, key: Key) => Shot> = {
     const f = rnd(300, 520),
       out = k.buf(2.4)
     for (let i = 0, t = 0, n = pick([1, 2, 2, 3]); i < n; i++, t += rnd(0.22, 0.5))
-      k.add(out, rings(k, 1.9, [[f, 0.5, 0.5], [f * 2.46, 0.3, 0.3], [f * 4.2, 0.18, 0.16], [f * 6.1, 0.08, 0.09]] as Mode[]), t, 1 / (1 + i))
+      k.add(
+        out,
+        rings(k, 1.9, [
+          [f, 0.5, 0.5],
+          [f * 2.46, 0.3, 0.3],
+          [f * 4.2, 0.18, 0.16],
+          [f * 6.1, 0.08, 0.09],
+        ] as Mode[]),
+        t,
+        1 / (1 + i),
+      )
     return k.norm(out, 0.8)
   },
   // A foghorn, a long way out in the mist: two reeds a hair apart, and the valley holding the note after.
@@ -127,7 +185,16 @@ export const EVENTS: Record<string, (k: Kit, key: Key) => Shot> = {
   // A buoy's bell, tolled by the swell.
   buoy(k, key) {
     const f = degree(key, random() < 0.5 ? 0 : 2) * 1.5
-    return k.norm(rings(k, 4, [[f, 0.5, 1.1], [f * 2.01, 0.3, 0.7], [f * 2.76, 0.24, 0.5], [f * 4.07, 0.12, 0.3], [f * 5.41, 0.06, 0.15]] as Mode[]), 0.8)
+    return k.norm(
+      rings(k, 4, [
+        [f, 0.5, 1.1],
+        [f * 2.01, 0.3, 0.7],
+        [f * 2.76, 0.24, 0.5],
+        [f * 4.07, 0.12, 0.3],
+        [f * 5.41, 0.06, 0.15],
+      ] as Mode[]),
+      0.8,
+    )
   },
   // The server halls: a bank of drives seeking, somewhere among the racks. Ticks, not notes.
   drives(k) {
@@ -163,7 +230,15 @@ export const EVENTS: Record<string, (k: Kit, key: Key) => Shot> = {
         [low(k, 72, 34, 0.09), 0, 1],
         [k.hit(k.lp(k.noise(0.3, 'brown'), 420), 0.05, 0.004), 0, 2],
         [knock(k, 900, 0.01), 0, 0.5],
-        [rings(k, 1.5, [[f, 0.4, 0.3], [f * 2.7, 0.22, 0.2], [f * 4.3, 0.1, 0.1]] as Mode[]), 0.008, 0.5],
+        [
+          rings(k, 1.5, [
+            [f, 0.4, 0.3],
+            [f * 2.7, 0.22, 0.2],
+            [f * 4.3, 0.1, 0.1],
+          ] as Mode[]),
+          0.008,
+          0.5,
+        ],
       ),
       0.8,
     )
@@ -179,7 +254,19 @@ export const EVENTS: Record<string, (k: Kit, key: Key) => Shot> = {
   // Steam let off from a line overhead.
   steam(k) {
     const len = rnd(0.9, 1.8)
-    return k.norm(k.env(k.bp(k.noise(len + 0.8), [0, 3200, 0.1, 2300, len + 0.8, 1500], 0.9), [0, 0, 0.1, 1, len, 0.8, len + 0.8, 0]), 0.8)
+    return k.norm(
+      k.env(k.bp(k.noise(len + 0.8), [0, 3200, 0.1, 2300, len + 0.8, 1500], 0.9), [
+        0,
+        0,
+        0.1,
+        1,
+        len,
+        0.8,
+        len + 0.8,
+        0,
+      ]),
+      0.8,
+    )
   },
   // The mothership: the hull creaks as something shifts its weight.
   creak(k) {
@@ -198,14 +285,34 @@ export const EVENTS: Record<string, (k: Kit, key: Key) => Shot> = {
   toll(k, key) {
     const f = degree(key, pick([0, 4, 7]))
     return k.norm(
-      k.sum(3.4, [rings(k, 3.4, [[f, 0.5, 0.9], [f * 1.5, 0.2, 0.6], [f * 2.83, 0.16, 0.3], [f * 4.2, 0.06, 0.12]] as Mode[]), 0, 1], [low(k, 80, 44, 0.05), 0, 0.5]),
+      k.sum(
+        3.4,
+        [
+          rings(k, 3.4, [
+            [f, 0.5, 0.9],
+            [f * 1.5, 0.2, 0.6],
+            [f * 2.83, 0.16, 0.3],
+            [f * 4.2, 0.06, 0.12],
+          ] as Mode[]),
+          0,
+          1,
+        ],
+        [low(k, 80, 44, 0.05), 0, 0.5],
+      ),
       0.8,
     )
   },
 }
 
 /** Which far-off sounds each place has. */
-const HERE = [['pipe'], ['foghorn', 'bubble', 'thunder'], ['foghorn', 'gulls', 'buoy'], ['drives', 'fan', 'relays'], ['press', 'servo', 'steam'], ['creak', 'toll']]
+const HERE = [
+  ['pipe'],
+  ['foghorn', 'bubble', 'thunder'],
+  ['foghorn', 'gulls', 'buoy'],
+  ['drives', 'fan', 'relays'],
+  ['press', 'servo', 'steam'],
+  ['creak', 'toll'],
+]
 
 /** Something with a place in the room: where it is heard from changes as the camera turns. */
 interface Placed {
@@ -216,7 +323,7 @@ interface Placed {
 }
 
 /** A sound from far off: the mix plays it, places it, and takes it out of the graph when it has ended. */
-export type Far = (buffer: AudioBuffer, pan: number, dull: number, level: number, drift?: number) => void
+type Far = (buffer: AudioBuffer, pan: number, dull: number, level: number, drift?: number) => void
 
 export class World {
   private readonly n: ReturnType<World['build']>
@@ -255,8 +362,11 @@ export class World {
   /** Have a place's far-off sounds made ahead of the first time one is due. */
   prepare(area: number) {
     // Outside, the sea is on its way: its loops are made before the first wave.
-    if (area < 3) for (const name of ['foam', 'shingle']) this.bank.want('texture.' + name, '', 1, () => TEXTURES[name](this.rig.kit))
-    for (const name of HERE[area]) this.bank.want('far.' + name, 'a' + area, 3, () => EVENTS[name](this.bank.kit(true), KEYS[area]), true)
+    if (area < Area.Halls)
+      for (const name of ['foam', 'shingle'])
+        this.bank.want('texture.' + name, '', 1, () => TEXTURES[name](this.rig.kit))
+    for (const name of HERE[area])
+      this.bank.want('far.' + name, 'a' + area, 3, () => EVENTS[name](this.bank.kit(true), KEYS[area]), true)
   }
 
   private placed(bearing: number, bright: number, to: AudioNode): Placed {
@@ -452,18 +562,67 @@ export class World {
     // coming down round the hood. It works harder the longer it holds.
     const hover = new Bed(r, this.near),
       hoverTone = r.biquad('lowpass', 880, 0.9, r.gain(0.5, hover.out)),
-      blades = [94, 96.4, 99.1, 101.7].map((f, i) => ({ f, o: r.osc('sawtooth', f, r.gain(i < 2 ? 1 : 0.8, hoverTone)) })),
+      blades = [94, 96.4, 99.1, 101.7].map((f, i) => ({
+        f,
+        o: r.osc('sawtooth', f, r.gain(i < 2 ? 1 : 0.8, hoverTone)),
+      })),
       wash = r.gain(0.5, hover.out)
     r.loop(pink, r.biquad('bandpass', 950, 0.7, wash))
     r.osc('sine', 97, r.gain(0.3, wash.gain as unknown as AudioNode))
     r.drift(4, 0.2, wash.gain)
 
     return {
-      wind, windA, windB, grass, howl, howlA, howlB, wires, wireA, wireB, hood, last, lastTone,
-      rain, rainRoof, sheet,
-      sea, seaPan, seaDull, seaLow, seaWash, seaWashTone, sprayPan, spray, sprayTone, drag, dragTone,
-      servers, fansA, fansB, pipe, foundry, furnace, line, reactor, reactorTone, reactorA, reactorB, reactorC,
-      flutterRate, breath, breathA, breathB, hullA, hullB, swarm, rotors, heat, whistle, hover, blades,
+      wind,
+      windA,
+      windB,
+      grass,
+      howl,
+      howlA,
+      howlB,
+      wires,
+      wireA,
+      wireB,
+      hood,
+      last,
+      lastTone,
+      rain,
+      rainRoof,
+      sheet,
+      sea,
+      seaPan,
+      seaDull,
+      seaLow,
+      seaWash,
+      seaWashTone,
+      sprayPan,
+      spray,
+      sprayTone,
+      drag,
+      dragTone,
+      servers,
+      fansA,
+      fansB,
+      pipe,
+      foundry,
+      furnace,
+      line,
+      reactor,
+      reactorTone,
+      reactorA,
+      reactorB,
+      reactorC,
+      flutterRate,
+      breath,
+      breathA,
+      breathB,
+      hullA,
+      hullB,
+      swarm,
+      rotors,
+      heat,
+      whistle,
+      hover,
+      blades,
       started: { sea: false },
     }
   }
@@ -504,7 +663,7 @@ export class World {
       gustB = unit(swell + 0.12 * sin(T * 1.13 + 1) + 0.07 * sin(T * 3.3 + 2) - 0.06 * sin(T * 0.83)),
       gust = (gustA + gustB) / 2,
       airs = [0.75, 1, 1.1, 0.22, 0, 0][area],
-      vent = area === 3
+      vent = area === Area.Halls
     // Under a roof, or in the cave, the weather is outside.
     const under = m.roof && !m.indoors
     n.wind.level(over ? 0 : 0.62 * airs * (under ? 0.3 : 1), 0.6, step)
@@ -518,8 +677,8 @@ export class World {
     r.aim(n.howlB.frequency, 760 + 520 * gustB, 0.7)
     const sing = [0.9, 0, 1, 0, 0, 0][area]
     r.aim(n.wires.gain, 1.5 * sing * unit((gust - 0.45) / 0.55) ** 2, 0.4)
-    r.aim(n.wireA.frequency, (area === 2 ? 352 : 470) * (1 + 0.03 * gust), 0.5)
-    r.aim(n.wireB.frequency, (area === 2 ? 528 : 700) * (1 + 0.04 * gust), 0.5)
+    r.aim(n.wireA.frequency, (area === Area.Island ? 352 : 470) * (1 + 0.03 * gust), 0.5)
+    r.aim(n.wireB.frequency, (area === Area.Island ? 528 : 700) * (1 + 0.04 * gust), 0.5)
     n.hood.level(m.indoors || calm ? 0 : 0.2 * unit(m.speed) ** 1.5 + (m.hover ? 0.1 : 0), 0.25, step)
     n.last.level(over ? 0.05 * (1 - 0.6 * smooth(14, 16.5, m.ending)) * (0.6 + 0.4 * gust) : 0, 1.6, step)
     r.aim(n.lastTone.frequency, 330 + 260 * gust, 0.8)
@@ -563,17 +722,17 @@ export class World {
     r.aim(n.dragTone.frequency, 1500 + 3200 * back, 0.3)
 
     // The machines, each at its bearing from the camera: to one side, or duller behind.
-    n.servers.level(area === 3 && !over ? 0.2 : 0, 1.2, step)
-    n.foundry.level(area === 4 && !over ? 0.16 : 0, 1.2, step)
-    n.reactor.level(area === 5 && !over ? 0.2 : 0, 1.2, step)
-    const here = area === 3 ? [n.fansA, n.fansB, n.pipe] : area === 4 ? [n.furnace, n.line] : []
+    n.servers.level(area === Area.Halls && !over ? 0.2 : 0, 1.2, step)
+    n.foundry.level(area === Area.Chamber && !over ? 0.16 : 0, 1.2, step)
+    n.reactor.level(area === Area.Ship && !over ? 0.2 : 0, 1.2, step)
+    const here = area === Area.Halls ? [n.fansA, n.fansB, n.pipe] : area === Area.Chamber ? [n.furnace, n.line] : []
     for (const s of here) {
       const rel = s.bearing - yaw,
         front = cos(rel)
       r.aim(s.pan.pan, 0.85 * sin(rel), 0.12)
       r.aim(s.dull.frequency, s.bright * (front < 0 ? 0.45 + 0.55 * (1 + front) : 1), 0.15)
     }
-    if (area === 5) {
+    if (area === Area.Ship) {
       // It breathes, and now and then it lurches. Once the core breaks it runs away.
       if (T > this.surgeAt) {
         this.surge = 1
@@ -635,7 +794,8 @@ export class World {
     if (this.rolling && now > this.rolling) {
       this.rolling = 0
       const loud = (2.4 + 3.2 * unit(this.bolt)) * (m.roof ? 0.6 : 1)
-      if (!over && !m.death && !m.ending && !m.menu && area === 1) far(this.event('thunder', area), rnd(-0.6, 0.6), m.roof ? 420 : 1100, loud, rnd(-0.8, 0.8))
+      if (!over && !m.death && !m.ending && !m.menu && area === Area.Moor)
+        far(this.event('thunder', area), rnd(-0.6, 0.6), m.roof ? 420 : 1100, loud, rnd(-0.8, 0.8))
     }
     if (over || m.death > 0 || m.ending > 0 || m.fight > 0.35 || m.boss) return
     const at = this.farAt,
@@ -647,14 +807,15 @@ export class World {
         return !first
       },
       side = () => rnd(-0.85, 0.85),
-      play = (name: string, dull: number, level: number, drift?: number) => far(this.event(name, area), side(), dull, level, drift)
+      play = (name: string, dull: number, level: number, drift?: number) =>
+        far(this.event(name, area), side(), dull, level, drift)
 
-    if (area === 0 && due(0, 24, 60)) play('pipe', 1500, 0.5)
-    if ((area === 1 || area === 2) && due(1, 70, 140)) play('foghorn', 420, 0.7)
-    if (area === 1 && due(2, 3.5, 9)) play('bubble', 900, 0.4)
-    if (area === 2 && m.sea > 0.2 && due(3, 9, 26)) play('gulls', 3600, 0.3, side())
-    if (area === 2 && due(4, 28, 70)) play('buoy', 2600, 0.5)
-    if (area === 3) {
+    if (area === Area.Village && due(0, 24, 60)) play('pipe', 1500, 0.5)
+    if ((area === Area.Moor || area === Area.Island) && due(1, 70, 140)) play('foghorn', 420, 0.7)
+    if (area === Area.Moor && due(2, 3.5, 9)) play('bubble', 900, 0.4)
+    if (area === Area.Island && m.sea > 0.2 && due(3, 9, 26)) play('gulls', 3600, 0.3, side())
+    if (area === Area.Island && due(4, 28, 70)) play('buoy', 2600, 0.5)
+    if (area === Area.Halls) {
       if (due(5, 0.8, 4)) play('drives', 6000, rnd(0.1, 0.25))
       if (due(6, 10, 24)) {
         const from = random() < 0.5 ? -0.8 : 0.8
@@ -662,15 +823,14 @@ export class World {
       }
       if (due(7, 7, 18)) play('relays', 3200, 0.5)
     }
-    if (area === 4) {
+    if (area === Area.Chamber) {
       if (due(8, 5, 11)) play('press', 1800, 0.9)
       if (due(9, 9, 22)) play('servo', 3000, 0.2, side())
       if (due(12, 5, 12)) play('steam', 5000, rnd(0.25, 0.5))
     }
-    if (area === 5) {
+    if (area === Area.Ship) {
       if (due(10, 6, 15)) play('creak', 1500, 0.6)
       if (due(11, 14, 32)) play('toll', 3400, 0.5)
     }
   }
 }
-

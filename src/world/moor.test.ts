@@ -63,7 +63,8 @@ test('no wall or pipe crosses the way, and every wall stands on dry ground', () 
   const issues: string[] = []
   for (const p of kinds('dyke', 'pipe', 'pump')) {
     for (const [x, z] of footprint(p)) {
-      if (m.route(x, z).dist < WALKED) issues.push(`${p.kind} at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} is on the way`)
+      if (m.route(x, z).dist < WALKED)
+        issues.push(`${p.kind} at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} is on the way`)
       if (p.kind === 'dyke' && m.ground(x, z) < m.water(x, z) + 0.15)
         issues.push(`dyke at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} stands in water`)
       if (issues.length) break
@@ -83,8 +84,13 @@ test('nothing solid overlaps anything else, and nothing small is left inside som
       if (a.kind === 'dyke' && b.kind === 'dyke') continue
       if ((a.kind === 'pump' && b.kind === 'pipe') || (a.kind === 'pipe' && b.kind === 'pump')) continue
       const clear = a.kind === 'tree' || b.kind === 'tree' ? 1.2 : 0.05
-      if (footprint(a, 0.05).some(([x, z]) => under(b, x, z, clear)) || footprint(b, 0.05).some(([x, z]) => under(a, x, z, clear)))
-        issues.push(`${a.kind} at ${a.p.x.toFixed(1)}, ${(-a.p.z).toFixed(1)} meets ${b.kind} at ${b.p.x.toFixed(1)}, ${(-b.p.z).toFixed(1)}`)
+      if (
+        footprint(a, 0.05).some(([x, z]) => under(b, x, z, clear)) ||
+        footprint(b, 0.05).some(([x, z]) => under(a, x, z, clear))
+      )
+        issues.push(
+          `${a.kind} at ${a.p.x.toFixed(1)}, ${(-a.p.z).toFixed(1)} meets ${b.kind} at ${b.p.x.toFixed(1)}, ${(-b.p.z).toFixed(1)}`,
+        )
     }
   for (const p of kinds('heather', 'reeds', 'cairn', 'stones', 'stake', 'bones'))
     for (const h of hard)
@@ -107,7 +113,8 @@ test('every pipe lies level on its ground, and each end meets its pump, runs int
       const y = m.ground(p.p.x + ux * t, p.p.z + uz * t)
       // Sunk into the ground, or held up over a hollow: only the last few metres over the cliff it empties down.
       const edge = p.d / 2 - Math.abs(t) < 4 && over(Math.sign(t))
-      if (y > p.p.y + 0.35 || (y < p.p.y - 0.35 && !edge)) issues.push(`pipe at ${p.p.x}, ${-p.p.z} is off its ground at ${t}`)
+      if (y > p.p.y + 0.35 || (y < p.p.y - 0.35 && !edge))
+        issues.push(`pipe at ${p.p.x}, ${-p.p.z} is off its ground at ${t}`)
     }
     for (const k of [-1, 1]) {
       const x = p.p.x + ux * k * p.d * 0.5,
@@ -187,7 +194,8 @@ const got = (x: number, s: number) => (reached ??= reach(m))(x, s)
 
 test('every camp and every find can be got to from the start', () => {
   const missing: string[] = []
-  for (const [x, s, kind] of [...m.camps, ...m.stock]) if (got(x, s) === -Infinity) missing.push(`${kind} at ${x}, ${s}`)
+  for (const [x, s, kind] of [...m.camps, ...m.stock])
+    if (got(x, s) === -Infinity) missing.push(`${kind} at ${x}, ${s}`)
   expect(got(m.goal.x, -m.goal.z - 3)).toBeGreaterThan(-Infinity)
   expect(missing).toEqual([])
 })
@@ -237,8 +245,10 @@ test('walls, clamps, carts, boats, stones and wrecks stand on their ground: none
     for (const [x, z] of footprint(p, 0.1)) {
       const y = m.ground(x, z)
       // The collision box reaches 0.45 m below the base: ground under its edge must be no lower than that.
-      if (y < p.p.y - 0.45) issues.push(`${p.kind} at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} floats ${(p.p.y - y).toFixed(2)} m`)
-      if (y > m.ground(p.p.x, p.p.z) + p.h * 0.5) issues.push(`${p.kind} at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} is buried`)
+      if (y < p.p.y - 0.45)
+        issues.push(`${p.kind} at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} floats ${(p.p.y - y).toFixed(2)} m`)
+      if (y > m.ground(p.p.x, p.p.z) + p.h * 0.5)
+        issues.push(`${p.kind} at ${p.p.x.toFixed(1)}, ${(-p.p.z).toFixed(1)} is buried`)
       if (issues.length) break
     }
   }
@@ -249,7 +259,8 @@ test('the marker stakes keep off the way and out of the water', () => {
   const issues: string[] = []
   for (const p of kinds('stake', 'bones')) {
     if (m.route(p.p.x, p.p.z).dist < 4) issues.push(`${p.kind} at ${p.p.x}, ${-p.p.z} is on the way`)
-    if (m.ground(p.p.x, p.p.z) < m.water(p.p.x, p.p.z) + 0.1) issues.push(`${p.kind} at ${p.p.x}, ${-p.p.z} is in the water`)
+    if (m.ground(p.p.x, p.p.z) < m.water(p.p.x, p.p.z) + 0.1)
+      issues.push(`${p.kind} at ${p.p.x}, ${-p.p.z} is in the water`)
   }
   expect(issues).toEqual([])
 })
@@ -329,12 +340,15 @@ test('six harvesters strip the moor, spread along the way and off it, each on le
       const c = Math.cos((a * Math.PI) / 8),
         s = Math.sin((a * Math.PI) / 8)
       // Its feet reach 2.45 m out.
-      if (Math.abs(m.ground(r.x + c * 2.45, r.z + s * 2.45) - y) > 0.35) issues.push(`${name} has a foot off the ground`)
+      if (Math.abs(m.ground(r.x + c * 2.45, r.z + s * 2.45) - y) > 0.35)
+        issues.push(`${name} has a foot off the ground`)
       if (got(r.x + c * 5, -r.z - s * 5) === -Infinity) issues.push(`${name} cannot be walked round`)
     }
-    for (const p of m.props) if (solid.includes(p.kind) && far(p.p) < 5) issues.push(`${name} is up against a ${p.kind}`)
+    for (const p of m.props)
+      if (solid.includes(p.kind) && far(p.p) < 5) issues.push(`${name} is up against a ${p.kind}`)
     // Finds and benches keep clear of it, so nothing is bought or picked up under its drill.
-    for (const [x, s, kind] of m.stock) if (Math.hypot(x - r.x, -s - r.z) < 8) issues.push(`${name} stands over a ${kind}`)
+    for (const [x, s, kind] of m.stock)
+      if (Math.hypot(x - r.x, -s - r.z) < 8) issues.push(`${name} stands over a ${kind}`)
   }
   expect(issues).toEqual([])
   // Four are met from the way itself, the others by leaving it.
@@ -351,11 +365,14 @@ test('a harvester that fights at 78 m sees neither the arrival nor any of the gu
     // Where the scavenger arrives and a few steps round it, standing or in a jump, and the first of the road.
     for (let a = -6; a <= 6; a += 2)
       for (let b = -6; b <= 6; b += 2)
-        for (const up of [0, 1.5]) if (seen(m.start.x + a, m.start.z + b, up)) issues.push(`${r.x}, ${-r.z} sees the arrival`)
-    for (let d = 0; d < 16; d++) if (seen(m.along(d).x, m.along(d).z)) issues.push(`${r.x}, ${-r.z} sees the road at ${d}`)
+        for (const up of [0, 1.5])
+          if (seen(m.start.x + a, m.start.z + b, up)) issues.push(`${r.x}, ${-r.z} sees the arrival`)
+    for (let d = 0; d < 16; d++)
+      if (seen(m.along(d).x, m.along(d).z)) issues.push(`${r.x}, ${-r.z} sees the road at ${d}`)
     for (let a = -GROUND; a <= GROUND; a += 3)
       for (let b = -GROUND; b <= GROUND; b += 3)
-        if (Math.hypot(a, b) <= GROUND && seen(m.boss.x + a, m.boss.z + b)) issues.push(`${r.x}, ${-r.z} sees ${a}, ${b} of the guardian's ground`)
+        if (Math.hypot(a, b) <= GROUND && seen(m.boss.x + a, m.boss.z + b))
+          issues.push(`${r.x}, ${-r.z} sees ${a}, ${b} of the guardian's ground`)
   }
   expect(issues).toEqual([])
   // The brow itself hides the first one from where the scavenger arrives, however far it saw.

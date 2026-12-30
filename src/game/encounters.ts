@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import {
   V,
   abs,
@@ -18,7 +19,7 @@ import {
   smooth,
   TAU,
 } from './math'
-import { type Enemy, type Drone, enraged, GROUND, bodies, RAGE, Run, TORN } from './session'
+import { type Enemy, enraged, GROUND, bodies, RAGE, Run, TORN } from './session'
 import { relic } from './catalog'
 import type { Kind } from '../ui/map'
 import { aimFoot, arrive, arriving, begin, fan, impact, lift, pace, zone } from './ordnance'
@@ -41,7 +42,8 @@ function place(g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcemen
     q.y = g.map.ground(q.x, q.z)
     if (kind === 'Sea') q.y = -1.8
     if (q.y < -5) continue
-    if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind)) g.map.resolve(q, 0.86, 2, 0.2)
+    if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind))
+      g.map.resolve(q, 0.86, 2, 0.2)
     q.y = kind === 'Sea' ? q.y : g.map.ground(q.x, q.z)
     if (q.y < -5) continue
     const e = g.spawn(kind, q, false, yaw)
@@ -58,7 +60,7 @@ function place(g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcemen
 const HIGH = 0.45
 export function director(g: Run, dt: number) {
   g.up = !g.grounded && lift(g) > 2.2 ? g.up + dt : max(0, g.up - dt * 2)
-  if (g.area === 0) return
+  if (g.area === Area.Village) return
   for (let j = g.camps.length - 1; j >= 0; j--) {
     const [x, s, kind, n = 1, yaw = PI] = g.camps[j]
     if ((x - g.p.x) ** 2 + (g.p.z + s) ** 2 > DRAWN ** 2) continue
@@ -66,7 +68,7 @@ export function director(g: Run, dt: number) {
     g.camps.splice(j, 1)
   }
   if (siege(g, place, dt)) return
-  if (g.clear || (g.area === 2 && g.p.z > -150)) return
+  if (g.clear || (g.area === Area.Island && g.p.z > -150)) return
   // Packs come to whoever explores: ground not trodden before brings the next one on, and standing still puts it off.
   g.wave -= g.boss ? dt : dt * 0.45
   const cell = `${Math.floor(g.p.x / 20)},${Math.floor(g.p.z / 20)}`
@@ -84,7 +86,10 @@ export function director(g: Run, dt: number) {
   // The mast, halls and core already call their own packs. Keep the
   // director from dropping another full wave on top of a phase change. Indoors, where a big fleet's
   // shields take most of what a pack sends, the next pack comes while five are still fighting, and a pack is up to six.
-  if (living > (g.boss ? 3 : (g.area > 2 ? 5 : 6) + extra) || (g.boss && [2, 3, 5].includes(g.area))) {
+  if (
+    living > (g.boss ? 3 : (g.area > Area.Island ? 5 : 6) + extra) ||
+    (g.boss && [Area.Island, Area.Halls, Area.Ship].includes(g.area))
+  ) {
     g.wave = 4
     return
   }
@@ -92,8 +97,8 @@ export function director(g: Run, dt: number) {
   // with a short recovery after each one so the field is not a constant trickle.
   const pressure = (g.area - 1) * 0.21 + g.t / 2210
   const waveSize = min(7, 2 + Math.floor(pressure * 1.12 + g.rnd() * 1.56))
-  const count = g.boss ? max(1, waveSize - 2) : (g.area >= 3 ? min(waveSize, 6) : waveSize) + extra
-  const indoor = g.area >= 3
+  const count = g.boss ? max(1, waveSize - 2) : (g.area >= Area.Halls ? min(waveSize, 6) : waveSize) + extra
+  const indoor = g.area >= Area.Halls
   // Outdoors a pack is first seen a long way off, through the haze, and closes in; indoors there is no such distance.
   const away = indoor ? 21 : 40
   const kinds: Kind[] = indoor
@@ -104,13 +109,19 @@ export function director(g: Run, dt: number) {
   // Every fourth pack from the island on, once there are drones worth taking, brings what hunts them (raiders.ts).
   const raider = raiders[g.area],
     raided = !!raider && swarm > 2 && g.pack % 4 === 2 && !g.boss
-  const own: Kind[] = raided ? [raider] : g.area === 1 ? ['Nester'] : g.area === 2 ? ['Wraith', 'Golem'] : ['Guard']
+  const own: Kind[] = raided
+    ? [raider]
+    : g.area === Area.Moor
+      ? ['Nester']
+      : g.area === Area.Island
+        ? ['Wraith', 'Golem']
+        : ['Guard']
   // The biggest bring two.
   let natives = (extra || raided) && !g.boss ? (extra >= 3 ? 2 : 1) : 0
   let spawned = 0
   // Indoors the bigger packs close from both ends of the aisle at once, and outdoors the biggest
   // come from behind as well as ahead.
-  const pincer = g.area >= 3 ? extra > 0 : extra >= 2
+  const pincer = g.area >= Area.Halls ? extra > 0 : extra >= 2
   for (let j = 0; j < (pincer ? 18 : 14) && spawned < count; j++) {
     const a = g.yaw + (pincer && j % 2 ? PI : 0) + (g.rnd() - 0.5) * (j < 6 ? 3.71 : TAU)
     const at = g.p.clone().addScaledVector(heading(a), away + g.rnd() * 14)
@@ -145,8 +156,7 @@ export function director(g: Run, dt: number) {
 function avoid(g: Run, e: Enemy) {
   let pushed = false
   for (const other of g.foes) {
-    if (e === other || other.life <= 0 || other.hidden || abs(e.p.y - other.p.y) > e.size + other.size)
-      continue
+    if (e === other || other.life <= 0 || other.hidden || abs(e.p.y - other.p.y) > e.size + other.size) continue
     const dx = e.p.x - other.p.x,
       dz = e.p.z - other.p.z
     if (abs(dx) > 5 || abs(dz) > 5) continue
@@ -191,14 +201,7 @@ export function haul(g: Run, e: Enemy, to: V, share: number) {
 }
 // Try a tangent when cover blocks the pursuit vector. Stay on the same side
 // until sight is recovered so walkers do not oscillate at a corner.
-export function pursue(
-  g: Run,
-  e: Enemy,
-  dt: number,
-  speed: number,
-  angle = bearing(e.p, g.p),
-  lift = e.height,
-) {
+export function pursue(g: Run, e: Enemy, dt: number, speed: number, angle = bearing(e.p, g.p), lift = e.height) {
   if (e.pin > 0 || !e.mobile) return
   const m = g.map,
     at = e.p,
@@ -273,12 +276,11 @@ const waits = (e: Enemy) => e.hidden || e.boss
 // so nothing in view is ever found standing and waiting. The village's own keep to the lesson.
 export function sight(g: Run, e: Enemy) {
   const own = bodies[e.type][3]
-  return waits(e) || g.area === 0 ? own : DRAWN
+  return waits(e) || g.area === Area.Village ? own : DRAWN
 }
 // Whether anything stands between them: body to body, or over low cover and the brow of a rise head to head. What
 // shows its head to the scavenger sees them too.
-const spots = (g: Run, e: Enemy) =>
-  clear(g, e.p, g.chest, 0.976, 1) || clear(g, crest(e), plus(g.p, 0, 1.6), 0.976, 1)
+const spots = (g: Run, e: Enemy) => clear(g, e.p, g.chest, 0.976, 1) || clear(g, crest(e), plus(g.p, 0, 1.6), 0.976, 1)
 const crest = (e: Enemy) => plus(e.p, 0, e.size * 0.7)
 // Whether the way from one to the other is open. The share of it that may be shut is only for what brushes the near end:
 // over a long way it would let a whole wall in front of the scavenger through, so it is never more than `slack` metres.
@@ -328,7 +330,13 @@ function wake(g: Run, e: Enemy) {
     e.hidden = false
     if (e.type === 'Wall') {
       // Out through the stones: they fly all along the stretch it was lying in.
-      for (let j = 0; j < 5; j++) g.sparks(plus(e.p, 0, 0.3).addScaledVector(heading(e.yaw), -1.1 * j), j % 2 ? 0x8d8a80 : 0x6b685f, 14, 7 - j * 0.7)
+      for (let j = 0; j < 5; j++)
+        g.sparks(
+          plus(e.p, 0, 0.3).addScaledVector(heading(e.yaw), -1.1 * j),
+          j % 2 ? 0x8d8a80 : 0x6b685f,
+          14,
+          7 - j * 0.7,
+        )
       g.cue('blast', e.p, 0.7)
       g.shake = max(g.shake, 0.06)
     } else g.sparks(e.p, e.type === 'Mimic' ? 0xff573c : 0x957960, 24, 6)
@@ -409,11 +417,11 @@ export function awake(g: Run, e: Enemy, dt: number) {
       (d <= sight(g, e) &&
         (!e.boss || distance(e.home, g.p) < GROUND) &&
         (e.hidden || e.boss || e.type === 'Sea' || spots(g, e))) ||
-      (g.recoil > 0.85 && d < HEARD && !waits(e) && e.type !== 'Harvester' && g.area > 0)
+      (g.recoil > 0.85 && d < HEARD && !waits(e) && e.type !== 'Harvester' && g.area > Area.Village)
     )
       wake(g, e)
     if (!e.alert) {
-      if (!waits(e) && g.area > 0) mill(g, e, dt)
+      if (!waits(e) && g.area > Area.Village) mill(g, e, dt)
       return false
     }
   }
@@ -425,7 +433,10 @@ export function awake(g: Run, e: Enemy, dt: number) {
   e.pin -= dt
   e.slow -= dt
   if (e.boss)
-    e.guard = min(e.max * 0.05, e.guard + ((dt * e.max) / (stand[e.type] ?? 60)) * (e.stun > 0 ? 2.5 : 1) * (e.life < e.max / 3 ? TORN : 1))
+    e.guard = min(
+      e.max * 0.05,
+      e.guard + ((dt * e.max) / (stand[e.type] ?? 60)) * (e.stun > 0 ? 2.5 : 1) * (e.life < e.max / 3 ? TORN : 1),
+    )
   e.flash = max(0, e.flash - dt * 5.32)
   e.hurt = max(0, e.hurt - dt * 6.55)
   if (e.type === 'Wall') {
@@ -471,7 +482,8 @@ function vault(g: Run, e: Enemy, windup: number, duration: number) {
   e.special = max(1.5, g.chest.y - g.map.ground(mid.x, mid.z) - e.height)
 }
 // Where to throw at a scavenger on the move, for something that flies this fast.
-const lead = (g: Run, e: Enemy, speed: number) => g.chest.clone().addScaledVector(g.velocity, (0.8 * e.p.distanceTo(g.chest)) / pace(g, speed))
+const lead = (g: Run, e: Enemy, speed: number) =>
+  g.chest.clone().addScaledVector(g.velocity, (0.8 * e.p.distanceTo(g.chest)) / pace(g, speed))
 function action(g: Run, e: Enemy, dt: number) {
   const id = e.type,
     f = (e.elapsed - e.windup) / e.duration
@@ -592,11 +604,18 @@ export function regular(g: Run, e: Enemy, dt: number) {
       // Over a grid they keep above it and close, to shoot down into the aisles.
       const grid = g.boss && g.map.nets.length > 0
       const orbit = d > (grid ? 7 : 20) ? 0 : d < (grid ? 3 : 9) ? 2.46 : 1.46
-      pursue(g, e, dt, id === 'Hunter' ? 6.76 : 4.51, a + k * (orbit + 0.23 * sin(e.clock * 1.47)), grid ? level + 4.2 : level)
+      pursue(
+        g,
+        e,
+        dt,
+        id === 'Hunter' ? 6.76 : 4.51,
+        a + k * (orbit + 0.23 * sin(e.clock * 1.47)),
+        grid ? level + 4.2 : level,
+      )
       if (ready && d < 32 && g.map.trace(e.p, g.chest) > 0.96) {
-        const intercept = g.chest.clone().addScaledVector(g.velocity, g.area > 1 ? 0.45 : 0.14)
+        const intercept = g.chest.clone().addScaledVector(g.velocity, g.area > Area.Moor ? 0.45 : 0.14)
         const target =
-          g.area > 1 && e.uid % 3 === 0 && g.fleet.length ? g.fleet[e.uid % g.fleet.length].p : intercept
+          g.area > Area.Moor && e.uid % 3 === 0 && g.fleet.length ? g.fleet[e.uid % g.fleet.length].p : intercept
         begin(g, e, 'volley', 0.57, 0.16, target, 'target')
       }
       break
@@ -627,8 +646,7 @@ export function regular(g: Run, e: Enemy, dt: number) {
     case 'Soldier':
     case 'Guard': {
       const sight = g.map.trace(e.p, g.chest) > 0.98
-      if (ready && d < 34 && sight)
-        begin(g, e, 'volley', id === 'Guard' ? 0.99 : 0.72, 0.46, g.chest, 'target')
+      if (ready && d < 34 && sight) begin(g, e, 'volley', id === 'Guard' ? 0.99 : 0.72, 0.46, g.chest, 'target')
       else
         pursue(
           g,
@@ -676,8 +694,7 @@ export function regular(g: Run, e: Enemy, dt: number) {
       if (high && id === 'Crawler' && d < 24) begin(g, e, 'volley', 0.6, 0.31, g.chest, 'snarl')
       else if (high && id !== 'Crawler' && d < 15) vault(g, e, 0.6, 0.7)
       else if (ready && d < 2.31) begin(g, e, 'bite', 0.48, 0.32, g.chest, 'snarl')
-      else if (ready && d < 12 && d > 4 && id !== 'Crawler')
-        begin(g, e, 'lunge', 0.72, 0.63, g.chest, 'snarl')
+      else if (ready && d < 12 && d > 4 && id !== 'Crawler') begin(g, e, 'lunge', 0.72, 0.63, g.chest, 'snarl')
       else if (ready && id === 'Crawler' && e.cycle % 3 === 0 && d < 18 && d > 7 && e.uid % 2 === 0)
         begin(g, e, 'volley', 0.79, 0.31, g.chest, 'snarl')
       else if (id === 'Wall' && e.cd > 0.15 && d < 9 && g.map.trace(e.p, g.chest) > 0.95)

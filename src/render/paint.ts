@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Draw, Form } from '../game/rig'
-import { V, cos, sin, atan2, hypot, min, max, clamp, mix, plus, PI } from '../game/math'
+import { V, cos, sin, clamp, mix } from '../game/math'
 import { heroForms } from '../hero/heroForms'
 import { crewForms } from '../drones/crewForms'
 
@@ -27,8 +27,7 @@ export const blend = (a: number, b: number, t: number) => {
   )
 }
 export const sides = [-1, 1]
-export const unitY = new V(0, 1, 0),
-  unitZ = new V(0, 0, 1)
+const unitY = new V(0, 1, 0)
 
 function wedge() {
   const p = [
@@ -157,12 +156,13 @@ function shapeSet(fine: boolean) {
     slate: tag(new T.BoxGeometry(), 6),
     spire: tag(flat(new T.ConeGeometry(0.5, 1, 8)), 7),
     // The scavenger's sculpted forms. Cloth carries its own dye over the base colour.
-    ...(Object.fromEntries(Object.entries(heroForms(fine)).map(([k, g]) => [k, tag(g, g.hasAttribute('dye') ? 8 : 1)])) as Record<
-      keyof ReturnType<typeof heroForms>,
-      T.BufferGeometry
-    >),
+    ...(Object.fromEntries(
+      Object.entries(heroForms(fine)).map(([k, g]) => [k, tag(g, g.hasAttribute('dye') ? 8 : 1)]),
+    ) as Record<keyof ReturnType<typeof heroForms>, T.BufferGeometry>),
     // The friendly drones' machined pieces, with their panel lines and bare metal baked in the same way.
-    ...(Object.fromEntries(Object.entries(crewForms(fine)).map(([k, g]) => [k, tag(g, 8)])) as ReturnType<typeof crewForms>),
+    ...(Object.fromEntries(Object.entries(crewForms(fine)).map(([k, g]) => [k, tag(g, 8)])) as ReturnType<
+      typeof crewForms
+    >),
   }
 }
 export const geometry = shapeSet(!(typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0))
@@ -186,11 +186,7 @@ export class Batch {
     for (const m of this.meshes.values()) m.count = 0
   }
   private allocate(form: Form, old?: T.InstancedMesh) {
-    const m = new T.InstancedMesh(
-      geometry[form],
-      this.material,
-      old ? old.instanceMatrix.count * 2 : this.size,
-    )
+    const m = new T.InstancedMesh(geometry[form], this.material, old ? old.instanceMatrix.count * 2 : this.size)
     m.frustumCulled = false
     if (this.casts) m.layers.enable(1)
     m.renderOrder = this.order
@@ -272,7 +268,11 @@ export class Scenery extends Batch {
   private dirty = true
   private frustum = new T.Frustum()
   private linger = new T.Frustum()
-  constructor(parent: T.Object3D, material: T.ShaderMaterial, private shadow = false) {
+  constructor(
+    parent: T.Object3D,
+    material: T.ShaderMaterial,
+    private shadow = false,
+  ) {
     super(parent, material, 256, 0, false)
   }
   reset() {
@@ -343,37 +343,13 @@ export class Brush {
     lit = false,
   ) {
     this.rotation.setFromEuler(this.euler.set(pitch, -yaw, roll, 'YXZ'))
-    this.shape
-      .compose(this.offset.set(x, y, z), this.rotation, this.scale.set(w, h, d))
-      .premultiply(this.root)
+    this.shape.compose(this.offset.set(x, y, z), this.rotation, this.scale.set(w, h, d)).premultiply(this.root)
     this.draw(form, this.shape, c, lit)
   }
-  box(
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    yaw = 0,
-    roll = 0,
-    pitch = 0,
-  ) {
+  box(c: number, x: number, y: number, z: number, w: number, h: number, d: number, yaw = 0, roll = 0, pitch = 0) {
     this.part('box', c, x, y, z, w, h, d, yaw, roll, pitch)
   }
-  light(
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    yaw = 0,
-    roll = 0,
-    pitch = 0,
-  ) {
+  light(c: number, x: number, y: number, z: number, w: number, h: number, d: number, yaw = 0, roll = 0, pitch = 0) {
     this.part('box', c, x, y, z, w, h, d, yaw, roll, pitch, true)
   }
   rod(

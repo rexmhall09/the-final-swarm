@@ -21,11 +21,43 @@
 import type { Vector3 } from 'three'
 import type { Cue, Sound } from '../game/session'
 import { thud } from './audioForge'
-import { Bank, ceiling, cos, exp, floor, hall, hypot, max, min, openAir, random, Rig, sin, smooth, unit, vary } from './audioVoice'
-import { BIG, CROWD, type Ctx, DENSITY, DUCK, FEET, LATE, LEVELS, type Recipe, RECIPES, ROOM, SPACE, UNPLACED } from './audioCues'
+import {
+  Bank,
+  ceiling,
+  cos,
+  exp,
+  floor,
+  hall,
+  hypot,
+  max,
+  min,
+  openAir,
+  random,
+  Rig,
+  sin,
+  smooth,
+  unit,
+  vary,
+} from './audioVoice'
+import {
+  BIG,
+  CROWD,
+  type Ctx,
+  DENSITY,
+  DUCK,
+  FEET,
+  LATE,
+  LEVELS,
+  type Recipe,
+  RECIPES,
+  ROOM,
+  SPACE,
+  UNPLACED,
+} from './audioCues'
 import type { Kit } from './audioForge'
 import { loadRecordings } from './audioSamples'
 import { KEYS, Score } from './audioScore'
+import { Area } from '../game/ids'
 import { FAR, HUSH, World } from './audioWorld'
 
 export interface Mood {
@@ -67,9 +99,31 @@ const SEND = [0.2, 0.26, 0.26, 0.5, 0.56, 0.66]
 /** How long after the cut the harp is heard, once, and how loud. Set the level to 0 to leave the end to the wind. */
 const FAREWELL = { after: 4.6, level: 0.05 }
 /** Sounds made mostly of rumble, forged at half the rate. */
-const HALF: Partial<Record<Sound, true>> = { breach: true, collapse: true, death: true, shift: true, door: true, blast: true, shock: true }
+const HALF: Partial<Record<Sound, true>> = {
+  breach: true,
+  collapse: true,
+  death: true,
+  shift: true,
+  door: true,
+  blast: true,
+  shock: true,
+}
 /** The order sounds are made ready in: what is heard first and most, first. */
-const FIRST: Sound[] = ['fire', 'hit', 'step', 'metal', 'lightShot', 'crit', 'explode', 'pickup', 'hurt', 'burst', 'leap', 'land', 'dash']
+const FIRST: Sound[] = [
+  'fire',
+  'hit',
+  'step',
+  'metal',
+  'lightShot',
+  'crit',
+  'explode',
+  'pickup',
+  'hurt',
+  'burst',
+  'leap',
+  'land',
+  'dash',
+]
 
 type Live = { end: number; nodes: number; out: AudioNode; tail: AudioNode }
 
@@ -185,7 +239,29 @@ export class Mix extends Rig {
     // The heartbeat is the scavenger's own, so the muffling of the world leaves it alone.
     const heart = this.gain(1, direct)
 
-    return { gate, master, hush, after, direct, duck, muffle, world, bedDuck, musicDuck, send, rooms, open, steel, sfx, beds, own, events, musicOut, music, heart }
+    return {
+      gate,
+      master,
+      hush,
+      after,
+      direct,
+      duck,
+      muffle,
+      world,
+      bedDuck,
+      musicDuck,
+      send,
+      rooms,
+      open,
+      steel,
+      sfx,
+      beds,
+      own,
+      events,
+      musicOut,
+      music,
+      heart,
+    }
   }
 
   // ───────────────────────────── one-shots ─────────────────────────────
@@ -397,7 +473,7 @@ export class Mix extends Rig {
     this.aim(n.send.gain, SEND[area], 0.8)
     this.aim(n.events.gain, FAR[area] * 0.1, 1.5)
     // The room: open country or a hall. The one not in use is taken out of the graph.
-    const inside = area > 2 ? 1 : 0
+    const inside = area > Area.Island ? 1 : 0
     if (inside !== this.room) {
       this.room = inside
       const [use, rest] = inside ? [n.steel, n.open] : [n.open, n.steel]
@@ -439,7 +515,7 @@ export class Mix extends Rig {
           if (seen.has(version)) continue
           seen.add(version)
           // The end of the game is only made in the place it happens.
-          if (kind === 'breach' && area < 5) continue
+          if (kind === 'breach' && area < Area.Ship) continue
           this.bank.want(kind, version, recipe.takes, () => forge(recipe, this.bank.kit(half), version, x), half)
         }
     }
@@ -462,11 +538,25 @@ export class Mix extends Rig {
     if (this.heartAt > now + 0.12) return
     const need = 1 - m.health / 0.3,
       at = max(this.heartAt, now + 0.02),
-      beat = this.bank.take('heart', '', 2, () => {
-        const k = this.bank.kit(true)
-        // Two strokes, the second softer: felt in the chest, not heard in the room.
-        return k.norm(k.sum(0.6, [thud(k, 64, 40, 0.07, 1.4, 0.012), 0, 1], [k.hit(k.lp(k.noise(0.15, 'brown'), 130), 0.04, 0.01), 0, 1.5], [thud(k, 56, 38, 0.06, 1.3, 0.012), 0.19, 0.7]), 0.9)
-      }, true),
+      beat = this.bank.take(
+        'heart',
+        '',
+        2,
+        () => {
+          const k = this.bank.kit(true)
+          // Two strokes, the second softer: felt in the chest, not heard in the room.
+          return k.norm(
+            k.sum(
+              0.6,
+              [thud(k, 64, 40, 0.07, 1.4, 0.012), 0, 1],
+              [k.hit(k.lp(k.noise(0.15, 'brown'), 130), 0.04, 0.01), 0, 1.5],
+              [thud(k, 56, 38, 0.06, 1.3, 0.012), 0.19, 0.7],
+            ),
+            0.9,
+          )
+        },
+        true,
+      ),
       source = this.ctx.createBufferSource()
     source.buffer = beat
     source.connect(this.gain(0.34 + 0.3 * need, this.n.heart))
@@ -541,7 +631,9 @@ export function ambience(m: Mood, dt: number) {
  * few frames, and none in a frame that is already late.
  */
 function ahead(dt: number) {
-  const idle = (globalThis as { requestIdleCallback?: (fn: (d: IdleDeadline) => void, o?: { timeout: number }) => number }).requestIdleCallback
+  const idle = (
+    globalThis as { requestIdleCallback?: (fn: (d: IdleDeadline) => void, o?: { timeout: number }) => number }
+  ).requestIdleCallback
   if (!idle) {
     if (dt < 0.024 && (spare = (spare + 1) % 4) === 0) mix?.idle()
     return

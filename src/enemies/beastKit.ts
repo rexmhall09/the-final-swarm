@@ -68,11 +68,7 @@ export class Rig extends Brush {
   push(x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0, sx = 1, sy = sx, sz = sx) {
     const d = min(7, ++this.depth)
     this.depth = d
-    this.local[d].compose(
-      at.set(x, y, z),
-      quat.setFromEuler(euler.set(pitch, -yaw, roll, 'YXZ')),
-      size.set(sx, sy, sz),
-    )
+    this.local[d].compose(at.set(x, y, z), quat.setFromEuler(euler.set(pitch, -yaw, roll, 'YXZ')), size.set(sx, sy, sz))
     if (d === 1) this.total[1].copy(this.local[1])
     else this.total[d].multiplyMatrices(this.total[d - 1], this.local[d])
     this.joint[d].multiplyMatrices(this.base, this.total[d]).multiply(this.inverse)
@@ -126,8 +122,7 @@ export class Rig extends Brush {
     ay.set(ux, uy, uz).normalize()
     az.set(-fx, -fy, -fz)
     az.addScaledVector(ay, -az.dot(ay))
-    if (az.lengthSq() < 1e-6)
-      az.set(ay.y, ay.z, ay.x).addScaledVector(ay, -(ay.x * ay.y + ay.y * ay.z + ay.z * ay.x))
+    if (az.lengthSq() < 1e-6) az.set(ay.y, ay.z, ay.x).addScaledVector(ay, -(ay.x * ay.y + ay.y * ay.z + ay.z * ay.x))
     az.normalize()
     ax.crossVectors(ay, az)
     this.scratch
@@ -156,22 +151,7 @@ export class Rig extends Brush {
     const n = hypot(ux, uy, uz) || 1,
       w = thick / 0.4,
       k = (length * 0.5) / n
-    this.aim(
-      'horn',
-      c,
-      x + ux * k,
-      y + uy * k,
-      z + uz * k,
-      ux,
-      uy,
-      uz,
-      fx,
-      fy,
-      fz,
-      w,
-      length,
-      max(w, hook * 2),
-    )
+    this.aim('horn', c, x + ux * k, y + uy * k, z + uz * k, ux, uy, uz, fx, fy, fz, w, length, max(w, hook * 2))
   }
   // From here on every part flies off: `k` 0 to 1 is how far the fall has gone,
   // `floor` the world height where pieces come to rest.
@@ -268,7 +248,7 @@ export function leg(
 export const pace = (reach: number) => 0.903 / reach
 // One foot through a cycle: half of it planted and sliding back under the body,
 // half lifted and swung forward. `z` is behind the rest point when positive.
-export const foot = { y: 0, z: 0, down: 0 }
+const foot = { y: 0, z: 0, down: 0 }
 export function step(phase: number, reach: number, lift: number, move: number) {
   const u = (((phase / TAU) % 1) + 1) % 1
   if (u < 0.5) {

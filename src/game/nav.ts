@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import { abs, atan2, floor, hypot, max, min, V } from './math'
 import type { Landscape } from '../ui/map'
 import type { Enemy, Run } from './session'
@@ -93,7 +94,7 @@ class Field {
     if (!this.cell(b)) return false
     if (k > 3 && !(this.cell(a + DX[k]) && this.cell(a + DZ[k] * SIDE))) return false
     // Up the land it climbs as it walks; onto cover only what it can step up from where it stands.
-    return this.floor[b] - this.floor[a] <= (this.open[b] === 3 ? 0.29 : this.map.area > 2 ? 0.37 : 1.2)
+    return this.floor[b] - this.floor[a] <= (this.open[b] === 3 ? 0.29 : this.map.area > Area.Island ? 0.37 : 1.2)
   }
   push(i: number, d: number) {
     if (this.size >= this.heap.length) return
@@ -317,7 +318,7 @@ function walk(
   const dx = tx - x,
     dz = tz - z,
     n = Math.ceil(hypot(dx, dz) / 0.25),
-    rise = m.area > 2 ? 0.37 : 1.2
+    rise = m.area > Area.Island ? 0.37 : 1.2
   for (let s = 1; s <= n; s++) {
     const u = x + (dx * s) / n,
       v = z + (dz * s) / n
@@ -348,8 +349,7 @@ export function course(g: Run, e: Enemy, a: number) {
   if (e.flying || (e.boss && e.type !== 'Remnant')) return a
   let w = ways.get(e)
   // Walkers that arrive together look down their lines on different frames.
-  if (!w)
-    ways.set(e, (w = { next: e.clock + (e.uid % 12) / 60, round: false, x: 0, z: 0, until: 0, held: false }))
+  if (!w) ways.set(e, (w = { next: e.clock + (e.uid % 12) / 60, round: false, x: 0, z: 0, until: 0, held: false }))
   if (e.clock >= w.next) {
     w.next = e.clock + LOOK
     const d = hypot(g.p.x - e.p.x, g.p.z - e.p.z)
@@ -384,10 +384,7 @@ export function course(g: Run, e: Enemy, a: number) {
   // The field is grown again once the scavenger has moved a step and a half from where it was grown from, but
   // not while it is still growing out to the walkers that need it, unless that has gone on for over a second.
   const age = g.t - f.built
-  if (
-    ((g.p.x - f.tx) ** 2 + (g.p.z - f.tz) ** 2 > 2.25 && age > 0.3 && (g.t - f.short > 0.1 || age > 1.2)) ||
-    age < 0
-  )
+  if (((g.p.x - f.tx) ** 2 + (g.p.z - f.tz) ** 2 > 2.25 && age > 0.3 && (g.t - f.short > 0.1 || age > 1.2)) || age < 0)
     f.grow(g)
   const there = (e.p.x - w.x) ** 2 + (e.p.z - w.z) ** 2 < 0.16
   if (e.clock >= w.until || there) {

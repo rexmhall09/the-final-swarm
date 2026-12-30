@@ -28,7 +28,7 @@ test('the village teaches in order, and what it asks for can be paid with what a
   note()
   g.dash = 0
   // A scout, then an armoured one.
-  for (const strain of [undefined, 'armoured']) {
+  for (const strain of [undefined, 'armoured'] as const) {
     const e = g.foes.find((e) => e.life > 0)!
     expect([e.tame, e.strain]).toEqual([true, strain])
     expect(l.target(g)).toBe(e.p)

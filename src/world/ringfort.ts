@@ -14,21 +14,52 @@ const rad = PI / 180
 /** The wall: its inner face, the back of the parapet, its outer face, and how high the walk and the parapet are. */
 export const FORT = { r0: 11, r1: 12.2, r2: 13, walk: 1.92, top: 3.1, segs: 48, gate: 1.2, head: 2.4, over: 2.88 }
 /** The covered way: half its width, its ceiling, the top of the bank, and the round room it bends in. */
-export const WAY = { hall: 1.05, ceiling: 2.7, top: 3.45, room: 2.9, dome: 4, far: 15.5, at: 120, legs: [[300, 11.3], [45, 10.5]] as const }
+export const WAY = {
+  hall: 1.05,
+  ceiling: 2.7,
+  top: 3.45,
+  room: 2.9,
+  dome: 4,
+  far: 15.5,
+  at: 120,
+  legs: [
+    [300, 11.3],
+    [45, 10.5],
+  ] as const,
+}
 // How high the wall still stands where it has come down, by the angle of the middle of each length of it.
-const fallen: Record<string, number> = { 63.75: 2.35, 71.25: 0.95, 78.75: 0.3, 86.25: 0.62, 93.75: 1.92, '-63.75': 2.5, '-71.25': 1.3, '-78.75': 0.9, '-86.25': 1.25, '-93.75': 2.3 }
+const fallen: Record<string, number> = {
+  63.75: 2.35,
+  71.25: 0.95,
+  78.75: 0.3,
+  86.25: 0.62,
+  93.75: 1.92,
+  '-63.75': 2.5,
+  '-71.25': 1.3,
+  '-78.75': 0.9,
+  '-86.25': 1.25,
+  '-93.75': 2.3,
+}
 // Steps up to the walk: where each flight's foot is and which way round it climbs. Two of them meet at the back.
-const flights = [[44, 1], [-24, -1], [-168, 1], [-132, -1]] as const
+const flights = [
+  [44, 1],
+  [-24, -1],
+  [-168, 1],
+  [-132, -1],
+] as const
 const RISE = 0.32,
   TREAD = 3.3
 // The footings of two houses: where, how wide, and which way the door looked.
-const houses = [[-92, 6, 2.7, 60], [40, 6.2, 2.2, 230]] as const
+const houses = [
+  [-92, 6, 2.7, 60],
+  [40, 6.2, 2.2, 230],
+] as const
 
 const spin = (a: number, r: number): [number, number] => [sin(a * rad) * r, cos(a * rad) * r]
 /** The middle of the round room, in the fort's own axes. */
 export const ROOM = spin(WAY.at, WAY.far)
 /** The lamp still burning in it: where, and how high. */
-export const LAMP = { a: 154, r: 2.35, y: 1.02 }
+const LAMP = { a: 154, r: 2.35, y: 1.02 }
 /** Every length of the wall that still stands: its middle, how high it is, and how high its walk is. */
 function wall() {
   const out: { a: number; h: number; walk: number }[] = []
@@ -48,12 +79,15 @@ function rounds() {
   const out: { a: number; half: number }[] = []
   const gap = 24.5,
     [one, two] = [WAY.legs[0][0], WAY.legs[1][0]]
-  for (const [from, to, n] of [[two + gap, one - gap, 10], [one + gap, two + 360 - gap, 3]])
+  for (const [from, to, n] of [
+    [two + gap, one - gap, 10],
+    [one + gap, two + 360 - gap, 3],
+  ])
     for (let i = 0; i < n; i++) out.push({ a: from + ((i + 0.5) * (to - from)) / n, half: (to - from) / n / 2 })
   return out
 }
 
-export interface Stone {
+interface Stone {
   u: number
   v: number
   w: number
@@ -84,7 +118,9 @@ export function fortStones(): Stone[] {
   round(0, 0, -150, 9.95, r0 + 0.05, 0.6, -1, RISE * 5)
   for (const [a, r, across, door] of houses) {
     const [u, v] = spin(a, r)
-    for (let i = 0; i < 14; i++) if (abs(((i * 360) / 14 - door + 540) % 360 - 180) > 20) round(u, v, (i * 360) / 14, across - 0.3, across + 0.3, long(across, 180 / 14), -0.5, 0.3)
+    for (let i = 0; i < 14; i++)
+      if (abs((((i * 360) / 14 - door + 540) % 360) - 180) > 20)
+        round(u, v, (i * 360) / 14, across - 0.3, across + 0.3, long(across, 180 / 14), -0.5, 0.3)
   }
   // The covered way's two legs, each out from the round room: its sides, its roof, and the bank falling away in tiers.
   const { hall, ceiling, top, room, dome, legs } = WAY,
@@ -94,9 +130,23 @@ export function fortStones(): Stone[] {
       mid = (from + end) / 2,
       part = (p: number, w: number, bottom: number, high: number) => {
         const [u, v] = spin(a, mid)
-        out.push({ u: cu + u + p * cos(a * rad), v: cv + v - p * sin(a * rad), w, d: end - from, bottom, top: high, turn: -a * rad })
+        out.push({
+          u: cu + u + p * cos(a * rad),
+          v: cv + v - p * sin(a * rad),
+          w,
+          d: end - from,
+          bottom,
+          top: high,
+          turn: -a * rad,
+        })
       }
-    for (const k of sides) for (const [out, high] of [[1.7, ceiling], [2.6, 2.5], [3.3, 1.35]]) part((k * (hall + out)) / 2, out - hall, -1, high)
+    for (const k of sides)
+      for (const [out, high] of [
+        [1.7, ceiling],
+        [2.6, 2.5],
+        [3.3, 1.35],
+      ])
+        part((k * (hall + out)) / 2, out - hall, -1, high)
     part(0, 3.4, ceiling, top)
     round(cu, cv, a, room, 3.6, 2.7, ceiling, dome + 0.15)
   }
@@ -118,7 +168,10 @@ export function flame(m: Landscape) {
   if (at === undefined) {
     const p = m.props.find((p) => p.kind === 'ringfort'),
       [u, v] = spin(LAMP.a, LAMP.r - 0.35)
-    flames.set(m, (at = p ? new Brush(() => {}).place(p.p, p.yaw).world(ROOM[0] + u, LAMP.y + 0.25, ROOM[1] + v) : null))
+    flames.set(
+      m,
+      (at = p ? new Brush(() => {}).place(p.p, p.yaw).world(ROOM[0] + u, LAMP.y + 0.25, ROOM[1] + v) : null),
+    )
   }
   return at
 }
@@ -136,7 +189,18 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
     off = (n: number) => (rnd() - 0.5) * n
   // A brush of its own for something standing at (u, v) in the yard, turned to look along `a`.
   const at = (u: number, v: number, a: number) => new Brush(b.draw).place(p.p, p.yaw).translate(u, 0, v, -a * rad)
-  const round = (c: number, a: number, r: number, y: number, w: number, h: number, d: number, yaw = 0, roll = 0, pitch = 0) => {
+  const round = (
+    c: number,
+    a: number,
+    r: number,
+    y: number,
+    w: number,
+    h: number,
+    d: number,
+    yaw = 0,
+    roll = 0,
+    pitch = 0,
+  ) => {
     const [u, v] = spin(a, r)
     b.box(c, u, y, v, w, h, d, yaw - a * rad, roll, pitch)
   }
@@ -162,11 +226,34 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
       const split = off(0.44)
       for (const k of two ? sides : [0]) {
         const wide = (two ? len * (0.5 + k * split) : len) * (1 + rnd() * 0.1) * (r / r2)
-        round(pick(), a + (two ? ((split + k * 0.5) * step) / 2 : (shift * step) / len), lie + out * rnd() * 0.08, y + off(0.07), wide, tall * (0.8 + rnd() * 0.26), 0.42, off(0.06), off(0.09), off(0.1))
+        round(
+          pick(),
+          a + (two ? ((split + k * 0.5) * step) / 2 : (shift * step) / len),
+          lie + out * rnd() * 0.08,
+          y + off(0.07),
+          wide,
+          tall * (0.8 + rnd() * 0.26),
+          0.42,
+          off(0.06),
+          off(0.09),
+          off(0.1),
+        )
       }
     }
     // Here and there one too big for the courses, that they had to be built round.
-    if (near && rnd() < 0.4) round(blend(pick(), bone, 0.06), a + off(step), r - out * 0.05, from + (0.25 + rnd() * 0.4) * (to - from), 0.75 + rnd() * 0.4, 0.8 + rnd() * 0.2, 0.36, 0, off(0.12), off(0.06))
+    if (near && rnd() < 0.4)
+      round(
+        blend(pick(), bone, 0.06),
+        a + off(step),
+        r - out * 0.05,
+        from + (0.25 + rnd() * 0.4) * (to - from),
+        0.75 + rnd() * 0.4,
+        0.8 + rnd() * 0.2,
+        0.36,
+        0,
+        off(0.12),
+        off(0.06),
+      )
   }
   for (const { a, h, walk } of wall()) {
     const low = h <= walk,
@@ -176,13 +263,37 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
     face(a, r0, -0.2, walk - 0.1, -1, near ? 0.5 : 1)
     if (low) {
       // Come down: the heart of the wall lying open, and what fell from it in the grass on either side.
-      for (let i = 0; i < (near ? 4 : 1); i++) round(pick(), a + off(step), r0 + 0.35 + rnd() * 1.3, walk - 0.1 + off(0.1), 0.7 + rnd() * 0.5, 0.28, 0.6 + rnd() * 0.3, rnd() * 3, off(0.3), off(0.3))
+      for (let i = 0; i < (near ? 4 : 1); i++)
+        round(
+          pick(),
+          a + off(step),
+          r0 + 0.35 + rnd() * 1.3,
+          walk - 0.1 + off(0.1),
+          0.7 + rnd() * 0.5,
+          0.28,
+          0.6 + rnd() * 0.3,
+          rnd() * 3,
+          off(0.3),
+          off(0.3),
+        )
       continue
     }
     round(dark, a, (r1 + r2) / 2 + 0.02, (walk + h) / 2 - 0.1, w, h - walk, r2 - r1 - 0.32)
     if (near) face(a, r1, walk, h - 0.12, -1, 0.52)
     round(blend(pick(), bone, 0.08), a, r0 + 0.62, walk - 0.05, w + 0.02, 0.16, 1.4, off(0.03), 0, off(0.02))
-    if (near || h < FORT.top) round(blend(pick(), bone, 0.1), a, (r1 + r2) / 2, h - 0.05, w * (0.9 + rnd() * 0.16), 0.17, 0.92, off(0.08), off(0.05), off(0.05))
+    if (near || h < FORT.top)
+      round(
+        blend(pick(), bone, 0.1),
+        a,
+        (r1 + r2) / 2,
+        h - 0.05,
+        w * (0.9 + rnd() * 0.16),
+        0.17,
+        0.92,
+        off(0.08),
+        off(0.05),
+        off(0.05),
+      )
     if (near && rnd() < 0.35) {
       const [u, v] = spin(a + off(4), r1 + 0.4 + off(0.3))
       b.part('ico', turf[Math.floor(rnd() * 3)], u, h + 0.03, v, 0.9 + rnd() * 0.6, 0.16, 0.5, -a * rad)
@@ -205,14 +316,30 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
 
   // The gate: a great stone on end at each corner, and one across the top that must have taken the whole townland.
   for (const k of sides) {
-    for (const [z, d] of [[12.72, 1.15], [11.45, 1.35]]) b.box(blend(stone[k > 0 ? 1 : 3], ink, 0.05), k * (gate + 0.42), head / 2 - 0.25, z, 0.84, head + 0.5, d, off(0.06), k * -0.02)
+    for (const [z, d] of [
+      [12.72, 1.15],
+      [11.45, 1.35],
+    ])
+      b.box(
+        blend(stone[k > 0 ? 1 : 3], ink, 0.05),
+        k * (gate + 0.42),
+        head / 2 - 0.25,
+        z,
+        0.84,
+        head + 0.5,
+        d,
+        off(0.06),
+        k * -0.02,
+      )
     b.box(dark, k * (gate + 0.6), head / 2, 12.05, 0.7, head, 2.2)
   }
   b.box(blend(stone[3], bone, 0.12), 0, (head + over) / 2 + 0.03, 12.78, 4.5, over - head + 0.08, 1.2, 0.015, 0.018)
   b.box(stone[0], 0, (head + over) / 2 - 0.02, 11.5, 4.2, over - head, 1.35, -0.02, -0.01)
   b.box(stone[1], 0.1, over + 0.24, 12.82, 2.9, 0.5, 0.62, -0.02, -0.02)
   b.part('ico', turf[1], -0.9, over + 0.5, 12.8, 1.3, 0.2, 0.6)
-  if (near) for (let i = 0; i < 4; i++) b.box(blend(pick(), 0x5a4a38, 0.25), off(0.3), 0.02, 10.6 + i * 0.95, 1.9 + off(0.4), 0.1, 0.85, off(0.12))
+  if (near)
+    for (let i = 0; i < 4; i++)
+      b.box(blend(pick(), 0x5a4a38, 0.25), off(0.3), 0.02, 10.6 + i * 0.95, 1.9 + off(0.4), 0.1, 0.85, off(0.12))
 
   // The steps up to the walk.
   for (const [foot, way] of flights)
@@ -232,14 +359,36 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
       const t = (i * 360) / 14
       if (abs(((t - door + 540) % 360) - 180) <= 20) continue
       const [x, z] = spin(t, across)
-      b.box(pick(), u + x, 0.05 + off(0.12), v + z, 0.8 + rnd() * 0.36, 0.5, 0.45 + rnd() * 0.25, off(0.4) - t * rad, off(0.2), off(0.2))
+      b.box(
+        pick(),
+        u + x,
+        0.05 + off(0.12),
+        v + z,
+        0.8 + rnd() * 0.36,
+        0.5,
+        0.45 + rnd() * 0.25,
+        off(0.4) - t * rad,
+        off(0.2),
+        off(0.2),
+      )
     }
     b.part('ico', blend(turf[2], 0x6a5a46, 0.45), u, 0, v, across * 1.75, 0.1, across * 1.75)
   }
   // The fire pit in the yard: a ring of stones, ash, and the ends of the last logs.
-  for (let i = 0; i < 9; i++) b.part('ico', pick(), -1.6 + cos(i * 0.7) * 0.8, 0.09, 2.4 + sin(i * 0.7) * 0.8, 0.46, 0.34, 0.4, i)
+  for (let i = 0; i < 9; i++)
+    b.part('ico', pick(), -1.6 + cos(i * 0.7) * 0.8, 0.09, 2.4 + sin(i * 0.7) * 0.8, 0.46, 0.34, 0.4, i)
   b.part('cylinder', 0x2b2927, -1.6, 0.03, 2.4, 1.35, 0.08, 1.35)
-  for (let i = 0; i < 3; i++) b.rod(0x2f2622, -1.6 + cos(i * 2.2) * 0.62, 0.12, 2.4 + sin(i * 2.2) * 0.62, -1.6 - cos(i * 2.2) * 0.12, 0.22, 2.4 - sin(i * 2.2) * 0.12, 0.13)
+  for (let i = 0; i < 3; i++)
+    b.rod(
+      0x2f2622,
+      -1.6 + cos(i * 2.2) * 0.62,
+      0.12,
+      2.4 + sin(i * 2.2) * 0.62,
+      -1.6 - cos(i * 2.2) * 0.12,
+      0.22,
+      2.4 - sin(i * 2.2) * 0.12,
+      0.13,
+    )
 
   // The carved slab, leaning now: a ringed cross somebody cut in an older stone.
   const [su, sv] = spin(176, 7.4),
@@ -251,21 +400,32 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
   const cut = 0x55564f
   // It leans back and to one side, and the cuts lie in its face.
   const mark = (x: number, y: number, X: number, Y: number) => {
-    const f = (x: number, y: number) => new V(x * cos(0.12) - y * sin(0.12) + 0.05, 0.85 + (x * sin(0.12) + y * cos(0.12)) * cos(0.16), 0.17 - y * sin(0.16)),
+    const f = (x: number, y: number) =>
+        new V(
+          x * cos(0.12) - y * sin(0.12) + 0.05,
+          0.85 + (x * sin(0.12) + y * cos(0.12)) * cos(0.16),
+          0.17 - y * sin(0.16),
+        ),
       q = f(x, y),
       e = f(X, Y)
     carve.rod(cut, q.x, q.y, q.z, e.x, e.y, e.z, 0.07, false, 'box')
   }
   mark(0, -0.5, 0, 0.98)
   mark(-0.4, 0.5, 0.4, 0.5)
-  for (let i = 0; i < 12; i++) mark(cos(i * 30 * rad) * 0.28, 0.5 + sin(i * 30 * rad) * 0.28, cos((i + 1) * 30 * rad) * 0.28, 0.5 + sin((i + 1) * 30 * rad) * 0.28)
+  for (let i = 0; i < 12; i++)
+    mark(
+      cos(i * 30 * rad) * 0.28,
+      0.5 + sin(i * 30 * rad) * 0.28,
+      cos((i + 1) * 30 * rad) * 0.28,
+      0.5 + sin((i + 1) * 30 * rad) * 0.28,
+    )
 
-  souterrain(b, p, near, rnd, at, floor)
+  souterrain(near, rnd, at)
 }
 
 // The covered way. Two legs that do not line up, so neither end can be seen from the other, each lined with stones on end
 // under a slab roof and a long back of turf; and the round room they meet in, its courses closing in to one capstone.
-function souterrain(b: Brush, p: Prop, near: boolean, rnd: () => number, at: (u: number, v: number, a: number) => Brush, floor: (u: number, v: number) => number) {
+function souterrain(near: boolean, rnd: () => number, at: (u: number, v: number, a: number) => Brush) {
   const { hall, ceiling, top, room, dome, legs } = WAY,
     [cu, cv] = ROOM,
     off = (n: number) => (rnd() - 0.5) * n,
@@ -288,31 +448,90 @@ function souterrain(b: Brush, p: Prop, near: boolean, rnd: () => number, at: (u:
     // Lining, uprights and roof slabs.
     for (const k of sides) {
       q.box(back, k * (hall + 0.55), ceiling / 2 - 0.2, mid, 0.5, ceiling + 0.4, long - 0.1)
-      if (near) for (let z = end - 0.75; z > from - 0.1; z -= 1.02) q.box(pick(), k * (hall + 0.2), ceiling / 2 - 0.1, z, 0.36, ceiling - rnd() * 0.12, 1.04, off(0.06), off(0.04), off(0.05))
+      if (near)
+        for (let z = end - 0.75; z > from - 0.1; z -= 1.02)
+          q.box(
+            pick(),
+            k * (hall + 0.2),
+            ceiling / 2 - 0.1,
+            z,
+            0.36,
+            ceiling - rnd() * 0.12,
+            1.04,
+            off(0.06),
+            off(0.04),
+            off(0.05),
+          )
     }
     q.box(back, 0, ceiling + 0.12, mid, 2 * hall + 1.3, 0.2, long - 0.1)
-    if (near) for (let z = end - 0.7; z > from; z -= 1.2) q.box(pick(0.22), 0, ceiling - 0.02, z, 2 * hall + 0.7, 0.2, 1.14, off(0.05), off(0.02))
+    if (near)
+      for (let z = end - 0.7; z > from; z -= 1.2)
+        q.box(pick(0.22), 0, ceiling - 0.02, z, 2 * hall + 0.7, 0.2, 1.14, off(0.05), off(0.02))
     // Trodden earth, and flags laid over it.
     if (near) q.box(earth, 0, -0.1, mid + 0.2, 2 * hall + 0.3, 0.25, long + 0.6)
-    if (near) for (let z = end + 0.5; z > from - 0.6; z -= 1.05) q.box(blend(pick(), 0x5a4a38, 0.3), off(0.2), 0.01, z, 1.8 + off(0.3), 0.08, 0.95, off(0.1))
+    if (near)
+      for (let z = end + 0.5; z > from - 0.6; z -= 1.05)
+        q.box(blend(pick(), 0x5a4a38, 0.3), off(0.2), 0.01, z, 1.8 + off(0.3), 0.08, 0.95, off(0.1))
     // The mouth of it: two uprights, a lintel, and a low wall holding back the bank on either side.
     for (const k of sides) {
-      q.box(stone[k > 0 ? 3 : 1], k * (hall + 0.36), ceiling / 2 - 0.2, end + 0.02, 0.7, ceiling + 0.4, 0.7, k * 0.05, k * -0.03)
+      q.box(
+        stone[k > 0 ? 3 : 1],
+        k * (hall + 0.36),
+        ceiling / 2 - 0.2,
+        end + 0.02,
+        0.7,
+        ceiling + 0.4,
+        0.7,
+        k * 0.05,
+        k * -0.03,
+      )
       for (let j = 0; j < 5; j++) {
         const wide = [2, 1.85, 1.6, 1.2, 0.75][j],
           cut = wide * (0.35 + rnd() * 0.3)
         // Two to a course, the outer one ragged.
-        q.box(pick(0.04), k * (hall + 0.6 + cut / 2), 0.15 + j * 0.5, end - 0.1 + off(0.1), cut + 0.04, 0.5, 0.5, off(0.05), off(0.05))
-        q.box(pick(0.04), k * (hall + 0.6 + cut + (wide - cut) / 2 + off(0.16)), 0.12 + j * 0.5 + off(0.06), end - 0.12 + off(0.16), wide - cut + 0.1, 0.42 + rnd() * 0.12, 0.5, k * -0.12 + off(0.1), off(0.12))
+        q.box(
+          pick(0.04),
+          k * (hall + 0.6 + cut / 2),
+          0.15 + j * 0.5,
+          end - 0.1 + off(0.1),
+          cut + 0.04,
+          0.5,
+          0.5,
+          off(0.05),
+          off(0.05),
+        )
+        q.box(
+          pick(0.04),
+          k * (hall + 0.6 + cut + (wide - cut) / 2 + off(0.16)),
+          0.12 + j * 0.5 + off(0.06),
+          end - 0.12 + off(0.16),
+          wide - cut + 0.1,
+          0.42 + rnd() * 0.12,
+          0.5,
+          k * -0.12 + off(0.1),
+          off(0.12),
+        )
       }
     }
     q.box(blend(stone[1], bone, 0.08), 0, ceiling + 0.16, end + 0.02, 2 * hall + 1.8, 0.42, 0.8, 0, 0.02)
-    for (const x of [-1.3, 0, 1.2]) q.part('ico', turf[2], x, top - 0.12 - abs(x) * 0.12, end - 0.12, 1.7, 0.44, 0.7, off(0.3))
+    for (const x of [-1.3, 0, 1.2])
+      q.part('ico', turf[2], x, top - 0.12 - abs(x) * 0.12, end - 0.12, 1.7, 0.44, 0.7, off(0.3))
   }
 
   // The mound over the room, heaped round it and closed on top.
   const q = at(cu, cv, 0),
-    part = (form: 'ico' | 'box', c: number, a: number, r: number, y: number, w: number, h: number, d: number, pitch = 0, roll = 0) => {
+    part = (
+      form: 'ico' | 'box',
+      c: number,
+      a: number,
+      r: number,
+      y: number,
+      w: number,
+      h: number,
+      d: number,
+      pitch = 0,
+      roll = 0,
+    ) => {
       const [u, v] = spin(a, r)
       q.part(form, c, u, y, v, w, h, d, -a * rad, roll, pitch)
     }
@@ -324,7 +543,17 @@ function souterrain(b: Brush, p: Prop, near: boolean, rnd: () => number, at: (u:
   q.part('dome', turf[0], 0, dome + 0.62, 0, 6.3, 1.1, 6.3)
   for (let i = 0; i < (near ? 18 : 6); i++) {
     const r = 0.6 + rnd() * 3.2
-    part('ico', turf[1 + (i % 2)], rnd() * 360, r, r < 2.4 ? dome + 1.08 - r * r * 0.06 : 4.5 - (r - 2.4) * 0.7, 1.1 + rnd() * 0.7, 0.28, 0.9 + rnd() * 0.5, r < 2.4 ? 0 : 0.35)
+    part(
+      'ico',
+      turf[1 + (i % 2)],
+      rnd() * 360,
+      r,
+      r < 2.4 ? dome + 1.08 - r * r * 0.06 : 4.5 - (r - 2.4) * 0.7,
+      1.1 + rnd() * 0.7,
+      0.28,
+      0.9 + rnd() * 0.5,
+      r < 2.4 ? 0 : 0.35,
+    )
   }
   // Inside: a lining, stones on end, then the courses closing in.
   for (const { a, half } of rounds()) {
@@ -343,17 +572,29 @@ function souterrain(b: Brush, p: Prop, near: boolean, rnd: () => number, at: (u:
     for (let i = 0; i < n; i++) {
       const a = ((i + j * 0.5) / n) * 360
       if (j === 0 && legs.some(([l]) => abs(((a - l + 540) % 360) - 180) < 20)) continue
-      part('box', pick(0.12 + j * 0.03), a, r + 0.35, y, (2 * PI * (r + 0.7)) / n + 0.06, 0.34, 0.95, off(0.04) - 0.06, off(0.04))
+      part(
+        'box',
+        pick(0.12 + j * 0.03),
+        a,
+        r + 0.35,
+        y,
+        (2 * PI * (r + 0.7)) / n + 0.06,
+        0.34,
+        0.95,
+        off(0.04) - 0.06,
+        off(0.04),
+      )
     }
   }
   q.box(back, 0, dome + 0.22, 0, 5, 0.2, 5)
   q.box(back, 0, dome + 0.24, 0, 5, 0.2, 5, PI / 4)
   q.part('hex', pick(0.3), 0, dome - 0.02, 0, 2.1, 0.24, 1.9)
   if (near) q.part('cylinder', earth, 0, -0.1, 0, 6.2, 0.25, 6.2)
-  if (near) for (let i = 0; i < 13; i++) {
-    const [u, v] = i ? spin(i * 30 + 8, i % 2 ? 2 : 1.75) : [0, 0]
-    q.part('hex', blend(pick(), 0x5a4a38, 0.32), u, 0, v, 1.35 + off(0.3), 0.08, 1.2 + off(0.2), rnd() * 3)
-  }
+  if (near)
+    for (let i = 0; i < 13; i++) {
+      const [u, v] = i ? spin(i * 30 + 8, i % 2 ? 2 : 1.75) : [0, 0]
+      q.part('hex', blend(pick(), 0x5a4a38, 0.32), u, 0, v, 1.35 + off(0.3), 0.08, 1.2 + off(0.2), rnd() * 3)
+    }
   if (near) hiding(at, rnd)
 }
 
@@ -370,18 +611,38 @@ function hiding(at: (u: number, v: number, a: number) => Brush, rnd: () => numbe
   s.box(0x5b5d5a, 0, 1.12, 0, 2.05, 2.3, 0.3, 0, 0.012)
   s.box(0x676966, 0, 1.18, 0.02, 1.85, 2.02, 0.3, 0, -0.015)
   const line = (c: number, w: number, ...pts: [number, number][]) => {
-    for (let i = 1; i < pts.length; i++) s.rod(c, pts[i - 1][0], pts[i - 1][1], 0.17, pts[i][0], pts[i][1], 0.17, w, false, 'box')
+    for (let i = 1; i < pts.length; i++)
+      s.rod(c, pts[i - 1][0], pts[i - 1][1], 0.17, pts[i][0], pts[i][1], 0.17, w, false, 'box')
   }
-  const loop = (c: number, x: number, y: number, r: number, w: number) => line(c, w, ...Array.from({ length: 10 }, (_, i) => [x + cos(i * 40 * rad) * r, y + sin(i * 40 * rad) * r * 0.95] as [number, number]))
+  const loop = (c: number, x: number, y: number, r: number, w: number) =>
+    line(
+      c,
+      w,
+      ...Array.from(
+        { length: 10 },
+        (_, i) => [x + cos(i * 40 * rad) * r, y + sin(i * 40 * rad) * r * 0.95] as [number, number],
+      ),
+    )
   // The house, its door and its smoke.
   line(chalk, 0.034, [-0.78, 1.02], [-0.76, 1.42], [-0.44, 1.7], [-0.1, 1.4], [-0.12, 1], [-0.78, 1.02])
   line(chalk, 0.03, [-0.52, 1.01], [-0.51, 1.26], [-0.36, 1.25], [-0.36, 1.01])
   line(chalk, 0.026, [-0.26, 1.56], [-0.2, 1.74], [-0.28, 1.86], [-0.18, 1.98])
   // The sun, in red clay.
   loop(clay, 0.52, 1.82, 0.13, 0.036)
-  for (let i = 0; i < 8; i++) line(clay, 0.028, [0.52 + cos(i * 45 * rad) * 0.19, 1.82 + sin(i * 45 * rad) * 0.19], [0.52 + cos(i * 45 * rad) * 0.27, 1.82 + sin(i * 45 * rad) * 0.27])
+  for (let i = 0; i < 8; i++)
+    line(
+      clay,
+      0.028,
+      [0.52 + cos(i * 45 * rad) * 0.19, 1.82 + sin(i * 45 * rad) * 0.19],
+      [0.52 + cos(i * 45 * rad) * 0.27, 1.82 + sin(i * 45 * rad) * 0.27],
+    )
   // Everyone, holding hands, and the dog.
-  for (const [x, h, c] of [[0.1, 0.56, chalk], [0.36, 0.5, chalk], [0.58, 0.36, chalk], [0.76, 0.26, clay]] as const) {
+  for (const [x, h, c] of [
+    [0.1, 0.56, chalk],
+    [0.36, 0.5, chalk],
+    [0.58, 0.36, chalk],
+    [0.76, 0.26, clay],
+  ] as const) {
     const y = 0.62
     loop(c, x, y + h * 0.85, h * 0.14, 0.024)
     line(c, 0.026, [x, y + h * 0.7], [x, y + h * 0.32], [x - h * 0.15, y])
@@ -404,7 +665,11 @@ function hiding(at: (u: number, v: number, a: number) => Brush, rnd: () => numbe
   l.part('arc', iron, 0, 1.28, 0, 0.24, 0.3, 0.3)
 
   // The beds: straw, a blanket thrown back in a heap, a rolled coat for a pillow. The smallest is under the drawing.
-  for (const [a, r, size, c, stripe] of [[222, 1.85, 1, 0x7a4238, 0xb98a5a], [252, 1.85, 1, 0x46616d, 0x8fa3a0], [84, 2.05, 0.68, 0xb0803c, 0xe0c890]] as const) {
+  for (const [a, r, size, c, stripe] of [
+    [222, 1.85, 1, 0x7a4238, 0xb98a5a],
+    [252, 1.85, 1, 0x46616d, 0x8fa3a0],
+    [84, 2.05, 0.68, 0xb0803c, 0xe0c890],
+  ] as const) {
     const d = stand(a, r),
       skew = (rnd() - 0.5) * 0.16
     d.box(0xa8935a, 0, 0.07, 0, 0.8 * size, 0.14, 1.75 * size, skew * 0.5)
@@ -429,11 +694,13 @@ function hiding(at: (u: number, v: number, a: number) => Brush, rnd: () => numbe
   // The kettle, on three stones over cold ash, and two cups.
   const f = stand(345, 1.75)
   f.part('cylinder', 0x2b2927, 0, 0.05, 0, 0.85, 0.05, 0.85)
-  for (let i = 0; i < 3; i++) f.part('ico', 0x6d6e68, cos(i * 2.1) * 0.27, 0.13, sin(i * 2.1) * 0.27, 0.28, 0.26, 0.24, i)
+  for (let i = 0; i < 3; i++)
+    f.part('ico', 0x6d6e68, cos(i * 2.1) * 0.27, 0.13, sin(i * 2.1) * 0.27, 0.28, 0.26, 0.24, i)
   f.part('orb', 0x34393b, 0, 0.42, 0, 0.5, 0.4, 0.5)
   f.part('cylinder', 0x4a5051, 0, 0.61, 0, 0.24, 0.05, 0.24)
   f.part('orb', rust, 0, 0.66, 0, 0.07)
   f.rod(0x34393b, 0.18, 0.4, 0, 0.42, 0.58, 0, 0.09, false, 'taper')
   f.part('arc', 0x23282a, 0, 0.56, 0, 0.42, 0.5, 0.3)
-  for (const x of [-0.55, -0.72]) f.part('cylinder', x < -0.6 ? 0xc9c0a6 : 0x7f93a0, x, 0.12, 0.25 + x * 0.2, 0.13, 0.15, 0.13)
+  for (const x of [-0.55, -0.72])
+    f.part('cylinder', x < -0.6 ? 0xc9c0a6 : 0x7f93a0, x, 0.12, 0.25 + x * 0.2, 0.13, 0.15, 0.13)
 }

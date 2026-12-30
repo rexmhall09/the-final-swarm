@@ -96,7 +96,10 @@ test('one shot through several bodies leaves one mark, for the best of it', () =
   const { g, e } = met('Hunter'),
     plated = g.spawn('Hunter', plus(e.p, 0, 0, -3))
   temper(plated, 'armoured')
-  for (const pair of [[e, plated], [plated, e]]) {
+  for (const pair of [
+    [e, plated],
+    [plated, e],
+  ]) {
     g.strike = 0
     for (const o of pair) g.hit(o, 30, g.muzzle, true, true)
     expect(g.landed).toBe('crit')
@@ -232,7 +235,27 @@ test('the gun in hand fills its coil as it charges, with no muzzle jet until it 
     const out: string[] = []
     pilot(
       (form, _m, _c, unlit) => unlit && out.push(form),
-      { at: new Vector3(), yaw: 0, pitch: 0, t: 1, stride: 0, move: 0, strafe: 0, backward: false, run: 0, airborne: false, fall: 0, land: 0, dash: 0, recoil, hurt: 0, death: 0, carry: 0, first: true, charge },
+      {
+        at: new Vector3(),
+        yaw: 0,
+        pitch: 0,
+        t: 1,
+        stride: 0,
+        move: 0,
+        strafe: 0,
+        backward: false,
+        run: 0,
+        airborne: false,
+        fall: 0,
+        land: 0,
+        dash: 0,
+        recoil,
+        hurt: 0,
+        death: 0,
+        carry: 0,
+        first: true,
+        charge,
+      },
       new V(),
     )
     return { rings: out.filter((f) => f === 'ring').length, jet: out.includes('cone') }
@@ -254,5 +277,6 @@ test('the page has a style for every mark, and words for a jammed gun of its own
   expect(lines).toEndWith('<span class="gun-jam">Gun jammed</span>')
   expect(lines.match(/<span/g)).toHaveLength(7)
   expect(page).toContain(`flag('gunJamState', this.states[6], 'on', jammed)`)
-  for (const s of ['.jammed .seized', '.pad.jammed .seize', '.from.warded i', '.reticle .charge.on']) expect(css).toContain(s)
+  for (const s of ['.jammed .seized', '.pad.jammed .seize', '.from.warded i', '.reticle .charge.on'])
+    expect(css).toContain(s)
 })

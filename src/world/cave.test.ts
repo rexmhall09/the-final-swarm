@@ -19,11 +19,21 @@ function roam(m: Landscape, first: V, jump = 1.45) {
     queue = [first]
   got.set(key(first), first)
   for (const q of queue)
-    for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+    for (const [dx, dz] of [
+      [step, 0],
+      [-step, 0],
+      [0, step],
+      [0, -step],
+    ]) {
       const n = new V(q.x + dx, q.y, q.z + dz)
       if (Math.hypot(n.x - p.p.x, n.z - p.p.z) > 30) continue
       const top = m.resolve(n, 0.43, 1.92, jump)
-      if (Math.hypot(n.x - q.x - dx, n.z - q.z - dz) > 0.05 || top > q.y + jump || top > m.headroom(new V(n.x, q.y, n.z), 0.43, 1.92) + 0.01) continue
+      if (
+        Math.hypot(n.x - q.x - dx, n.z - q.z - dz) > 0.05 ||
+        top > q.y + jump ||
+        top > m.headroom(new V(n.x, q.y, n.z), 0.43, 1.92) + 0.01
+      )
+        continue
       n.y = top
       if (got.has(key(n))) continue
       got.set(key(n), n)
@@ -70,18 +80,23 @@ test('the rock that is drawn is where the blocks are', () => {
   let n = 0,
     high = 0,
     worst = 0
-  tor(p, {
-    vertex(x, y, z, nx, ny, nz) {
-      n++
-      if (ny > 0.9) high = Math.max(high, y - p.p.y)
-      if (n % 41 || y < p.p.y + 0.5 || y > p.p.y + 2) return
-      // Half a metre into the rock behind the face there is something solid, and half a metre out from it nothing.
-      const q = new V(x, y, z),
-        inward = new V(-nx, -ny, -nz)
-      if (Math.abs(ny) > 0.3) return
-      if (m.trace(q.clone().addScaledVector(inward, -0.5), q.clone().addScaledVector(inward, 0.5), 0, false) === 1) worst++
+  tor(
+    p,
+    {
+      vertex(x, y, z, nx, ny, nz) {
+        n++
+        if (ny > 0.9) high = Math.max(high, y - p.p.y)
+        if (n % 41 || y < p.p.y + 0.5 || y > p.p.y + 2) return
+        // Half a metre into the rock behind the face there is something solid, and half a metre out from it nothing.
+        const q = new V(x, y, z),
+          inward = new V(-nx, -ny, -nz)
+        if (Math.abs(ny) > 0.3) return
+        if (m.trace(q.clone().addScaledVector(inward, -0.5), q.clone().addScaledVector(inward, 0.5), 0, false) === 1)
+          worst++
+      },
     },
-  }, true)
+    true,
+  )
   expect(n).toBeGreaterThan(20000)
   // Closed over the top of its highest block, not cut off short of it.
   expect(high).toBeGreaterThan(9.3)

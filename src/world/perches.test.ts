@@ -50,7 +50,13 @@ test('every solid top within Lift reach holds a scavenger set down on its middle
       // Its middle and, a foot's width in, its four corners.
       const iw = Math.max(0, b.w - 0.5),
         id = Math.max(0, b.d - 0.5)
-      for (const [u, v] of [[0, 0], [iw, id], [-iw, id], [iw, -id], [-iw, -id]]) {
+      for (const [u, v] of [
+        [0, 0],
+        [iw, id],
+        [-iw, id],
+        [iw, -id],
+        [-iw, -id],
+      ]) {
         const x = b.x + u * b.c - v * b.s,
           z = b.z + u * b.s + v * b.c
         // A spot with something else over it (a roof on a house's walls, a lintel on a pylon, the next step of a
@@ -92,7 +98,12 @@ test('a roofless ruin is open inside: a scavenger lands on its floor and walks i
       expect(floor).toBeLessThan(p.p.y + 0.6)
       expect(m.resolve(mid.clone().setY(floor + 0.01), RADIUS, TALL, 0.33)).toBeCloseTo(floor, 2)
       // The wall heads are still solid all round.
-      for (const [u, v] of [[p.w / 2 - 0.25, 0], [-p.w / 2 + 0.25, 0], [0, -p.d / 2 + 0.25], [p.w / 2 - 1, p.d / 2 - 0.25]]) {
+      for (const [u, v] of [
+        [p.w / 2 - 0.25, 0],
+        [-p.w / 2 + 0.25, 0],
+        [0, -p.d / 2 + 0.25],
+        [p.w / 2 - 1, p.d / 2 - 0.25],
+      ]) {
         const q = at(u, v, p.p.y + p.h + 1)
         expect(m.floorBelow(q.x, q.y, q.z)).toBeCloseTo(p.p.y + p.h, 2)
       }

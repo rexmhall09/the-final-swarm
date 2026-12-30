@@ -10,7 +10,15 @@ import { chamber } from '../world/chamber'
 import { ship } from '../world/ship'
 
 function floor() {
-  const map = new Landscape(3, [[0, 0, 0, 21], [0, 70, 0, 33], [0, 126, 0, 24]], [0, 98])
+  const map = new Landscape(
+    3,
+    [
+      [0, 0, 0, 21],
+      [0, 70, 0, 33],
+      [0, 126, 0, 24],
+    ],
+    [0, 98],
+  )
   map.room(0, 55, 100, 177)
   return { map: map.finish(), chest: new V(0, 1.04, 0), viewYaw: 0 }
 }
@@ -74,7 +82,9 @@ test('a first-person player with their back to a corner can still be photographe
 test('photos from every arrival point stay clear of buildings and terrain on portrait and wide screens', () => {
   for (const make of [village, moor, island, halls, chamber, ship]) {
     const g = new Run(make(), 5)
-    const before = g.lens.clone(), yaw = g.yaw, pitch = g.pitch
+    const before = g.lens.clone(),
+      yaw = g.yaw,
+      pitch = g.pitch
     const lens = new PhotoLens(g)
     for (let i = 0; i < 36; i++) {
       lens.turn(PI / 18, Math.sin(i) * 0.55)

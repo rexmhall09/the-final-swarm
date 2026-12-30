@@ -9,7 +9,7 @@ import { temper } from './strains'
 // themselves and then with drones. The first two targets do not fight back. Nothing is locked, so a player who knows the
 // way can walk past all of it, and a step done early is simply gone when its turn comes. Past the gate it is over.
 
-export type Mark = 'stick' | 'use' | 'fire' | 'heavy' | 'jump' | 'dash' | 'swarm' | 'hold'
+type Mark = 'stick' | 'use' | 'fire' | 'heavy' | 'jump' | 'dash' | 'swarm' | 'hold'
 export interface Step {
   /** What to do, in a few words: the keys beside it and the marker over the thing say the rest. */
   title: string
@@ -31,14 +31,24 @@ const steps: Step[] = [
   { title: 'Jump, then dash', keys: ['jump', 'dash'], pads: ['jump', 'dash'] },
   { title: 'Shoot the scout', lore: 'The company is all AI now. It hunts what moves.', keys: ['fire'], pads: ['fire'] },
   { title: 'Break its armour', keys: ['heavy'], pads: ['heavy'] },
-  { title: 'Mend the drone', lore: 'The company left it to rust. It will follow whoever mends it.', keys: ['use'], pads: ['use'] },
+  {
+    title: 'Mend the drone',
+    lore: 'The company left it to rust. It will follow whoever mends it.',
+    keys: ['use'],
+    pads: ['use'],
+  },
   { title: 'Build a Healer', keys: ['use'], pads: ['use'] },
   { title: 'See your drones', keys: ['drones'], pads: ['swarm'] },
   { title: 'Post them, then call them back', keys: ['hold', 'follow'], pads: ['hold', 'hold'] },
   { title: 'Open the crate', keys: ['use'], pads: ['use'] },
   { title: 'Aim at a hunter and send them', lore: 'These ones shoot back.', keys: ['attack'], pads: ['hold'] },
   { title: 'Destroy the hunters', keys: ['fire', 'heavy', 'dash'], pads: ['fire', 'heavy', 'dash'] },
-  { title: 'Go through the gate', lore: 'It is stripping the world bare. You only want to live in peace.', keys: [], pads: [] },
+  {
+    title: 'Go through the gate',
+    lore: 'It is stripping the world bare. You only want to live in peace.',
+    keys: [],
+    pads: [],
+  },
 ]
 export const lessons = steps.length
 const [WALK, MOVE, SHOOT, HEAVY, WAKE, BUILD, DRONES, POST, CRATE, SEND, FIGHT, GATE] = steps.keys()
@@ -129,7 +139,8 @@ export class Lesson {
   progress(g: Run): number | undefined {
     if (this.at === WALK) return min(1, distance(g.p, this.start) / 5)
     if (this.at === SHOOT || this.at === HEAVY) return this.scout ? 1 - max(0, this.scout.life / this.scout.max) : 0
-    if (this.at === FIGHT && this.foes?.length) return this.foes.reduce((sum, e) => sum + 1 - max(0, e.life / e.max), 0) / this.foes.length
+    if (this.at === FIGHT && this.foes?.length)
+      return this.foes.reduce((sum, e) => sum + 1 - max(0, e.life / e.max), 0) / this.foes.length
     return undefined
   }
 

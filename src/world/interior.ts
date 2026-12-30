@@ -15,7 +15,17 @@ const shade = [0, 0, 0, 0x35444d, 0x3a404f, 0x2f3549]
 const glow = [0, 0, 0, 0x7bede7, 0xffad72, 0x8fbafa]
 
 // A shard of the growth: where it stands and leans, in the frame of what it grows on.
-type Shard = [x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, roll: number, pitch: number]
+type Shard = [
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  yaw: number,
+  roll: number,
+  pitch: number,
+]
 function shards(b: Brush, list: Shard[], dz = 0) {
   list.forEach(([x, y, z, w, h, d, yaw, roll, pitch], i) =>
     b.part('oct', i % 2 ? shardPlum : shardDark, x, y, z + dz, w, h, d, yaw, roll, pitch),
@@ -33,8 +43,24 @@ function seamThrough(b: Brush, points: [number, number][], z: number, w = 0.09) 
 // A rack's status lights, shelf by shelf from the bottom: the width of its bar (none at 0) and whether the
 // small green lamp beside it shows. Two rhythms, so neighbouring racks do not blink alike.
 const rhythms: [number, number][][] = [
-  [[0.3, 1], [0.19, 0], [0.41, 0], [0, 1], [0.3, 0], [0.19, 0], [0.41, 1]],
-  [[0.19, 0], [0, 0], [0.3, 1], [0.41, 0], [0.19, 0], [0.3, 1], [0, 0]],
+  [
+    [0.3, 1],
+    [0.19, 0],
+    [0.41, 0],
+    [0, 1],
+    [0.3, 0],
+    [0.19, 0],
+    [0.41, 1],
+  ],
+  [
+    [0.19, 0],
+    [0, 0],
+    [0.3, 1],
+    [0.41, 0],
+    [0.19, 0],
+    [0.3, 1],
+    [0, 0],
+  ],
 ]
 const rhythmOf: Record<number, number> = { 0: 0, 1: 1, 2: 0, 3: 1, 4: 0, 6: 1, 8: 1, 11: 0 }
 // The growth over a rack ('g'), and the mass that has eaten the top of one ('G').
@@ -86,13 +112,32 @@ export function rack(b: Brush, look: number, open = 0, simple = false) {
   b.rod(steelBlue, -0.8, 4.18, 0.38, -0.8, 4.49, 0.38, 0.14)
   if (look === RACKS.g) {
     shards(b, overgrown)
-    seamThrough(b, [[-1.3, 0.3], [-1.24, 1.6], [-1.3, 2.7], [-1.18, 3.7]], 0.92, 0.07)
+    seamThrough(
+      b,
+      [
+        [-1.3, 0.3],
+        [-1.24, 1.6],
+        [-1.3, 2.7],
+        [-1.18, 3.7],
+      ],
+      0.92,
+      0.07,
+    )
   }
   if (look === RACKS.G) {
     b.part('ico', plum, 0.15, 4.1, 0.05, 2.9, 2.5, 2.1, 0.4)
     b.part('ico', 0x2f1f33, -0.5, 3.4, 0.4, 1.9, 1.7, 1.5, 1.3)
     shards(b, eaten)
-    seamThrough(b, [[0.2, 1.1], [-0.1, 2.2], [0.25, 3.3], [0.05, 4.4]], 0.93)
+    seamThrough(
+      b,
+      [
+        [0.2, 1.1],
+        [-0.1, 2.2],
+        [0.25, 3.3],
+        [0.05, 4.4],
+      ],
+      0.93,
+    )
   }
 }
 
@@ -100,9 +145,36 @@ export function rack(b: Brush, look: number, open = 0, simple = false) {
 // each. Each shape is one hand-set list of how far each root reaches: where it leaves the floor, and where it ends
 // across and along. The last number is how thick its foot is.
 const veins: [number, number, number, number][][] = [
-  [[1.6, 1.5, 1.7, 1.2], [2.1, 1.3, 1.4, 1.6], [1.4, 2.0, 1.9, 0.95], [1.9, 1.6, 1.3, 1.4], [1.35, 1.25, 1.8, 1.1], [2.2, 1.9, 1.6, 1.7], [1.5, 1.4, 2.1, 1.0], [1.75, 2.1, 1.5, 1.3]],
-  [[2.0, 1.3, 1.5, 1.5], [1.4, 1.8, 2.0, 1.0], [1.8, 1.5, 1.3, 1.3], [2.25, 2.1, 1.7, 1.8], [1.5, 1.2, 1.4, 0.9], [1.3, 1.7, 1.9, 1.2], [2.1, 1.4, 1.25, 1.6], [1.6, 1.9, 1.6, 1.1]],
-  [[1.35, 2.0, 1.8, 1.0], [1.85, 1.4, 1.3, 1.4], [2.2, 1.7, 2.1, 1.75], [1.5, 1.25, 1.5, 0.9], [1.95, 2.15, 1.9, 1.5], [1.45, 1.5, 1.3, 1.2], [2.05, 1.8, 1.6, 1.65], [1.7, 1.3, 2.0, 1.05]],
+  [
+    [1.6, 1.5, 1.7, 1.2],
+    [2.1, 1.3, 1.4, 1.6],
+    [1.4, 2.0, 1.9, 0.95],
+    [1.9, 1.6, 1.3, 1.4],
+    [1.35, 1.25, 1.8, 1.1],
+    [2.2, 1.9, 1.6, 1.7],
+    [1.5, 1.4, 2.1, 1.0],
+    [1.75, 2.1, 1.5, 1.3],
+  ],
+  [
+    [2.0, 1.3, 1.5, 1.5],
+    [1.4, 1.8, 2.0, 1.0],
+    [1.8, 1.5, 1.3, 1.3],
+    [2.25, 2.1, 1.7, 1.8],
+    [1.5, 1.2, 1.4, 0.9],
+    [1.3, 1.7, 1.9, 1.2],
+    [2.1, 1.4, 1.25, 1.6],
+    [1.6, 1.9, 1.6, 1.1],
+  ],
+  [
+    [1.35, 2.0, 1.8, 1.0],
+    [1.85, 1.4, 1.3, 1.4],
+    [2.2, 1.7, 2.1, 1.75],
+    [1.5, 1.25, 1.5, 0.9],
+    [1.95, 2.15, 1.9, 1.5],
+    [1.45, 1.5, 1.3, 1.2],
+    [2.05, 1.8, 1.6, 1.65],
+    [1.7, 1.3, 2.0, 1.05],
+  ],
 ]
 function vein(b: Brush, p: Prop) {
   const { h, w } = p,
@@ -181,7 +253,8 @@ function wallDetail(b: Brush, p: Prop, look: number) {
     f = p.d * 0.5
   if (look === WALLS.r) {
     // A conduit riser: three pipes, their brackets, and a junction box where they turn into the wall.
-    for (const i of [-1, 0, 1]) b.rod(i ? 0x253543 : steelBlue, i * 0.5, 0.2, f + 0.72, i * 0.5, h * 0.86, f + 0.72, i ? 0.26 : 0.36)
+    for (const i of [-1, 0, 1])
+      b.rod(i ? 0x253543 : steelBlue, i * 0.5, 0.2, f + 0.72, i * 0.5, h * 0.86, f + 0.72, i ? 0.26 : 0.36)
     for (let y = 2.2; y < h * 0.84; y += 3.1) b.box(iron, 0, y, f + 0.66, 1.7, 0.22, 0.32)
     b.box(ink, 0, h * 0.86, f + 0.62, 2, 0.6, 0.5)
   } else if (look === WALLS.v) {
@@ -192,7 +265,17 @@ function wallDetail(b: Brush, p: Prop, look: number) {
   } else if (look === WALLS.g) {
     // The growth pushing up through the plate: shards at the foot and a lit seam climbing the wall.
     shards(b, footGrowth, f)
-    seamThrough(b, [[0, 0.4], [-0.5, 1.7], [0.3, 3.0], [-0.2, 4.4], [0.4, 5.9]], f + 0.36)
+    seamThrough(
+      b,
+      [
+        [0, 0.4],
+        [-0.5, 1.7],
+        [0.3, 3.0],
+        [-0.2, 4.4],
+        [0.4, 5.9],
+      ],
+      f + 0.36,
+    )
   } else if (look === WALLS.o) {
     // An old human conduit run climbing the wall. The growth has taken its upper half, and a red seam shows
     // where the metal has gone.
@@ -238,7 +321,16 @@ function bulkhead(b: Brush, p: Prop, a: number, coarse: boolean) {
     const u = ((j + 0.5) * w) / n - r
     b.box(0x172433, u, h * 0.35, f + 0.18, (w / n) * 0.83, h * 0.5, 0.51)
     // The middle bay of a lit wall carries the room's lamp; the others glow faintly, a dark wall not at all.
-    if (w > 3) b.light(darkened ? 0x1d2a36 : j === n >> 1 && look <= WALLS.v ? lamp : 0x456277, u, h * 0.51, f + 0.49, (w / n) * 0.71, 0.14, 0.055)
+    if (w > 3)
+      b.light(
+        darkened ? 0x1d2a36 : j === n >> 1 && look <= WALLS.v ? lamp : 0x456277,
+        u,
+        h * 0.51,
+        f + 0.49,
+        (w / n) * 0.71,
+        0.14,
+        0.055,
+      )
     b.box(steelBlue, u, h * 0.88, f + 0.31, (w / n) * 0.54, h * 0.172, 0.44)
   }
   if (!coarse) wallDetail(b, p, look)
@@ -373,9 +465,20 @@ function gouge(b: Brush, p: Prop) {
   }
   b.box(0x2a1420, 0, -17.6, 0, w, 0.8, d)
   b.light(0xb0383a, 0, -17.1, 0, w * 0.6, 0.12, d * 0.6)
-  for (const [x, z, pw, pd, yaw, roll, pitch, drop] of plates) b.box(0x2f3a45, x, -0.18 - drop, z, pw, 0.3, pd, yaw, roll, pitch)
+  for (const [x, z, pw, pd, yaw, roll, pitch, drop] of plates)
+    b.box(0x2f3a45, x, -0.18 - drop, z, pw, 0.3, pd, yaw, roll, pitch)
   shards(b, breach)
-  seamThrough(b, [[-r + 0.4, -14], [-r + 0.6, -9], [-r + 0.3, -4], [-r + 0.7, 0.1]], -1.5, 0.12)
+  seamThrough(
+    b,
+    [
+      [-r + 0.4, -14],
+      [-r + 0.6, -9],
+      [-r + 0.3, -4],
+      [-r + 0.7, 0.1],
+    ],
+    -1.5,
+    0.12,
+  )
 }
 // The rails the heart of the halls runs on: two girders hung from the roof, lit underneath.
 function track(m: Landscape, p: Prop, b: Brush) {
@@ -415,7 +518,8 @@ function cabinet(b: Brush, p: Prop, lamp: number) {
         for (const y of [0.3, 0.45, 0.6]) b.box(0x2c3d4c, x, h * y, k * (f + 0.05), (w - 0.5) * 0.19, 0.03, 0.02)
         b.box(steelBlue, x + (w - 0.5) * 0.09, h * 0.45, k * (f + 0.06), 0.05, 0.16, 0.03)
       }
-      for (const x of [-0.3, -0.1, 0.1, 0.3]) b.light(x > 0.15 ? 0xffb94c : 0x6fd3b8, x * w, h - 0.14, k * (d / 2 + 0.02), 0.18, 0.05, 0.02)
+      for (const x of [-0.3, -0.1, 0.1, 0.3])
+        b.light(x > 0.15 ? 0xffb94c : 0x6fd3b8, x * w, h - 0.14, k * (d / 2 + 0.02), 0.18, 0.05, 0.02)
       // The ends: a vent, and a handle to pull the bank out by.
       b.box(0x141e29, k * (r + 0.01), h * 0.5, 0, 0.02, h * 0.5, d * 0.6)
       for (let i = 0; i < 4; i++) b.box(0x2c3d4c, k * (r + 0.03), h * (0.32 + i * 0.12), 0, 0.03, 0.03, d * 0.56)
@@ -435,7 +539,8 @@ function cabinet(b: Brush, p: Prop, lamp: number) {
     b.light(lamp, k * r * 0.64, h * 0.72, 0, w * 0.23, 0.089, d * 1.02)
     // The end: a louvred vent and the conduit into it.
     b.box(0x0f1a25, k * (r + 0.01), h * 0.42, 0, 0.04, h * 0.42, d * 0.56)
-    for (let i = 0; i < 5; i++) b.box(0x2c3d4c, k * (r + 0.05), h * (0.25 + i * 0.08), 0, 0.06, 0.05, d * 0.52, 0, k * 0.4)
+    for (let i = 0; i < 5; i++)
+      b.box(0x2c3d4c, k * (r + 0.05), h * (0.25 + i * 0.08), 0, 0.06, 0.05, d * 0.52, 0, k * 0.4)
     b.rod(black, k * (r + 0.12), 0.05, -f * 0.6, k * (r + 0.12), h * 0.78, -f * 0.6, 0.22)
     b.box(iron, k * (r + 0.1), h * 0.8, -f * 0.6, 0.3, 0.3, 0.4)
   }
@@ -490,7 +595,17 @@ function column(b: Brush, p: Prop, lamp: number) {
   for (let y = 1.6; y < h * 0.69 - 1; y += 2.4) b.box(steelBlue, rx + w * 0.05, y, rz + 0.01, w * 0.3, 0.16, w * 0.12)
   if (p.seed === 1) {
     shards(b, columnGrowth)
-    seamThrough(b, [[r * 0.9, 0.3], [r * 0.95, 2.6], [r * 0.85, 5.1], [r * 0.95, 7.4]], 0.3, 0.1)
+    seamThrough(
+      b,
+      [
+        [r * 0.9, 0.3],
+        [r * 0.95, 2.6],
+        [r * 0.85, 5.1],
+        [r * 0.95, 7.4],
+      ],
+      0.3,
+      0.1,
+    )
   }
 }
 
@@ -514,7 +629,8 @@ function stack(b: Brush, p: Prop, lamp: number, coarse: boolean) {
     b.light(look === 3 ? red : lamp, 0, 1.6, k * (f - 0.03), w * 0.62, 0.05, 0.05)
   }
   for (let i = 0; i <= bays; i++)
-    for (const k of sides) b.box(i % bays ? 0x33475a : steelBlue, -r + 0.08 + ((w - 0.16) * i) / bays, h / 2, k * (f - 0.08), 0.16, h, 0.16)
+    for (const k of sides)
+      b.box(i % bays ? 0x33475a : steelBlue, -r + 0.08 + ((w - 0.16) * i) / bays, h / 2, k * (f - 0.08), 0.16, h, 0.16)
   if (coarse) return
   for (const k of sides) {
     // the closed ends: a brace across each
@@ -538,7 +654,17 @@ function stack(b: Brush, p: Prop, lamp: number, coarse: boolean) {
           b.part('orb', 0x59636b, x + 0.52, y + 0.42, z, 0.72, 0.8, 0.56)
           b.box(0x1b2836, x - 0.3, y + 0.62, z + k * 0.27, 0.42, 0.12, 0.1)
         } else {
-          for (let q = 0; q < 3; q++) b.rod(q % 2 ? 0x6b5a4a : steelBlue, x - bay * 0.36, y + 0.16 + q * 0.26, z, x + bay * 0.34, y + 0.18 + q * 0.26, z + 0.05 * q, 0.23)
+          for (let q = 0; q < 3; q++)
+            b.rod(
+              q % 2 ? 0x6b5a4a : steelBlue,
+              x - bay * 0.36,
+              y + 0.16 + q * 0.26,
+              z,
+              x + bay * 0.34,
+              y + 0.18 + q * 0.26,
+              z + 0.05 * q,
+              0.23,
+            )
         }
       }
   }

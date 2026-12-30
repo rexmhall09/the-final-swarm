@@ -31,8 +31,11 @@ export const alone = (g: Flying) => 1 + EMPTY * Math.max(0, g.cap - g.aloft)
 
 /** The bonuses in force, in words. */
 export function inForce(g: Flying): string[] {
-  const out = (Object.keys(families) as Family[]).filter((f) => team(g, f)).map((f) => `${families[f]} team: ${bonuses[f]}`),
+  const out = (Object.keys(families) as Family[])
+      .filter((f) => team(g, f))
+      .map((f) => `${families[f]} team: ${bonuses[f]}`),
     free = g.cap - g.aloft
-  if (free > 0) out.push(`${free} empty slot${free > 1 ? 's' : ''}: your gun hits ${Math.round((alone(g) - 1) * 100)}% harder`)
+  if (free > 0)
+    out.push(`${free} empty slot${free > 1 ? 's' : ''}: your gun hits ${Math.round((alone(g) - 1) * 100)}% harder`)
   return out
 }

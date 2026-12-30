@@ -38,11 +38,21 @@ export const down = (bay: number) => bay === G.gap[0] || bay === G.gap[1]
 export const bearing = (bay: number) => (bay * TAU) / G.bays
 // The glass in profile: the levels its panes are divided at, and how far out it is at a height.
 export const LEVELS = [G.curb, G.beam.y, 5, 6.5, 7.8, 8.9, 9.6, 9.9]
-export const outAt = (y: number) =>
-  y <= G.beam.y ? G.r : G.r * max(0, 1 - ((y - G.beam.y) / 6.6) ** 2.5) ** 0.4
+export const outAt = (y: number) => (y <= G.beam.y ? G.r : G.r * max(0, 1 - ((y - G.beam.y) / 6.6) ** 2.5) ** 0.4)
 /** Panes that are gone, as [bay, level]. The first is the other way in; 0 on the ground is the door. */
-export const broken: readonly (readonly [bay: number, level: number])[] = [[3, 0], [10, 1], [11, 1], [11, 2], [12, 2], [4, 3], [14, 3], [8, 4], [2, 1]]
-export const isBroken = (bay: number, level: number) => (bay === 0 && level === 0) || broken.some((b) => b[0] === bay && b[1] === level)
+const broken: readonly (readonly [bay: number, level: number])[] = [
+  [3, 0],
+  [10, 1],
+  [11, 1],
+  [11, 2],
+  [12, 2],
+  [4, 3],
+  [14, 3],
+  [8, 4],
+  [2, 1],
+]
+export const isBroken = (bay: number, level: number) =>
+  (bay === 0 && level === 0) || broken.some((b) => b[0] === bay && b[1] === level)
 /** How high the turf lies at a point of the bed. */
 export function land(x: number, z: number) {
   const { x: cx, z: cz, rx, rz, y, h } = G.rise,
@@ -50,7 +60,16 @@ export function land(x: number, z: number) {
   return max(G.turf, y + h * sqrt(max(0, 1 - q)))
 }
 // The stream, from its spring by the thorn to the drain in the kerb: a smooth line through these points.
-const course = [[-0.9, -3.3], [0.6, -2.6], [2.4, -1.2], [2.9, 0.7], [1.7, 2.2], [1.6, 3.9], [2.6, 5.5], [3.1, 7.1]]
+const course = [
+  [-0.9, -3.3],
+  [0.6, -2.6],
+  [2.4, -1.2],
+  [2.9, 0.7],
+  [1.7, 2.2],
+  [1.6, 3.9],
+  [2.6, 5.5],
+  [3.1, 7.1],
+]
 export const stream = Array.from({ length: 43 }, (_, i) => {
   const u = (i / 42) * (course.length - 1),
     j = Math.min(course.length - 2, Math.floor(u)),
@@ -73,7 +92,7 @@ export function wet(x: number, z: number) {
   return d
 }
 /** The fallen length, from its foot to its head along the top of it. */
-export function fallen() {
+function fallen() {
   const { r, high } = G.fallen,
     a = bearing(G.gap[1]),
     half = PI / G.bays,
@@ -88,12 +107,13 @@ export const lampsIn = () =>
   })
 
 /** One solid: where, how big, from and to what height, turned how far, and how much of its top is rounded (0 an upright drum). */
-export type Solid = [x: number, z: number, w: number, d: number, from: number, to: number, turn?: number, round?: number]
+type Solid = [x: number, z: number, w: number, d: number, from: number, to: number, turn?: number, round?: number]
 export function gardenSolids(): Solid[] {
   const all: Solid[] = [],
     half = PI / G.bays,
     // Out along a bearing, facing out. Boxes round a ring meet at the middle of their depth.
-    ring = (a: number, r: number, w: number, d: number, from: number, to: number) => all.push([sin(a) * r, cos(a) * r, w, d, from, to, -a]),
+    ring = (a: number, r: number, w: number, d: number, from: number, to: number) =>
+      all.push([sin(a) * r, cos(a) * r, w, d, from, to, -a]),
     chord = (r: number) => 2 * r * Math.tan(half)
   for (let i = 0; i < G.bays; i++) {
     const a = bearing(i),
@@ -123,7 +143,15 @@ export function gardenSolids(): Solid[] {
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n,
       y = foot.y + (head.y - foot.y) * t
-    all.push([foot.x + (head.x - foot.x) * t, foot.z + (head.z - foot.z) * t, long / n, G.fallen.w, y - G.fallen.thick - 0.1, y, atan2(head.z - foot.z, head.x - foot.x)])
+    all.push([
+      foot.x + (head.x - foot.x) * t,
+      foot.z + (head.z - foot.z) * t,
+      long / n,
+      G.fallen.w,
+      y - G.fallen.thick - 0.1,
+      y,
+      atan2(head.z - foot.z, head.x - foot.x),
+    ])
   }
   const stub = bearing(G.gap[1]) + half * 0.88
   ring(stub, G.fallen.r, 0.62, G.fallen.w, G.fallen.high - G.fallen.thick, G.fallen.high)
@@ -137,7 +165,15 @@ export function gardenSolids(): Solid[] {
   all.push([t.x, t.z, 0.6, 0.6, 0.5, 3])
   const [x0, z0] = G.wall.from,
     [x1, z1] = G.wall.to
-  all.push([(x0 + x1) / 2, (z0 + z1) / 2, hypot(x1 - x0, z1 - z0), G.wall.thick, 0, G.turf + G.wall.h, atan2(z1 - z0, x1 - x0)])
+  all.push([
+    (x0 + x1) / 2,
+    (z0 + z1) / 2,
+    hypot(x1 - x0, z1 - z0),
+    G.wall.thick,
+    0,
+    G.turf + G.wall.h,
+    atan2(z1 - z0, x1 - x0),
+  ])
   for (const { a, r, w, d, h } of [G.tank, G.desk]) ring(a, r, w, d, 0, h)
   for (const i of G.racks.bays) ring(bearing(i), G.racks.r, G.racks.w, G.racks.d, 0, G.racks.h)
   return all
@@ -154,12 +190,34 @@ export function glassGarden(b: Brush, rnd: () => number, near: boolean) {
   ground(b, rnd, near)
 }
 // A turn round the dome's own axis at a radius and height, drawn as lengths between the ribs.
-function hoop(b: Brush, c: number, r: number, y: number, w: number, h: number, skip = (_: number) => false, lit = false) {
+function hoop(
+  b: Brush,
+  c: number,
+  r: number,
+  y: number,
+  w: number,
+  h: number,
+  skip = (_: number) => false,
+  lit = false,
+) {
   const half = PI / G.bays
   for (let i = 0; i < G.bays; i++) {
     if (skip(i)) continue
     const a = bearing(i)
-    b.part('box', c, sin(a) * r * cos(half), y, cos(a) * r * cos(half), 2 * r * sin(half) + w * 0.4, h, w, -a, 0, 0, lit)
+    b.part(
+      'box',
+      c,
+      sin(a) * r * cos(half),
+      y,
+      cos(a) * r * cos(half),
+      2 * r * sin(half) + w * 0.4,
+      h,
+      w,
+      -a,
+      0,
+      0,
+      lit,
+    )
   }
 }
 function housing(b: Brush, near: boolean) {
@@ -194,7 +252,8 @@ function housing(b: Brush, near: boolean) {
     b.box(navy1, s * G.r, 0.5, c * G.r, 0.56, 1, 0.62, -a)
     if (!near) continue
     b.box(frame, s * G.r, 1.03, c * G.r, 0.44, 0.1, 0.5, -a)
-    if (!down(i) && !down((i + 1) % G.bays)) b.rod(brassDark, s * (G.r - 0.1), y - 1.3, c * (G.r - 0.1), s * (inner + 0.2), y - thick, c * (inner + 0.2), 0.13)
+    if (!down(i) && !down((i + 1) % G.bays))
+      b.rod(brassDark, s * (G.r - 0.1), y - 1.3, c * (G.r - 0.1), s * (inner + 0.2), y - thick, c * (inner + 0.2), 0.13)
   }
   // A thin bar up the middle of each bay, where there is glass for it to hold.
   for (let i = 0; near && i < G.bays; i++)
@@ -206,7 +265,8 @@ function housing(b: Brush, near: boolean) {
       b.rod(brassDark, sin(a) * r0, LEVELS[k], cos(a) * r0, sin(a) * r1, LEVELS[k + 1], cos(a) * r1, 0.09)
     }
   // Hoops at each level of the glass, and the crown they close on.
-  for (const l of near ? LEVELS.slice(2) : [6.5, 8.9]) hoop(b, l === 6.5 ? frame : brassDark, outAt(l), l, l === 6.5 ? 0.22 : 0.13, l === 6.5 ? 0.22 : 0.13)
+  for (const l of near ? LEVELS.slice(2) : [6.5, 8.9])
+    hoop(b, l === 6.5 ? frame : brassDark, outAt(l), l, l === 6.5 ? 0.22 : 0.13, l === 6.5 ? 0.22 : 0.13)
   const top = LEVELS[LEVELS.length - 1]
   b.part('dome', navy2, 0, top + 0.24, 0, outAt(top) * 2.02, 0.5, outAt(top) * 2.02)
   b.part('cylinder', frame, 0, top + 0.02, 0, outAt(top) * 2.08, 0.16, outAt(top) * 2.08)
@@ -220,13 +280,41 @@ function housing(b: Brush, near: boolean) {
     const a = bearing(i),
       r = ((inner + G.r) / 2) * cos(half),
       w = 2 * ((inner + G.r) / 2) * Math.tan(half)
-    b.box(i % 2 ? navy3 : blend(navy3, slate, 0.35), sin(a) * r, y - thick / 2, cos(a) * r, w - 0.02, thick, G.r - inner - 0.1, -a)
+    b.box(
+      i % 2 ? navy3 : blend(navy3, slate, 0.35),
+      sin(a) * r,
+      y - thick / 2,
+      cos(a) * r,
+      w - 0.02,
+      thick,
+      G.r - inner - 0.1,
+      -a,
+    )
     if (!near) continue
     // The outer corners the plate leaves, and the lip along its inner edge.
-    b.box(navy2, sin(a) * (G.r - 0.28), y - thick / 2 - 0.02, cos(a) * (G.r - 0.28), 2 * G.r * Math.tan(half) * 0.97, thick - 0.04, 0.5, -a)
+    b.box(
+      navy2,
+      sin(a) * (G.r - 0.28),
+      y - thick / 2 - 0.02,
+      cos(a) * (G.r - 0.28),
+      2 * G.r * Math.tan(half) * 0.97,
+      thick - 0.04,
+      0.5,
+      -a,
+    )
     const lip = inner * cos(half) + 0.02
-    b.box(frame, sin(a) * lip, y - thick / 2 + 0.02, cos(a) * lip, 2 * inner * Math.tan(half) + 0.05, thick + 0.06, 0.12, -a)
-    for (const k of [-0.32, 0.32]) b.box(navy1, sin(a) * r + cos(a) * k * w, y + 0.006, cos(a) * r - sin(a) * k * w, 0.05, 0.014, 1.2, -a)
+    b.box(
+      frame,
+      sin(a) * lip,
+      y - thick / 2 + 0.02,
+      cos(a) * lip,
+      2 * inner * Math.tan(half) + 0.05,
+      thick + 0.06,
+      0.12,
+      -a,
+    )
+    for (const k of [-0.32, 0.32])
+      b.box(navy1, sin(a) * r + cos(a) * k * w, y + 0.006, cos(a) * r - sin(a) * k * w, 0.05, 0.014, 1.2, -a)
   }
   // The fallen length, plate and lip, with its foot dug into the deck.
   {
@@ -240,7 +328,18 @@ function housing(b: Brush, near: boolean) {
       { w } = G.fallen
     // A length laid along it: how far across, how far under its top, how wide and how thick.
     const lay = (c: number, u: number, v: number, wide: number, deep: number, long = 1) =>
-      b.box(c, (foot.x + head.x) / 2 + (dz / out) * u, (foot.y + head.y) / 2 - v, (foot.z + head.z) / 2 - (dx / out) * u, wide, deep, hypot(out, dy) * long, yaw, 0, pitch)
+      b.box(
+        c,
+        (foot.x + head.x) / 2 + (dz / out) * u,
+        (foot.y + head.y) / 2 - v,
+        (foot.z + head.z) / 2 - (dx / out) * u,
+        wide,
+        deep,
+        hypot(out, dy) * long,
+        yaw,
+        0,
+        pitch,
+      )
     // The bent stub it still hangs by.
     const a = bearing(G.gap[1]) + half * 0.88
     b.box(navy3, sin(a) * G.fallen.r, G.fallen.high - 0.15, cos(a) * G.fallen.r, 0.7, G.fallen.thick, w, -a)
@@ -269,7 +368,11 @@ function housing(b: Brush, near: boolean) {
 function keepers(b: Brush, near: boolean) {
   const { y, inner, thick } = G.beam,
     under = y - thick - 0.16
-  for (const [r, c, w] of [[inner + 0.24, pipe, 0.2], [inner + 0.55, brass, 0.12]] as const) if (near || w === 0.2) hoop(b, c, r, under, w, w, down)
+  for (const [r, c, w] of [
+    [inner + 0.24, pipe, 0.2],
+    [inner + 0.55, brass, 0.12],
+  ] as const)
+    if (near || w === 0.2) hoop(b, c, r, under, w, w, down)
   if (near)
     for (let i = 0; i < G.bays; i++) {
       if (down(i)) continue
@@ -323,7 +426,21 @@ function rack(b: Brush, a: number, bay: number, near: boolean) {
       b.part('cylinder', brassDark, x, y + 0.06, z, 0.3, 0.12, 0.3)
       const leaf = [0x659a44, 0x7dad4c, 0x4f8a44][(i + j + bay) % 3]
       b.part('cone', leaf, x, y + 0.18 + tall / 2, z, 0.09, tall, 0.09)
-      for (const k of sides) b.part('orb', leaf, x + k * 0.07 * c, y + 0.2 + tall * 0.75, z - k * 0.07 * s, 0.14, 0.06, 0.09, -a, k * 0.5, 0, true)
+      for (const k of sides)
+        b.part(
+          'orb',
+          leaf,
+          x + k * 0.07 * c,
+          y + 0.2 + tall * 0.75,
+          z - k * 0.07 * s,
+          0.14,
+          0.06,
+          0.09,
+          -a,
+          k * 0.5,
+          0,
+          true,
+        )
     }
   }
 }
@@ -378,7 +495,8 @@ function desk(b: Brush, near: boolean) {
   // A bell jar with one flower under it, where whoever stood here kept it.
   const [fx, fz] = at(w * 0.36, 0.22)
   b.rod(0x6d9a44, fx, h - 0.05, fz, fx, h + 0.28, fz, 0.03)
-  for (let i = 0; i < 5; i++) b.part('orb', 0xf4f1e2, fx + 0.07 * cos(i * 1.257), h + 0.3, fz + 0.07 * sin(i * 1.257), 0.1, 0.04, 0.1)
+  for (let i = 0; i < 5; i++)
+    b.part('orb', 0xf4f1e2, fx + 0.07 * cos(i * 1.257), h + 0.3, fz + 0.07 * sin(i * 1.257), 0.1, 0.04, 0.1)
   b.part('orb', gold, fx, h + 0.32, fz, 0.07)
 }
 // The bed's kerb, and the stone in it: the field wall, the spring, the stream's pebbles, the flowers and the robin.
@@ -395,11 +513,27 @@ function ground(b: Brush, rnd: () => number, near: boolean) {
   const end = stream[stream.length - 1],
     ea = atan2(end.x, end.z)
   b.box(navy0, sin(ea) * (r - 0.12), 0.3, cos(ea) * (r - 0.12), 1.3, 0.2, 0.5, -ea)
-  if (near) for (let i = 0; i < 6; i++) b.box(slate, sin(ea) * (r - 0.12) + cos(ea) * (i - 2.5) * 0.2, 0.41, cos(ea) * (r - 0.12) - sin(ea) * (i - 2.5) * 0.2, 0.06, 0.05, 0.5, -ea)
+  if (near)
+    for (let i = 0; i < 6; i++)
+      b.box(
+        slate,
+        sin(ea) * (r - 0.12) + cos(ea) * (i - 2.5) * 0.2,
+        0.41,
+        cos(ea) * (r - 0.12) - sin(ea) * (i - 2.5) * 0.2,
+        0.06,
+        0.05,
+        0.5,
+        -ea,
+      )
   wall(b, rnd, near)
   // The spring: a few boulders the water comes out from under.
   const [sx, sz] = [stream[0].x, stream[0].z]
-  for (const [dx, dz, w, h, d, t] of [[-0.55, -0.35, 1.3, 1, 1, 0.4], [0.45, -0.6, 1.1, 0.8, 0.9, 1.2], [-0.05, -0.75, 1, 1.35, 0.8, 0.1], [0.95, -0.35, 0.6, 0.45, 0.6, 2]]) {
+  for (const [dx, dz, w, h, d, t] of [
+    [-0.55, -0.35, 1.3, 1, 1, 0.4],
+    [0.45, -0.6, 1.1, 0.8, 0.9, 1.2],
+    [-0.05, -0.75, 1, 1.35, 0.8, 0.1],
+    [0.95, -0.35, 0.6, 0.45, 0.6, 2],
+  ]) {
     const y = land(sx + dx, sz + dz)
     b.part('ico', stone[Math.floor(rnd() * 5)], sx + dx, y + h * 0.22, sz + dz, w, h, d, t, (rnd() - 0.5) * 0.3)
     b.part('ico', moss, sx + dx, y + h * 0.58, sz + dz, w * 0.72, h * 0.3, d * 0.7, t)
@@ -459,28 +593,65 @@ function wall(b: Brush, rnd: () => number, near: boolean) {
       const w = tall * (1.1 + rnd() * 0.9),
         end = Math.min(len, u + w),
         [x, z] = at((u + end) / 2)
-      b.part(rnd() < 0.3 ? 'ico' : 'box', stone[Math.floor(rnd() * 5)], x, base(u) + y + tall / 2, z, end - u + 0.01, tall * (0.98 + rnd() * 0.1), thick * (0.9 + rnd() * 0.16) * (1 - j * 0.05), yaw + (rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.1)
+      b.part(
+        rnd() < 0.3 ? 'ico' : 'box',
+        stone[Math.floor(rnd() * 5)],
+        x,
+        base(u) + y + tall / 2,
+        z,
+        end - u + 0.01,
+        tall * (0.98 + rnd() * 0.1),
+        thick * (0.9 + rnd() * 0.16) * (1 - j * 0.05),
+        yaw + (rnd() - 0.5) * 0.1,
+        (rnd() - 0.5) * 0.1,
+      )
       u = end
     }
     y += tall
   }
   for (let u = 0.15; near && u < len; u += 0.34) {
     const [x, z] = at(u)
-    b.box(stone[Math.floor(rnd() * 5)], x, base(u) + h - 0.08, z, 0.26 + rnd() * 0.06, 0.24, thick * 0.94, yaw + (rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.3)
+    b.box(
+      stone[Math.floor(rnd() * 5)],
+      x,
+      base(u) + h - 0.08,
+      z,
+      0.26 + rnd() * 0.06,
+      0.24,
+      thick * 0.94,
+      yaw + (rnd() - 0.5) * 0.12,
+      (rnd() - 0.5) * 0.3,
+    )
   }
   for (let i = 0; near && i < 9; i++) {
     const [x, z] = at(-0.2 - rnd() * 0.9, (rnd() - 0.5) * 1.3),
       s = 0.3 + rnd() * 0.28
     b.part('ico', stone[i % 5], x, land(x, z) + s * 0.2, z, s * 1.2, s * 0.8, s, rnd() * 3)
   }
-  for (const [u, s] of [[0.7, 0.7], [2.4, 0.9], [4.1, 0.75], [5.4, 0.8]]) {
+  for (const [u, s] of [
+    [0.7, 0.7],
+    [2.4, 0.9],
+    [4.1, 0.75],
+    [5.4, 0.8],
+  ]) {
     const [x, z] = at(u, thick * 0.38)
     b.part('ico', moss, x, base(u) + 0.08, z, s, 0.3, 0.42, yaw)
     const [tx, tz] = at(u + 0.4)
     b.part('ico', blend(moss, 0x8f9466, 0.4), tx, base(u) + h + 0.02, tz, s * 0.6, 0.1, thick * 0.7, yaw)
   }
 }
-export const foxgloveSpots = [[-4.6, -3.9], [-4.1, -4.7], [-5.2, -3], [4.9, -2.6], [5.4, -1.8], [4.5, -3.5], [-3.5, 4.4], [-4.5, 3.9], [5.9, 2.9], [5.4, 3.7]] as const
+export const foxgloveSpots = [
+  [-4.6, -3.9],
+  [-4.1, -4.7],
+  [-5.2, -3],
+  [4.9, -2.6],
+  [5.4, -1.8],
+  [4.5, -3.5],
+  [-3.5, 4.4],
+  [-4.5, 3.9],
+  [5.9, 2.9],
+  [5.4, 3.7],
+] as const
 // Foxgloves: a leaning stem with its bells hung down the one side, largest at the foot, shut buds at the tip.
 function foxgloves(b: Brush, near: boolean) {
   foxgloveSpots.forEach(([x, z], i) => {
@@ -499,7 +670,20 @@ function foxgloves(b: Brush, near: boolean) {
         q = a + ((k % 3) - 1) * 0.85,
         at = 0.34 + 0.62 * t
       if (t > 0.86) b.part('orb', 0x9dbb6a, x + lx * at, up, z + lz * at, 0.08, 0.1, 0.08)
-      else b.part('taper', blend(c, 0xf0c4dc, t * 0.35), x + lx * at + cos(q) * s * 0.75, up, z + lz * at + sin(q) * s * 0.75, s, s * 1.5, s, -q, 0, 0)
+      else
+        b.part(
+          'taper',
+          blend(c, 0xf0c4dc, t * 0.35),
+          x + lx * at + cos(q) * s * 0.75,
+          up,
+          z + lz * at + sin(q) * s * 0.75,
+          s,
+          s * 1.5,
+          s,
+          -q,
+          0,
+          0,
+        )
     }
   })
 }
@@ -517,8 +701,30 @@ function robin(b: Brush) {
     brown = 0x7a5f45,
     wing = blend(brown, ink, 0.25)
   // `f` forward of its feet, `u` to one side.
-  const part = (form: 'orb' | 'cone' | 'box', col: number, f: number, up: number, u: number, w: number, h: number, d: number, pitch = 0) =>
-    b.part(form, col, x + (sin(a) * f + cos(a) * u) * k, y + up * k, z + (cos(a) * f - sin(a) * u) * k, w * k, h * k, d * k, -a, 0, pitch)
+  const part = (
+    form: 'orb' | 'cone' | 'box',
+    col: number,
+    f: number,
+    up: number,
+    u: number,
+    w: number,
+    h: number,
+    d: number,
+    pitch = 0,
+  ) =>
+    b.part(
+      form,
+      col,
+      x + (sin(a) * f + cos(a) * u) * k,
+      y + up * k,
+      z + (cos(a) * f - sin(a) * u) * k,
+      w * k,
+      h * k,
+      d * k,
+      -a,
+      0,
+      pitch,
+    )
   // One plump shape: the back, a pale belly under it, and the red from the brow down over the breast.
   part('orb', brown, -0.04, 0.22, 0, 0.27, 0.27, 0.38, 0.3)
   part('orb', 0xf0e8d6, 0.02, 0.17, 0, 0.23, 0.22, 0.27)

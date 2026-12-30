@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { Landscape, type Knot } from '../ui/map'
 import { islandGrass } from './islandGrass'
 import { atan2, cos, hypot, sin } from '../game/math'
@@ -320,33 +321,141 @@ export function island() {
   // The four flights, tread by tread: [x, north]. A tread stands 0.16 m proud of the rock it is cut into.
   const flights: [number, number[][]][] = [
     // The sea stair, west along 174 from the quay to the lower hold.
-    [-1.5708, [
-      [-4.5, 174], [-5.5, 174], [-6.5, 174], [-7.5, 174], [-8.5, 174], [-9.5, 174], [-10.5, 174],
-      [-11.5, 174], [-12.5, 174], [-13.5, 174], [-14.5, 174], [-15.5, 174], [-16.5, 174], [-17.5, 174],
-      [-18.5, 174], [-19.5, 174], [-20.5, 174], [-21.5, 174], [-22.5, 174], [-23.5, 174], [-24.5, 174],
-      [-25.5, 174], [-26.5, 174], [-27.5, 174], [-28.5, 174], [-29.5, 174], [-30.5, 174], [-31.5, 174],
-    ]],
+    [
+      -1.5708,
+      [
+        [-4.5, 174],
+        [-5.5, 174],
+        [-6.5, 174],
+        [-7.5, 174],
+        [-8.5, 174],
+        [-9.5, 174],
+        [-10.5, 174],
+        [-11.5, 174],
+        [-12.5, 174],
+        [-13.5, 174],
+        [-14.5, 174],
+        [-15.5, 174],
+        [-16.5, 174],
+        [-17.5, 174],
+        [-18.5, 174],
+        [-19.5, 174],
+        [-20.5, 174],
+        [-21.5, 174],
+        [-22.5, 174],
+        [-23.5, 174],
+        [-24.5, 174],
+        [-25.5, 174],
+        [-26.5, 174],
+        [-27.5, 174],
+        [-28.5, 174],
+        [-29.5, 174],
+        [-30.5, 174],
+        [-31.5, 174],
+      ],
+    ],
     // North along -56 to the upper hold.
-    [0, [
-      [-56, 198.5], [-56, 199.5], [-56, 200.5], [-56, 201.5], [-56, 202.5], [-56, 203.5], [-56, 204.5],
-      [-56, 205.5], [-56, 206.5], [-56, 207.5], [-56, 208.5], [-56, 209.5], [-56, 210.5], [-56, 211.5],
-      [-56, 212.5], [-56, 213.5], [-56, 214.5], [-56, 215.5], [-56, 216.5], [-56, 217.5], [-56, 218.5],
-      [-56, 219.5], [-56, 220.5], [-56, 221.5], [-56, 222.5], [-56, 223.5], [-56, 224.5], [-56, 225.5],
-    ]],
+    [
+      0,
+      [
+        [-56, 198.5],
+        [-56, 199.5],
+        [-56, 200.5],
+        [-56, 201.5],
+        [-56, 202.5],
+        [-56, 203.5],
+        [-56, 204.5],
+        [-56, 205.5],
+        [-56, 206.5],
+        [-56, 207.5],
+        [-56, 208.5],
+        [-56, 209.5],
+        [-56, 210.5],
+        [-56, 211.5],
+        [-56, 212.5],
+        [-56, 213.5],
+        [-56, 214.5],
+        [-56, 215.5],
+        [-56, 216.5],
+        [-56, 217.5],
+        [-56, 218.5],
+        [-56, 219.5],
+        [-56, 220.5],
+        [-56, 221.5],
+        [-56, 222.5],
+        [-56, 223.5],
+        [-56, 224.5],
+        [-56, 225.5],
+      ],
+    ],
     // North along -96 under the stack to the saddle.
-    [0, [
-      [-96, 250.5], [-96, 251.5], [-96, 252.5], [-96, 253.5], [-96, 254.5], [-96, 255.5], [-96, 256.5],
-      [-96, 257.5], [-96, 258.5], [-96, 259.5], [-96, 260.5], [-96, 261.5], [-96, 262.5], [-96, 263.5],
-      [-96, 264.5], [-96, 265.5], [-96, 266.5], [-96, 267.5], [-96, 268.5], [-96, 269.5], [-96, 270.5],
-      [-96, 271.5], [-96, 272.5], [-96, 273.5], [-96, 274.5], [-96, 275.5], [-96, 276.5], [-96, 277.5],
-    ]],
+    [
+      0,
+      [
+        [-96, 250.5],
+        [-96, 251.5],
+        [-96, 252.5],
+        [-96, 253.5],
+        [-96, 254.5],
+        [-96, 255.5],
+        [-96, 256.5],
+        [-96, 257.5],
+        [-96, 258.5],
+        [-96, 259.5],
+        [-96, 260.5],
+        [-96, 261.5],
+        [-96, 262.5],
+        [-96, 263.5],
+        [-96, 264.5],
+        [-96, 265.5],
+        [-96, 266.5],
+        [-96, 267.5],
+        [-96, 268.5],
+        [-96, 269.5],
+        [-96, 270.5],
+        [-96, 271.5],
+        [-96, 272.5],
+        [-96, 273.5],
+        [-96, 274.5],
+        [-96, 275.5],
+        [-96, 276.5],
+        [-96, 277.5],
+      ],
+    ],
     // Down east along 294 from the saddle to the cleft.
-    [1.5708, [
-      [-91.5, 294], [-90.5, 294], [-89.5, 294], [-88.5, 294], [-87.5, 294], [-86.5, 294], [-85.5, 294],
-      [-84.5, 294], [-83.5, 294], [-82.5, 294], [-81.5, 294], [-80.5, 294], [-79.5, 294], [-78.5, 294],
-      [-77.5, 294], [-76.5, 294], [-75.5, 294], [-74.5, 294], [-73.5, 294], [-72.5, 294], [-71.5, 294],
-      [-70.5, 294], [-69.5, 294], [-68.5, 294], [-67.5, 294], [-66.5, 294], [-65.5, 294], [-64.5, 294],
-    ]],
+    [
+      1.5708,
+      [
+        [-91.5, 294],
+        [-90.5, 294],
+        [-89.5, 294],
+        [-88.5, 294],
+        [-87.5, 294],
+        [-86.5, 294],
+        [-85.5, 294],
+        [-84.5, 294],
+        [-83.5, 294],
+        [-82.5, 294],
+        [-81.5, 294],
+        [-80.5, 294],
+        [-79.5, 294],
+        [-78.5, 294],
+        [-77.5, 294],
+        [-76.5, 294],
+        [-75.5, 294],
+        [-74.5, 294],
+        [-73.5, 294],
+        [-72.5, 294],
+        [-71.5, 294],
+        [-70.5, 294],
+        [-69.5, 294],
+        [-68.5, 294],
+        [-67.5, 294],
+        [-66.5, 294],
+        [-65.5, 294],
+        [-64.5, 294],
+      ],
+    ],
   ]
   for (const [yaw, treads] of flights)
     for (const [x, s] of treads) {
@@ -522,45 +631,45 @@ export function island() {
   m.cache(
     // A loose piece on the causeway, and a crate left where it comes ashore.
     [-1, 58, 'Scrap', 0],
-    [2, 124, 'Upgrade', 24],
+    [2, 124, 'Upgrade', Up.LongerSprint],
     // A shield drone washed up by the watch hut, and a cell on the quay.
-    [12, 172, 'Repair', 5],
+    [12, 172, 'Repair', Bot.Shield],
     [-2, 160, 'Cell', 0],
     // The lower hold: a bench where a Lift drone can be built, a crate below the crag, and one on the ledge.
-    [-62, 186, 'Build', 13],
+    [-62, 186, 'Build', Bot.Lift],
     [-37, 180, 'Scrap', 0],
-    [-58, 170, 'Upgrade', 2],
-    [-46, 160, 'Upgrade', 13],
+    [-58, 170, 'Upgrade', Up.BiggerShots],
+    [-46, 160, 'Upgrade', Up.DroneFireRate],
     // The upper hold, and the ledge on the spine above it.
-    [-56, 240, 'Repair', 4],
-    [-104, 244, 'Upgrade', 18],
+    [-56, 240, 'Repair', Bot.Fixer],
+    [-104, 244, 'Upgrade', Up.HealthRegen],
     [-72, 246, 'Scrap', 0],
     [-78, 224, 'Cell', 0],
     // The saddle and the ledge beside the high gate.
-    [-110, 284, 'Upgrade', 21],
-    [-110, 308, 'Upgrade', 23, 7],
-    [-102, 291, 'Build', 15],
+    [-110, 284, 'Upgrade', Up.FasterDashRecharge],
+    [-110, 308, 'Upgrade', Up.HealOnKill, 7],
+    [-102, 291, 'Build', Bot.Splitter],
     // The cleft, and the hermit's bench on the knoll.
-    [-54, 304, 'Upgrade', 0],
-    [-86, 322, 'Build', 17],
-    [-40, 326, 'Repair', 7],
+    [-54, 304, 'Upgrade', Up.FasterFire],
+    [-86, 322, 'Build', Bot.Lancer],
+    [-40, 326, 'Repair', Bot.Salvage],
     [-30, 350, 'Cell', 0],
     // The low shore.
-    [14, 364, 'Repair', 14],
+    [14, 364, 'Repair', Bot.Booster],
     // On top of the crane frame, up its ladder.
-    [19.4, 382.7, 'Upgrade', 10, 16],
-    [48, 384, 'Build', 16],
-    [72, 400, 'Repair', 9],
-    [-24, 428, 'Upgrade', 22],
+    [19.4, 382.7, 'Upgrade', Up.DroneHealth, 16],
+    [48, 384, 'Build', Bot.Scatter],
+    [72, 400, 'Repair', Bot.EMP],
+    [-24, 428, 'Upgrade', Up.Armour],
     [2, 444, 'Scrap', 0],
     [26, 420, 'Cell', 0],
-    [66, 472, 'Upgrade', 19, 7],
-    [86, 428, 'Repair', 1],
-    [-14, 496, 'Build', 18],
+    [66, 472, 'Upgrade', Up.MoveSpeed, 7],
+    [86, 428, 'Repair', Bot.HeavyGunner],
+    [-14, 496, 'Build', Bot.Arc],
     // In the guardian's ground.
-    [4, 488, 'Upgrade', 20],
+    [4, 488, 'Upgrade', Up.DoubleJump],
     [72, 508, 'Cell', 0],
-    [40, 452, 'Repair', 11],
+    [40, 452, 'Repair', Bot.Harpoon],
   )
   m.camp(
     [11, 71, 'Sea'],
@@ -604,16 +713,24 @@ export function island() {
   m.prop('cairn', 2, -109, 1.4, 1.3, 1.4, 0.4)
   m.prop('cairn', -73, -50, 1.4, 1.3, 1.4, 1.1)
   m.prop('lookout', -66, -56, 3.4, 5.6, 3.4, 2.2)
-  for (const [x, s, w] of [[34, -124, 2], [6, -92, 2.2], [-37, -76, 1.9], [-14, -46, 2], [22, -34, 1.8], [62, -56, 2.1], [-56, -70, 2]])
+  for (const [x, s, w] of [
+    [34, -124, 2],
+    [6, -92, 2.2],
+    [-37, -76, 1.9],
+    [-14, -46, 2],
+    [22, -34, 1.8],
+    [62, -56, 2.1],
+    [-56, -70, 2],
+  ])
     m.prop('heather', x, s, w, 0.8, w, x)
   m.cache(
-    [40, -53, 'Upgrade', 3, 3],
-    [50, -52, 'Repair', 2],
-    [-66, -56, 'Upgrade', 12, 7],
+    [40, -53, 'Upgrade', Up.PiercingShots, 3],
+    [50, -52, 'Repair', Bot.RapidGunner],
+    [-66, -56, 'Upgrade', Up.DronesRepairThemselves, 7],
     [-60, -50, 'Cell', 0],
-    [31, 266, 'Upgrade', 6],
+    [31, 266, 'Upgrade', Up.LongerRange],
     [16, 278, 'Cell', 0],
-    [32, 282, 'Build', 8],
+    [32, 282, 'Build', Bot.Seeker],
   )
   m.camp(
     [-12, -96, 'Hunter', 3],
@@ -633,24 +750,30 @@ export function island() {
   m.prop('crash', 72, 391, 7, 3, 12, 1.6, true)
   m.prop('gutted', 43, 322, 9, 3.4, 6, 2, true)
   m.prop('cart', 39, 315, 1.8, 1.25, 3.4, 2, true)
-  for (const [x, s, yaw] of [[-39, -64, 0.4], [-91, 190, 1.5], [44, 345, 2.2], [-38, 412, 0.7], [62, 414, 1.9]])
+  for (const [x, s, yaw] of [
+    [-39, -64, 0.4],
+    [-91, 190, 1.5],
+    [44, 345, 2.2],
+    [-38, 412, 0.7],
+    [62, 414, 1.9],
+  ])
     m.prop('cairn', x, s, 1.4, 1.3, 1.4, yaw)
   m.cache(
-    [71, -104, 'Upgrade', 13, 7],
-    [75, 378, 'Upgrade', 33, 8],
-    [43, 322, 'Upgrade', 34, 3],
-    [-42, -94, 'Repair', 16],
-    [81, 392, 'Repair', 19],
+    [71, -104, 'Upgrade', Up.DroneFireRate, 7],
+    [75, 378, 'Upgrade', Up.TwoHeavyShots, 8],
+    [43, 322, 'Upgrade', Up.StrongerInTheAir, 3],
+    [-42, -94, 'Repair', Bot.Scatter],
+    [81, 392, 'Repair', Bot.Mortar],
     [-34, -70, 'Cell', 0],
     [38, 298, 'Cell', 0],
     [59, 409, 'Scrap', 0],
     [-35, 382, 'Scrap', 0],
     // Benches that sell.
-    [50, -89, 'Tune', 1],
+    [50, -89, 'Tune', Up.MoreDamage],
     [-89, 196, 'Slot', 0],
-    [44, 350, 'Tune', 13],
-    [33, 373, 'Tune', 17],
-    [-36, 407, 'Tune', 32],
+    [44, 350, 'Tune', Up.DroneFireRate],
+    [33, 373, 'Tune', Up.MaxHealth],
+    [-36, 407, 'Tune', Up.KillsExplode],
   )
   m.camp(
     [64, -98, 'Hunter', 3],
@@ -663,14 +786,22 @@ export function island() {
   // West of the mast's ground, where nothing leads: the hold of a carrier that broke up over the shore, its ramp to
   // the way. The cargo in it has slid into a stair, up through the burst roof.
   m.prop('hold', -8, 466, 8.4, 4.9, 20, -0.785)
-  for (const [x, s, yaw] of [[-17.5, 461, 0.6], [2, 474, 2.1]]) m.prop('stones', x, s, 1, 1.1, 2.6, yaw)
-  m.cache([-4.4, 462.4, 'Upgrade', 31, 5], [-8.9, 466.9, 'Repair', 12, 0.45])
+  for (const [x, s, yaw] of [
+    [-17.5, 461, 0.6],
+    [2, 474, 2.1],
+  ])
+    m.prop('stones', x, s, 1, 1.1, 2.6, yaw)
+  m.cache([-4.4, 462.4, 'Upgrade', Up.StrongerHeavyShot, 5], [-8.9, 466.9, 'Repair', Bot.Anchor, 0.45])
   m.camp([5, 452, 'Golem'], [-14, 454, 'Crawler', 4], [-9.2, 463.4, 'Crate', 1, 0.8], [-13.6, 470.8, 'Crate', 1, 0.8])
   // On the high ground west of the lower hold, over the rim of the crag: the bones of something that swam here once, its
   // open mouth to the climb up. The company has only just started on it.
   m.prop('leviathan', -105, 171, 11, 9, 45, -1.4, false, 33.6)
   // Out on its brow, at the back of the ribs, and by what the company has sawn off.
-  m.cache([-90.8, 168.6, 'Upgrade', 32, 7], [-113.5, 172.5, 'Repair', 17], [-98.5, 158, 'Scrap', 0])
+  m.cache(
+    [-90.8, 168.6, 'Upgrade', Up.KillsExplode, 7],
+    [-113.5, 172.5, 'Repair', Bot.Lancer],
+    [-98.5, 158, 'Scrap', 0],
+  )
   m.camp([-104, 156, 'Harvester'], [-107, 188, 'Crawler', 4], [-95.5, 163, 'Traitor'])
   m.grass = [...islandGrass, ...[coast, ferry, point].flatMap((way) => verge(m, islandGrass, way))]
   return m.finish()

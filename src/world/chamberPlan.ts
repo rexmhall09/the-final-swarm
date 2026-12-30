@@ -1,3 +1,4 @@
+import { Area, Bot, Up } from '../game/ids'
 import type { Plan } from './indoor'
 
 const PI = Math.PI
@@ -15,7 +16,7 @@ const PI = Math.PI
 // The floor before it is packed with shelving under a low grid: narrow aisles, blind corners, no way over the top.
 // The Remnant hunts in there.
 export const chamberPlan: Plan = {
-  area: 4,
+  area: Area.Chamber,
   route: [
     [-20, -44, 0, 8],
     [-6, -44, 0, 8],
@@ -350,31 +351,31 @@ export const chamberPlan: Plan = {
   ],
   stock: [
     // The house with no roof at the end of the practice street, and what was left at the back of the row.
-    [83, 21.4, 'Upgrade', 22, 3],
-    [91, 49, 'Repair', 18],
+    [83, 21.4, 'Upgrade', Up.Armour, 3],
+    [91, 49, 'Repair', Bot.Arc],
     [55, 49, 'Cell', 1],
     [-34, 100, 'Alarm', 0],
-    [24, -57, 'Upgrade', 16],
-    [52, -46, 'Repair', 12],
+    [24, -57, 'Upgrade', Up.DronesGetASmallShield],
+    [52, -46, 'Repair', Bot.Anchor],
     [38, -46, 'Cell', 1],
-    [72, 107, 'Upgrade', 7],
-    [70, 121.5, 'Build', 11],
-    [-73, 92, 'Upgrade', 19],
+    [72, 107, 'Upgrade', Up.LessOverheating],
+    [70, 121.5, 'Build', Bot.Harpoon],
+    [-73, 92, 'Upgrade', Up.MoveSpeed],
     [-74, 109, 'Cell', 1],
-    [-36, 28, 'Build', 16],
+    [-36, 28, 'Build', Bot.Scatter],
     [12, 46, 'Cell', 1],
-    [36, 69, 'Upgrade', 17],
-    [-43.5, 76, 'Repair', 6],
-    [30, 102, 'Repair', 14],
-    [-30, 116, 'Upgrade', 10],
+    [36, 69, 'Upgrade', Up.MaxHealth],
+    [-43.5, 76, 'Repair', Bot.Barrier],
+    [30, 102, 'Repair', Bot.Booster],
+    [-30, 116, 'Upgrade', Up.DroneHealth],
     [-24, 142, 'Cell', 1],
     // Benches that sell.
-    [54, -56, 'Tune', 17],
-    [43, 20, 'Tune', 13],
+    [54, -56, 'Tune', Up.MaxHealth],
+    [43, 20, 'Tune', Up.DroneFireRate],
     [-43, 49, 'Slot', 0],
-    [41, 91, 'Tune', 1],
-    [-56, 100, 'Tune', 34],
-    [-30, 20, 'Upgrade', 33],
+    [41, 91, 'Tune', Up.MoreDamage],
+    [-56, 100, 'Tune', Up.StrongerInTheAir],
+    [-30, 20, 'Upgrade', Up.TwoHeavyShots],
     [63, 102, 'Cell', 1],
     [10, -60, 'Scrap', 0],
     [-36, 73, 'Scrap', 0],

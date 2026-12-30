@@ -70,6 +70,7 @@ test('the white of the last hit fades off a body as it falls', () => {
 
 test('living things leave no fire', () => {
   const { g } = ready(moor)
-  for (const kind of ['Crawler', 'Peat', 'Nester', 'Wall', 'Dweller', 'Sea'] as const) expect(remains(g.spawn(kind, g.p.clone()))).not.toBe('fire')
+  for (const kind of ['Crawler', 'Peat', 'Nester', 'Wall', 'Dweller', 'Sea'] as const)
+    expect(remains(g.spawn(kind, g.p.clone()))).not.toBe('fire')
   for (const kind of ['Hunter', 'Harvester', 'Golem'] as const) expect(remains(g.spawn(kind, g.p.clone()))).toBe('fire')
 })

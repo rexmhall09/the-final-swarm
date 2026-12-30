@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { CAVE } from './cave'
 import { Landscape, type Knot } from '../ui/map'
 import { atan2, hypot } from '../game/math'
@@ -277,24 +278,24 @@ export function moor() {
   m.cache([-34, 156, 'Alarm', 0], [-82, 272, 'Alarm', 0])
   m.cache(
     // A shield drone down at the edge of the causeway, a crate spilled from the transport, a cell by the pump.
-    [4.4, 30, 'Repair', 5],
-    [-11, 95, 'Upgrade', 1],
+    [4.4, 30, 'Repair', Bot.Shield],
+    [-11, 95, 'Upgrade', Up.MoreDamage],
     [36, 83.35, 'Cell', 0, 3.4],
     // On the decks of the lookouts.
-    [-34, 20, 'Upgrade', 19, 7],
-    [42, 244, 'Upgrade', 9, 8],
-    [-22, 316, 'Upgrade', 16, 7],
+    [-34, 20, 'Upgrade', Up.MoveSpeed, 7],
+    [42, 244, 'Upgrade', Up.DroneDamage, 8],
+    [-22, 316, 'Upgrade', Up.DronesGetASmallShield, 7],
     // A cache on the cliff side of the cutting, and one in the lee of the head dyke.
-    [58, 178, 'Upgrade', 24],
+    [58, 178, 'Upgrade', Up.LongerSprint],
     [-20, 246, 'Cell', 0],
     // On top of the tor, and the Lift drone that came down on the cliff ledge.
-    [4, 204, 'Upgrade', 20],
-    [74, 222, 'Repair', 13],
+    [4, 204, 'Upgrade', Up.DoubleJump],
+    [74, 222, 'Repair', Bot.Lift],
     // A bench in the lee of the longhouse, and a crate on the longhouse's floor.
-    [16, 274, 'Build', 9],
-    [16, 280.4, 'Upgrade', 17, 3],
+    [16, 274, 'Build', Bot.EMP],
+    [16, 280.4, 'Upgrade', Up.MaxHealth, 3],
     // A repair drone at the lip of the hollow, and a cell inside the stone ring.
-    [-44, 346, 'Repair', 3],
+    [-44, 346, 'Repair', Bot.Healer],
     [18, 424, 'Cell', 0],
   )
   // Heather and gorse on the dry ground by the flow's pools, where the peat stalkers lie as cushions among them.
@@ -353,7 +354,10 @@ function footing(m: Landscape, x: number, s: number, len: number, yaw: number) {
   let low = Infinity
   for (const t of [-0.5, -0.25, 0, 0.25, 0.5])
     for (const k of [-0.55, 0.55])
-      low = Math.min(low, m.ground(x + Math.sin(yaw) * t * len + Math.cos(yaw) * k, -(s + Math.cos(yaw) * t * len - Math.sin(yaw) * k)))
+      low = Math.min(
+        low,
+        m.ground(x + Math.sin(yaw) * t * len + Math.cos(yaw) * k, -(s + Math.cos(yaw) * t * len - Math.sin(yaw) * k)),
+      )
   return Math.min(m.ground(x, -s), low + 0.4)
 }
 // A run of dry-stone wall from one point to another, one course of about three metres for each height given; a
@@ -385,22 +389,35 @@ function barrow(m: Landscape) {
   }
   m.prop('stake', x + 17, s + 7, 1, 1.6, 5, 0.4)
   m.prop('stake', x + 18, s - 7, 1, 1.6, 5, 2.6)
-  m.cache([x - 1.6, s, 'Upgrade', 11], [x - 11, s + 2, 'Cell', 0])
+  m.cache([x - 1.6, s, 'Upgrade', Up.MoreDroneSlots], [x - 11, s + 2, 'Cell', 0])
   m.camp([x + 21, s, 'Golem'], [x + 4, s - 18, 'Hunter', 3])
 }
 // The hollow tor out on the level ground over the sea (cave.ts), its mouth to the road and a narrow way out behind.
 // The ground is levelled under it, and trodden to the mouth and from the back.
 function cavern(m: Landscape) {
   const [x, s, yaw] = [-88, 175, -1.45],
-    at = (u: number, v: number) => [x + u * Math.cos(yaw) - v * Math.sin(yaw), s - u * Math.sin(yaw) - v * Math.cos(yaw)] as const,
+    at = (u: number, v: number) =>
+      [x + u * Math.cos(yaw) - v * Math.sin(yaw), s - u * Math.sin(yaw) - v * Math.cos(yaw)] as const,
     // As surveyed, before the high ground is levelled off (`cap`).
-    high = (u: number, v: number, x = at(u, v)[0], y = m.ground(x, -at(u, v)[1])) => (y > m.cap ? m.cap + (y - m.cap) / 0.14 : y),
+    high = (u: number, v: number, x = at(u, v)[0], y = m.ground(x, -at(u, v)[1])) =>
+      y > m.cap ? m.cap + (y - m.cap) / 0.14 : y,
     y = high(0, 0),
     knot = (u: number, v: number, r: number, h = y): Knot => [...at(u, v), h, r]
   m.spur(6, knot(-10, 0, 19), knot(10, 0, 19))
-  m.spur(5, knot(9, 34, 3, high(9, 34)), knot(8.6, 20, 4), knot(3, 0, 4), knot(12.3, -19, 3), knot(13, -27, 3, high(13, -27)))
+  m.spur(
+    5,
+    knot(9, 34, 3, high(9, 34)),
+    knot(8.6, 20, 4),
+    knot(3, 0, 4),
+    knot(12.3, -19, 3),
+    knot(13, -27, 3, high(13, -27)),
+  )
   m.prop('cave', x, s, CAVE.w, CAVE.h, CAVE.d, yaw)
-  m.cache([...at(-11.3, -1.8), 'Upgrade', 4, CAVE.shelf + 0.05], [...at(1.4, 1.6), 'Upgrade', 14, CAVE.h + 0.1], [...at(3.2, -10.7), 'Cell', 0])
+  m.cache(
+    [...at(-11.3, -1.8), 'Upgrade', Up.BouncingShots, CAVE.shelf + 0.05],
+    [...at(1.4, 1.6), 'Upgrade', Up.CheaperDrones, CAVE.h + 0.1],
+    [...at(3.2, -10.7), 'Cell', 0],
+  )
   m.camp([...at(-2, -1), 'Listener'], [...at(4, 25), 'Hunter', 3])
 }
 // The company's newer workings, each off the way with open ground all round it, its cut peat stacked ready to be taken
@@ -448,9 +465,20 @@ function approach(m: Landscape) {
   m.prop('turf', -84, 2, 1.2, 1, 3, 0.2, true)
   m.prop('turf', -81, 6, 1.2, 0.9, 2.6, 0.7, true)
   m.prop('bones', -76, -5, 1.2, 0.6, 3.2, 2)
-  for (const [x, s, w] of [[-20, -80, 2], [-36, -60, 2.2], [26, -64, 1.9], [-60, 34, 2.1], [6, -74, 1.8]])
+  for (const [x, s, w] of [
+    [-20, -80, 2],
+    [-36, -60, 2.2],
+    [26, -64, 1.9],
+    [-60, 34, 2.1],
+    [6, -74, 1.8],
+  ])
     m.prop('heather', x, s, w, 0.7, w, x)
-  m.cache([-62.2, -51.6, 'Upgrade', 12, 3], [-52, -55, 'Repair', 2], [-84, -4, 'Upgrade', 6], [-86, 8, 'Cell', 0])
+  m.cache(
+    [-62.2, -51.6, 'Upgrade', Up.DronesRepairThemselves, 3],
+    [-52, -55, 'Repair', Bot.RapidGunner],
+    [-84, -4, 'Upgrade', Up.LongerRange],
+    [-86, 8, 'Cell', 0],
+  )
   m.camp([-2, -50, 'Hunter', 2], [-50, -52, 'Crawler', 4], [-60, -44, 'Hunter', 2], [-78, 2, 'Crawler', 3])
 
   // The open moor, for whoever leaves the road: something to see from the way at every stretch, and something at it.
@@ -471,30 +499,38 @@ function approach(m: Landscape) {
   m.prop('crash', -111, 272, 7, 3, 12, 2.4, true)
   m.prop('hulk', -90, 214, 3.2, 1.75, 3.2, 0, true)
   m.prop('boat', -44, 14, 1.7, 0.9, 4.6, 2.8, true)
-  for (const [x, s, yaw] of [[-119, -19, 0.4], [-51, 85, 1.2], [46, 146, 2], [49, 34, 0.9], [-119, 298, 1.6], [30, 322, 0.3], [23, 86, 1.1]])
+  for (const [x, s, yaw] of [
+    [-119, -19, 0.4],
+    [-51, 85, 1.2],
+    [46, 146, 2],
+    [49, 34, 0.9],
+    [-119, 298, 1.6],
+    [30, 322, 0.3],
+    [23, 86, 1.1],
+  ])
     m.prop('cairn', x, s, 1.5, 1.4, 1.4, yaw)
   m.cache(
-    [-100, -106, 'Upgrade', 13, 7],
-    [-114, 55, 'Upgrade', 21, 7],
-    [-82, 242, 'Upgrade', 5, 8],
-    [42, -64, 'Upgrade', 25, 3],
-    [-54, 157, 'Upgrade', 10, 3],
+    [-100, -106, 'Upgrade', Up.DroneFireRate, 7],
+    [-114, 55, 'Upgrade', Up.FasterDashRecharge, 7],
+    [-82, 242, 'Upgrade', Up.CriticalHits, 8],
+    [42, -64, 'Upgrade', Up.MoreScrapFromKills, 3],
+    [-54, 157, 'Upgrade', Up.DroneHealth, 3],
     [-109, 35, 'Scrap', 0, 3],
-    [41.5, -92, 'Repair', 0],
-    [-100, 137, 'Repair', 11],
-    [-102, 273, 'Repair', 15],
+    [41.5, -92, 'Repair', Bot.Gunner],
+    [-100, 137, 'Repair', Bot.Harpoon],
+    [-102, 273, 'Repair', Bot.Splitter],
     [-114, -19, 'Cell', 0],
     [-37, 9, 'Cell', 0],
     [-55, 85, 'Scrap', 0],
     [-84, 209, 'Cell', 0],
     [-114, 298, 'Scrap', 0],
     // Benches that sell: an upgrade for cells, room for a drone for scrap.
-    [-60, -84, 'Tune', 0],
-    [49, 29, 'Tune', 18],
+    [-60, -84, 'Tune', Up.FasterFire],
+    [49, 29, 'Tune', Up.HealthRegen],
     [-98, 26, 'Slot', 0],
-    [47, 141, 'Tune', 2],
-    [-92, 224, 'Tune', 31],
-    [50, 305, 'Tune', 9],
+    [47, 141, 'Tune', Up.BiggerShots],
+    [-92, 224, 'Tune', Up.StrongerHeavyShot],
+    [50, 305, 'Tune', Up.DroneDamage],
   )
   m.camp(
     [-92, -100, 'Hunter', 3],
@@ -530,16 +566,6 @@ function approach(m: Landscape) {
 //     way down.
 //   405–505 m, the hollow: rush at the pools, but the guardian's floor is bare black peat, grey where it is
 //     stripped; only the edges of the hollow and the notch to the gate keep a little grass.
-export const moorCover = [
-  [0, 45, 'short grass on the verges, tussock and rush at the pools, heather on the moraine'],
-  [45, 100, 'rush and tussock at the pools and causeway, short grass on the bank tops, bare cut faces'],
-  [100, 135, 'bare stripped peat, long grass on the drain banks and round the boat'],
-  [135, 185, 'short grass verges, heather on the rim'],
-  [185, 260, 'heather and short grass on the heath, tufts at the stones'],
-  [260, 345, 'long grass at the walls, meadow in the fields, bare where stripped'],
-  [345, 405, 'tussock along the march dyke and at the lip'],
-  [405, 505, 'rush at the pools, bare black peat on the floor, a little grass at the edges'],
-] as const
 
 // The moor walked scene by scene. Each stretch has something in front, something to look at, and a reason to
 // step off the way. The old life of the place, the turf-cutters' and the farmers', is wall and clamp and

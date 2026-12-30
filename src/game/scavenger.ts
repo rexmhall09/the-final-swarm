@@ -1,6 +1,7 @@
+import { Area, Bot, Up } from './ids'
 import { aimAssist, coolShot, exclusive, GROWTH, reachPerStack } from './catalog'
 import { crack } from './strains'
-import { elite, RIME } from './elite'
+import { elite } from './elite'
 import { haul, pursue } from './encounters'
 import { better, bubble, master, mastered, wards, weight } from './levels'
 import { mend } from './loadout'
@@ -10,26 +11,7 @@ import { BURN, SKY } from './stacks'
 import { blend } from '../render/paint'
 import { refuge, remember, steady } from './footing'
 import { grit } from '../world/underfoot'
-import {
-  V,
-  abs,
-  arc,
-  atan2,
-  bearing,
-  clamp,
-  cos,
-  distance,
-  heading,
-  hypot,
-  max,
-  min,
-  mix,
-  PI,
-  plus,
-  sin,
-  smooth,
-  TAU,
-} from './math'
+import { V, abs, arc, atan2, bearing, clamp, cos, distance, heading, hypot, max, min, mix, PI, plus, sin } from './math'
 import { type Ladder, RUNGS } from '../ui/map'
 import { type Drone, type Enemy, type Intent, MARK, type Round, Run } from './session'
 
@@ -110,7 +92,15 @@ export function move(g: Run, input: Intent, dt: number) {
   if (g.grounded) g.runningLeap = sprint
   const leap = !g.grounded && !g.flying && g.runningLeap
   // Sprint is spent running and only comes back with a foot on the ground: a jump is no rest.
-  g.stamina = clamp(g.stamina + dt * (sprint ? (-0.112 * (mastered(g, 14) ? 0.5 : 1)) / (1 + 0.4 * g.u[24]) : g.grounded ? 0.19 : 0))
+  g.stamina = clamp(
+    g.stamina +
+      dt *
+        (sprint
+          ? (-0.112 * (mastered(g, Bot.Booster) ? 0.5 : 1)) / (1 + 0.4 * g.u[Up.LongerSprint])
+          : g.grounded
+            ? 0.19
+            : 0),
+  )
   g.run = mix(g.run, Number(sprint || (leap && amount > 0.28)), min(1, dt * 8))
   g.strafe = input.x
   g.backwards = input.forward < -0.24
@@ -142,9 +132,10 @@ export function move(g: Run, input: Intent, dt: number) {
   g.unhand = max(0, g.unhand - dt)
   const rungs = g.unhand > 0 || g.dash || g.flying ? undefined : m.rungs(p),
     toward = rungs ? -(wish.x * rungs.nx + wish.z * rungs.nz) : 0
-  const climbing = !!rungs && (g.climbing || toward > 0.3 || (!g.grounded && g.velocity.y <= 0)) && !(g.grounded && toward <= 0.3)
+  const climbing =
+    !!rungs && (g.climbing || toward > 0.3 || (!g.grounded && g.velocity.y <= 0)) && !(g.grounded && toward <= 0.3)
   if (climbing) g.coyote = 0.12
-  const launch = g.buffered > 0 && (g.coyote > 0 || g.jumps < g.u[20])
+  const launch = g.buffered > 0 && (g.coyote > 0 || g.jumps < g.u[Up.DoubleJump])
   if (launch) {
     const air = g.coyote <= 0
     if (air) g.jumps++
@@ -168,16 +159,14 @@ export function move(g: Run, input: Intent, dt: number) {
   const speed =
     // A running leap throws the scavenger forward: faster through the air than the sprint that began it.
     (leap || (launch && sprint) ? LEAP : sprint ? 10.4 : 6.4) *
-    (1 + 0.09 * g.u[19] + 0.092 * weight(g, 14)) *
+    (1 + 0.09 * g.u[Up.MoveSpeed] + 0.092 * weight(g, Bot.Booster)) *
     bonus(g, 'move', 1.15) *
     (g.flying && g.fleet.some((d) => d.holding && master(d)) ? 1.34 : 1) *
     (g.chill > 0 ? 0.49 : 1) *
     (g.wet ? 0.79 : 1)
   // Commit the takeoff direction immediately. In the air let the player
   // correct a landing quickly, or coast through a briefly released stick.
-  const follow = launch && amount > 0.08
-    ? 0.74
-    : 1 - Math.exp(-dt * (g.grounded ? 22 : amount > 0.08 ? 13 : 2.65))
+  const follow = launch && amount > 0.08 ? 0.74 : 1 - Math.exp(-dt * (g.grounded ? 22 : amount > 0.08 ? 13 : 2.65))
   g.velocity.x = mix(g.velocity.x, wish.x * speed, follow)
   g.velocity.z = mix(g.velocity.z, wish.z * speed, follow)
   const before = p.clone()
@@ -204,8 +193,7 @@ export function move(g: Run, input: Intent, dt: number) {
   const step = g.grounded ? 0.33 : 0.001
   let support = m.resolve(p, 0.43, 1.92, step)
   for (const e of g.foes) {
-    if (e.life <= 0 || e.hidden || e.flying || e.type === 'Swarm' || e.type === 'Sea' || e.type === 'Core')
-      continue
+    if (e.life <= 0 || e.hidden || e.flying || e.type === 'Swarm' || e.type === 'Sea' || e.type === 'Core') continue
     const d = distance(p, e.p),
       r = 0.44 + e.size * 0.68
     if (d > r || d < 0.002 || abs(p.y + 1 - e.p.y) > e.size + 1) continue
@@ -216,25 +204,18 @@ export function move(g: Run, input: Intent, dt: number) {
   // Lift drones take turns, in fleet order, a stint each in a flight. One shot down or snared in the middle of its
   // stint leaves what is left of it to the next, which takes the scavenger with a dip; one already spent is not
   // missed when it is lost.
-  let lift: Drone | undefined,
-    held: Drone | undefined
+  let lift: Drone | undefined, held: Drone | undefined
   for (const d of g.fleet) {
-    if (d.type !== 13) continue
+    if (d.type !== Bot.Lift) continue
     if (d.holding) held = d
     if (!lift && d.hp > 0 && !d.snared && !d.spent) lift = d
   }
-  const flying = !!(
-    g.jumpHeld >= 0.09 &&
-    lift &&
-    !g.grounded &&
-    g.velocity.y < 2.2 &&
-    p.y < g.flightBase + 7.4
-  )
+  const flying = !!(g.jumpHeld >= 0.09 && lift && !g.grounded && g.velocity.y < 2.2 && p.y < g.flightBase + 7.4)
   g.grip = min(1, g.grip + dt / 0.3)
   if (flying && lift) {
     if (!g.flying) g.cue('hover')
     // Carried, the scavenger's own air jumps are spent: they come back only on landing.
-    g.jumps = max(g.jumps, g.u[20])
+    g.jumps = max(g.jumps, g.u[Up.DoubleJump])
     if (lift !== held) {
       if (held) held.holding = false
       lift.holding = true
@@ -291,7 +272,7 @@ export function move(g: Run, input: Intent, dt: number) {
     g.flightBase = p.y
     if (
       p.y > -4.5 &&
-      (m.area !== 2 || p.z < -152 || p.z > 12 || abs(p.x) < 2.15) &&
+      (m.area !== Area.Island || p.z < -152 || p.z > 12 || abs(p.x) < 2.15) &&
       m.ground(p.x - 0.61, p.z) > -5 &&
       m.ground(p.x + 0.61, p.z) > -5 &&
       m.ground(p.x, p.z + 0.6) > -5 &&
@@ -329,7 +310,7 @@ export function move(g: Run, input: Intent, dt: number) {
     const old = Math.floor(g.stride / PI)
     g.stride += min(0.8, distance(p, before)) * 1.5
     if (old !== Math.floor(g.stride / PI)) {
-      g.cue(g.wet ? 'splash' : m.area >= 3 ? 'metal' : 'step', p, sprint ? 0.87 : 0.61)
+      g.cue(g.wet ? 'splash' : m.area >= Area.Halls ? 'metal' : 'step', p, sprint ? 0.87 : 0.61)
     }
   }
   g.progress = m.route(p.x, p.z).along
@@ -344,11 +325,12 @@ function rested(g: Run) {
 export function carrying(g: Run) {
   let left = 0
   for (const d of g.fleet)
-    if (d.type === 13 && d.hp > 0 && !d.snared && !d.spent) left += stintOf(d) - (d.holding && g.hoverTime > 0 ? g.stint : 0)
+    if (d.type === Bot.Lift && d.hp > 0 && !d.snared && !d.spent)
+      left += stintOf(d) - (d.holding && g.hoverTime > 0 ? g.stint : 0)
   return max(0, left)
 }
 /** And how long all of them can carry from fresh. */
-export const carried = (g: Run) => STINT * weight(g, 13)
+export const carried = (g: Run) => STINT * weight(g, Bot.Lift)
 interface Candidate {
   e: Enemy
   d: number
@@ -390,7 +372,7 @@ function targets(g: Run, range: number, w: number, touch: boolean, gun: V) {
     const diff = center.clone().sub(g.eye)
     const along = diff.dot(g.aim)
     const off = diff.addScaledVector(g.aim, -along).length()
-    const assistance = aimAssist(g.u[8], d) + (touch ? d * 0.063 : 0)
+    const assistance = aimAssist(g.u[Up.AimAssist], d) + (touch ? d * 0.063 : 0)
     if (off > e.size + w + assistance) continue
     let point = center
     if (!clear(point)) {
@@ -421,17 +403,14 @@ export const GUN = 30
  * recharges sooner.
  */
 export const LANCE = { wind: 0.3, wait: 6, power: 12, width: 0.46, splash: 3.6, shove: 3.4 }
-const heavyStack = 31,
-  spareStack = 33,
-  skyStack = 34,
-  burnStack = 35
 /** Seconds the lance takes to recharge, with this many Heavy shot stacks. */
-export const lanceWait = (u: readonly number[]) => LANCE.wait / (1 + 0.12 * (u[heavyStack] ?? 0) + 0.25 * (u[spareStack] ?? 0))
+export const lanceWait = (u: readonly number[]) =>
+  LANCE.wait / (1 + 0.12 * (u[Up.StrongerHeavyShot] ?? 0) + 0.25 * (u[Up.TwoHeavyShots] ?? 0))
 /** What one lance does to each foe on its line. */
 export const lancePower = (u: readonly number[]) =>
-  GUN * (1 + GROWTH * u[1]) * LANCE.power * (1 + 0.3 * (u[heavyStack] ?? 0))
+  GUN * (1 + GROWTH * u[Up.MoreDamage]) * LANCE.power * (1 + 0.3 * (u[Up.StrongerHeavyShot] ?? 0))
 /** The gun hits harder with its owner off the ground, for each Stronger in the air stack. */
-const sky = (g: Run) => (g.grounded ? 1 : 1 + SKY * g.u[skyStack])
+const sky = (g: Run) => (g.grounded ? 1 : 1 + SKY * g.u[Up.StrongerInTheAir])
 /** Whatever the gun has set alight burns: hotter the longer it was kept on it, dying down once it is left alone. */
 function burn(g: Run, dt: number) {
   g.ember -= dt
@@ -443,18 +422,25 @@ function burn(g: Run, dt: number) {
     else if (g.t - (e.lit ?? 0) > 2) e.blaze = max(0, e.blaze - dt * 0.6)
     if (!now || !e.blaze) continue
     g.sparks(e.p, 0xff9a3c, 1 + Math.round(e.blaze * 3), 2.4)
-    g.hit(e, BURN * alone(g) * g.u[burnStack] * (1 + GROWTH * g.u[1]) * e.blaze * 0.25, e.p, false, false, true)
+    g.hit(
+      e,
+      BURN * alone(g) * g.u[Up.BurningShots] * (1 + GROWTH * g.u[Up.MoreDamage]) * e.blaze * 0.25,
+      e.p,
+      false,
+      false,
+      true,
+    )
   }
 }
 /** Sets a foe alight, or feeds the fire it is in. */
 function light(g: Run, e: Enemy, k: number) {
-  if (!g.u[burnStack] || e.life <= 0) return
+  if (!g.u[Up.BurningShots] || e.life <= 0) return
   e.blaze = min(1, (e.blaze ?? 0) + k)
   e.lit = g.t
 }
 function lance(g: Run, input: Intent) {
   const u = g.u,
-    range = 64 + 8 * u[6],
+    range = 64 + 8 * u[Up.LongerRange],
     w = LANCE.width
   const bore = plus(g.p, 0, 1.34)
   const wall = g.map.trace(bore, g.muzzle, 0.05)
@@ -468,7 +454,7 @@ function lance(g: Run, input: Intent) {
   const line = (first ? first.point : far).clone().sub(gun).normalize()
   const end = gun.clone().addScaledVector(line, range)
   end.lerpVectors(gun, end, g.map.trace(gun, end))
-  const critical = g.rnd() < 1 - Math.pow(0.875, u[5])
+  const critical = g.rnd() < 1 - Math.pow(0.875, u[Up.CriticalHits])
   const power = lancePower(u) * sky(g) * alone(g) * (critical ? 2 : 1)
   const tint = critical ? 0xffca68 : 0xfff1c4
   g.beam(g.muzzle, end, tint, w, 0.42)
@@ -504,7 +490,7 @@ function lance(g: Run, input: Intent) {
   }
   if (first && struck.has(first.e))
     for (const d of g.fleet)
-      if (d.type === 23 && d.hp > 0 && master(d) && g.map.trace(d.p, first.point) > 0.98) {
+      if (d.type === Bot.Echo && d.hp > 0 && master(d) && g.map.trace(d.p, first.point) > 0.98) {
         g.beam(d.p, first.point, tint, w * 0.6, 0.34)
         g.hit(first.e, power * 0.45, d.p)
         d.pulse = 1
@@ -562,7 +548,7 @@ export function weapon(g: Run, input: Intent, dt: number) {
   if (g.lanceCd > 0 && g.lanceCd <= dt) g.cue('ready', g.p, 0.5)
   g.lanceCd = max(0, g.lanceCd - dt)
   // Extra heavy shots fill one after another behind the first.
-  if (g.lanceCd <= 0 && g.spare < u[spareStack]) {
+  if (g.lanceCd <= 0 && g.spare < u[Up.TwoHeavyShots]) {
     g.spare++
     g.lanceCd = lanceWait(u)
   }
@@ -599,8 +585,8 @@ export function weapon(g: Run, input: Intent, dt: number) {
   }
   if ((!input.fire && g.tap <= 0) || g.hot || g.fireCd > 0 || g.dash > 0.135) return
   g.tap = 0
-  g.fireCd += 0.184 / (1 + 0.175 * u[0])
-  g.heat += (0.088 * coolShot(u[0])) / (1 + 0.24 * u[7])
+  g.fireCd += 0.184 / (1 + 0.175 * u[Up.FasterFire])
+  g.heat += (0.088 * coolShot(u[Up.FasterFire])) / (1 + 0.24 * u[Up.LessOverheating])
   if (g.heat >= 1) {
     g.hot = true
     g.cue('hot')
@@ -608,9 +594,9 @@ export function weapon(g: Run, input: Intent, dt: number) {
   g.recoil = 1
   g.shake = max(0.017, g.shake)
   g.cue('fire')
-  const range = 48 + 8 * u[6],
-    w = 0.081 + 0.038 * u[2],
-    reach = w + reachPerStack * u[2]
+  const range = 48 + 8 * u[Up.LongerRange],
+    w = 0.081 + 0.038 * u[Up.BiggerShots],
+    reach = w + reachPerStack * u[Up.BiggerShots]
   // The gun is held at shoulder height. A muzzle that would reach into a wall stops at its face and the shot
   // leaves from the shoulder, so a waist-high wall is cover to fire over and never a way through a tall one.
   const bore = plus(g.p, 0, 1.34)
@@ -623,8 +609,8 @@ export function weapon(g: Run, input: Intent, dt: number) {
   const miss = g.eye.clone().addScaledVector(g.aim, range + g.zoom)
   miss.lerpVectors(g.eye, miss, g.map.trace(g.eye, miss))
   miss.lerpVectors(gun, miss, g.map.trace(gun, miss))
-  const critical = g.rnd() < 1 - Math.pow(0.875, u[5])
-  const power = GUN * (1 + GROWTH * u[1]) * sky(g) * alone(g) * (critical ? 2 : 1)
+  const critical = g.rnd() < 1 - Math.pow(0.875, u[Up.CriticalHits])
+  const power = GUN * (1 + GROWTH * u[Up.MoreDamage]) * sky(g) * alone(g) * (critical ? 2 : 1)
   const tint = critical ? 0xffca68 : gold
   if (!first) {
     g.beam(g.muzzle, miss, tint, w)
@@ -632,7 +618,7 @@ export function weapon(g: Run, input: Intent, dt: number) {
     return
   }
   const curve =
-    u[8] || input.touch
+    u[Up.AimAssist] || input.touch
       ? g.eye
           .clone()
           .addScaledVector(g.aim, first.d * 0.55)
@@ -641,11 +627,11 @@ export function weapon(g: Run, input: Intent, dt: number) {
   g.beam(g.muzzle, first.point, tint, w, 0.107, curve)
   const line = first.point.clone().sub(g.muzzle).normalize()
   const hit = new Set<Enemy>(),
-    chill = mastered(g, RIME)
+    chill = mastered(g, Bot.Rime)
   let last = first.point
   for (const { e, point, d } of candidates.sort((a, b) => a.d - b.d)) {
     if (e !== first.e) {
-      if (d <= first.d || hit.size > u[3]) continue
+      if (d <= first.d || hit.size > u[Up.PiercingShots]) continue
       const v = point.clone().sub(g.muzzle)
       if (v.addScaledVector(line, -v.dot(line)).length() > e.size + reach + 0.28) continue
       g.beam(last, point, tint, w)
@@ -656,18 +642,18 @@ export function weapon(g: Run, input: Intent, dt: number) {
     light(g, e, 0.05)
     g.sparks(point.clone().addScaledVector(line, -0.82 * e.size), tint, critical ? 13 : 6, 5)
     last = point
-    if (hit.size > u[3]) break
+    if (hit.size > u[Up.PiercingShots]) break
   }
   // The Remnant's echo repeats the shot from where it hangs.
   for (const d of g.fleet)
-    if (d.type === 23 && d.hp > 0 && g.map.trace(d.p, first.point) > 0.98) {
+    if (d.type === Bot.Echo && d.hp > 0 && g.map.trace(d.p, first.point) > 0.98) {
       g.beam(d.p, first.point, tint, w * 0.8, 0.1)
       g.hit(first.e, power * 0.45 * better(d), d.p)
       d.pulse = 1
       d.yaw = bearing(d.p, first.point)
       d.pitch = atan2(first.point.y - d.p.y, distance(first.point, d.p))
     }
-  for (let i = 0; i < u[4]; i++) {
+  for (let i = 0; i < u[Up.BouncingShots]; i++) {
     let next: Enemy | undefined,
       best = 13
     for (const e of g.foes) {
@@ -688,10 +674,13 @@ export function weapon(g: Run, input: Intent, dt: number) {
 
 function utility(g: Run, d: Drone, dt: number) {
   const n = d.type
-  if (n === 25) thresher(g, d, dt)
-  if (n === 26 && d.cd <= 0) picket(g, d)
-  if (n === 3 && g.hp < g.maxHP) {
-    g.hp = min(g.maxHP, g.hp + dt * 1.21 * bonus(g, 'care', 1.5) * better(d) * (master(d) && g.hp < g.maxHP / 2 ? 2 : 1))
+  if (n === Bot.Thresher) thresher(g, d, dt)
+  if (n === Bot.Picket && d.cd <= 0) picket(g, d)
+  if (n === Bot.Healer && g.hp < g.maxHP) {
+    g.hp = min(
+      g.maxHP,
+      g.hp + dt * 1.21 * bonus(g, 'care', 1.5) * better(d) * (master(d) && g.hp < g.maxHP / 2 ? 2 : 1),
+    )
     if (d.cd <= 0) {
       g.beam(d.p, g.chest, mint, 0.026, 0.39)
       d.pulse = 1
@@ -699,7 +688,7 @@ function utility(g: Run, d: Drone, dt: number) {
       d.cd = 2.8
     }
   }
-  if (n === 4) {
+  if (n === Bot.Fixer) {
     let hurt: Drone | undefined
     for (const other of g.fleet) {
       if (other === d || other.hp <= 0 || other.hp >= g.botHealth) continue
@@ -713,13 +702,13 @@ function utility(g: Run, d: Drone, dt: number) {
       g.cue('heal', d.p, 0.24)
     }
   }
-  if (n === 8 && g.seek && d.cd <= 0) {
+  if (n === Bot.Seeker && g.seek && d.cd <= 0) {
     g.beam(d.p, g.seek.p, 0xa2fff0, 0.025, 0.48)
     d.cd = 1.36
     d.pulse = 1
     d.yaw = bearing(d.p, g.seek.p)
   }
-  if (n === 10) {
+  if (n === Bot.SlowField) {
     // Each field contributes to slowing, not a permanent pin.
     const r = d.level > 1 ? 16 : 12
     for (const e of g.foes)
@@ -734,10 +723,10 @@ function utility(g: Run, d: Drone, dt: number) {
       g.cue('zap', d.p, 0.31)
     }
   }
-  if (n === 22) {
+  if (n === Bot.Warden) {
     // The warden's ward: a short shield over every drone, then shards at whatever is near.
     if (d.cd <= 0 && g.fight > 0) {
-      d.cd = 2.5 / (1 + 0.16 * g.u[13])
+      d.cd = 2.5 / (1 + 0.16 * g.u[Up.DroneFireRate])
       d.pulse = 1
       d.charge++
       if (d.charge % 4 === 1) {
@@ -757,7 +746,7 @@ function utility(g: Run, d: Drone, dt: number) {
       if (shots) g.cue('lightShot', d.p, 0.7)
     }
   }
-  if (n === 14 && g.run > 0.48) d.pulse = g.run
+  if (n === Bot.Booster && g.run > 0.48) d.pulse = g.run
 }
 // Riposte: when the scavenger dashes through a hit, it crosses the gap to whatever threw it
 // and strikes once, hard. Against a guardian the blow is a share of its life.
@@ -801,7 +790,7 @@ function thresher(g: Run, d: Drone, dt: number) {
   for (const e of g.foes)
     if (e.life > 0 && !e.hidden && e.alert && distance(e.p, at) < r + 1 + e.size) crowd += e.boss ? 2 : 1
   // Past three Threshers they share the wind-up rather than add to it.
-  const share = min(1, 3 / g.counts[25])
+  const share = min(1, 3 / g.counts[Bot.Thresher])
   d.charge = crowd ? min(1, d.charge + dt * 0.14 * min(6, crowd) * share) : max(0, d.charge - dt * 0.05)
   if (d.charge < 1 || d.cd > 0) return
   const k = might(g, d)
@@ -838,7 +827,7 @@ function picket(g: Run, d: Drone) {
   d.yaw = bearing(d.p, best.p)
   d.pitch = atan2(best.p.y - d.p.y, distance(best.p, d.p))
   // Past three Pickets they share the work rather than add to it.
-  d.cd = ((best.heavy ? 2.1 : 0.62) * max(1, g.counts[26] / 3)) / (1 + 0.16 * g.u[13]) / better(d)
+  d.cd = ((best.heavy ? 2.1 : 0.62) * max(1, g.counts[Bot.Picket] / 3)) / (1 + 0.16 * g.u[Up.DroneFireRate]) / better(d)
   if (g.jam > 0 && g.rnd() < 0.5) {
     g.beam(d.p, plus(best.p, g.rnd() * 3 - 1.5, 1.5, 0), 0xff7cac, 0.03, 0.09)
     return
@@ -873,33 +862,44 @@ function incoming(g: Run, skip?: Round) {
   }
   return best
 }
-const might = (g: Run, d: Drone) => bonus(g, 'gun', 1.25) * (1 + g.u[9] * GROWTH) * better(d) * (d.hacked ? 1 + g.u[15] * 0.31 : 1)
+const might = (g: Run, d: Drone) =>
+  bonus(g, 'gun', 1.25) *
+  (1 + g.u[Up.DroneDamage] * GROWTH) *
+  better(d) *
+  (d.hacked ? 1 + g.u[Up.StrongerHackedDrones] * 0.31 : 1)
 // Everything alive within `r` of a point, nearest first.
 function around(g: Run, at: V, r: number, skip?: Enemy) {
   const found: Enemy[] = []
-  for (const e of g.foes)
-    if (e !== skip && e.life > 0 && !e.hidden && distance(e.p, at) < r + e.size) found.push(e)
+  for (const e of g.foes) if (e !== skip && e.life > 0 && !e.hidden && distance(e.p, at) < r + e.size) found.push(e)
   return found.sort((a, b) => a.p.distanceToSquared(at) - b.p.distanceToSquared(at))
 }
-const reachOf: Record<number, number> = { 1: 39, 9: 17, 16: 13, 17: 52, 18: 24, 19: 36, 21: 40 }
+const reachOf: Record<number, number> = {
+  [Bot.HeavyGunner]: 39,
+  [Bot.EMP]: 17,
+  [Bot.Scatter]: 13,
+  [Bot.Lancer]: 52,
+  [Bot.Arc]: 24,
+  [Bot.Mortar]: 36,
+  [Bot.Beacon]: 40,
+}
 const pace: Record<number, number> = {
-  0: 0.91,
-  1: 2.29,
-  2: 0.276,
-  9: 7.4,
-  15: 1.15,
-  16: 1.5,
-  17: 3.4,
-  18: 1.9,
-  19: 3.6,
-  20: 2.3,
-  21: 0.12,
+  [Bot.Gunner]: 0.91,
+  [Bot.HeavyGunner]: 2.29,
+  [Bot.RapidGunner]: 0.276,
+  [Bot.EMP]: 7.4,
+  [Bot.Splitter]: 1.15,
+  [Bot.Scatter]: 1.5,
+  [Bot.Lancer]: 3.4,
+  [Bot.Arc]: 1.9,
+  [Bot.Mortar]: 3.6,
+  [Bot.Mire]: 2.3,
+  [Bot.Beacon]: 0.12,
 }
 // The five later gunners and two of the guardians' drones.
 function special(g: Run, d: Drone, e: Enemy) {
   const n = d.type,
     k = might(g, d)
-  if (n === 15) {
+  if (n === Bot.Splitter) {
     g.beam(d.p, e.p, gold, 0.06, 0.1)
     g.hit(e, 8 * k, d.p)
     for (const other of around(g, e.p, 9, e).slice(0, master(d) ? 4 : 2)) {
@@ -907,7 +907,7 @@ function special(g: Run, d: Drone, e: Enemy) {
       g.hit(other, 6 * k, e.p)
     }
     g.cue('lightShot', d.p, 0.8)
-  } else if (n === 16) {
+  } else if (n === Bot.Scatter) {
     const right = heading(d.yaw + PI / 2)
     for (let j = -2; j <= 2; j++)
       g.beam(
@@ -925,7 +925,7 @@ function special(g: Run, d: Drone, e: Enemy) {
     for (const other of near) g.hit(other, 7 * k, d.p)
     if (master(d)) for (const other of [e, ...near]) stagger(g, other, other.p.clone().sub(d.p), 0.6)
     g.cue('heavyShot', d.p, 0.7)
-  } else if (n === 17) {
+  } else if (n === Bot.Lancer) {
     const dir = e.p.clone().sub(d.p).normalize(),
       end = d.p.clone().addScaledVector(dir, 52)
     end.lerpVectors(d.p, end, g.map.trace(d.p, end))
@@ -941,7 +941,7 @@ function special(g: Run, d: Drone, e: Enemy) {
     }
     g.beam(d.p, end, 0xfff9d0, 0.13, 0.22)
     g.cue('heavyShot', d.p)
-  } else if (n === 18) {
+  } else if (n === Bot.Arc) {
     let from = d.p,
       power = 9.5 * k
     const struck = [e]
@@ -956,8 +956,8 @@ function special(g: Run, d: Drone, e: Enemy) {
       if (hop) struck.push(hop)
     }
     g.cue('zap', d.p, 0.6)
-  } else if (n === 19 || n === 20) {
-    const acid = n === 20,
+  } else if (n === Bot.Mortar || n === Bot.Mire) {
+    const acid = n === Bot.Mire,
       at = e.p.clone(),
       tint = acid ? 0xb6ff5c : gold,
       r = acid ? 4.5 : master(d) ? 10 : 5
@@ -980,34 +980,34 @@ function special(g: Run, d: Drone, e: Enemy) {
       if (acid && master(d)) other.frail = g.t + 2.6
     }
     g.cue(acid ? 'splash' : 'blast', at, 0.7)
-  } else if (n === 21) {
+  } else if (n === Bot.Beacon) {
     // The beacon's beam grows stronger for as long as it stays on one thing. It never stops, so a faster rate burns hotter.
     d.charge = min(1, d.charge + 0.12 / 4)
     // It whitens as it heats: red is the enemy's colour.
     g.beam(d.p, e.p, blend(0xffa53d, 0xfff2cc, 0.8 * d.charge), 0.035 + 0.07 * d.charge, 0.13)
-    g.hit(e, (12 + (master(d) ? 80 : 34) * d.charge) * 0.12 * k * (1 + 0.16 * g.u[13]), d.p)
+    g.hit(e, (12 + (master(d) ? 80 : 34) * d.charge) * 0.12 * k * (1 + 0.16 * g.u[Up.DroneFireRate]), d.p)
   }
 }
 function fireDrone(g: Run, d: Drone) {
   const n = d.type
   const held =
-    n === 21 && d.target && d.target.life > 0 && distance(d.target.p, d.p) < 42 ? d.target : undefined
+    n === Bot.Beacon && d.target && d.target.life > 0 && distance(d.target.p, d.p) < 42 ? d.target : undefined
   const range = reachOf[n] ?? 30,
     clear = (x?: Enemy) => (x && x.life > 0 && g.map.trace(d.p, x.p) > 0.985 ? x : undefined)
   // The enemy it was sent at comes before the nearest one.
   const prey = g.prey && g.prey.p.distanceTo(d.p) < range + g.prey.size ? clear(g.prey) : undefined
   let e = prey ?? clear(held) ?? g.nearest(d.p, range)
   // A guardian is proof against the EMP: it keeps its pulse for what comes with one.
-  if (n === 9 && e?.boss) e = around(g, g.p, 16).find((o) => !o.boss)
-  if (n === 21 && e !== d.target) d.charge = 0
+  if (n === Bot.EMP && e?.boss) e = around(g, g.p, 16).find((o) => !o.boss)
+  if (n === Bot.Beacon && e !== d.target) d.charge = 0
   d.target = e
   if (!e) {
     d.cd = 0.17
     return
   }
-  d.cd = (pace[n] ?? 5.2) / (n === 21 ? 1 : 1 + 0.16 * g.u[13])
+  d.cd = (pace[n] ?? 5.2) / (n === Bot.Beacon ? 1 : 1 + 0.16 * g.u[Up.DroneFireRate])
   // What these three do has no strength to raise, so they do it more often.
-  if (n === 9 || n === 11 || n === 12) d.cd /= better(d)
+  if (n === Bot.EMP || n === Bot.Harpoon || n === Bot.Anchor) d.cd /= better(d)
   d.pulse = 1
   d.yaw = bearing(d.p, e.p)
   d.pitch = atan2(e.p.y - d.p.y, distance(e.p, d.p))
@@ -1016,24 +1016,24 @@ function fireDrone(g: Run, d: Drone) {
     g.cue('zap', d.p, 0.51)
     return
   }
-  if (n >= 15) special(g, d, e)
-  else if (n < 3) {
-    g.beam(d.p, e.p, gold, [0.054, 0.15, 0.033][n], n === 1 ? 0.158 : 0.083)
-    g.cue(n === 1 ? 'heavyShot' : 'lightShot', d.p, n === 2 ? 0.53 : 0.77)
+  if (n >= Bot.Splitter) special(g, d, e)
+  else if (n < Bot.Healer) {
+    g.beam(d.p, e.p, gold, [0.054, 0.15, 0.033][n], n === Bot.HeavyGunner ? 0.158 : 0.083)
+    g.cue(n === Bot.HeavyGunner ? 'heavyShot' : 'lightShot', d.p, n === Bot.RapidGunner ? 0.53 : 0.77)
     g.hit(e, [9, 29, 2.7][n] * might(g, d), d.p)
     g.sparks(e.p, gold, 3)
     // The heavy gunner's shot rocks what it hits; the rapid gunner marks it for the scavenger's gun.
-    if (n === 1 && !e.boss) e.stun = max(e.stun, 0.45)
-    if (n === 1 && master(d)) {
+    if (n === Bot.HeavyGunner && !e.boss) e.stun = max(e.stun, 0.45)
+    if (n === Bot.HeavyGunner && master(d)) {
       g.ring(e.p, gold, 4, 0.35)
       for (const o of around(g, e.p, 4, e)) g.hit(o, 14 * might(g, d), e.p)
     }
-    if (n === 2) {
+    if (n === Bot.RapidGunner) {
       e.mark = max((e.marked ?? 0) > g.t ? (e.mark ?? MARK) : MARK, master(d) ? 1.5 : MARK)
       e.marked = g.t + 2.5
     }
     // A level 3 Gunner has a shot for the next one too.
-    if (n === 0 && master(d)) {
+    if (n === Bot.Gunner && master(d)) {
       const o = g.nearest(d.p, range, e)
       if (o) {
         g.beam(d.p, o.p, gold, 0.054, 0.083)
@@ -1041,7 +1041,7 @@ function fireDrone(g: Run, d: Drone) {
         g.sparks(o.p, gold, 3)
       }
     }
-  } else if (n === 9) {
+  } else if (n === Bot.EMP) {
     for (const other of g.foes)
       if (!other.hidden && !other.boss && distance(other.p, g.p) < 16) {
         other.stun = 2.36
@@ -1050,14 +1050,14 @@ function fireDrone(g: Run, d: Drone) {
       }
     g.ring(g.p, blue, 16, 0.45)
     g.cue('zap', d.p)
-  } else if (n === 11 || n === 12) {
-    g.beam(d.p, e.p, n === 11 ? mint : blue, 0.07, 0.53)
+  } else if (n === Bot.Harpoon || n === Bot.Anchor) {
+    g.beam(d.p, e.p, n === Bot.Harpoon ? mint : blue, 0.07, 0.53)
     g.cue('latch', d.p, 0.72)
-    if (n === 11 && !e.boss && e.mobile) {
+    if (n === Bot.Harpoon && !e.boss && e.mobile) {
       const goal = e.p.clone().lerp(g.chest, 0.62)
       haul(g, e, goal, 0.97)
       e.stun = master(d) ? 2 : 0.39
-    } else if (n === 12) {
+    } else if (n === Bot.Anchor) {
       if (e.boss) e.slow = max(e.slow, 1.4)
       else e.pin = 3.33
       const o = master(d) ? around(g, d.p, range, e).find((x) => !x.boss && x.pin <= 0 && clear(x)) : undefined
@@ -1072,20 +1072,20 @@ function fireDrone(g: Run, d: Drone) {
 // back and high; the field drones circle; the Seeker goes ahead to what it has found; Salvage goes out for
 // scrap; and the ones that work up close go out to meet the nearest enemy, this many metres at most.
 const ways: Record<number, 'back' | 'ring' | 'lead' | number> = {
-  1: 'back',
-  17: 'back',
-  19: 'back',
-  20: 'back',
-  9: 'ring',
-  10: 'ring',
-  8: 'lead',
-  11: 6,
-  12: 7,
-  16: 9,
-  18: 6.5,
+  [Bot.HeavyGunner]: 'back',
+  [Bot.Lancer]: 'back',
+  [Bot.Mortar]: 'back',
+  [Bot.Mire]: 'back',
+  [Bot.EMP]: 'ring',
+  [Bot.SlowField]: 'ring',
+  [Bot.Seeker]: 'lead',
+  [Bot.Harpoon]: 6,
+  [Bot.Anchor]: 7,
+  [Bot.Scatter]: 9,
+  [Bot.Arc]: 6.5,
 }
 /** How far a lone Salvage drone goes for scrap; each further one adds a little. */
-export const FETCH = 16
+const FETCH = 16
 function salvage(g: Run, d: Drone, center: V, goal: V, dt: number) {
   let l = d.fetch
   const range = FETCH * better(d)
@@ -1100,7 +1100,7 @@ function salvage(g: Run, d: Drone, center: V, goal: V, dt: number) {
   }
   if (!l && d.left && d.cd <= 0) d.left = undefined
   if (!l) {
-    let best = range + 3 * (g.counts[7] - 1)
+    let best = range + 3 * (g.counts[Bot.Salvage] - 1)
     for (const other of g.stock) {
       if (other.kind !== 'Scrap' || other.age < 0.3 || other === d.left) continue
       const far = other.p.distanceTo(center)
@@ -1117,7 +1117,7 @@ function salvage(g: Run, d: Drone, center: V, goal: V, dt: number) {
   if (distance(d.p, l.p) < 0.8 && Math.abs(d.p.y - l.p.y) < 1.6) {
     // Picked up: it is the scavenger's the moment the claw closes.
     g.stock.splice(g.stock.indexOf(l), 1)
-    g.scrap += (1 + g.u[25]) * (master(d) ? 2 : 1)
+    g.scrap += (1 + g.u[Up.MoreScrapFromKills]) * (master(d) ? 2 : 1)
     g.cue('pickup', l.p, 0.65)
     g.sparks(l.p, 0xffb55f, 5, 2.7)
     g.beam(d.p, center, 0xffb55f, 0.02, 0.22)
@@ -1154,17 +1154,23 @@ function close(g: Run, center: V, goal: V, out: number) {
   const to = foe.p.clone().sub(center)
   const reach = clamp(best - foe.size - 2.6, 0, out)
   if (reach < 1.5) return false
-  goal.lerp(center.clone().addScaledVector(to, reach / best).setY(max(center.y, foe.p.y) + 0.5), 0.85)
+  goal.lerp(
+    center
+      .clone()
+      .addScaledVector(to, reach / best)
+      .setY(max(center.y, foe.p.y) + 0.5),
+    0.85,
+  )
   return true
 }
 export function fleet(g: Run, dt: number) {
   mend(g, dt)
-  g.hp = min(g.maxHP, g.hp + dt * g.u[18] * 0.57)
+  g.hp = min(g.maxHP, g.hp + dt * g.u[Up.HealthRegen] * 0.57)
   g.shieldDelay -= dt
   // It fills to what the Shields hold. What a Warden adds on top stays until it is spent.
-  if (g.shieldDelay <= 0) g.shield = max(g.shield, min(bubble(g), g.shield + dt * weight(g, 5) * 2.1))
+  if (g.shieldDelay <= 0) g.shield = max(g.shield, min(bubble(g), g.shield + dt * weight(g, Bot.Shield) * 2.1))
   g.jam = max(0, g.jam - dt)
-  g.ward = min(wards(g), g.ward + dt * 0.8 * weight(g, 6))
+  g.ward = min(wards(g), g.ward + dt * 0.8 * weight(g, Bot.Barrier))
   const center = plus(g.p, 0, 1.79),
     front = g.forward,
     answer = g.evaded
@@ -1179,15 +1185,16 @@ export function fleet(g: Run, dt: number) {
       if (d.death >= 1) g.fleet.splice(i, 1)
       continue
     }
-    d.hp = min(g.botHealth, d.hp + dt * g.u[12] * 0.62)
-    if (d.hurt <= 0 && d.shield < g.u[16] * 13) d.shield = min(g.u[16] * 13, d.shield + dt * g.u[16] * 1.7)
+    d.hp = min(g.botHealth, d.hp + dt * g.u[Up.DronesRepairThemselves] * 0.62)
+    if (d.hurt <= 0 && d.shield < g.u[Up.DronesGetASmallShield] * 13)
+      d.shield = min(g.u[Up.DronesGetASmallShield] * 13, d.shield + dt * g.u[Up.DronesGetASmallShield] * 1.7)
     d.hurt = max(0, d.hurt - dt * 4)
     d.pulse = max(0, d.pulse - dt * 3.5)
     d.cd -= dt
     if (d.snared) continue
     // The Lift drone that has the scavenger (move) leaves the formation to take them by the pack. One coming in to
     // relieve another flies to it rather than appearing there.
-    if (d.type === 13 && g.carry > 0.02 && !carrier && d.holding) {
+    if (d.type === Bot.Lift && g.carry > 0.02 && !carrier && d.holding) {
       carrier = d
       d.p.lerp(plus(g.p, 0, 2.45), clamp((g.carry * 1.5 + dt * 14) * (0.12 + 0.88 * g.grip * g.grip)))
       d.yaw = g.yaw
@@ -1207,14 +1214,19 @@ export function fleet(g: Run, dt: number) {
     // The long guns hang high and behind the rest.
     const goal =
       way === 'back'
-        ? plus(center, front.x * (depth + 1.7) - front.z * x * 1.25, high + 1.5, front.z * (depth + 1.7) + front.x * x * 1.25)
+        ? plus(
+            center,
+            front.x * (depth + 1.7) - front.z * x * 1.25,
+            high + 1.5,
+            front.z * (depth + 1.7) + front.x * x * 1.25,
+          )
         : plus(center, front.x * depth - front.z * x, high, front.z * depth + front.x * x)
     let roving = false
     const away = station(g, d, i, center)
     if (away) {
       goal.copy(away)
       roving = true
-    } else if (n === 7) roving = salvage(g, d, center, goal, dt)
+    } else if (n === Bot.Salvage) roving = salvage(g, d, center, goal, dt)
     else if (way === 'lead') roving = lead(g, center, goal)
     else if (way === 'ring') {
       // The field drones walk a slow circle round the scavenger, where what they do is centred.
@@ -1238,7 +1250,10 @@ export function fleet(g: Run, dt: number) {
     goal.y = max(goal.y, g.map.ground(goal.x, goal.z) + 0.74)
     // Lean into the move across the swarm's own line, whichever way it faces.
     d.bank = clamp(((goal.x - d.p.x) * -front.z + (goal.z - d.p.z) * front.x) * 0.15, -0.48, 0.48)
-    const step = goal.clone().sub(d.p).multiplyScalar(1 - Math.exp(-dt * (roving ? 9 : 4.47 + 1.8 * sin(i))))
+    const step = goal
+      .clone()
+      .sub(d.p)
+      .multiplyScalar(1 - Math.exp(-dt * (roving ? 9 : 4.47 + 1.8 * sin(i))))
     // One that has gone out flies there and back; it does not snap across the gap.
     if (roving || d.p.distanceTo(center) > 5) step.clampLength(0, dt * 17)
     d.p.add(step)
@@ -1247,9 +1262,15 @@ export function fleet(g: Run, dt: number) {
       d.yaw += arc(d.yaw, g.yaw) * min(1, dt * 3.84)
       d.pitch *= max(0, 1 - dt * 4)
     }
-    if (n <= 2 || n === 9 || n === 11 || n === 12 || (n >= 15 && n <= 21)) {
+    if (
+      n <= Bot.RapidGunner ||
+      n === Bot.EMP ||
+      n === Bot.Harpoon ||
+      n === Bot.Anchor ||
+      (n >= Bot.Splitter && n <= Bot.Beacon)
+    ) {
       if (d.cd <= 0) fireDrone(g, d)
-    } else if (n === 24) {
+    } else if (n === Bot.Riposte) {
       // No more than three answer any one dodge.
       if (answer && d.cd <= 0 && struck < 3 && riposte(g, d, answer)) struck++
     } else if (exclusive(n)) elite(g, d, dt)

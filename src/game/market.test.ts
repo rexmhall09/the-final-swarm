@@ -1,3 +1,4 @@
+import { Bot, Up } from './ids'
 import { expect, test } from 'bun:test'
 import { bots, exclusive, exclusives, given, relic, relics, roles, upgrades } from './catalog'
 import { chamber } from '../world/chamber'
@@ -18,7 +19,6 @@ import {
   SCRAP_PER_CELL,
   shelf,
   slotSize,
-  slotStack,
   state,
   take,
   tunePrice,
@@ -133,7 +133,7 @@ test('taking one is free: it flies if a slot is free and waits in the hold if no
   expect(g.fleet.length).toBe(1)
   // With every slot flying it goes to the hold, to be swapped in for another.
   const h = run(2)
-  while (alive(h) < h.cap) h.companion(0, h.p)
+  while (alive(h) < h.cap) h.companion(Bot.Gunner, h.p)
   const w = visit(h, seeded(4))
   const full = h.cap,
     waits = take(h, w, w.choice[0])!
@@ -143,13 +143,7 @@ test('taking one is free: it flies if a slot is free and waits in the hold if no
   // Never one that was not on offer.
   const k = run(3)
   const x = visit(k, seeded(5))
-  expect(
-    take(
-      k,
-      x,
-      exclusives.find((n) => !x.choice.includes(n))!,
-    ),
-  ).toBeUndefined()
+  expect(take(k, x, exclusives.find((n) => !x.choice.includes(n))!)).toBeUndefined()
   expect(take(k, x, 0)).toBeUndefined()
 })
 
@@ -239,7 +233,7 @@ test('the shelf has two sides at one price: three things for the scavenger and t
       expect(new Set(list.map((t) => given(t.n, u))).size).toBe(6)
       expect(list.slice(0, 3).map((t) => group(t.n))).toEqual(['gun', 'power', 'body'])
       expect(list.slice(0, 3).every((t) => own(t.n))).toBe(true)
-      expect(list[3]).toMatchObject({ n: slotStack, repeat: true })
+      expect(list[3]).toMatchObject({ n: Up.MoreDroneSlots, repeat: true })
       expect(list.slice(4).map((t) => group(t.n))).toEqual(['drones', 'drones'])
       // Neither side is the cheaper one.
       for (const t of list) expect(t.price).toBe(tunePrice[at])
@@ -311,13 +305,13 @@ test('a stack does what a crate would, and a full Aim assist gives Longer range 
   expect(buy(g, v, v.shelf[0])).toBe(true)
   expect(g.hp).toBe(hp + 30)
   expect(g.maxHP).toBe(140)
-  g.u[8] = 5
+  g.u[Up.AimAssist] = 5
   v.shelf[1] = { ...v.shelf[1], n: 8 }
   expect(tuneText(v.shelf[1], g).name).toBe('Longer range')
   expect(tuneText(v.shelf[1], g).line).toBe(stackText(6, 0))
   expect(buy(g, v, v.shelf[1])).toBe(true)
-  expect(g.u[8]).toBe(5)
-  expect(g.u[6]).toBe(1)
+  expect(g.u[Up.AimAssist]).toBe(5)
+  expect(g.u[Up.LongerRange]).toBe(1)
   expect(tuneText(v.shelf[1], g).name).toBe('Longer range')
   const slot = v.shelf.find((t) => t.repeat)!
   expect(tuneText(slot, g).line).toBe(`Slots ${g.cap} → ${g.cap + 1}`)

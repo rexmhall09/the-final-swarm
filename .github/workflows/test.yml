@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       # one test decodes the recorded sounds with it, and is skipped where it is missing
       - run: sudo apt-get update -qq && sudo apt-get install -qq ffmpeg
+      - run: npm run format:check
+        if: matrix.part == 1
       - run: npm run check
         if: matrix.part == 1
       - run: npm test -- --shard=${{ matrix.part }}/4

@@ -1,10 +1,11 @@
+import { Area } from '../game/ids'
 import * as T from 'three'
 import { GRID, Landscape, type Prop, SEA } from '../ui/map'
 import { Lighting } from '../render/light'
 import { meadow } from './meadow'
 import { paving } from './slate'
 import { blend, rgb } from '../render/paint'
-import { abs, cos, floor, hash, hypot, max, min, noise, round, sin, smooth } from '../game/math'
+import { abs, cos, floor, hypot, max, min, noise, round, sin, smooth } from '../game/math'
 import { crown } from './crowns'
 import { boulders } from './boulders'
 import { quarry, tor } from './cave'
@@ -88,7 +89,7 @@ function soil(m: Landscape, x: number, z: number, y: number, slope: number, prop
   const wet = m.water(x, z),
     scar = m.drained(x, z)
   let color = blend(moss[area], grass[area], broad * 0.65 + local * 0.47)
-  if (area === 1) color = blend(color, 0xa08a41, smooth(0.39, 0.82, broad) * 0.7)
+  if (area === Area.Moor) color = blend(color, 0xa08a41, smooth(0.39, 0.82, broad) * 0.7)
   if (wet > SEA) color = blend(color, 0x4d382f, smooth(0.06, -0.12, y - wet) * 0.86)
   color = blend(color, 0x57565c, scar * (0.64 + 0.35 * local))
   let ao = 0
@@ -113,7 +114,7 @@ function soil(m: Landscape, x: number, z: number, y: number, slope: number, prop
   }
   color = blend(color, 0x17222d, ao * 0.4)
   // Heather and bracken lie in drifts across the moor and the island.
-  if (area > 0) {
+  if (area > Area.Village) {
     const bloom = noise(x * 0.031 + 50, z * 0.037 - 20),
       fern = noise(x * 0.043 - 9, z * 0.039 + 31)
     color = blend(color, 0x7a5a6a, smooth(0.5, 0.72, bloom) * 0.62 * (1 - smooth(0.4, 0.8, slope)))
@@ -121,12 +122,15 @@ function soil(m: Landscape, x: number, z: number, y: number, slope: number, prop
   }
   // The turf gives out raggedly along a lip, not in a line.
   const ragged = 0.5 + 0.75 * noise(x * 0.11 + 5, z * 0.11 + 3)
-  return { color, path: trodden(m, x, z), bare: smooth(ragged, ragged + 0.36, slope) * smooth(r.width + 0.4, r.width + 3, r.dist) }
+  return {
+    color,
+    path: trodden(m, x, z),
+    bare: smooth(ragged, ragged + 0.36, slope) * smooth(r.width + 0.4, r.width + 3, r.dist),
+  }
 }
 
 function ground(m: Landscape, light: Lighting, left: number, back: number) {
   const out = new Mesh(true),
-    area = m.area,
     props = nearby(m, left, back),
     n = chunk / GRID + 1
   const ys: number[] = [],
@@ -162,7 +166,20 @@ function ground(m: Landscape, light: Lighting, left: number, back: number) {
     }
   const put = (a: number, b: number) => {
     const k = b * n + a
-    out.vertex(left + a * GRID, ys[k], back + b * GRID, nx[k], ny[k], nz[k], cs[k], marks[k], 0, wets[k], seas[k], roofs[k])
+    out.vertex(
+      left + a * GRID,
+      ys[k],
+      back + b * GRID,
+      nx[k],
+      ny[k],
+      nz[k],
+      cs[k],
+      marks[k],
+      0,
+      wets[k],
+      seas[k],
+      roofs[k],
+    )
   }
   const corner = (a: number, b: number): Corner => {
     const k = b * n + a,
@@ -237,7 +254,7 @@ function growth(m: Landscape, light: Lighting, left: number, back: number, touch
   meadow(m, sward, left, back, chunk)
   // Only the village has no harvesters. Elsewhere flowers can be folded
   // underground by the field shader and must cast no shadow until they rise.
-  const grass = sward.pos.length ? sward.finish(light, !touch && m.area === 0) : undefined
+  const grass = sward.pos.length ? sward.finish(light, !touch && m.area === Area.Village) : undefined
   if (grass) bound(grass, 0.7)
   const crowns = leaf.pos.length ? leaf.finish(light, true) : undefined
   if (crowns) bound(crowns, 1)
@@ -300,7 +317,7 @@ export class Field {
     for (const o of this.group.children) if (o !== this.sea && o instanceof T.Mesh) o.geometry.dispose()
     this.group.clear()
     this.x = this.z = Infinity
-    if (m.area > 2) return
+    if (m.area > Area.Island) return
     if (m.props.some((p) => p.kind === 'cave')) quarry(!this.touch)
     this.group.add(this.sea)
     for (const pool of m.pools) this.group.add(...this.pool(m, pool))
@@ -315,7 +332,7 @@ export class Field {
       mx = p.p.x + dx * half,
       mz = p.p.z + dz * half,
       my = p.p.y + p.h * 0.42,
-      below = (x: number, z: number) => max(m.ground(x, z), m.area < 3 ? SEA : -99)
+      below = (x: number, z: number) => max(m.ground(x, z), m.area < Area.Halls ? SEA : -99)
     if (my - below(mx + dx * 1.5, mz + dz * 1.5) < 3) return
     const w = p.w * 0.36,
       steps = 28,
@@ -375,14 +392,20 @@ export class Field {
     const water = new T.Mesh(g, this.light.lake)
     water.renderOrder = 1
     const sides = new Mesh()
-    bank(m, pool, t, (x, z, y) => soil(m, x, z, y, 0, []).color, (x, y, z, nx, ny, nz, c) => sides.vertex(x, y, z, nx, ny, nz, c, 0))
+    bank(
+      m,
+      pool,
+      t,
+      (x, z, y) => soil(m, x, z, y, 0, []).color,
+      (x, y, z, nx, ny, nz, c) => sides.vertex(x, y, z, nx, ny, nz, c, 0),
+    )
     const turf = sides.finish(this.light, true)
     turf.geometry.computeBoundingSphere()
     turf.frustumCulled = true
     return [water, turf]
   }
   update(m: Landscape, p: T.Vector3) {
-    if (m.area > 2) return
+    if (m.area > Area.Island) return
     this.sea.position.set(round(p.x / this.cell) * this.cell, SEA, round(p.z / this.cell) * this.cell)
     const x = floor(p.x / chunk),
       z = floor(p.z / chunk)

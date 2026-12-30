@@ -27,11 +27,21 @@ class Mesh {
   // A triangle, wound so that its face points along the hint taken at its middle.
   tri(a: number, b: number, c: number, hint: Hint) {
     const p = this.pos
-    const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2]
-    const ux = p[b * 3] - ax, uy = p[b * 3 + 1] - ay, uz = p[b * 3 + 2] - az
-    const wx = p[c * 3] - ax, wy = p[c * 3 + 1] - ay, wz = p[c * 3 + 2] - az
-    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx
-    const mx = (ax + p[b * 3] + p[c * 3]) / 3, my = (ay + p[b * 3 + 1] + p[c * 3 + 1]) / 3, mz = (az + p[b * 3 + 2] + p[c * 3 + 2]) / 3
+    const ax = p[a * 3],
+      ay = p[a * 3 + 1],
+      az = p[a * 3 + 2]
+    const ux = p[b * 3] - ax,
+      uy = p[b * 3 + 1] - ay,
+      uz = p[b * 3 + 2] - az
+    const wx = p[c * 3] - ax,
+      wy = p[c * 3 + 1] - ay,
+      wz = p[c * 3 + 2] - az
+    const nx = uy * wz - uz * wy,
+      ny = uz * wx - ux * wz,
+      nz = ux * wy - uy * wx
+    const mx = (ax + p[b * 3] + p[c * 3]) / 3,
+      my = (ay + p[b * 3 + 1] + p[c * 3 + 1]) / 3,
+      mz = (az + p[b * 3 + 2] + p[c * 3 + 2]) / 3
     const [hx, hy, hz] = hint(mx, my, mz)
     if (nx * hx + ny * hy + nz * hz < 0) this.index.push(a, c, b)
     else this.index.push(a, b, c)
@@ -43,7 +53,9 @@ class Mesh {
   // Rows of vertex indices joined into a strip, each row to the next.
   sheet(rows: number[][], hint: Hint, wrap = false) {
     for (let i = 0; i + 1 < rows.length; i++) {
-      const r = rows[i], s = rows[i + 1], n = r.length
+      const r = rows[i],
+        s = rows[i + 1],
+        n = r.length
       for (let j = 0; j < (wrap ? n : n - 1); j++) {
         const k = (j + 1) % n
         this.quad(r[j], r[k], s[j], s[k], hint)
@@ -84,7 +96,8 @@ function along(keys: number[][], t: number, k: number) {
   if (t <= keys[0][0]) return keys[0][k]
   for (let i = 1; i < keys.length; i++) {
     if (t <= keys[i][0]) {
-      const a = keys[i - 1], b = keys[i]
+      const a = keys[i - 1],
+        b = keys[i]
       const u = (t - a[0]) / (b[0] - a[0])
       return lerp(a[k], b[k], u * u * (3 - 2 * u))
     }
@@ -98,7 +111,10 @@ function loft(keys: number[][], rings: number, cols: number) {
   const rows: number[][] = []
   for (let i = 0; i <= rings; i++) {
     const y = lerp(keys[0][0], keys[keys.length - 1][0], i / rings)
-    const w = along(keys, y, 1) / 2, d = along(keys, y, 2) / 2, zc = along(keys, y, 3), n = along(keys, y, 4)
+    const w = along(keys, y, 1) / 2,
+      d = along(keys, y, 2) / 2,
+      zc = along(keys, y, 3),
+      n = along(keys, y, 4)
     const row: number[] = []
     for (let j = 0; j < cols; j++) {
       const a = (j / cols) * PI * 2
@@ -108,7 +124,8 @@ function loft(keys: number[][], rings: number, cols: number) {
   }
   const hint: Hint = (x, y, z) => [x, 0, z - along(keys, y, 3)]
   m.sheet(rows, hint, true)
-  const y0 = keys[0][0], y1 = keys[keys.length - 1][0]
+  const y0 = keys[0][0],
+    y1 = keys[keys.length - 1][0]
   m.fan(rows[0], m.v(0, y0, keys[0][3]), () => [0, -1, 0])
   m.fan(rows[rings], m.v(0, y1, keys[keys.length - 1][3]), () => [0, 1, 0])
   return m.build()
@@ -118,7 +135,8 @@ function loft(keys: number[][], rings: number, cols: number) {
 function lathe(profile: number[][], cols: number) {
   const m = new Mesh()
   const rows: number[][] = []
-  let bottom = -1, top = -1
+  let bottom = -1,
+    top = -1
   profile.forEach(([y, r], i) => {
     if (r < 1e-4) {
       const v = m.v(0, y, 0)
@@ -143,7 +161,8 @@ function lathe(profile: number[][], cols: number) {
 // Turned round Y from a closed cross-section of [radius, y] points: a thick ring.
 function torus(section: number[][], cols: number) {
   const m = new Mesh()
-  let cr = 0, cy = 0
+  let cr = 0,
+    cy = 0
   for (const [r, y] of section) {
     cr += r / section.length
     cy += y / section.length
@@ -171,14 +190,22 @@ function curve(pts: number[][], each: number) {
   const out: number[][] = []
   const n = pts.length
   for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n]
+    const p0 = pts[(i - 1 + n) % n],
+      p1 = pts[i],
+      p2 = pts[(i + 1) % n],
+      p3 = pts[(i + 2) % n]
     for (let s = 0; s < each; s++) {
-      const t = s / each, t2 = t * t, t3 = t2 * t
+      const t = s / each,
+        t2 = t * t,
+        t3 = t2 * t
       out.push(
         [0, 1].map(
           (k) =>
             0.5 *
-            (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3),
+            (2 * p1[k] +
+              (-p0[k] + p2[k]) * t +
+              (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
+              (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3),
         ),
       )
     }
@@ -188,7 +215,9 @@ function curve(pts: number[][], each: number) {
 
 function block(fine: boolean) {
   const m = new Mesh()
-  const rings = fine ? 12 : 8, cols = fine ? 20 : 12, e = 0.42
+  const rings = fine ? 12 : 8,
+    cols = fine ? 20 : 12,
+    e = 0.42
   const rows: number[][] = []
   for (let i = 1; i < rings; i++) {
     const phi = (i / rings) * PI
@@ -208,7 +237,8 @@ function block(fine: boolean) {
 
 function hood(fine: boolean) {
   const m = new Mesh()
-  const R = fine ? 16 : 10, C = fine ? 30 : 18
+  const R = fine ? 16 : 10,
+    C = fine ? 30 : 18
   // How far round from the front the opening reaches at each row, top (v 0) to rim (v 1).
   const gap = (v: number) => 1.0 * ss(0.3, 0.55, v) * (1 - 0.32 * ss(0.78, 1, v))
   const point = (v: number, a: number, k: number) => {
@@ -227,7 +257,8 @@ function hood(fine: boolean) {
   const shell = (k: number) => {
     const rows: number[][] = []
     for (let i = 0; i <= R; i++) {
-      const v = i / R, g = gap(v)
+      const v = i / R,
+        g = gap(v)
       const row: number[] = []
       for (let j = 0; j <= C; j++) {
         const a = lerp(g, PI * 2 - g, j / C)
@@ -254,12 +285,14 @@ function hood(fine: boolean) {
     if (gap((i + 1) / R) < 1e-4) continue // closed over the brow: no edge here
     for (const j of [0, C]) {
       const n = j ? C - 1 : 1
-      const o = at(outer[i][j]), w = at(outer[i][n])
+      const o = at(outer[i][j]),
+        w = at(outer[i][n])
       edge(outer[i][j], outer[i + 1][j], inner[i][j], inner[i + 1][j], [o[0] - w[0], o[1] - w[1], o[2] - w[2]])
     }
   }
   for (let j = 0; j < C; j++) {
-    const o = at(outer[R][j]), w = at(outer[R - 1][j])
+    const o = at(outer[R][j]),
+      w = at(outer[R - 1][j])
     edge(outer[R][j], outer[R][j + 1], inner[R][j], inner[R][j + 1], [o[0] - w[0], o[1] - w[1], o[2] - w[2]])
   }
   return m.build()
@@ -278,12 +311,15 @@ function boot(fine: boolean) {
     [0.5, 0.45, 0.0],
   ]
   const m = new Mesh()
-  const rings = fine ? 16 : 9, cols = fine ? 18 : 10
+  const rings = fine ? 16 : 9,
+    cols = fine ? 18 : 10
   const rows: number[][] = []
   for (let i = 0; i <= rings; i++) {
     const z = lerp(-0.5, 0.5, i / rings)
-    const w = along(keys, z, 1) / 2, top = along(keys, z, 2)
-    const h = (top + 0.5) / 2, cy = -0.5 + h
+    const w = along(keys, z, 1) / 2,
+      top = along(keys, z, 2)
+    const h = (top + 0.5) / 2,
+      cy = -0.5 + h
     const row: number[] = []
     for (let j = 0; j < cols; j++) {
       const a = (j / cols) * PI * 2
@@ -303,7 +339,8 @@ function boot(fine: boolean) {
 
 function mask(fine: boolean) {
   const m = new Mesh()
-  const rings = fine ? 14 : 8, cols = fine ? 20 : 12
+  const rings = fine ? 14 : 8,
+    cols = fine ? 20 : 12
   const rows: number[][] = []
   for (let i = 1; i < rings; i++) {
     const phi = (i / rings) * PI

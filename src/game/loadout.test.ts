@@ -1,6 +1,33 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
-import { bots, exclusive, exclusives, family, guardianDrone, kinds, rarity, relic, relics, SLOTS, standing } from './catalog'
-import { balance, card, drawn, equip, keptLook, LOOKS, MEND, mend, nextLook, ranked, stow, stowAll, swap } from './loadout'
+import {
+  bots,
+  exclusive,
+  exclusives,
+  family,
+  guardianDrone,
+  kinds,
+  rarity,
+  relic,
+  relics,
+  SLOTS,
+  standing,
+} from './catalog'
+import {
+  balance,
+  card,
+  drawn,
+  equip,
+  keptLook,
+  LOOKS,
+  MEND,
+  mend,
+  nextLook,
+  ranked,
+  stow,
+  stowAll,
+  swap,
+} from './loadout'
 import { type Drone, Run } from './session'
 import { moor } from './surface'
 
@@ -12,7 +39,7 @@ test('a run starts with a few slots and each More drone slots stack adds one', (
   const g = fresh()
   expect(g.cap).toBe(SLOTS)
   expect(SLOTS).toBe(3)
-  g.u[11] = 2
+  g.u[Up.MoreDroneSlots] = 2
   expect(g.cap).toBe(SLOTS + 2)
 })
 

@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { stow } from './loadout'
 import { V } from './math'
@@ -22,12 +23,12 @@ const at = (make: () => ReturnType<typeof island>, s: number) => {
 
 test('a drone stowed out of the sea monster’s grip is not drowned in the hold', () => {
   const g = at(island, 60)
-  g.companion(5, g.chest)
+  g.companion(Bot.Shield, g.chest)
   const d = g.fleet[0]
   stow(g, d)
   g.damageBot(d, 1e4)
   expect(d.hp).toBeGreaterThan(0)
-  expect(g.counts[5]).toBe(0)
+  expect(g.counts[Bot.Shield]).toBe(0)
 })
 
 test('a shield given on top of what the Shield drones hold stays until it is spent', () => {
@@ -57,7 +58,13 @@ test('nothing on foot is dragged out over the water', () => {
 })
 
 test('a scavenger who keeps strafing is missed by the mast’s flak and the Remnant’s volley, one who stands still is not', () => {
-  for (const [make, action, phase] of [[island, 'turret', 0], [island, 'turret', 1], [island, 'volley', 0], [island, 'volley', 1], [island, 'volley', 2]] as const) {
+  for (const [make, action, phase] of [
+    [island, 'turret', 0],
+    [island, 'turret', 1],
+    [island, 'volley', 0],
+    [island, 'volley', 1],
+    [island, 'volley', 2],
+  ] as const) {
     const hits = (speed: number) => {
       const g = at(make, 10),
         e = g.guardian!,

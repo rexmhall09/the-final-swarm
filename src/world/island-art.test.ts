@@ -9,7 +9,9 @@ import type { Landscape, Prop } from '../ui/map'
 const m = island()
 function draw(p: Prop, near: boolean) {
   const parts: { form: string; x: number; y: number; z: number }[] = []
-  const b = new Brush((form, mat) => parts.push({ form, x: mat.elements[12], y: mat.elements[13], z: mat.elements[14] }))
+  const b = new Brush((form, mat) =>
+    parts.push({ form, x: mat.elements[12], y: mat.elements[13], z: mat.elements[14] }),
+  )
   relics(m as Landscape, p, b, near)
   return parts
 }

@@ -28,7 +28,10 @@ export class Silk {
   readonly center = new Vector3()
   readonly size = new Vector3()
 
-  constructor(readonly spans: number, hem = false) {
+  constructor(
+    readonly spans: number,
+    hem = false,
+  ) {
     const count = (spans + 1) * N
     const indices: number[] = []
     this.positions = new Float32BufferAttribute(new Float32Array((count + 2) * 3), 3)

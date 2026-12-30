@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { laneFlowers, villageGrass } from './villageGrass'
 import { Landscape, type Knot } from '../ui/map'
 import { verge } from './verge'
@@ -178,9 +179,15 @@ export function village() {
   m.prop('skerry', 50, 69, 4.7, 11.2, 6.3, -0.32)
   m.prop('skerry', 45, 73, 3.2, 8.4, 4.26, 0.3)
   m.prop('gate', 1, 94, 10, 6, 3, 0.06)
-  m.cache([0.86, 11.4, 'Repair', 0], [-2.4, 21.5, 'Build', 3], [3.8, 35.9, 'Upgrade', 8], [-6.9, 68.7, 'Upgrade', 1],
+  m.cache(
+    [0.86, 11.4, 'Repair', Bot.Gunner],
+    [-2.4, 21.5, 'Build', Bot.Healer],
+    [3.8, 35.9, 'Upgrade', Up.AimAssist],
+    [-6.9, 68.7, 'Upgrade', Up.MoreDamage],
     // On the floors of the two houses that lost their roofs.
-    [10.8, 54.8, 'Upgrade', 5, 3], [-21.2, 41.9, 'Cell', 0, 3])
+    [10.8, 54.8, 'Upgrade', Up.CriticalHits, 3],
+    [-21.2, 41.9, 'Cell', 0, 3],
+  )
   // The croft above the village: its house, its wall and the cart it never took down.
   m.prop('gutted', -50, 45, 9, 3.5, 6, 1.2, true)
   m.prop('cart', -40, 37.4, 1.78, 1.22, 3.74, 0.9, true)
@@ -188,11 +195,11 @@ export function village() {
   m.prop('dyke', -45, 34.6, 0.97, 1.1, 4.4, 1.6, true)
   m.prop('cairn', -30, 50.5, 1.5, 1.4, 1.4, 0.3)
   m.prop('heather', -36, 41.5, 2.2, 0.66, 1.9, 0.4)
-  m.cache([-46, 39, 'Upgrade', 4], [-49.6, 45, 'Scrap', 0, 3])
+  m.cache([-46, 39, 'Upgrade', Up.BouncingShots], [-49.6, 45, 'Scrap', 0, 3])
   // Out along the shore on either side: a cart gone off the track with what it carried.
   m.prop('cart', -70, 14, 1.78, 1.22, 3.74, 2.1, true)
   m.prop('cairn', -66, -8, 1.5, 1.4, 1.4, 0.8)
-  m.cache([-72, 18, 'Upgrade', 28], [-68, -14, 'Cell', 0], [21, 15, 'Scrap', 0])
+  m.cache([-72, 18, 'Upgrade', Up.BetterCrates], [-68, -14, 'Cell', 0], [21, 15, 'Scrap', 0])
   // The harbour, under the cliff: the landing stage, and the one boat that did not get away.
   m.prop('jetty', 47.5, -29, 3, 0.3, 21, -1.5708, false, -3.85)
   m.prop('trawler', 50, -24.6, 4.8, 2.2, 13, 1.5708, false, -3.7)
@@ -200,11 +207,11 @@ export function village() {
   // At the foot of the slip, its shafts to the hill: it has to stand on the shelf, clear of the cliff.
   m.prop('cart', 29.5, -28.25, 1.78, 1.22, 3.74, 2.88, true)
   m.prop('cairn', 24, -3.5, 1.5, 1.4, 1.4, 0.8)
-  m.cache([54.5, -24.6, 'Upgrade', 0, 10.4], [36, -27, 'Cell', 0])
+  m.cache([54.5, -24.6, 'Upgrade', Up.FasterFire, 10.4], [36, -27, 'Cell', 0])
   // The ring fort above the croft, its gate looking down at the track. The best of what is in it is in the round room under
   // the bank; there is a cell left on the wall-walk, and scrap on the floor of the bigger house.
   m.prop('ringfort', -66, 62, 27, 0.5, 27, -0.35)
-  m.cache([-56.75, 75.3, 'Upgrade', 2], [-77.6, 62, 'Cell', 0, 2.2], [-71.7, 60.1, 'Scrap', 0])
+  m.cache([-56.75, 75.3, 'Upgrade', Up.BiggerShots], [-77.6, 62, 'Cell', 0, 2.2], [-71.7, 60.1, 'Scrap', 0])
   m.grass = [...laneFlowers, ...villageGrass, ...[road, upper, slip].flatMap((way) => verge(m, villageGrass, way))]
   return m.finish()
 }

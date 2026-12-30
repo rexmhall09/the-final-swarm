@@ -12,29 +12,58 @@ import { PI, atan2, hypot } from '../game/math'
 // East, south edge, west... in metres: [west, south, east, north].
 type Box = [x0: number, s0: number, x1: number, s1: number]
 // A floor at height `y` under a ceiling at `top`. One that is not `drawn` has its slab drawn by tiles round a pit.
-export type Floor = [x0: number, s0: number, x1: number, s1: number, y: number, top: number, drawn?: boolean]
+type Floor = [x0: number, s0: number, x1: number, s1: number, y: number, top: number, drawn?: boolean]
 // A wall from one corner to the next with the room on its left. Each letter of `looks` is one panel, in order:
 //   .  plain bays           r  conduit riser        v  louvred vent        g  growth at its foot
 //   o  an old human conduit run, taken          w  glass onto what lies beyond          d  a sealed hatch
 //   b  dark bays, no lamp
-export type Wall = [x0: number, s0: number, x1: number, s1: number, looks: string, top: number, bottom?: number, thick?: number]
+type Wall = [
+  x0: number,
+  s0: number,
+  x1: number,
+  s1: number,
+  looks: string,
+  top: number,
+  bottom?: number,
+  thick?: number,
+]
 // A lamp hanging over the floor: lit, old amber, taken by the growth, or dead. `y` is the height it hangs at.
-export type Lamp = [x: number, s: number, state: 0 | 1 | 2 | 3, y?: number]
+type Lamp = [x: number, s: number, state: 0 | 1 | 2 | 3, y?: number]
 // A lineup of racks bolted side by side, its first slot at (x, s), the fronts facing `face`. Slots run north
 // along an east or west face, and east along a north or south one, 2.59 m apart. Each letter is one slot:
 //   R  rack, cold lights      r  rack, another rhythm   c  rack with a riser to the tray overhead
 //   h  rack running hot       o  doors hanging open     d  rack gone dark          g  growth over it
 //   G  rack half eaten by the growth                    p  rack pulled out of the line
 //   M  a mimic standing in the slot                     -  an empty slot
-export type Lineup = [x: number, s: number, face: 'n' | 'e' | 's' | 'w', slots: string]
+type Lineup = [x: number, s: number, face: 'n' | 'e' | 's' | 'w', slots: string]
 // Anything else, placed where it stands: [kind, x, s, width, height, depth, yaw, solid, look, floor height].
-export type Item = [kind: PropKind, x: number, s: number, w: number, h: number, d: number, yaw: number, solid: boolean, look: number, base?: number]
+type Item = [
+  kind: PropKind,
+  x: number,
+  s: number,
+  w: number,
+  h: number,
+  d: number,
+  yaw: number,
+  solid: boolean,
+  look: number,
+  base?: number,
+]
 // A catwalk deck whose top is at `y`, with a rail along each side named in `rails` (n, e, s, w).
-export type Walk = [x0: number, s0: number, x1: number, s1: number, y: number, rails: string]
+type Walk = [x0: number, s0: number, x1: number, s1: number, y: number, rails: string]
 // A ramp rising towards `up` from one height to another, railed along the sides named.
-export type Ramp = [x0: number, s0: number, x1: number, s1: number, up: 'n' | 'e' | 's' | 'w', from: number, to: number, rails: string]
+type Ramp = [
+  x0: number,
+  s0: number,
+  x1: number,
+  s1: number,
+  up: 'n' | 'e' | 's' | 'w',
+  from: number,
+  to: number,
+  rails: string,
+]
 // A cable laid along the floor through these points.
-export type Path = [x: number, s: number][]
+type Path = [x: number, s: number][]
 
 export interface Plan {
   area: number
@@ -85,7 +114,19 @@ export function ceilingAt(m: Landscape, x: number, z: number, fallback: number) 
   return fallback + 4
 }
 
-function put(m: Landscape, kind: PropKind, x: number, s: number, w: number, h: number, d: number, yaw: number, solid: boolean, look: number, base?: number) {
+function put(
+  m: Landscape,
+  kind: PropKind,
+  x: number,
+  s: number,
+  w: number,
+  h: number,
+  d: number,
+  yaw: number,
+  solid: boolean,
+  look: number,
+  base?: number,
+) {
   m.prop(kind, x, s, w, h, d, yaw, solid, base)
   const p = m.props[m.props.length - 1]
   p.seed = look
@@ -101,7 +142,8 @@ function face(rect: Rect, rise: number) {
 
 export function build(plan: Plan) {
   const m = new Landscape(plan.area, plan.route, plan.boss)
-  for (const [x0, s0, x1, s1] of plan.pits) m.holes.push(m.rect((x0 + x1) / 2, (s0 + s1) / 2, x1 - x0, 1, s1 - s0, 0, -59))
+  for (const [x0, s0, x1, s1] of plan.pits)
+    m.holes.push(m.rect((x0 + x1) / 2, (s0 + s1) / 2, x1 - x0, 1, s1 - s0, 0, -59))
   // Floors first: everything after stands on them.
   for (const [x0, s0, x1, s1, y] of plan.floors) m.room((x0 + x1) / 2, (s0 + s1) / 2, x1 - x0, s1 - s0, 0, y)
   const decks: Prop[] = []
@@ -174,7 +216,10 @@ function lineup(m: Landscape, [x, s, face, slots]: Lineup) {
     [fx, fs] = facing[face],
     along = face === 'e' || face === 'w' ? [0, 1] : [1, 0],
     [w, h, d] = RACK
-  const at = (i: number, out = 0): [number, number] => [x + along[0] * i * SLOT + fx * out, s + along[1] * i * SLOT + fs * out]
+  const at = (i: number, out = 0): [number, number] => [
+    x + along[0] * i * SLOT + fx * out,
+    s + along[1] * i * SLOT + fs * out,
+  ]
   let run = -1
   for (let i = 0; i <= slots.length; i++) {
     const c = slots[i],
@@ -182,7 +227,15 @@ function lineup(m: Landscape, [x, s, face, slots]: Lineup) {
     if (inLine && run < 0) run = i
     if (!inLine && run >= 0) {
       const [a, b] = at((run + i - 1) / 2)
-      m.block(a, b, along[0] ? (i - run) * SLOT - 0.07 : d, h, along[0] ? d : (i - run) * SLOT - 0.07, 0, m.ground(a, -b))
+      m.block(
+        a,
+        b,
+        along[0] ? (i - run) * SLOT - 0.07 : d,
+        h,
+        along[0] ? d : (i - run) * SLOT - 0.07,
+        0,
+        m.ground(a, -b),
+      )
       run = -1
     }
     if (c === undefined || c === '-') continue
@@ -233,7 +286,7 @@ function ramp(m: Landscape, [x0, s0, x1, s1, up, from, to, rails]: Ramp) {
     if (!left && !right) throw new Error(`A ramp rising ${up} has no side ${side}`)
     const k = left ? -1 : 1,
       // The rail's centre, in from the ramp's edge.
-      ox = (k * (w / 2 - 0.08)) * Math.cos(yaw),
+      ox = k * (w / 2 - 0.08) * Math.cos(yaw),
       os = -(k * (w / 2 - 0.08)) * Math.sin(yaw)
     const r = m.block(x + ox, s + os, 0.16, rise + 1.06, d, yaw, from)
     // Solid up to 1.06 m over the ramp's surface.

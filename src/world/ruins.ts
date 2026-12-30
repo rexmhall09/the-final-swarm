@@ -1,16 +1,15 @@
+import { Area } from '../game/ids'
 import { PUMP, type Landscape, type Prop } from '../ui/map'
-import { Brush, amber, blend, bone, hot, ink, iron, mint, rust, sides, steel, yellow } from '../render/paint'
+import { Brush, blend, hot, ink, iron, mint, rust, sides, steel } from '../render/paint'
 import { cottage } from './cottages'
 import { belfry, cart, well } from './landmarks'
 import { moorland } from './moorProps'
 import { places } from './places'
 import { wreck } from './wrecks'
-import { PI, V, abs, atan2, cos, max, min, seeded, sin, sqrt, TAU } from '../game/math'
+import { PI, V, abs, cos, max, min, seeded, sin, sqrt, TAU } from '../game/math'
 
 const wood = 0x614239,
   board = 0x89705a,
-  slate = 0x344051,
-  rock = 0x736e64,
   darkStone = 0x46474a
 const stones = [0x585959, 0x72726a, 0x66635d, 0x7f786d, 0x858777, 0x45494c, 0x525858]
 
@@ -37,7 +36,10 @@ function lookout(b: Brush, p: Prop) {
     for (const k of sides) b.rod(steel, k * r, y, -f, k * r, y, f, 0.12)
     b.rod(steel, -r, y, -f, r, y, -f, 0.12)
   }
-  for (const [lo, hi] of [[0.3, mid], [mid, h - 0.4]]) {
+  for (const [lo, hi] of [
+    [0.3, mid],
+    [mid, h - 0.4],
+  ]) {
     for (const k of sides) b.rod(rust, k * r, lo, -k * f, k * r, hi, k * f, 0.08)
     b.rod(rust, -r, lo, -f, r, hi, -f, 0.08)
   }
@@ -93,11 +95,21 @@ function cutter(b: Brush, p: Prop) {
   // A ladder up the back to a service ledge under the lamp (map.ts), and a cage of bars round the burning head.
   const ledge = h * PUMP.ledge
   b.box(rust, 0, ledge - 0.07, -(w * 0.5 + 0.45), w * 0.95, 0.14, 0.9)
-  for (const k of sides) b.rod(iron, k * w * 0.4, ledge - 0.1, -(w * 0.5 + 0.8), k * w * 0.4, ledge - 0.95, -w * 0.4, 0.09)
+  for (const k of sides)
+    b.rod(iron, k * w * 0.4, ledge - 0.1, -(w * 0.5 + 0.8), k * w * 0.4, ledge - 0.95, -w * 0.4, 0.09)
   ladder(b, 0, -(w * 0.5 + PUMP.out), -0.3, ledge)
   for (let j = 0; j < 4; j++) {
     const a = (j * PI) / 2 + PI / 4
-    b.rod(iron, cos(a) * w * 0.4, h * 0.84, sin(a) * w * 0.4, cos(a) * w * 0.32, h * 0.94 + w * 0.7, sin(a) * w * 0.32, 0.05)
+    b.rod(
+      iron,
+      cos(a) * w * 0.4,
+      h * 0.84,
+      sin(a) * w * 0.4,
+      cos(a) * w * 0.32,
+      h * 0.94 + w * 0.7,
+      sin(a) * w * 0.32,
+      0.05,
+    )
   }
   b.part('ring', iron, 0, h * 0.94 + w * 0.7, 0, w * 0.75, w * 0.75, 0.5, 0, 0, PI / 2)
 }
@@ -142,14 +154,44 @@ function peatBank(m: Landscape, b: Brush, p: Prop) {
       tilt = (rnd() - 0.5) * 0.06,
       step = i % 4 !== 1
     // Heather and rough turf rolling away behind the cut.
-    b.part('dome', blend(0x3f4530, 0x4a3d3c, rnd() * 0.6), x, s.y + tall * 0.3, z - 2.2, wide * 1.7, tall * 0.62, 3.4, rnd() * 0.3)
+    b.part(
+      'dome',
+      blend(0x3f4530, 0x4a3d3c, rnd() * 0.6),
+      x,
+      s.y + tall * 0.3,
+      z - 2.2,
+      wide * 1.7,
+      tall * 0.62,
+      3.4,
+      rnd() * 0.3,
+    )
     // The face: black peat below, fibrous brown above, the turf on top.
     b.box(peat[2], x, s.y + tall * 0.3, z - 0.7, wide, tall * 0.62, 1.8, tilt)
     b.box(blend(peat[1], 0x6a5040, rnd() * 0.35), x, s.y + tall * 0.75, z - 0.72, wide, tall * 0.34, 1.8, tilt)
-    b.box(blend(0x3a4027, 0x4c3c38, rnd() * 0.7), x, s.y + tall * 0.96, z - 0.62, wide + 0.06, 0.14, 1.96, tilt, 0, -0.05)
+    b.box(
+      blend(0x3a4027, 0x4c3c38, rnd() * 0.7),
+      x,
+      s.y + tall * 0.96,
+      z - 0.62,
+      wide + 0.06,
+      0.14,
+      1.96,
+      tilt,
+      0,
+      -0.05,
+    )
     // Spade marks.
     for (let k = 0; k < 2; k++)
-      b.box(0x241c1e, x + (k - 0.5) * seg * 0.5 + (rnd() - 0.5) * 0.1, s.y + tall * 0.5, z + 0.21, 0.035, tall * 0.8, 0.02, tilt)
+      b.box(
+        0x241c1e,
+        x + (k - 0.5) * seg * 0.5 + (rnd() - 0.5) * 0.1,
+        s.y + tall * 0.5,
+        z + 0.21,
+        0.035,
+        tall * 0.8,
+        0.02,
+        tilt,
+      )
     // The lower step, wet and darker, one spade's depth below.
     if (step) {
       b.box(0x2a2224, x, s.y + tall * 0.18 - 0.2, z + 0.7, wide, tall * 0.4, 1.1, tilt)
@@ -184,8 +226,7 @@ function peatBank(m: Landscape, b: Brush, p: Prop) {
           -0.32 - rnd() * 0.12,
         )
       }
-      if (rnd() < 0.5)
-        b.box(blend(c, 0x6b5844, 0.2), x + 0.55, s.y + 0.06, z + 0.2, 0.28, 0.12, 0.52, rnd(), 0, 0)
+      if (rnd() < 0.5) b.box(blend(c, 0x6b5844, 0.2), x + 0.55, s.y + 0.06, z + 0.2, 0.28, 0.12, 0.52, rnd(), 0, 0)
     }
 }
 
@@ -237,7 +278,16 @@ export function cushion(
     }
     if (near)
       for (const k of sides)
-        b.rod(0x55473d, k * w * 0.3, floor(k * w * 0.3, -d * 0.2) - 0.05, -d * 0.2, k * w * 0.36, h * 0.32, -d * 0.28, 0.06)
+        b.rod(
+          0x55473d,
+          k * w * 0.3,
+          floor(k * w * 0.3, -d * 0.2) - 0.05,
+          -d * 0.2,
+          k * w * 0.36,
+          h * 0.32,
+          -d * 0.28,
+          0.06,
+        )
   } else {
     // Heather: low, lumpy cushions, each sat on the ground under it, the brown wiry body darker at the foot
     // and the flowering tops a haze of mauve over the crown; grey dead stems where a cushion has died back.
@@ -258,7 +308,18 @@ export function cushion(
       const dead = (i + seed) % 4 === 1
       // The smaller cushions carry their bloom in the sprays alone.
       const capped = i < 3 || dead
-      if (capped) b.part('dome', dead ? 0x6d6560 : blend(0x9a6a92, body, 0.25), x, g + H * 0.84, z, W * 0.74, H * 0.56, D * 0.72, a + 0.4)
+      if (capped)
+        b.part(
+          'dome',
+          dead ? 0x6d6560 : blend(0x9a6a92, body, 0.25),
+          x,
+          g + H * 0.84,
+          z,
+          W * 0.74,
+          H * 0.56,
+          D * 0.72,
+          a + 0.4,
+        )
       for (let j = 0; j < 4; j++) {
         const t = rnd() * TAU,
           r = rnd() * 0.6
@@ -347,13 +408,37 @@ function dressing(m: Landscape, b: Brush, p: Prop, near: boolean) {
           // Each stone is tipped down towards the outside, so the heap sheds the rain.
           if (slab) b.part('box', c, x, y, z, s * 1.55, s * 0.5, s * 1.15, a, -tip * 0.8)
           else b.part('dome', c, x, y, z, s * 1.45, s * 0.78, s * 1.15, a, -tip, (rnd() - 0.5) * 0.2)
-          if (near && rnd() < 0.4) b.part('cylinder', lichens[(i + seed) % 3], x * 0.92, y + s * (slab ? 0.26 : 0.36), z * 0.92, s * 0.6, 0.04, s * 0.45, rnd() * 3)
-          if (near && !j && sin(a) * windZ + cos(a) * windX > 0.3) b.part('dome', moss, x * 1.1, floor(x * 1.1, z * 1.1) + 0.02, z * 1.1, s * 0.9, 0.12, s * 0.7, a)
+          if (near && rnd() < 0.4)
+            b.part(
+              'cylinder',
+              lichens[(i + seed) % 3],
+              x * 0.92,
+              y + s * (slab ? 0.26 : 0.36),
+              z * 0.92,
+              s * 0.6,
+              0.04,
+              s * 0.45,
+              rnd() * 3,
+            )
+          if (near && !j && sin(a) * windZ + cos(a) * windX > 0.3)
+            b.part('dome', moss, x * 1.1, floor(x * 1.1, z * 1.1) + 0.02, z * 1.1, s * 0.9, 0.12, s * 0.7, a)
         }
       })
       // The cap slab, and a long stone set on end in it.
       b.part('box', stones[(seed + 4) % 7], 0, g0 + h * 0.82, 0, w * 0.34, h * 0.09, d * 0.3, seed, 0.06, -0.05)
-      b.part('box', blend(stones[(seed + 2) % 7], 0xa7a28f, 0.25), w * 0.02, g0 + h * 0.93, 0, w * 0.13, h * 0.2, d * 0.09, seed + 0.4, 0.08, 0.04)
+      b.part(
+        'box',
+        blend(stones[(seed + 2) % 7], 0xa7a28f, 0.25),
+        w * 0.02,
+        g0 + h * 0.93,
+        0,
+        w * 0.13,
+        h * 0.2,
+        d * 0.09,
+        seed + 0.4,
+        0.08,
+        0.04,
+      )
       b.part('cylinder', lichens[seed % 3], 0, g0 + h * 0.87, 0, w * 0.2, 0.03, d * 0.16, seed)
       break
     }
@@ -509,7 +594,10 @@ function frame(b: Brush, p: Prop) {
     const cx = k * r,
       cy = h * 0.4
     // A point on the pylon's axis, `s` of the way up its length and `o` out from it (positive away from the gap).
-    const at = (s: number, o = 0): [number, number] => [cx + k * ux * tall * (s - 0.5) + k * uy * o, cy + uy * tall * (s - 0.5) - ux * o]
+    const at = (s: number, o = 0): [number, number] => [
+      cx + k * ux * tall * (s - 0.5) + k * uy * o,
+      cy + uy * tall * (s - 0.5) - ux * o,
+    ]
     b.box(iron, cx, cy, 0, 1.61, tall, d, 0, -k * lean)
     // The footing, sunk into the ground, and a skirt of plates round it.
     b.box(ink, cx + k * 0.05, 0.12, 0, 2.15, 0.9, d * 1.14)
@@ -520,7 +608,8 @@ function frame(b: Brush, p: Prop) {
         const [x, y] = at(0.34 + j * 0.21)
         b.box(0x2b3846, x, y, z * d * 0.5, 1.2, tall * 0.18, 0.06, 0, -k * lean)
         const [bx, by] = at(0.34 + j * 0.21 + 0.09)
-        for (const o of [-0.5, 0.5]) b.part('cylinder', steel, bx + o * uy, by - k * o * ux, z * (d * 0.5 + 0.04), 0.09, 0.04, 0.09, 0, 0, PI / 2)
+        for (const o of [-0.5, 0.5])
+          b.part('cylinder', steel, bx + o * uy, by - k * o * ux, z * (d * 0.5 + 0.04), 0.09, 0.04, 0.09, 0, 0, PI / 2)
       }
     for (let j = 0; j < 5; j++) {
       const [x, y] = at(0.3 + j * 0.08, 0.8)
@@ -532,7 +621,8 @@ function frame(b: Brush, p: Prop) {
     b.box(steel, k * (r + 0.44), h * 0.83, 0, 2.2, h * 0.34, d * 1.13, 0, -k * 0.2)
     b.box(ink, k * (r + 1.3), h * 0.83 - h * 0.12, 0, 0.5, 0.3, d * 0.5, 0, -k * 0.2)
     b.light(lamp, k * (r + 1.32), h * 0.83 - h * 0.12 - 0.17, 0, 0.3, 0.06, d * 0.3, 0, -k * 0.2)
-    for (const z of sides) b.part('cylinder', iron, k * (r + 0.6), h * 0.9, z * d * 0.57, 0.16, 0.06, 0.16, 0, 0, PI / 2)
+    for (const z of sides)
+      b.part('cylinder', iron, k * (r + 0.6), h * 0.9, z * d * 0.57, 0.16, 0.06, 0.16, 0, 0, PI / 2)
     // The brace: a rusted strut out to a block on the ground, collared where it leaves the pylon.
     const top = new V(k * r * 1.02, h * 0.6, 0),
       foot = new V(k * r * 1.37, -0.53, 0)
@@ -540,7 +630,16 @@ function frame(b: Brush, p: Prop) {
     const collar = top.clone().lerp(foot, 0.12)
     b.rod(iron, collar.x, collar.y, 0, top.x + (foot.x - top.x) * 0.2, top.y + (foot.y - top.y) * 0.2, 0, 1.18)
     b.box(ink, foot.x + k * 0.15, 0.05, 0, 1.4, 0.8, 1.5)
-    b.rod(0x7e4637, top.x + (foot.x - top.x) * 0.5, top.y + (foot.y - top.y) * 0.5, 0, top.x + (foot.x - top.x) * 0.55, top.y + (foot.y - top.y) * 0.55, 0, 1.08)
+    b.rod(
+      0x7e4637,
+      top.x + (foot.x - top.x) * 0.5,
+      top.y + (foot.y - top.y) * 0.5,
+      0,
+      top.x + (foot.x - top.x) * 0.55,
+      top.y + (foot.y - top.y) * 0.55,
+      0,
+      1.08,
+    )
     // A cable runs down the back of the pylon from the lintel.
     b.wire(ink, new V(k * (r - 0.4), h - 0.6, -d * 0.56), new V(k * (r + 0.7), 0.2, -d * 0.62), 0.4, 0.14, 6)
   }
@@ -557,11 +656,13 @@ function frame(b: Brush, p: Prop) {
     b.wire(ink, new V(-r, h, 1), new V(r, h, 1), h * 0.31, 0.15)
     // A ladder up its front to the top of the lintel (map.ts), held off the leg by three arms.
     ladder(b, r, d * 0.5 + 0.35, -0.5, h + 0.74)
-    for (const y of [h * 0.3, h * 0.55, h * 0.95]) for (const k of sides) b.rod(iron, r + k * 0.3, y, d * 0.5 - 0.3, r + k * 0.3, y, d * 0.5 + 0.35, 0.08)
+    for (const y of [h * 0.3, h * 0.55, h * 0.95])
+      for (const k of sides) b.rod(iron, r + k * 0.3, y, d * 0.5 - 0.3, r + k * 0.3, y, d * 0.5 + 0.35, 0.08)
     b.wire(ink, new V(-r, h, -1), new V(r, h, -1), h * 0.23, 0.16)
     b.box(rust, r * 0.35, h + 0.52, -0.36, w * 0.42, 2.4, d)
     b.box(0x7e4637, r * 0.35, h + 1.74, -0.36, w * 0.44, 0.12, d * 1.04)
-    for (let j = 0; j < 4; j++) b.box(0x8a4a38, r * 0.35 + (j - 1.5) * w * 0.1, h + 0.52, -0.36 + d * 0.51, 0.1, 2.2, 0.06)
+    for (let j = 0; j < 4; j++)
+      b.box(0x8a4a38, r * 0.35 + (j - 1.5) * w * 0.1, h + 0.52, -0.36 + d * 0.51, 0.1, 2.2, 0.06)
   } else {
     // The threshold: a plate with steel edges, lit strips, and the doors' track along its middle.
     // It runs down into the ground, so on a slope its edge meets the turf instead of standing off it.
@@ -586,7 +687,12 @@ function railFence(m: Landscape, b: Brush, p: Prop, rnd: () => number, near: boo
   const top = 1.165
   // The last panel of a run ends on a post of its own; any other is carried by the next panel's first.
   const end = b.world(0, 0, f).clone()
-  const last = !m.props.some((o) => o !== p && o.kind === 'rail' && Math.hypot(o.p.x - Math.sin(o.yaw) * o.d * 0.5 - end.x, o.p.z - Math.cos(o.yaw) * o.d * 0.5 - end.z) < 0.8)
+  const last = !m.props.some(
+    (o) =>
+      o !== p &&
+      o.kind === 'rail' &&
+      Math.hypot(o.p.x - Math.sin(o.yaw) * o.d * 0.5 - end.x, o.p.z - Math.cos(o.yaw) * o.d * 0.5 - end.z) < 0.8,
+  )
   const posts = last ? [-f, 0, f - 0.1] : [-f, 0]
   for (const z of posts) {
     const lean = (rnd() - 0.5) * 0.1,
@@ -599,12 +705,28 @@ function railFence(m: Landscape, b: Brush, p: Prop, rnd: () => number, near: boo
     b.part('wedge', blend(c, 0x8c8578, 0.3), tx, top + 0.035, z, 0.17, 0.07, 0.2, 0, lean)
     b.box(oldBark, 0, max(foot, ground(z)) + 0.1, z, 0.185, 0.26, 0.215, 0, lean)
     if (!near) continue
-    if (rnd() < 0.6) b.part('ico', lichens[Math.floor(rnd() * 3)], (rnd() < 0.5 ? -1 : 1) * 0.085, 0.55 + rnd() * 0.3, z, 0.03, 0.16, 0.13, 0, 0, 0)
+    if (rnd() < 0.6)
+      b.part(
+        'ico',
+        lichens[Math.floor(rnd() * 3)],
+        (rnd() < 0.5 ? -1 : 1) * 0.085,
+        0.55 + rnd() * 0.3,
+        z,
+        0.03,
+        0.16,
+        0.13,
+        0,
+        0,
+        0,
+      )
   }
   // Each rail is two boards, one from the end post to the middle one and one on to the next panel's post.
   const dropped = seed % 3 === 0,
     split = seed % 3 === 1
-  for (const [y, upper] of [[0.39, false], [0.87, true]] as [number, boolean][])
+  for (const [y, upper] of [
+    [0.39, false],
+    [0.87, true],
+  ] as [number, boolean][])
     for (const k of sides) {
       const zc = k < 0 ? -f / 2 : f / 2,
         len = f + 0.12,
@@ -624,7 +746,18 @@ function railFence(m: Landscape, b: Brush, p: Prop, rnd: () => number, near: boo
         b.box(c, 0, y + 0.045, zc, 0.13, tall * 0.48, len, 0, 0, sag)
         b.box(blend(c, oldBark, 0.2), 0.01, y - 0.06, zc, 0.12, tall * 0.42, len * 0.96, 0, 0.04, sag + 0.03)
       } else b.box(c, 0, y, zc, 0.13, tall, len, 0, 0, sag)
-      if (near && upper && rnd() < 0.7) b.part('ico', blend(moss, 0x6e794e, rnd()), 0, y + tall * 0.5 + 0.01, zc + (rnd() - 0.5) * f * 0.6, 0.11, 0.05, 0.5 + rnd() * 0.6, 0)
+      if (near && upper && rnd() < 0.7)
+        b.part(
+          'ico',
+          blend(moss, 0x6e794e, rnd()),
+          0,
+          y + tall * 0.5 + 0.01,
+          zc + (rnd() - 0.5) * f * 0.6,
+          0.11,
+          0.05,
+          0.5 + rnd() * 0.6,
+          0,
+        )
     }
   // The pegs through the posts, their heads standing proud on both faces.
   if (near)
@@ -635,7 +768,6 @@ function railFence(m: Landscape, b: Brush, p: Prop, rnd: () => number, near: boo
 export function ruins(m: Landscape, p: Prop, b: Brush, near = true) {
   const { kind, w, h, d, seed } = p,
     rnd = seeded(seed * 129 + 50),
-    r = w * 0.5,
     f = d * 0.5
   b.place(p.p, p.yaw)
   switch (kind) {
@@ -694,7 +826,7 @@ export function ruins(m: Landscape, p: Prop, b: Brush, near = true) {
       return dressing(m, b, p, near)
     case 'crash':
       // The island draws its wrecks with its relics (relics.ts); the moor's are drawn here.
-      if (m.area === 2) return
+      if (m.area === Area.Island) return
       return wreck(m, p, b, near)
     case 'stake':
     case 'turf':

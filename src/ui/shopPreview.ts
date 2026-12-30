@@ -9,13 +9,13 @@ import { frame, pose, reach, stage } from './shopScenes'
 // gone, or every card when motion is reduced, is drawn once and held still.
 
 /** What a card shows: the drone of `type` on the canvas it owns. */
-export interface Card {
+interface Card {
   canvas: Surface
   type: number
 }
-export type Look = 'ready' | 'taken' | 'gone'
+type Look = 'ready' | 'taken' | 'gone'
 /** The bit of a canvas element this uses, so the loop can be tested without a page. */
-export interface Surface {
+interface Surface {
   width: number
   height: number
   readonly clientWidth: number
@@ -24,7 +24,7 @@ export interface Surface {
   getContext(kind: '2d'): Pick<CanvasRenderingContext2D, 'clearRect' | 'drawImage'> | null
 }
 /** Draws one card's picture, `w` by `h` pixels, and hands back what to copy it from (its top-left corner). */
-export interface Lens {
+interface Lens {
   paint(type: number, t: number, still: boolean, w: number, h: number, level?: number): CanvasImageSource | null
   /** Lets go of the drawing buffer while nothing is shown. */
   rest(): void
@@ -33,7 +33,7 @@ export interface Lens {
   /** Called when the context is lost or comes back. */
   wake?: () => void
 }
-export interface Clock {
+interface Clock {
   now(): number
   frame(f: (now: number) => void): number
   cancel(id: number): void
@@ -44,9 +44,9 @@ export interface Clock {
 }
 
 /** Frames a second the cards are drawn at: their motion is slow, and the game waits underneath. */
-export const FPS = 30
+const FPS = 30
 /** The most pixels one card is drawn with. */
-export const BUDGET = 360_000
+const BUDGET = 360_000
 // Each card's loop starts this much later than the one before, so the three never act at once.
 const STAGGER = 1.37
 
@@ -302,7 +302,7 @@ export function portrait(type: number, level = 1): string {
 }
 
 /** The one renderer the cards share, or nothing where WebGL cannot be had. */
-export function studio(): Lens | null {
+function studio(): Lens | null {
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
   let renderer: T.WebGLRenderer
@@ -371,42 +371,48 @@ export function studio(): Lens | null {
   renderer.setSize(W, H, false)
   return lens
   function paint(type: number, t: number, still: boolean, w: number, h: number, level?: number) {
-      if (lost) return null
-      // The buffer only grows while the shop is open, so it is not made again for every card.
-      if (w > W || h > H) renderer.setSize((W = Math.max(W, w)), (H = Math.max(H, h)), false)
-      parts.clear()
-      light.clear()
-      stage(parts.draw, light.draw, type, t, still, level)
-      parts.flush()
-      light.flush()
-      // A portrait is framed close on the drone as it is held; a turning card leaves room for its whole turn.
-      const f = frame(level === undefined ? reach(type) : pose(type, level), w / h, FOV, VIEW, level === undefined ? 1.06 : 1.03)
-      camera.aspect = w / h
-      camera.near = Math.max(0.05, f.distance * 0.2)
-      camera.far = f.distance * 4
-      camera.position.copy(f.eye)
-      camera.lookAt(f.target)
-      camera.updateProjectionMatrix()
-      // The picture sits in the buffer's top-left corner; GL counts from the bottom.
-      renderer.setViewport(0, H - h, w, h)
-      renderer.render(scene, camera)
-      return canvas
+    if (lost) return null
+    // The buffer only grows while the shop is open, so it is not made again for every card.
+    if (w > W || h > H) renderer.setSize((W = Math.max(W, w)), (H = Math.max(H, h)), false)
+    parts.clear()
+    light.clear()
+    stage(parts.draw, light.draw, type, t, still, level)
+    parts.flush()
+    light.flush()
+    // A portrait is framed close on the drone as it is held; a turning card leaves room for its whole turn.
+    const f = frame(
+      level === undefined ? reach(type) : pose(type, level),
+      w / h,
+      FOV,
+      VIEW,
+      level === undefined ? 1.06 : 1.03,
+    )
+    camera.aspect = w / h
+    camera.near = Math.max(0.05, f.distance * 0.2)
+    camera.far = f.distance * 4
+    camera.position.copy(f.eye)
+    camera.lookAt(f.target)
+    camera.updateProjectionMatrix()
+    // The picture sits in the buffer's top-left corner; GL counts from the bottom.
+    renderer.setViewport(0, H - h, w, h)
+    renderer.render(scene, camera)
+    return canvas
   }
   function rest() {
-      parts.clear()
-      light.clear()
-      parts.flush()
-      light.flush()
-      if (W > 1 || H > 1) renderer.setSize((W = 1), (H = 1), false)
+    parts.clear()
+    light.clear()
+    parts.flush()
+    light.flush()
+    if (W > 1 || H > 1) renderer.setSize((W = 1), (H = 1), false)
   }
   function dispose() {
-      // The parts' shapes are the game's own (paint.ts), shared with its renderer: only this renderer's copies go.
-      for (const b of [parts, light]) for (const m of b.meshes.values()) m.dispose()
-      solid.dispose()
-      glow.dispose()
-      renderer.dispose()
-      lens.wake = undefined
-      lost = true
-      renderer.forceContextLoss()
+    // The parts' shapes are the game's own (paint.ts), shared with its renderer: only this renderer's copies go.
+    for (const b of [parts, light]) for (const m of b.meshes.values()) m.dispose()
+    solid.dispose()
+    glow.dispose()
+    renderer.dispose()
+    lens.wake = undefined
+    lost = true
+    renderer.forceContextLoss()
   }
 }

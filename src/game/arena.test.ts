@@ -108,7 +108,7 @@ test('before it wakes the ground is open, and a shot from outside it glances off
   expect(g.bursts.length).toBeGreaterThan(5)
 })
 
-test('put outside a closed ground by a fall, the scavenger can only come back in, and keeps the fall\'s grace', () => {
+test("put outside a closed ground by a fall, the scavenger can only come back in, and keeps the fall's grace", () => {
   const { g, e } = alone(moor, 40)
   tick(g, idle())
   expect(sealed(g)).toBe(e)

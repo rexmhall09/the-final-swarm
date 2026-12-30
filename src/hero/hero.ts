@@ -170,7 +170,9 @@ function streamer(anchor: Vector3, outer: boolean, down: number) {
       dir.normalize().multiplyScalar(sqrt(1 - low * low))
       dir.y = low
     }
-    side.copy(right).addScaledVector(back, (0.36 + u * 0.62) * wave + (outer ? -0.2 : 0.25) + 0.18 * sin(12 * u + phase) + down * 1.5)
+    side
+      .copy(right)
+      .addScaledVector(back, (0.36 + u * 0.62) * wave + (outer ? -0.2 : 0.25) + 0.18 * sin(12 * u + phase) + down * 1.5)
     if (i === 0) tangent.copy(dir)
     else tangent.lerp(dir, 0.62).normalize()
     const w = width * (0.76 + 0.28 * smooth(0, 0.35, u) - 0.27 * u ** 3)
@@ -344,7 +346,11 @@ export function pilot(draw: Draw, pose: PilotPose, muzzle: Vector3): void {
   heading(travel, ROOT, sx, 0, sz)
 
   push()
-  shift(0.1 * carry - 0.03 * sway + 0.035 * pull, hy, 0.08 * buckle * (1 - topple) - 0.3 * topple - (0.1 - 0.14 * slide) * climb)
+  shift(
+    0.1 * carry - 0.03 * sway + 0.035 * pull,
+    hy,
+    0.08 * buckle * (1 - topple) - 0.3 * topple - (0.1 - 0.14 * slide) * climb,
+  )
   turn(
     lerp(tiltX * 0.5 + buckle * 0.22 + 0.06 * land + (0.02 - 0.16 * slide) * climb, -1.42, topple),
     twist + face - 0.14 * idle + 0.3 * topple - 0.03 * after - 0.1 * pull,

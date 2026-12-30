@@ -1,8 +1,27 @@
+import { Area, Bot } from '../game/ids'
 import { named } from '../game/strains'
-import { V, abs, arc, bearing, clamp, cos, distance, heading, hypot, max, min, mix, PI, plus, sin, smooth, TAU } from '../game/math'
+import {
+  V,
+  abs,
+  arc,
+  bearing,
+  clamp,
+  cos,
+  distance,
+  heading,
+  hypot,
+  max,
+  min,
+  mix,
+  PI,
+  plus,
+  sin,
+  smooth,
+  TAU,
+} from '../game/math'
 import { type Attack, BITE, enraged, type Enemy, RAGE, Run } from '../game/session'
 import { ARENA } from '../game/arena'
-import { bots, relic } from '../game/catalog'
+import { relic } from '../game/catalog'
 import { aimFoot, begin, dread, fan, impact, lift, pace, summon, zone } from '../game/ordnance'
 import { within } from '../game/range'
 import { frenzy, leap, pursue, recover } from '../game/encounters'
@@ -32,12 +51,11 @@ import { unleash } from '../game/orders'
 //            sweeping beams (low, and one at a flier's height), pillar rain, drain pulse (rings, shards, and it pulls
 //            the power out of the Lift drones)
 
-const LIFT = bots.indexOf('Lift'),
-  frost = 0x9de8ff,
+const frost = 0x9de8ff,
   ember = 0xff6a3d
 
 // The share of full health a guardian gives back as it reaches each new stage.
-export const BREATH = 0.4
+const BREATH = 0.4
 // Each guardian rests less between its attacks than the one before: the core three quarters as long as the bog.
 const haste = (g: Run) => 1 - 0.06 * max(0, g.area - 1)
 
@@ -72,11 +90,11 @@ function lance(g: Run, from: V, at: V, width: number, power: number, warn: numbe
   zone(g, 'ray', from, from.clone().addScaledVector(dir, ARENA * 2), width, power * dread(g), warn, duration)
 }
 // The Lift drones carrying the scavenger lose their hold, and stay spent until the scavenger lands.
-export function grounding(g: Run, from: V, reach = 70) {
+function grounding(g: Run, from: V, reach = 70) {
   if (g.grounded) return 0
   let n = 0
   for (const d of g.fleet) {
-    if (d.type !== LIFT || d.hp <= 0 || d.spent || distance(d.p, from) > reach) continue
+    if (d.type !== Bot.Lift || d.hp <= 0 || d.spent || distance(d.p, from) > reach) continue
     d.spent = true
     d.hurt = 1
     g.beam(from, d.p, frost, 0.11, 0.45)
@@ -284,14 +302,14 @@ function ray(g: Run, e: Enemy, offset: number, width: number, power: number, del
   const a = e.aim + offset,
     p = new V(e.p.x, floorOf(e) + high, e.p.z),
     q = p.clone().addScaledVector(heading(a), ARENA + 8)
-  if (g.area < 3) q.y = g.map.ground(q.x, q.z) + high
+  if (g.area < Area.Halls) q.y = g.map.ground(q.x, q.z) + high
   zone(g, sweep ? 'sweep' : 'ray', p, q, width, power * dread(g), delay, sweep ? 2.21 : 0.48, sweep)
 }
 // Beyond this a guardian that cannot walk throws its ground at the scavenger, and a walking one does the same to
 // a scavenger hiding from it behind cover: no corner of a closed ground is safe to stand in.
 export const REACH = 30
 // A walking guardian charges a scavenger further off than this between its moves.
-export const CHARGE = 22
+const CHARGE = 22
 function reach(g: Run, e: Enemy, dt: number) {
   const hidden = g.map.trace(e.p, g.chest) < 0.96
   const out = e.mobile ? hidden : distance(e.p, g.p) > REACH || (e.type === 'Halls' && hidden)
@@ -427,14 +445,25 @@ function nextAction(g: Run, e: Enemy, dt: number) {
       )
       break
     case 'Core':
-      begin(g, e, pick, pick === 'pulse' && sky ? 0.9 : 1.15, pick === 'nova' ? 3.07 : 2.21, g.chest, pick === 'nova' || pick === 'pulse' ? 'suck' : 'alarm')
+      begin(
+        g,
+        e,
+        pick,
+        pick === 'pulse' && sky ? 0.9 : 1.15,
+        pick === 'nova' ? 3.07 : 2.21,
+        g.chest,
+        pick === 'nova' || pick === 'pulse' ? 'suck' : 'alarm',
+      )
       break
   }
 }
 
 // How the Remnant fights: it runs the aisles after the scavenger, and strikes when it has them. `lost` is how long it
 // has gone without seeing them, `calm` how long until it may call its hunters again.
-const hunts = new WeakMap<Enemy, { lost: number; calm: number; halt: number; shot: number; volleys: number; crash: boolean }>()
+const hunts = new WeakMap<
+  Enemy,
+  { lost: number; calm: number; halt: number; shot: number; volleys: number; crash: boolean }
+>()
 function hunt(g: Run, e: Enemy, dt: number, d: number, angle: number) {
   const i = e.phase
   let h = hunts.get(e)
@@ -546,11 +575,18 @@ export function guardian(g: Run, e: Enemy, dt: number) {
     // A pounce at a flier follows them through the crouch, until its last quarter second.
     if (air && left > 0.25) {
       const v = vaults.get(e)!
-      e.target.copy(vault(g, e, v.past, left + ((e.duration * 0.85) / frenzy(e)) * (e.action === 'rush' ? 0.93 : 0.85) * v.peak))
+      e.target.copy(
+        vault(g, e, v.past, left + ((e.duration * 0.85) / frenzy(e)) * (e.action === 'rush' ? 0.93 : 0.85) * v.peak),
+      )
       e.aim = bearing(e.p, e.target)
     }
     // A rush follows its mark until the last quarter second of the crouch.
-    if (e.action === 'rush' && !air && left > 0.25 && (e.type !== 'Remnant' || g.map.trace(plus(e.p, 0, 0.4), g.chest) > 0.96)) {
+    if (
+      e.action === 'rush' &&
+      !air &&
+      left > 0.25 &&
+      (e.type !== 'Remnant' || g.map.trace(plus(e.p, 0, 0.4), g.chest) > 0.96)
+    ) {
       const a = bearing(e.p, g.p)
       e.aim = a
       e.target.copy(inside(e, e.p.clone().addScaledVector(heading(a), min(27, distance(e.p, g.p) + 4.5))))
@@ -614,7 +650,17 @@ export function guardian(g: Run, e: Enemy, dt: number) {
           ] as const) {
             const q = aimFoot(g, ahead(g, s + 0.25 * (e.offset - 1)))
             pillar(g, q, r, 10, 0.95)
-            g.beam(top, q, 0xff9a4a, 0.12, 0.95, top.clone().lerp(q, 0.5).setY(max(top.y, q.y) + 12))
+            g.beam(
+              top,
+              q,
+              0xff9a4a,
+              0.12,
+              0.95,
+              top
+                .clone()
+                .lerp(q, 0.5)
+                .setY(max(top.y, q.y) + 12),
+            )
           }
           e.flash = 1
           g.cue('blast', e.p, 0.9)
@@ -662,8 +708,7 @@ export function guardian(g: Run, e: Enemy, dt: number) {
         const count = e.type === 'Core' ? 2 + i : e.type === 'Mast' && i === 2 ? 2 : 1
         for (let j = 0; j < count; j++) ray(g, e, -sign * 0.81 + (TAU * j) / count, 1.27, 10.53, 0.88, 1.94 * sign)
         // Up in the air or on top of something, they are swept at as well, at their own height.
-        if (over(g, e) > 2.4)
-          ray(g, e, sign * 0.81 + PI / count, 1.27, 10.53, 0.88, -1.94 * sign, over(g, e) + 1.1)
+        if (over(g, e) > 2.4) ray(g, e, sign * 0.81 + PI / count, 1.27, 10.53, 0.88, -1.94 * sign, over(g, e) + 1.1)
       }
       break
     case 'pulse':
@@ -704,8 +749,7 @@ export function guardian(g: Run, e: Enemy, dt: number) {
     case 'volley':
       if (repeat(e.type === 'Mast' ? 5 + i : 3 + i)) {
         const q = e.target.clone().lerp(g.chest, 0.72)
-        if (e.type === 'Halls')
-          fan(g, e, 7, 0.168, 15.98, 7.4, 'shard', q, plus(e.p, sin(e.clock * 2.7) * 7, -0.8))
+        if (e.type === 'Halls') fan(g, e, 7, 0.168, 15.98, 7.4, 'shard', q, plus(e.p, sin(e.clock * 2.7) * 7, -0.8))
         else {
           aimed(g, e, 'volley', i)
         }

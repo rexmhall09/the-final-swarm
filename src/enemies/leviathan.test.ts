@@ -20,7 +20,12 @@ function roam(first: V, jump: number, r = 27, step = 0.34) {
     queue = [first]
   got.set(key(first), first)
   for (const o of queue)
-    for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+    for (const [dx, dz] of [
+      [step, 0],
+      [-step, 0],
+      [0, step],
+      [0, -step],
+    ]) {
       const q = new V(o.x + dx, o.y, o.z + dz)
       if (Math.abs(q.x - p.p.x) > r || Math.abs(q.z - p.p.z) > r) continue
       const top = m.resolve(q, 0.43, 1.92, jump)
@@ -30,7 +35,8 @@ function roam(first: V, jump: number, r = 27, step = 0.34) {
       got.set(key(q), q)
       queue.push(q)
     }
-  return (q: V, by = 0.6) => [...got.values()].some((o) => Math.hypot(o.x - q.x, o.z - q.z) < by && Math.abs(o.y - q.y) < 0.45)
+  return (q: V, by = 0.6) =>
+    [...got.values()].some((o) => Math.hypot(o.x - q.x, o.z - q.z) < by && Math.abs(o.y - q.y) < 0.45)
 }
 
 test('the jaws and the ribs of the sea giant are walked through from end to end', () => {
@@ -46,7 +52,13 @@ test('the jaws and the ribs of the sea giant are walked through from end to end'
     expect(m.trace(q.clone().setY(q.y + 1), q.clone().setY(q.y + 4))).toBe(1)
   }
   // The ribs and the jaw are solid, and there is a roof of bone.
-  for (const [u, v] of [[2.75, 18], [-2.75, 18]]) expect(Math.hypot(...((q) => (m.resolve(q, 0.43, 1.92, 0.33), [q.x - at(u, v).x, q.z - at(u, v).z]))(at(u, v)))).toBeGreaterThan(0.2)
+  for (const [u, v] of [
+    [2.75, 18],
+    [-2.75, 18],
+  ])
+    expect(
+      Math.hypot(...((q) => (m.resolve(q, 0.43, 1.92, 0.33), [q.x - at(u, v).x, q.z - at(u, v).z]))(at(u, v))),
+    ).toBeGreaterThan(0.2)
   expect(m.trace(at(0, 3).setY(p.p.y + 3), at(0, 3).setY(p.p.y + 12))).toBeLessThan(0.6)
 })
 
@@ -69,5 +81,6 @@ test('what lies in the bones is where a scavenger can stand', () => {
   expect(Math.hypot(best[0] - brow.x, best[1] + brow.z)).toBeLessThan(1)
   expect(Math.abs(m.ground(best[0], -best[1]) + best[4]! - brow.y)).toBeLessThan(0.4)
   const walk = roam(at(0, 23), 0.5)
-  for (const l of m.stock.filter((l) => l !== best && Math.hypot(l[0] - p.p.x, l[1] + p.p.z) < 20)) expect(walk(new V(l[0], m.ground(l[0], -l[1]), -l[1]), 1.6)).toBe(true)
+  for (const l of m.stock.filter((l) => l !== best && Math.hypot(l[0] - p.p.x, l[1] + p.p.z) < 20))
+    expect(walk(new V(l[0], m.ground(l[0], -l[1]), -l[1]), 1.6)).toBe(true)
 }, 240000)

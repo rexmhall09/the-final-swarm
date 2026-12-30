@@ -258,7 +258,7 @@ test('a living enemy stays round its own hit centre and on or above its own grou
         }
       }
     }
-  if (process.env.PARTS) console.log(wrong.join("\n"))
+  if (process.env.PARTS) console.log(wrong.join('\n'))
   expect(wrong.slice(0, 40)).toEqual([])
 })
 
@@ -351,14 +351,17 @@ test('each kind is drawn round its own hit sphere: about as big, centred on it, 
       ['along', along, slim[kind] ?? 0.4, 2.6],
       ['tall', tall, 0.45, 2.6],
     ] as const)
-      if (v < b.size * lo || v > b.size * hi + 1) wrong.push(`${kind}: ${name} ${v.toFixed(2)} m for a ${b.size} m sphere`)
+      if (v < b.size * lo || v > b.size * hi + 1)
+        wrong.push(`${kind}: ${name} ${v.toFixed(2)} m for a ${b.size} m sphere`)
     // The centre is well inside the body, and neither side reaches much further than the other.
     const inside = Math.min(0.3, b.size * 0.2)
     for (const k of ['front', 'back', 'left', 'right', 'up', 'down'] as const)
       if (b[k] < inside) wrong.push(`${kind}: only ${b[k].toFixed(2)} m of body ${k} of its centre`)
-    if (Math.abs(b.left - b.right) > b.size * 0.6 + 0.3 + (sway[kind] ?? 0)) wrong.push(`${kind}: ${b.left.toFixed(2)} left, ${b.right.toFixed(2)} right`)
+    if (Math.abs(b.left - b.right) > b.size * 0.6 + 0.3 + (sway[kind] ?? 0))
+      wrong.push(`${kind}: ${b.left.toFixed(2)} left, ${b.right.toFixed(2)} right`)
     // It looks the way it faces.
-    if (!round.includes(kind) && b.eyes < b.size * 0.3) wrong.push(`${kind}: its foremost light sits ${b.eyes.toFixed(2)} m ahead of its centre`)
+    if (!round.includes(kind) && b.eyes < b.size * 0.3)
+      wrong.push(`${kind}: its foremost light sits ${b.eyes.toFixed(2)} m ahead of its centre`)
   }
   expect(wrong).toEqual([])
 })
@@ -412,17 +415,29 @@ test('armour keeps its crest seated and stays on a body that rears, folds and sw
     expect(spikes.length).toBe(3)
     const into = new Matrix4().copy(dome.m).invert()
     for (const s of spikes)
-      for (const [x, z] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) {
+      for (const [x, z] of [
+        [-0.35, -0.35],
+        [0.35, -0.35],
+        [-0.35, 0.35],
+        [0.35, 0.35],
+      ]) {
         // Each corner of the foot, as the dome sees it: inside the half ball.
         const q = new Vector3(x, -0.5, z).applyMatrix4(s.m).applyMatrix4(into)
         expect(`${name} ${Math.hypot(q.x * 2, q.y + 0.5, q.z * 2) < 1}`).toBe(`${name} true`)
       }
     // The dome rides where it was fitted: the same place on the trunk whatever the pose.
     const trunk = (at: typeof body, d: typeof dome) =>
-      new Vector3().setFromMatrixPosition(d.m).applyMatrix4(new Matrix4().copy(at[kind === 'Golem' ? at.findIndex((q) => q.p.form === 'trunk') : 0].m).invert())
+      new Vector3()
+        .setFromMatrixPosition(d.m)
+        .applyMatrix4(
+          new Matrix4().copy(at[kind === 'Golem' ? at.findIndex((q) => q.p.form === 'trunk') : 0].m).invert(),
+        )
     const rest = armoured(kind, {})
-    expect(`${name} ${trunk(body, dome).distanceTo(trunk(rest.body, rest.worn.find((q) => q.p.form === 'dome')!)) < 0.02}`).toBe(`${name} true`)
-    for (const w of worn.filter((q) => q.p.form === 'box')) expect(`${name} ${body.some((q) => overlap(q.p, w.p) > 0)}`).toBe(`${name} true`)
+    expect(
+      `${name} ${trunk(body, dome).distanceTo(trunk(rest.body, rest.worn.find((q) => q.p.form === 'dome')!)) < 0.02}`,
+    ).toBe(`${name} true`)
+    for (const w of worn.filter((q) => q.p.form === 'box'))
+      expect(`${name} ${body.some((q) => overlap(q.p, w.p) > 0)}`).toBe(`${name} true`)
   }
 })
 
@@ -433,7 +448,9 @@ test('a crawler has every length of its legs joined in every pose', () => {
     // A leg is drawn in order: thigh, knee, shin, ankle, foot.
     const ends = (p: Part) => [-0.5, 0.5].map((y) => new Vector3(0, y, 0).applyMatrix4(p.m)),
       legs = parts
-    const thighs = legs.flatMap((p, i) => (p.form === 'limb' && legs[i + 1]?.form === 'orb' && legs[i + 2]?.form === 'taper' ? [i] : []))
+    const thighs = legs.flatMap((p, i) =>
+      p.form === 'limb' && legs[i + 1]?.form === 'orb' && legs[i + 2]?.form === 'taper' ? [i] : [],
+    )
     expect(`${s.name} ${thighs.length}`).toBe(`${s.name} 4`)
     for (const i of thighs) {
       const [, knee] = ends(legs[i]),
@@ -441,7 +458,12 @@ test('a crawler has every length of its legs joined in every pose', () => {
         [top, foot] = ends(legs[i + 2]),
         ankle = legs.slice(i + 3).find((p) => p.form === 'orb')!,
         [cannon] = ends(legs.slice(i + 3).find((p) => p.form === 'taper')!)
-      for (const [a, b] of [[knee, top], [knee, new Vector3(ball.x, ball.y, ball.z)], [foot, cannon], [foot, new Vector3(ankle.x, ankle.y, ankle.z)]])
+      for (const [a, b] of [
+        [knee, top],
+        [knee, new Vector3(ball.x, ball.y, ball.z)],
+        [foot, cannon],
+        [foot, new Vector3(ankle.x, ankle.y, ankle.z)],
+      ])
         expect(`${s.name} ${a.distanceTo(b) < 0.01}`).toBe(`${s.name} true`)
     }
   }

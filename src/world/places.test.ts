@@ -13,7 +13,12 @@ function roam(m: Landscape, x: number, s: number, y: number, r: number, jump = 1
     queue = [first]
   got.set(key(first), first)
   for (const p of queue)
-    for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+    for (const [dx, dz] of [
+      [step, 0],
+      [-step, 0],
+      [0, step],
+      [0, -step],
+    ]) {
       const q = new V(p.x + dx, p.y, p.z + dz)
       if (Math.abs(q.x - x) > r || Math.abs(q.z + s) > r) continue
       const top = m.resolve(q, 0.43, 1.92, jump)
@@ -23,7 +28,8 @@ function roam(m: Landscape, x: number, s: number, y: number, r: number, jump = 1
       got.set(key(q), q)
       queue.push(q)
     }
-  return (x: number, s: number, y: number, by = 0.8) => [...got.values()].some((p) => Math.hypot(p.x - x, p.z + s) < by && Math.abs(p.y - y) < 0.4)
+  return (x: number, s: number, y: number, by = 0.8) =>
+    [...got.values()].some((p) => Math.hypot(p.x - x, p.z + s) < by && Math.abs(p.y - y) < 0.4)
 }
 
 test('the slip leads down to the landing stage, and from that on to the boat', () => {

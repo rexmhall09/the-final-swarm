@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { GrassSheet } from '../world/grass'
 import { abs, atan2, clamp, cos, floor, hash, hypot, max, min, mix, noise, sin, smooth, V } from '../game/math'
 import { caveBlocks } from '../world/cave'
@@ -42,7 +43,19 @@ export type Kind =
 // 'Buy', 'Slot' and 'Tune' are the depot's kiosks: a drone or room for more of them
 // for scrap, an upgrade for cells. 'Alarm', 'Siege' and 'Pick' are an alarm post, the fight it calls and what it pays (alarm.ts).
 export type Stock =
-  'Upgrade' | 'Repair' | 'Build' | 'Trade' | 'Hack' | 'Scrap' | 'Cell' | 'Buy' | 'Slot' | 'Tune' | 'Alarm' | 'Siege' | 'Pick'
+  | 'Upgrade'
+  | 'Repair'
+  | 'Build'
+  | 'Trade'
+  | 'Hack'
+  | 'Scrap'
+  | 'Cell'
+  | 'Buy'
+  | 'Slot'
+  | 'Tune'
+  | 'Alarm'
+  | 'Siege'
+  | 'Pick'
 export type PropKind =
   | 'cottage'
   | 'gutted'
@@ -142,7 +155,7 @@ export type Camp = [x: number, north: number, kind: Kind, pack?: number, yaw?: n
 export type Knot = [east: number, north: number, height: number, radius: number]
 type Spot = [x: number, north: number, rx: number, rz: number, y: number]
 type Edge = [north: number, x: number]
-export interface Segment {
+interface Segment {
   x: number
   z: number
   dx: number
@@ -166,7 +179,7 @@ export interface Rect {
   radius: number
   faces?: Face[]
 }
-export interface RoutePoint {
+interface RoutePoint {
   x: number
   z: number
   y: number
@@ -189,7 +202,8 @@ const LANDING = 152
 const apron = 30
 const bucket = (x: number, z: number) => (floor(x / 24) + 2048) * 4096 + floor(z / 24)
 function interval(axis: number[], v: number) {
-  let lo = 0, hi = axis.length - 1
+  let lo = 0,
+    hi = axis.length - 1
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1
     if (axis[mid] > v) hi = mid
@@ -249,15 +263,15 @@ export class Landscape {
   // The first number on a section is its northing. The rest are the exact heights
   // at the stations. A knot must coincide with a vertex of the collision mesh.
   sculpt(east: number[], rows: number[][]) {
-    const north = rows.map(row => row[0])
+    const north = rows.map((row) => row[0])
     for (const axis of [east, north]) {
-      if (axis.length < 2 || axis.some((v,i) => !Number.isFinite(v) || v % GRID !== 0 || (i > 0 && v <= axis[i-1])))
+      if (axis.length < 2 || axis.some((v, i) => !Number.isFinite(v) || v % GRID !== 0 || (i > 0 && v <= axis[i - 1])))
         throw new Error('Terrain stations must increase along the ground grid')
     }
     for (const row of rows)
       if (row.length !== east.length + 1 || !row.every(Number.isFinite))
         throw new Error(`Missing terrain height at north ${row[0]}`)
-    this.section = {east, north, rows}
+    this.section = { east, north, rows }
     this.heights.clear()
   }
 
@@ -323,12 +337,14 @@ export class Landscape {
   finish() {
     if (this.bounds) {
       const drops = (x: number, s: number) => this.inland(x, -s) < 2
-      this.grass = this.grass.filter(([x, s, ...rows]) => !drops(x, s) && !drops(x + 0.16 * max(...rows.map((r) => r.length)), s + 0.18 * rows.length))
+      this.grass = this.grass.filter(
+        ([x, s, ...rows]) =>
+          !drops(x, s) && !drops(x + 0.16 * max(...rows.map((r) => r.length)), s + 0.18 * rows.length),
+      )
     }
     for (const p of [this.start, this.goal, this.boss]) p.y = this.ground(p.x, p.z)
     const gate = this.props.find((p) => p.kind === 'gate')
-    if (gate && this.area)
-      this.seal = this.block(gate.p.x, -gate.p.z, 10.4, 9.4, 1.21, gate.yaw, gate.p.y - 0.4)
+    if (gate && this.area) this.seal = this.block(gate.p.x, -gate.p.z, 10.4, 9.4, 1.21, gate.yaw, gate.p.y - 0.4)
     return this
   }
   // Query the path by projection, so a player can explore in either direction.
@@ -380,7 +396,7 @@ export class Landscape {
     return new V(x, this.ground(x, z), z)
   }
   water(x: number, z: number) {
-    if (this.area > 2) return outside
+    if (this.area > Area.Island) return outside
     for (const pool of this.pools) if (belly(x, -z, pool) < 1.08) return pool[4]
     return SEA
   }
@@ -424,12 +440,14 @@ export class Landscape {
   }
   private lie(x: number, z: number): number {
     if (this.section) {
-      const {east, north, rows} = this.section
-      const i = interval(east, x), j = interval(north, -z)
-      const u = clamp((x - east[i]) / (east[i+1] - east[i]))
-      const v = clamp((-z - north[j]) / (north[j+1] - north[j]))
-      const a = rows[j], b = rows[j+1]
-      let y = mix(mix(a[i+1],a[i+2],u),mix(b[i+1],b[i+2],u),v)
+      const { east, north, rows } = this.section
+      const i = interval(east, x),
+        j = interval(north, -z)
+      const u = clamp((x - east[i]) / (east[i + 1] - east[i]))
+      const v = clamp((-z - north[j]) / (north[j + 1] - north[j]))
+      const a = rows[j],
+        b = rows[j + 1]
+      let y = mix(mix(a[i + 1], a[i + 2], u), mix(b[i + 1], b[i + 2], u), v)
       for (const hill of this.folds) {
         const k = smooth(1, 0, belly(x, -z, hill))
         if (k > 0) y += k * (hill[4] + 7 * (noise(x * 0.06, z * 0.06) - 0.5) + 1.6 * (noise(x * 0.19, z * 0.19) - 0.5))
@@ -443,7 +461,7 @@ export class Landscape {
     const r = this.route(x, z),
       s = -z
     // A level road of broken causeway is modelled separately from the island.
-    if (this.area === 2 && s < LANDING) return this.headland(x, s)
+    if (this.area === Area.Island && s < LANDING) return this.headland(x, s)
     const off = smooth(2, 24, r.dist)
     const edge = r.dist - r.width
     let y =
@@ -469,8 +487,7 @@ export class Landscape {
     for (const patch of this.folds) y += patch[4] * smooth(1, 0, belly(x, s, patch))
     for (const pool of this.pools) {
       const f = belly(x, s, pool)
-      if (f < 1.38)
-        y = mix(pool[4] - 0.18 - 0.83 * max(0, 1 - f), max(y, pool[4] + 0.35), smooth(0.66, 1.38, f))
+      if (f < 1.38) y = mix(pool[4] - 0.18 - 0.83 * max(0, 1 - f), max(y, pool[4] + 0.35), smooth(0.66, 1.38, f))
     }
     const coast = this.shore(x, z)
     // The coast drops to the ocean. The inland limit is a crown of inaccessible crags.
@@ -478,7 +495,7 @@ export class Landscape {
     // East of the road the land drops to the sea. The road bends west further on, and the point nearest a
     // far corner of it must not carve a chasm out of the western mountain.
     const east = x > r.x && !(s < 240 && x < -12)
-    const fall = this.area === 2 && edge > 0 && (east || s > 1170)
+    const fall = this.area === Area.Island && edge > 0 && (east || s > 1170)
     const mountains = 21 + 26 * noise(x * 0.032, z * 0.032) + 9 * noise(x * 0.12, z * 0.12)
     if (fall) y = mix(y, -13, smooth(0, 9, edge))
     else y += ridge * mountains * smooth(-4, 22, coast)
@@ -513,13 +530,13 @@ export class Landscape {
     return abs(a * r.c + b * r.s) <= r.w + inflate && abs(-a * r.s + b * r.c) <= r.d + inflate
   }
   ground(x: number, z: number) {
-    if (this.area >= 3) {
+    if (this.area >= Area.Halls) {
       for (const p of this.holes) if (this.inside(p, x, z)) return -18
       let top = outside
       for (const r of this.rooms) if (this.inside(r, x, z)) top = max(top, r.top)
       return top
     }
-    if (this.area === 2 && -z < LANDING) {
+    if (this.area === Area.Island && -z < LANDING) {
       if (!(-z < -10 || abs(x) > 4.9 || (-z > 99 && -z < 102 && x < 2.4))) return 0
       // South of the causeway is the shore it leaves from.
       if (-z > 0 && (x > -16 || -z < LANDING - apron)) return -14
@@ -529,8 +546,7 @@ export class Landscape {
       j = floor(z / GRID) * GRID,
       u = (x - i) / GRID,
       v = (z - j) / GRID
-    if (u + v < 1)
-      return this.sample(i, j) * (1 - u - v) + this.sample(i + GRID, j) * u + this.sample(i, j + GRID) * v
+    if (u + v < 1) return this.sample(i, j) * (1 - u - v) + this.sample(i + GRID, j) * u + this.sample(i, j + GRID) * v
     return (
       this.sample(i + GRID, j + GRID) * (u + v - 1) +
       this.sample(i, j + GRID) * (1 - u) +
@@ -610,7 +626,7 @@ export class Landscape {
     this.props.push({ kind, p: new V(x, base, -s), yaw, w, h, d, seed: this.props.length + 91 * this.area })
     if (solid) {
       const footing = kind === 'gutted' || kind === 'cottage' || kind === 'hut' ? 7 : 0.45
-      const width = kind === 'blade' && this.area === 5 ? w * 1.15 : w
+      const width = kind === 'blade' && this.area === Area.Ship ? w * 1.15 : w
       if (kind === 'gutted') {
         this.ruin(x, s, w, h, d, yaw, base, footing)
         return
@@ -619,7 +635,8 @@ export class Landscape {
       if (kind === 'cottage') {
         // Match the slates and chimney in cottages.ts. The overhang has a
         // separate underside, so the player can still walk along the wall.
-        const r = w / 2, pitch = 0.54
+        const r = w / 2,
+          pitch = 0.54
         const crest = r * (0.296 + 0.51 * Math.tan(pitch)) + 0.17 / cos(pitch)
         ridge(this.block(x, s, w + 0.5, crest + 0.18, d + 0.84, yaw, base + h - 0.18), pitch)
         const x0 = x + r * 0.64 * body.c + 0.65 * body.s
@@ -629,7 +646,7 @@ export class Landscape {
         const intact = this.props[this.props.length - 1].seed % 3 !== 0
         if (intact) body.top += h * 0.12
         roundSolid(body, h * (intact ? 0.85 : 0.73))
-      } else if (kind === 'blade' && this.area === 5) {
+      } else if (kind === 'blade' && this.area === Area.Ship) {
         roundSolid(body, h)
       }
     }
@@ -656,10 +673,28 @@ export class Landscape {
     }
   }
   // A ladder at (u, v) in a prop's own axes, facing along its own +z (`way` 1) or -z.
-  private ladder(x: number, s: number, yaw: number, u: number, v: number, way: number, bottom: number, top: number, rung = 0) {
+  private ladder(
+    x: number,
+    s: number,
+    yaw: number,
+    u: number,
+    v: number,
+    way: number,
+    bottom: number,
+    top: number,
+    rung = 0,
+  ) {
     const c = cos(yaw),
       sn = sin(yaw)
-    this.ladders.push({ x: x + u * c - v * sn, z: -s + u * sn + v * c, nx: -sn * way, nz: c * way, bottom, top, rung: bottom + rung })
+    this.ladders.push({
+      x: x + u * c - v * sn,
+      z: -s + u * sn + v * c,
+      nx: -sn * way,
+      nz: c * way,
+      bottom,
+      top,
+      rung: bottom + rung,
+    })
   }
   // The rungs in reach of someone standing at `p`: in front of them, not behind or beside.
   rungs(p: V) {
@@ -765,7 +800,8 @@ export class Landscape {
   private fort(x: number, s: number, yaw: number, base: number) {
     const c = cos(yaw),
       sn = sin(yaw)
-    for (const { u, v, w, d, bottom, top, turn } of fortStones()) this.block(x + u * c - v * sn, s - u * sn - v * c, w, top - bottom, d, yaw + turn, base + bottom)
+    for (const { u, v, w, d, bottom, top, turn } of fortStones())
+      this.block(x + u * c - v * sn, s - u * sn - v * c, w, top - bottom, d, yaw + turn, base + bottom)
   }
   // The bones of the sea giant (leviathan.ts), each set down on whatever ground is under it.
   private carcass(x: number, s: number, yaw: number, base: number) {
@@ -773,7 +809,8 @@ export class Landscape {
       sn = sin(yaw)
     giant(
       (u, v) => this.ground(x + u * c - v * sn, -s + u * sn + v * c) - base,
-      (u, v, w, d, bottom, top, turn = 0) => this.laid(x + u * c - v * sn, s - u * sn - v * c, yaw + turn, base)(0, 0, w, d, bottom, top),
+      (u, v, w, d, bottom, top, turn = 0) =>
+        this.laid(x + u * c - v * sn, s - u * sn - v * c, yaw + turn, base)(0, 0, w, d, bottom, top),
     )
   }
   // A roofless house, as cottages.ts draws it: four walls of real thickness round an open room, the door in the
@@ -791,7 +828,7 @@ export class Landscape {
     part(0, 0, w, d, -footing, F)
     for (const k of [-1, 1]) {
       part(k * (r - T / 2), 0, T, d, -footing, h)
-      part(k * (r + D) / 2, f - T / 2, r - D, T, -footing, h)
+      part((k * (r + D)) / 2, f - T / 2, r - D, T, -footing, h)
     }
     part(0, -(f - T / 2), w, T, -footing, h)
     part(0, f - T / 2, 2 * D, T, L, h)
@@ -804,7 +841,7 @@ export class Landscape {
     const dry = (u: number, v: number) => {
       return this.ground(u, -v) > this.water(u, -v) + 0.7 && this.route(u, -v).dist > 3.5
     }
-    if (this.area > 2 || dry(x, s)) return [x, s]
+    if (this.area > Area.Island || dry(x, s)) return [x, s]
     const turn = hash(x * 3.1, s * 1.7) * 6.28
     for (let d = 2; d <= 30; d += 1.5)
       for (let i = 0; i < 16; i++) {
@@ -815,16 +852,7 @@ export class Landscape {
       }
     return [x, s]
   }
-  span(
-    kind: PropKind,
-    x: number,
-    s: number,
-    endX: number,
-    endS: number,
-    w: number,
-    h: number,
-    solid = true,
-  ) {
+  span(kind: PropKind, x: number, s: number, endX: number, endS: number, w: number, h: number, solid = true) {
     const len = hypot(endX - x, endS - s)
     const yaw = atan2(endX - x, endS - s)
     // Long walls follow hillside contours. Their individual courses share collision.
@@ -875,8 +903,10 @@ export class Landscape {
       if (b.bottom < p.y + height - 1e-6 || b.bottom >= limit || b.top <= b.bottom) continue
       const dx = p.x - b.x,
         dz = p.z - b.z
-      const a = dx * b.c + dz * b.s, t = -dx * b.s + dz * b.c
-      const x = max(0, abs(a) - b.w), z = max(0, abs(t) - b.d)
+      const a = dx * b.c + dz * b.s,
+        t = -dx * b.s + dz * b.c
+      const x = max(0, abs(a) - b.w),
+        z = max(0, abs(t) - b.d)
       if (x * x + z * z >= radius * radius - 1e-8) continue
       if (b.faces && b.faces.some((f) => a * f.x + t * f.z >= f.edge + radius)) continue
       limit = b.bottom
@@ -907,7 +937,9 @@ export class Landscape {
       if (b.faces) {
         // Project the feet onto the actual surface, including a narrow
         // allowance for the toes. Below it, push along the nearest face.
-        let nearest = Infinity, nx = 0, nz = 0
+        let nearest = Infinity,
+          nx = 0,
+          nz = 0
         for (const f of b.faces) {
           const reach = f.edge - x * f.x - z * f.z
           if (reach <= -radius) continue cover
@@ -979,9 +1011,7 @@ export class Landscape {
         const entry = max(0, min(x1, x2), min(z1, z2), min(y1, y2))
         const exit = min(end, max(x1, x2), max(z1, z2), max(y1, y2))
         if (entry > exit) continue
-        end = r.faces
-          ? min(end, enterFaces(r.faces, ax, a.y - r.bottom, az, vx, dy, vz, padding, entry, exit))
-          : entry
+        end = r.faces ? min(end, enterFaces(r.faces, ax, a.y - r.bottom, az, vx, dy, vz, padding, entry, exit)) : entry
       }
     }
     if (terrain) {

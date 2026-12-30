@@ -2,8 +2,8 @@
 
 A third-person browser game in TypeScript, three.js and Vite. No framework, no other libraries, no model files.
 
-Run `npm run check`, `npm test` and `npm run build` before you finish. The whole suite takes minutes, so run the files
-near your change first (`bun test src/drones`). `bun test --shard=1/3` runs a third of it.
+Run `npm run format`, `npm run check`, `npm test` and `npm run build` before you finish. The whole suite takes minutes, so
+run the files near your change first (`bun test src/drones`). `bun test --shard=1/3` runs a third of it.
 
 ## How it fits together
 
@@ -41,7 +41,8 @@ damage are in `session.ts`. The tests in `fair.test.ts`, `combat.test.ts` and `s
 
 **Add a drone.**
 
-1. Its name, role and family in `src/game/catalog.ts`. Drones are numbers, so add it at the end.
+1. Its name, role and family in `src/game/catalog.ts`, and its name in `Bot` in `src/game/ids.ts`. Drones, upgrades and
+   areas are kept in saves as numbers, so add at the end, and write `Bot.Lancer` or `Up.DoubleJump`, never the number.
 2. What it does in `src/game/session.ts`, or `elite.ts` if only the shop has it.
 3. Its body in `src/drones/crewBodies.ts`, modelled with `Shell` (`crewMesh.ts`), and its moving parts in `crewElite.ts`.
    `crew.test.ts` checks that it's in one piece, near its size and unlike the others.

@@ -20,7 +20,7 @@ const arc = PI / 2
 
 // What a frame holds, as its line in chamberPlan.ts chose. pools.ts lights a frame from the same number: a casing
 // (2 mod 5 and up) burns orange, a broken frame (1 mod 7) not at all, the rest pale.
-export const FRAME = {
+const FRAME = {
   // A casing being built, a welder at work on it.
   building: 2,
   // A finished casing, waiting.
@@ -49,7 +49,19 @@ function relic(b: Brush, p: Prop, y: number, drone: boolean) {
           z = 0.95 + c * r * 0.5
         b.rod(iron, a * r * 0.3, y + 0.15, 0.95 + c * r * 0.2, x, y + 0.3, z, 0.07)
         const dead = a < 0 && c < 0
-        b.part('cylinder', dead ? umber : steel, x, y + (dead ? 0.1 : 0.38), z, r * 0.62, 0.035, r * 0.62, 0, dead ? 0.5 : 0, dead ? 0.3 : 0)
+        b.part(
+          'cylinder',
+          dead ? umber : steel,
+          x,
+          y + (dead ? 0.1 : 0.38),
+          z,
+          r * 0.62,
+          0.035,
+          r * 0.62,
+          0,
+          dead ? 0.5 : 0,
+          dead ? 0.3 : 0,
+        )
       }
     b.rod(plum, -r * 0.62, y + 0.2, 0.45, -r * 0.3, y + 0.14, 0.95, 0.16)
   } else {
@@ -257,7 +269,20 @@ function welders(g: Run, b: Brush, fx: Effects, t: number) {
     // The arc strikes in bursts.
     const on = hash(Math.floor(t * 13), phase) > 0.42 && sin(u * 0.6) > -0.3
     if (!on) continue
-    b.part('orb', 0xfff2cf, x, y - 0.08, z - 0.04, 0.09 + 0.05 * hash(Math.floor(t * 31), phase), 0.09, 0.09, 0, 0, 0, true)
+    b.part(
+      'orb',
+      0xfff2cf,
+      x,
+      y - 0.08,
+      z - 0.04,
+      0.09 + 0.05 * hash(Math.floor(t * 31), phase),
+      0.09,
+      0.09,
+      0,
+      0,
+      0,
+      true,
+    )
     fx.halo(b.world(x, y - 0.08, z - 0.04), 0xffc98a, 0.75, 0.42)
   }
 }

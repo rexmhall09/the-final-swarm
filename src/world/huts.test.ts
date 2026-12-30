@@ -31,7 +31,9 @@ function hang(mat: T.Matrix4) {
 // The lowest point of a box, and whether that point is one the box rests on (a piece of the ground-level base).
 function lowest(mat: T.Matrix4) {
   let y = Infinity
-  for (const x of [-0.5, 0.5]) for (const yy of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) y = Math.min(y, new T.Vector3(x, yy, z).applyMatrix4(mat).y)
+  for (const x of [-0.5, 0.5])
+    for (const yy of [-0.5, 0.5])
+      for (const z of [-0.5, 0.5]) y = Math.min(y, new T.Vector3(x, yy, z).applyMatrix4(mat).y)
   return y
 }
 // Height of a box's underside at a world point, from the box's own frame (the underside is a plane).
@@ -81,7 +83,10 @@ test('the dropped lintel of a gateway is held on its prop: each steel prop meets
     const all = parts(p, true)
     // The dropped length is the lintel box with the second colour, drawn on the second lintel line.
     const lintel = all.find(
-      (q) => q.form === 'box' && q.c === 0x737163 && Math.hypot(q.mat.elements[12] - p.p.x, q.mat.elements[14] - p.p.z) > 0.5,
+      (q) =>
+        q.form === 'box' &&
+        q.c === 0x737163 &&
+        Math.hypot(q.mat.elements[12] - p.p.x, q.mat.elements[14] - p.p.z) > 0.5,
     )
     expect(lintel).toBeDefined()
     for (const q of all) {

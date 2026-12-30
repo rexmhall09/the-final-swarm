@@ -7,7 +7,7 @@ import { clamp, cos, hash, hypot, max, min, seeded, sin, smooth } from '../game/
 // a squat foot, and moss and lichen painted on by where each patch faces. Built into the field's
 // tiles with the crowns, so they are lit as soft masses and the ground shader never dresses them.
 
-export interface Skin {
+interface Skin {
   vertex(
     x: number,
     y: number,
@@ -22,7 +22,7 @@ export interface Skin {
 }
 
 // Smooth value noise on a lattice in three dimensions, in [0, 1].
-export function lump(x: number, y: number, z: number, seed: number) {
+function lump(x: number, y: number, z: number, seed: number) {
   const ix = Math.floor(x),
     iy = Math.floor(y),
     iz = Math.floor(z)
@@ -171,7 +171,8 @@ function stoneMesh(m: Landscape, p: Prop, s: Stone, out: Skin, sides: number, ri
       const m = smooth(0.45, 0.7, patch * 0.65 + weather * 0.3 + up * 0.25)
       c = blend(c, s.seed % 2 ? blend(moss, 0x7d8a45, 0.45) : moss, m * 0.9)
     }
-    if (s.lichen) c = blend(c, lichens[s.seed % 3], smooth(0.62, 0.8, lump(g.x * 2.2, g.y * 2.2, g.z * 2.2, s.seed + 5)) * 0.55)
+    if (s.lichen)
+      c = blend(c, lichens[s.seed % 3], smooth(0.62, 0.8, lump(g.x * 2.2, g.y * 2.2, g.z * 2.2, s.seed + 5)) * 0.55)
     out.vertex(g.x, g.y, g.z, nx, ny, nz, c, 4)
   }
   // Face normals averaged round each point of the grid.
@@ -196,7 +197,11 @@ function stoneMesh(m: Landscape, p: Prop, s: Stone, out: Skin, sides: number, ri
       // Blend with the plain body normal for the broad lighting.
       const e: V3 = [cx / (s.rx * s.rx), cy / (s.ry * s.ry), cz / (s.rz * s.rz)],
         el = hypot(...e) || 1
-      return [n[0] / nl * 0.6 + (e[0] / el) * 0.4, n[1] / nl * 0.6 + (e[1] / el) * 0.4, n[2] / nl * 0.6 + (e[2] / el) * 0.4] as V3
+      return [
+        (n[0] / nl) * 0.6 + (e[0] / el) * 0.4,
+        (n[1] / nl) * 0.6 + (e[1] / el) * 0.4,
+        (n[2] / nl) * 0.6 + (e[2] / el) * 0.4,
+      ] as V3
     }),
   )
   for (let i = 0; i < grid.length - 1; i++) {

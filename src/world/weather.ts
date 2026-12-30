@@ -47,7 +47,17 @@ export interface Weather {
   rain: number
   storm: number
 }
-type Key = [at: number, air: number, high: number, fill: number, key: number, power: number, density: number, rain: number, storm: number]
+type Key = [
+  at: number,
+  air: number,
+  high: number,
+  fill: number,
+  key: number,
+  power: number,
+  density: number,
+  rain: number,
+  storm: number,
+]
 
 const skies: Key[][] = [
   [

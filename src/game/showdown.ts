@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import type { Enemy, Run, Stuff } from './session'
 import { type V, cos, hash, max, mix, plus, sin, smooth, TAU } from './math'
 
@@ -31,14 +32,15 @@ export function waking(g: Run, e: Enemy, dt: number) {
   // Dust and grit come off it as it moves for the first time.
   if (Math.floor(was * 7) !== Math.floor(g.entrance * 7)) {
     const a = hash(Math.floor(was * 7), e.seed) * TAU
-    g.sparks(plus(e.p, cos(a) * e.size, e.size * 0.5, sin(a) * e.size), g.area < 3 ? 0xb8a98a : 0xffb27a, 6, 4)
+    g.sparks(plus(e.p, cos(a) * e.size, e.size * 0.5, sin(a) * e.size), g.area < Area.Halls ? 0xb8a98a : 0xffb27a, 6, 4)
     e.flash = max(e.flash, 0.5)
   }
 }
 
 // How each comes down, no two alike: how far through its fall it was and now is, 0 to 1.
 type Fall = (g: Run, e: Enemy, at: (k: number) => boolean, is: number) => void
-const round = (e: Enemy, i: number, r: number, y = 0) => plus(e.p, cos(i * 2.4 + e.seed) * r, y, sin(i * 2.4 + e.seed) * r)
+const round = (e: Enemy, i: number, r: number, y = 0) =>
+  plus(e.p, cos(i * 2.4 + e.seed) * r, y, sin(i * 2.4 + e.seed) * r)
 const foot = (g: Run, p: V) => ((p.y = g.map.ground(p.x, p.z) + 0.2), p)
 const jolt = (g: Run, n: number) => (g.shake = max(g.shake, n))
 
@@ -76,7 +78,11 @@ const falls: Partial<Record<Enemy['type'], Fall>> = {
         const top = plus(e.p, cos(i * 2) * 1.2, 7, sin(i * 2) * 1.2),
           sky = plus(top, 5 - 5 * i, 26, 3 * i - 3),
           mid = plus(sky.clone().lerp(top, 0.55), 2.4 - 2 * i, 0, 1.6 * i - 1.5)
-        for (const [a, b] of [[sky, mid], [mid, top], [top, round(e, i, 2.4, -1)]]) {
+        for (const [a, b] of [
+          [sky, mid],
+          [mid, top],
+          [top, round(e, i, 2.4, -1)],
+        ]) {
           g.beam(a, b, 0xbfe6ff, 0.13, 0.26)
           g.beam(a, b, 0xffffff, 0.05, 0.34)
         }

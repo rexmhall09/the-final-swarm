@@ -87,7 +87,13 @@ const ALIVE: [string, Partial<PilotPose>][] = [
 ]
 
 test('every pose draws, close to the scavenger, and the death and first person too', () => {
-  for (const [name, o] of [...ALIVE, ['dying', { death: 0.4 }], ['dead', { death: 1 }], ['carried', { carry: 1, airborne: true }], ['first person', { first: true }]] as const) {
+  for (const [name, o] of [
+    ...ALIVE,
+    ['dying', { death: 0.4 }],
+    ['dead', { death: 1 }],
+    ['carried', { carry: 1, airborne: true }],
+    ['first person', { first: true }],
+  ] as const) {
     const parts = draw(pose(o))
     expect(parts.length, name).toBeGreaterThan(20)
     for (const { m } of parts) {
@@ -205,8 +211,20 @@ test('the drawn muzzle stays where the shot leaves from', () => {
 test('first person draws only the forearms, hands and gun', () => {
   const shapes = new Set(draw(pose({ first: true })).map((p) => p.shape))
   const bodyForms = [
-    'hood', 'trunk', 'boot', 'flap', 'mask', 'cowl', 'stormHood', 'binding',
-    'shoe', 'longTail', 'shortTail', 'longHem', 'shortHem', 'wrap',
+    'hood',
+    'trunk',
+    'boot',
+    'flap',
+    'mask',
+    'cowl',
+    'stormHood',
+    'binding',
+    'shoe',
+    'longTail',
+    'shortTail',
+    'longHem',
+    'shortHem',
+    'wrap',
   ] as const
   for (const body of bodyForms) expect(shapes.has(body)).toBe(false)
   expect(shapes.has('limb')).toBe(true)
@@ -249,10 +267,14 @@ test('the radio shows health in quarters independently of the shield lens', () =
   const lamps = (health: number, shielded = false, first = false) => {
     const bars: number[] = []
     let shield = false
-    pilot((form, _m, colour, lit) => {
-      if (lit && form === 'box' && (colour === 0x8affe1 || colour === 0xff6044)) bars.push(colour)
-      if (lit && form === 'cylinder' && colour === 0x66caff) shield = true
-    }, pose({ health, shielded, first }), new Vector3())
+    pilot(
+      (form, _m, colour, lit) => {
+        if (lit && form === 'box' && (colour === 0x8affe1 || colour === 0xff6044)) bars.push(colour)
+        if (lit && form === 'cylinder' && colour === 0x66caff) shield = true
+      },
+      pose({ health, shielded, first }),
+      new Vector3(),
+    )
     return { bars, shield }
   }
   for (const n of [0, 1, 2, 3, 4]) expect(lamps(n / 4).bars).toHaveLength(n)
@@ -265,7 +287,15 @@ test('the radio shows health in quarters independently of the shield lens', () =
 test('every vertex in a dyed panel has a stitch that stays in place through motion', () => {
   for (const fine of [true, false]) {
     const forms = heroForms(fine)
-    for (const g of [forms.flap, forms.stormHood, forms.binding, forms.longTail, forms.shortTail, forms.longHem, forms.shortHem]) {
+    for (const g of [
+      forms.flap,
+      forms.stormHood,
+      forms.binding,
+      forms.longTail,
+      forms.shortTail,
+      forms.longHem,
+      forms.shortHem,
+    ]) {
       const dye = g.getAttribute('dye')
       expect(dye.count).toBe(g.getAttribute('position').count)
       expect(dye.itemSize).toBe(4)
@@ -362,7 +392,10 @@ function rows(silk: Silk, parts: Drawn[], name: HeroForm) {
     return mid.divideScalar(10).applyMatrix4(m)
   })
 }
-const tails = [[longTail, 'longTail'], [shortTail, 'shortTail']] as const
+const tails = [
+  [longTail, 'longTail'],
+  [shortTail, 'shortTail'],
+] as const
 
 test('no wind, storm or turn takes the scarf off its knot or puts it through the back', () => {
   const inverse = new Matrix4(),
@@ -387,7 +420,11 @@ test('no wind, storm or turn takes the scarf off its knot or puts it through the
               for (const { m } of body) {
                 size.setFromMatrixScale(m)
                 const q = p.clone().applyMatrix4(inverse.copy(m).invert())
-                const deep = Math.max((Math.abs(q.x) - 0.5) * size.x, (Math.abs(q.y) - 0.5) * size.y, (Math.abs(q.z) - 0.5) * size.z)
+                const deep = Math.max(
+                  (Math.abs(q.x) - 0.5) * size.x,
+                  (Math.abs(q.y) - 0.5) * size.y,
+                  (Math.abs(q.z) - 0.5) * size.z,
+                )
                 expect(deep, `${name}: ${form}, wind ${wind}, spin ${spin}`).toBeGreaterThan(-0.012)
               }
           }

@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { expect, test } from 'bun:test'
 import { Scene, Vector3 } from 'three'
 import { skylight } from './cave'
@@ -8,7 +9,7 @@ import { moor } from '../game/surface'
 import { breeze, Footfalls, lightning, sheltered, weather } from './weather'
 
 test('the sky over each place outdoors changes without a jump, and always lets the way be seen', () => {
-  for (let area = 0; area < 3; area++) {
+  for (let area = 0; area < Area.Halls; area++) {
     let last = weather(area, 0)!
     const seen = new Set<string>()
     for (let i = 1; i <= 500; i++) {
@@ -45,7 +46,12 @@ test('lightning is seldom and soft, and only comes in a storm', () => {
 
 test('water and bare earth follow the same rain, and returning indoors leaves the outside storm behind', () => {
   const light = new Lighting(new Scene(), false)
-  for (const [area, along] of [[1, 0.86], [2, 0.15], [0, 0], [1, 0.9]]) {
+  for (const [area, along] of [
+    [1, 0.86],
+    [2, 0.15],
+    [0, 0],
+    [1, 0.9],
+  ]) {
     const w = weather(area, along)!
     light.grade(area)
     light.sky(w, 0.6)
@@ -56,7 +62,8 @@ test('water and bare earth follow the same rain, and returning indoors leaves th
 })
 
 test('the broken roof of the carrier lets rain through the opening and keeps the rest of the hold dry', () => {
-  const m = island(), ship = m.props.find((p) => p.kind === 'hold')!
+  const m = island(),
+    ship = m.props.find((p) => p.kind === 'hold')!
   const under = (z: number, h: number) =>
     sheltered(m, ship.p.x - z * Math.sin(ship.yaw), ship.p.y + h, ship.p.z + z * Math.cos(ship.yaw))
   const opening = (HOLD.hole[0] + HOLD.hole[1]) / 2
@@ -67,7 +74,8 @@ test('the broken roof of the carrier lets rain through the opening and keeps the
 })
 
 test('rain reaches the moor and the light shaft in the cave, but stops at the roof of the tomb and the bog surface', () => {
-  const m = moor(), hole = skylight(m)!
+  const m = moor(),
+    hole = skylight(m)!
   expect(sheltered(m, m.start.x, m.start.y + 0.01, m.start.z)).toBe(false)
   expect(sheltered(m, hole.x, m.ground(hole.x, hole.z) + 0.5, hole.z)).toBe(false)
   for (const kind of ['tomb', 'cave']) {
@@ -129,7 +137,8 @@ test('the wind follows the weather outdoors, drops in shelter and never enters t
 test('lights that stand together count as the brightest of them, and ones apart all count', () => {
   const light = new Lighting(new Scene(), false)
   const eye = new Vector3(0, 2, 6)
-  const total = () => light.params.lampAt.value.reduce((n, at, i) => n + (at.w ? light.params.lampTint.value[i].r : 0), 0)
+  const total = () =>
+    light.params.lampAt.value.reduce((n, at, i) => n + (at.w ? light.params.lampTint.value[i].r : 0), 0)
   light.lamp(new Vector3(0, 0, 0), 0xffffff, 6, 1)
   light.settle(eye)
   const one = total()

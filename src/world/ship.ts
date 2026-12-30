@@ -1,3 +1,4 @@
+import { Bot, Up } from '../game/ids'
 import { cradleContacts } from './cradle'
 import { bank } from './facility'
 import { Landscape, type Knot, type Prop, type PropKind } from '../ui/map'
@@ -86,14 +87,7 @@ export function ship() {
   const lanes = [13, 13, 9, 9, 17, 17]
   for (let i = 0; i < 6; i++) {
     const l = m.path[4 + i]
-    deck(
-      l.x + l.dx / 2,
-      -(l.z + l.dz / 2),
-      lanes[i],
-      l.len + 2,
-      atan2(l.dx, -l.dz),
-      i === 2 || i === 3 ? 0.55 : 0.78,
-    )
+    deck(l.x + l.dx / 2, -(l.z + l.dz / 2), lanes[i], l.len + 2, atan2(l.dx, -l.dz), i === 2 || i === 3 ? 0.55 : 0.78)
   }
   const [sw, west, nw, north, ne, east] = [45, 90, 135, 180, 225, 270].map((a) => ringAt(a))
   octagon(sw[0], sw[1], 20, PI / 8)
@@ -228,17 +222,7 @@ export function ship() {
     // Two ribs are left out where the nave enters, and their bays have no vault.
     const a = ((i + 0.5) * TAU) / RIBS
     if (i === 0 || i === RIBS - 1) continue
-    m.prop(
-      'arch',
-      CX - EQUATOR * sin(a),
-      CS - EQUATOR * cos(a),
-      150,
-      i === RIBS - 2 ? 0 : 1,
-      150,
-      a,
-      false,
-      0,
-    )
+    m.prop('arch', CX - EQUATOR * sin(a), CS - EQUATOR * cos(a), 150, i === RIBS - 2 ? 0 : 1, 150, a, false, 0)
   }
   m.prop('cradle', CX, CS, 60, 56, 60, 0, false, 0)
   cradleContacts(m)
@@ -249,25 +233,14 @@ export function ship() {
       for (const x of [13, 21, 29]) {
         if (k < 0 && x > 13 && s > 98 && s < 126) continue
         if (x === 29 && s === 129) continue
-        m.prop(
-          'wings',
-          k * x,
-          s + (x === 21 ? 5 : 0),
-          5,
-          x === 13 ? 9.5 : 12.6,
-          17,
-          0,
-          false,
-          x === 13 ? 3.6 : 0.5,
-        )
+        m.prop('wings', k * x, s + (x === 21 ? 5 : 0), 5, x === 13 ? 9.5 : 12.6, 17, 0, false, x === 13 ? 3.6 : 0.5)
       }
     }
 
   // Server arks. Some hang low beside the decks and a few far overhead.
   const rnd = seeded(5150)
   const clear = (x: number, s: number, r: number) => {
-    for (let i = 0; i < 8; i++)
-      if (m.ground(x + r * cos(i * 0.785), -s + r * sin(i * 0.785)) > -5) return false
+    for (let i = 0; i < 8; i++) if (m.ground(x + r * cos(i * 0.785), -s + r * sin(i * 0.785)) > -5) return false
     return m.ground(x, -s) < -5
   }
   const arks: number[][] = []
@@ -327,17 +300,7 @@ export function ship() {
       side = i % 2 ? 1 : -1
     const q = at(d, side * (high ? 10 + rnd() * 5 : 5.6 + rnd() * 1.6))
     if (m.ground(q.x, q.z) > -5) continue
-    m.prop(
-      'husk',
-      q.x,
-      -q.z,
-      3 + rnd() * 2,
-      5 + rnd() * 4,
-      34,
-      rnd() * TAU,
-      false,
-      high ? 7 + rnd() * 7 : -1.5,
-    )
+    m.prop('husk', q.x, -q.z, 3 + rnd() * 2, 5 + rnd() * 4, 34, rnd() * TAU, false, high ? 7 + rnd() * 7 : -1.5)
   }
 
   // Cover. Low plinths break the long sightlines; fins hide a standing figure.
@@ -428,10 +391,22 @@ export function ship() {
     fin(-10, k * 11.5, k * 0.4)
     plinth(-16, k * 6)
   }
-  for (const [d, off] of [[-86, 4.3], [-52, -4.3], [-24, 4.3], [16, -4.3], [34, 4.3]]) plinth(d, off, PI / 2)
+  for (const [d, off] of [
+    [-86, 4.3],
+    [-52, -4.3],
+    [-24, 4.3],
+    [16, -4.3],
+    [34, 4.3],
+  ])
+    plinth(d, off, PI / 2)
   put('glass', -14, -32.4, 6, 7, 0.5, PI / 2)
   put('glass', 24, 32.4, 6, 7, 0.5, PI / 2)
-  m.cache([-28, -9, 'Upgrade', 14], [-23, -20, 'Repair', 10], [28, 31, 'Upgrade', 23], [23, 20, 'Build', 12])
+  m.cache(
+    [-28, -9, 'Upgrade', Up.CheaperDrones],
+    [-23, -20, 'Repair', Bot.SlowField],
+    [28, 31, 'Upgrade', Up.HealOnKill],
+    [23, 20, 'Build', Bot.Anchor],
+  )
   camp(-80, 0, 'Soldier', 3)
   camp(-45, -27, 'Leech')
   camp(-14, -26, 'Guard')
@@ -442,39 +417,43 @@ export function ship() {
 
   // The piece of Ireland the company keeps (garden.ts). The best of it is up on the ring beam, past the length that fell.
   m.prop('garden', gx, gs, 26, 10, 26, -PI / 2, false, 0)
-  m.cache([gx - 9.7, gs - 4.1, 'Upgrade', 11, 3.4], [gx - 1.4, gs - 0.6, 'Upgrade', 18, 0.88], [gx - 3.5, gs + 8.7, 'Repair', 3])
+  m.cache(
+    [gx - 9.7, gs - 4.1, 'Upgrade', Up.MoreDroneSlots, 3.4],
+    [gx - 1.4, gs - 0.6, 'Upgrade', Up.HealthRegen, 0.88],
+    [gx - 3.5, gs + 8.7, 'Repair', Bot.Healer],
+  )
   m.camp([gx + 2.6, gs + 4.9, 'Snapper', 1, PI / 2], [gx + 7.5, gs - 5, 'Guard', 1, PI / 2])
 
-  cache(10 - OUTER, 2, 'Upgrade', 17)
-  cache(64, -11, 'Upgrade', 0)
-  cache(112, -20, 'Upgrade', 9)
-  cache(170, -13, 'Repair', 3)
-  cache(185, 9, 'Upgrade', 1)
-  cache(228, 17, 'Upgrade', 5)
-  cache(298, 12, 'Build', 0)
-  cache(328, -10.5, 'Upgrade', 22)
-  cache(392, 10.5, 'Upgrade', 8)
-  m.cache([-94, 380, 'Build', 9], [80, 408, 'Alarm', 0])
+  cache(10 - OUTER, 2, 'Upgrade', Up.MaxHealth)
+  cache(64, -11, 'Upgrade', Up.FasterFire)
+  cache(112, -20, 'Upgrade', Up.DroneDamage)
+  cache(170, -13, 'Repair', Bot.Healer)
+  cache(185, 9, 'Upgrade', Up.MoreDamage)
+  cache(228, 17, 'Upgrade', Up.CriticalHits)
+  cache(298, 12, 'Build', Bot.Gunner)
+  cache(328, -10.5, 'Upgrade', Up.Armour)
+  cache(392, 10.5, 'Upgrade', Up.AimAssist)
+  m.cache([-94, 380, 'Build', Bot.EMP], [80, 408, 'Alarm', 0])
   // Benches that sell, off to the sides.
   m.cache(
-    [-26, -74, 'Tune', 18],
+    [-26, -74, 'Tune', Up.HealthRegen],
     [28, -26, 'Slot', 0],
-    [-27, 119, 'Tune', 1],
-    [26, 216, 'Tune', 34],
-    [15, 294, 'Tune', 9],
-    [-101, 366, 'Tune', 17],
+    [-27, 119, 'Tune', Up.MoreDamage],
+    [26, 216, 'Tune', Up.StrongerInTheAir],
+    [15, 294, 'Tune', Up.DroneDamage],
+    [-101, 366, 'Tune', Up.MaxHealth],
     [27, 2, 'Cell', 1],
     [-26, 105, 'Cell', 1],
     [27, 230, 'Scrap', 0],
     [-9, 291, 'Cell', 1],
   )
-  cache(457, -11, 'Upgrade', 20)
-  cache(515, 7, 'Upgrade', 10)
-  cache(553, -12, 'Trade', 13)
-  cache(585, -15, 'Upgrade', 13)
-  cache(650, -14, 'Repair', 5)
-  cache(680, -11, 'Upgrade', 21)
-  cache(698, 7, 'Upgrade', 18)
+  cache(457, -11, 'Upgrade', Up.DoubleJump)
+  cache(515, 7, 'Upgrade', Up.DroneHealth)
+  cache(553, -12, 'Trade', Bot.Lift)
+  cache(585, -15, 'Upgrade', Up.DroneFireRate)
+  cache(650, -14, 'Repair', Bot.Shield)
+  cache(680, -11, 'Upgrade', Up.FasterDashRecharge)
+  cache(698, 7, 'Upgrade', Up.HealthRegen)
 
   camp(72, 4, 'Soldier', 3)
   camp(98, 0, 'Hunter', 4)

@@ -24,7 +24,8 @@ export function meadow(m: Landscape, out: Painter, left: number, back: number, s
       if (m.props.some((p) => p.h > 0.3 && hypot(p.p.x - x, p.p.z - z) < Math.max(p.w, p.d) * 0.55 + 0.2)) continue
       const flower = i % 3 > 0,
         tall = (flower ? 0.34 : 0.5) + 0.26 * hash(i, 3)
-      const corner = (px: number, up: number, pz: number, c: number) => out.vertex(px, y + up - 0.02, pz, 0, 1, 0, c, 2, up * 0.6, up, 2)
+      const corner = (px: number, up: number, pz: number, c: number) =>
+        out.vertex(px, y + up - 0.02, pz, 0, 1, 0, c, 2, up * 0.6, up, 2)
       // Three or four blades to a tuft, leaning out from its foot.
       for (let j = 0; j < (flower ? 2 : 4); j++) {
         const b = a + j * 1.7,

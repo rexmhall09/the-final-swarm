@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { Landscape, Prop, PropKind, Rect } from './map'
 import { cos, hash, max, min, PI, sin, TAU } from '../game/math'
 
@@ -6,7 +7,7 @@ import { cos, hash, max, min, PI, sin, TAU } from '../game/math'
 export type Pen = CanvasRenderingContext2D
 export const ink = '#1d2925'
 export const ivory = '#f8edcf'
-export const sepia = '#4b3b29'
+const sepia = '#4b3b29'
 
 // Each picture is cut from a few flat shapes on a 24-unit square that stands on its bottom edge, lit from the
 // left. A shape with no colour is a line.
@@ -45,8 +46,14 @@ const pictures: Partial<Record<PropKind, Cut[]>> = {
   rock,
   tree: [
     ['#4a3a29', 'M10.4 14h3l.9 8.4H9.8z'],
-    ['#46593f', 'M12.6 1.6C8.6.6 5.4 3.6 5.6 6.8 2.4 7.6 1.6 11 3.4 13.2c1 2.4 4 3 5.8 1.7 2 2.2 5.6 2.2 7.2.2 3.4.8 6-1.8 5.4-4.8 0-2-1.4-3.4-2.8-3.7C19 3.8 16 1.4 12.6 1.6z'],
-    ['#7c8f59', 'M11.8 2.8C9 2.4 6.8 4.6 7 7.4 4.6 7.8 3.4 10 4.4 12c2.4 1 4-.2 4.6-1.6 2.6.2 4-1.4 3.8-3.2C14.6 6 14 3.4 11.8 2.8z'],
+    [
+      '#46593f',
+      'M12.6 1.6C8.6.6 5.4 3.6 5.6 6.8 2.4 7.6 1.6 11 3.4 13.2c1 2.4 4 3 5.8 1.7 2 2.2 5.6 2.2 7.2.2 3.4.8 6-1.8 5.4-4.8 0-2-1.4-3.4-2.8-3.7C19 3.8 16 1.4 12.6 1.6z',
+    ],
+    [
+      '#7c8f59',
+      'M11.8 2.8C9 2.4 6.8 4.6 7 7.4 4.6 7.8 3.4 10 4.4 12c2.4 1 4-.2 4.6-1.6 2.6.2 4-1.4 3.8-3.2C14.6 6 14 3.4 11.8 2.8z',
+    ],
     [line, 'M14.6 10.6c1.4.8 2.8.6 3.8-.4M10 14.4c.6-.4 1.2-1 1.4-1.8'],
   ],
   belfry: [
@@ -98,12 +105,18 @@ const pictures: Partial<Record<PropKind, Cut[]>> = {
     ['#5b4028', 'M10 12.2a4.4 4.4 0 1 0 .1 0z M10 15a1.6 1.6 0 1 1-.1 0z'],
   ],
   heather: [
-    ['#86606e', 'M3 21c0-5 2-7 3.4-9 1.4 2 2 3 2.4 5 .6-4 2-7 3.8-9.6 1.6 2.6 2.6 5 3 8.6.6-2 1.4-3 2.6-4.6C20 14 21 17 21 21z'],
+    [
+      '#86606e',
+      'M3 21c0-5 2-7 3.4-9 1.4 2 2 3 2.4 5 .6-4 2-7 3.8-9.6 1.6 2.6 2.6 5 3 8.6.6-2 1.4-3 2.6-4.6C20 14 21 17 21 21z',
+    ],
     ['#b08a91', 'M3 21c0-5 2-7 3.4-9 1.4 2 2 3 2.4 5L8 21z'],
   ],
   reeds: [[line, 'M6 22L4 11M9.5 22L9 6M13 22l.8-13M16.4 22L19 8M10 13l-2.4-4M15 15l5.6-3']],
   mast: [
-    [line, 'M12 1L6.4 22.5M12 1l5.6 21.5M10.6 7h2.8M9.4 12h5.2M8 17.4h8M9.4 12L16 17.4M14.6 12L8 17.4M8 5c-1.6-1-1.6-3.4 0-4.4M16 5c1.6-1 1.6-3.4 0-4.4'],
+    [
+      line,
+      'M12 1L6.4 22.5M12 1l5.6 21.5M10.6 7h2.8M9.4 12h5.2M8 17.4h8M9.4 12L16 17.4M14.6 12L8 17.4M8 5c-1.6-1-1.6-3.4 0-4.4M16 5c1.6-1 1.6-3.4 0-4.4',
+    ],
   ],
   pump: [
     ['#5f6d66', 'M8.4 4h7.2v18.5H8.4z'],
@@ -113,9 +126,25 @@ const pictures: Partial<Record<PropKind, Cut[]>> = {
 }
 // What each stands for in metres, the smallest it is worth drawing in pixels, and which gives way to which.
 const stand: Partial<Record<PropKind, [metres: number, least: number]>> = {
-  belfry: [10.5, 21], cottage: [10, 17], gutted: [9.6, 16], hut: [9.6, 16], skerry: [0, 13], crash: [13, 16], mast: [9, 20],
-  pump: [7, 18], lookout: [6.4, 15], well: [5, 12], menhir: [4, 11], tree: [6.6, 13], rock: [5, 8.5], hulk: [5, 11],
-  boat: [5, 11], cart: [4.4, 9.5], cairn: [2.7, 8], heather: [2.8, 8], reeds: [2.7, 8],
+  belfry: [10.5, 21],
+  cottage: [10, 17],
+  gutted: [9.6, 16],
+  hut: [9.6, 16],
+  skerry: [0, 13],
+  crash: [13, 16],
+  mast: [9, 20],
+  pump: [7, 18],
+  lookout: [6.4, 15],
+  well: [5, 12],
+  menhir: [4, 11],
+  tree: [6.6, 13],
+  rock: [5, 8.5],
+  hulk: [5, 11],
+  boat: [5, 11],
+  cart: [4.4, 9.5],
+  cairn: [2.7, 8],
+  heather: [2.8, 8],
+  reeds: [2.7, 8],
 }
 const order = Object.keys(stand) as PropKind[]
 const scrub = new Set<PropKind>(['heather', 'reeds', 'cairn', 'cart'])
@@ -149,7 +178,15 @@ function picture(c: Pen, kind: PropKind, size: number) {
 
 /** Every upright picture on a sheet, furthest first. Where a small sheet has no room for them all the buildings
  * stay and the scrub goes, so none is drawn on another. */
-export function vignettes(c: Pen, m: Landscape, k: number, w: number, h: number, sunRight: boolean, project: (p: Prop['p']) => { x: number; y: number }) {
+export function vignettes(
+  c: Pen,
+  m: Landscape,
+  k: number,
+  w: number,
+  h: number,
+  sunRight: boolean,
+  project: (p: Prop['p']) => { x: number; y: number },
+) {
   const shown: { x: number; y: number; size: number; kind: PropKind; flip: boolean }[] = []
   const props = m.props.filter((p) => stand[p.kind]).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
   for (const p of props) {
@@ -179,7 +216,10 @@ export function vignettes(c: Pen, m: Landscape, k: number, w: number, h: number,
 }
 
 function surf(c: Pen, size: number) {
-  for (const [r, colour] of [[0.72, '#cfe6d61f'], [0.56, '#e4f0dc6b']] as const) {
+  for (const [r, colour] of [
+    [0.72, '#cfe6d61f'],
+    [0.56, '#e4f0dc6b'],
+  ] as const) {
     c.beginPath()
     c.ellipse(0, size * 0.25, size * r, size * r * 0.42, 0, 0, TAU)
     c.fillStyle = colour
@@ -192,10 +232,11 @@ export function grounds(c: Pen, m: Landscape, k: number) {
   c.lineCap = 'butt'
   // Field walls: a dark bed with the capstones picked out along it.
   c.beginPath()
-  for (const { kind, p, yaw, d } of m.props) if (kind === 'dyke' || kind === 'stones' || kind === 'fence') {
-    c.moveTo(p.x + sin(yaw) * d / 2, p.z - cos(yaw) * d / 2)
-    c.lineTo(p.x - sin(yaw) * d / 2, p.z + cos(yaw) * d / 2)
-  }
+  for (const { kind, p, yaw, d } of m.props)
+    if (kind === 'dyke' || kind === 'stones' || kind === 'fence') {
+      c.moveTo(p.x + (sin(yaw) * d) / 2, p.z - (cos(yaw) * d) / 2)
+      c.lineTo(p.x - (sin(yaw) * d) / 2, p.z + (cos(yaw) * d) / 2)
+    }
   c.strokeStyle = '#3a3a2cb0'
   c.lineWidth = max(2.6 / k, 0.9)
   c.stroke()
@@ -254,7 +295,8 @@ const mound = (c: Pen, r: number, px: number, open: boolean) => {
   c.stroke()
   c.beginPath()
   for (let i = 0; i < 26; i++) {
-    const a = i * TAU / 26, far = r * (i % 2 ? 1.16 : 1.24)
+    const a = (i * TAU) / 26,
+      far = r * (i % 2 ? 1.16 : 1.24)
     c.moveTo(r * cos(a), r * sin(a))
     c.lineTo(far * cos(a), far * sin(a))
   }
@@ -308,7 +350,8 @@ const plans: Partial<Record<PropKind, (c: Pen, w: number, d: number, px: number)
       c.moveTo(0, -d / 2)
       c.quadraticCurveTo(w * 0.16, 0, 0, d / 2)
       for (let i = 0; i < 9; i++) {
-        const z = d * (i / 10 - 0.36), r = w * 0.72 * sin((i + 1.6) / 11 * PI)
+        const z = d * (i / 10 - 0.36),
+          r = w * 0.72 * sin(((i + 1.6) / 11) * PI)
         for (const s of [-1, 1]) {
           c.moveTo(0, z)
           c.quadraticCurveTo(s * r, z - d * 0.02, s * r, z + d * 0.075)
@@ -333,7 +376,7 @@ const plans: Partial<Record<PropKind, (c: Pen, w: number, d: number, px: number)
   },
 }
 
-export function footprint(c: Pen, r: Rect, out = 0) {
+function footprint(c: Pen, r: Rect, out = 0) {
   c.save()
   c.transform(r.c, r.s, -r.s, r.c, r.x, r.z)
   c.fillRect(-r.w - out, -r.d - out, 2 * (r.w + out), 2 * (r.d + out))
@@ -352,22 +395,23 @@ export function plan(c: Pen, m: Landscape, k: number, shadow: [x: number, z: num
   floors('#4f7a7a2e', 12)
   const hatch = c.createPattern(hatching(), 'repeat')!
   hatch.setTransform(new DOMMatrix().scale(px / 2))
-  if (m.area < 5) floors(hatch, 11)
+  if (m.area < Area.Ship) floors(hatch, 11)
   floors('#10282d', 4.4)
   floors('#efe2bd', 2.6)
   floors('#33473f', 1.1)
   floors('#b3a782', 0)
-  for (const r of m.rooms) if (r.top > 1) {
-    c.fillStyle = '#c8bb93'
-    footprint(c, r)
-    c.save()
-    c.transform(r.c, r.s, -r.s, r.c, r.x, r.z)
-    c.strokeStyle = '#4f4a3890'
-    c.lineWidth = px
-    c.setLineDash([4 * px, 3 * px])
-    c.strokeRect(-r.w + 2 * px, -r.d + 2 * px, 2 * r.w - 4 * px, 2 * r.d - 4 * px)
-    c.restore()
-  }
+  for (const r of m.rooms)
+    if (r.top > 1) {
+      c.fillStyle = '#c8bb93'
+      footprint(c, r)
+      c.save()
+      c.transform(r.c, r.s, -r.s, r.c, r.x, r.z)
+      c.strokeStyle = '#4f4a3890'
+      c.lineWidth = px
+      c.setLineDash([4 * px, 3 * px])
+      c.strokeRect(-r.w + 2 * px, -r.d + 2 * px, 2 * r.w - 4 * px, 2 * r.d - 4 * px)
+      c.restore()
+    }
   for (const r of m.holes) {
     c.fillStyle = '#efe2bd'
     footprint(c, r, 1.2 * px)
@@ -379,7 +423,9 @@ export function plan(c: Pen, m: Landscape, k: number, shadow: [x: number, z: num
   const pieces = m.blocks.filter((r) => r.bottom < 2 && r.top > 0.6 && r.w < 50 && r.d < 50)
   // Each piece casts a hard little shadow, so the walls and the furniture read apart at a glance.
   c.fillStyle = '#29322b8c'
-  for (const r of pieces) if (max(r.w, r.d) * k > 1.6) footprint(c, { ...r, x: r.x + shadow[0] * 1.6 * px, z: r.z + shadow[1] * 1.6 * px }, 0.7 * px)
+  for (const r of pieces)
+    if (max(r.w, r.d) * k > 1.6)
+      footprint(c, { ...r, x: r.x + shadow[0] * 1.6 * px, z: r.z + shadow[1] * 1.6 * px }, 0.7 * px)
   c.fillStyle = '#2d3c37'
   for (const r of pieces) footprint(c, r, 0.6 * px)
   for (const r of pieces) {
@@ -392,19 +438,24 @@ export function plan(c: Pen, m: Landscape, k: number, shadow: [x: number, z: num
 let hatched: HTMLCanvasElement | undefined
 function hatching() {
   if (hatched) return hatched
-  const page = hatched = document.createElement('canvas'), c = page.getContext('2d')!
+  const page = (hatched = document.createElement('canvas')),
+    c = page.getContext('2d')!
   page.width = page.height = 64
   c.strokeStyle = '#a9c2b05e'
   c.lineWidth = 1.7
   c.lineCap = 'round'
   // Broken diagonals, repeated past each side so that the tile has no seam.
-  for (let i = 0; i < 8; i++) for (const x of [-64, 0, 64]) for (const y of [-64, 0, 64]) {
-    const a = i * 8 + x, long = 22 + 26 * hash(i, 3), from = 64 * hash(i, 9)
-    c.beginPath()
-    c.moveTo(a + from, y + from)
-    c.lineTo(a + from + long, y + from + long)
-    c.stroke()
-  }
+  for (let i = 0; i < 8; i++)
+    for (const x of [-64, 0, 64])
+      for (const y of [-64, 0, 64]) {
+        const a = i * 8 + x,
+          long = 22 + 26 * hash(i, 3),
+          from = 64 * hash(i, 9)
+        c.beginPath()
+        c.moveTo(a + from, y + from)
+        c.lineTo(a + from + long, y + from + long)
+        c.stroke()
+      }
   return page
 }
 
@@ -412,20 +463,25 @@ let brushed: HTMLCanvasElement | undefined
 /** Long level brushmarks, light and dark, over sea and land alike. The tile meets itself on every side. */
 export function brushwork() {
   if (brushed) return brushed
-  const page = brushed = document.createElement('canvas'), c = page.getContext('2d')!
+  const page = (brushed = document.createElement('canvas')),
+    c = page.getContext('2d')!
   page.width = 768
   page.height = 512
   c.lineCap = 'round'
   for (let i = 0; i < 300; i++) {
-    const x = 768 * hash(i, 1), y = 512 * hash(i, 2), long = 70 + 260 * hash(i, 3), bow = 9 * (hash(i, 4) - 0.5)
+    const x = 768 * hash(i, 1),
+      y = 512 * hash(i, 2),
+      long = 70 + 260 * hash(i, 3),
+      bow = 9 * (hash(i, 4) - 0.5)
     c.lineWidth = 0.7 + 3.4 * hash(i, 5) ** 2
     c.strokeStyle = hash(i, 6) > 0.45 ? '#f3e8c50e' : '#0716180f'
-    for (const u of [-768, 0]) for (const v of [-512, 0, 512]) {
-      c.beginPath()
-      c.moveTo(x + u, y + v)
-      c.bezierCurveTo(x + u + long * 0.3, y + v + bow, x + u + long * 0.7, y + v - bow, x + u + long, y + v)
-      c.stroke()
-    }
+    for (const u of [-768, 0])
+      for (const v of [-512, 0, 512]) {
+        c.beginPath()
+        c.moveTo(x + u, y + v)
+        c.bezierCurveTo(x + u + long * 0.3, y + v + bow, x + u + long * 0.7, y + v - bow, x + u + long, y + v)
+        c.stroke()
+      }
   }
   return page
 }
@@ -450,7 +506,7 @@ export function rose(c: Pen, r: number, turn: number, north: string) {
   c.rotate(turn)
   c.beginPath()
   for (let i = 0; i < 32; i++) {
-    const a = i * TAU / 32
+    const a = (i * TAU) / 32
     c.moveTo(r * 0.78 * cos(a), r * 0.78 * sin(a))
     c.lineTo(r * (i % 4 ? 0.72 : 0.67) * cos(a), r * (i % 4 ? 0.72 : 0.67) * sin(a))
   }
@@ -458,21 +514,26 @@ export function rose(c: Pen, r: number, turn: number, north: string) {
   c.strokeStyle = '#e9dcb5b0'
   c.stroke()
   c.lineJoin = 'round'
-  for (const [first, long, waist] of [[1, 0.62, 0.13], [0, 1, 0.17]] as const) for (let i = first; i < 8; i += 2) {
-    const a = i * TAU / 8, lead = i === 0
-    for (const side of [-1, 1]) {
-      c.beginPath()
-      c.moveTo(0, 0)
-      c.lineTo(r * long * sin(a), -r * long * cos(a))
-      c.lineTo(r * waist * 1.41 * sin(a + side * PI / 4), -r * waist * 1.41 * cos(a + side * PI / 4))
-      c.closePath()
-      c.fillStyle = side < 0 ? (lead ? '#ffd28b' : ivory) : lead ? '#c67b34' : first ? '#4f7772' : '#7f8d7b'
-      c.fill()
-      c.lineWidth = 0.8
-      c.strokeStyle = ink
-      c.stroke()
+  for (const [first, long, waist] of [
+    [1, 0.62, 0.13],
+    [0, 1, 0.17],
+  ] as const)
+    for (let i = first; i < 8; i += 2) {
+      const a = (i * TAU) / 8,
+        lead = i === 0
+      for (const side of [-1, 1]) {
+        c.beginPath()
+        c.moveTo(0, 0)
+        c.lineTo(r * long * sin(a), -r * long * cos(a))
+        c.lineTo(r * waist * 1.41 * sin(a + (side * PI) / 4), -r * waist * 1.41 * cos(a + (side * PI) / 4))
+        c.closePath()
+        c.fillStyle = side < 0 ? (lead ? '#ffd28b' : ivory) : lead ? '#c67b34' : first ? '#4f7772' : '#7f8d7b'
+        c.fill()
+        c.lineWidth = 0.8
+        c.strokeStyle = ink
+        c.stroke()
+      }
     }
-  }
   c.restore()
   c.beginPath()
   c.arc(0, 0, r * 0.1, 0, TAU)
@@ -481,7 +542,8 @@ export function rose(c: Pen, r: number, turn: number, north: string) {
   c.lineWidth = 1
   c.strokeStyle = ivory
   c.stroke()
-  const size = Math.round(max(13, r * 0.42)), out = r + size * 0.62
+  const size = Math.round(max(13, r * 0.42)),
+    out = r + size * 0.62
   c.font = `700 ${size}px Texturina, serif`
   c.textAlign = 'center'
   c.textBaseline = 'middle'

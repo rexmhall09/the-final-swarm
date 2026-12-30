@@ -46,8 +46,9 @@
   inset: 33.3333%;
   filter: drop-shadow(0 1px 1px #09181cb3);
 }
-.photo.ruled .photo-scene i::before, .photo.ruled .photo-scene i::after {
-  content: "";
+.photo.ruled .photo-scene i::before,
+.photo.ruled .photo-scene i::after {
+  content: '';
   position: absolute;
   inset: -100% 0;
   border-inline: 1px solid #fff9;
@@ -66,12 +67,21 @@
   justify-content: space-between;
   align-items: center;
 }
-.photo header span, .photo header div, .photo-tools, .photo p {
+.photo header span,
+.photo header div,
+.photo-tools,
+.photo p {
   background: var(--film);
-  box-shadow: inset 0 0 0 1px var(--rule), 0 3px 12px #09181c33;
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    0 3px 12px #09181c33;
 }
-.photo header div { display: flex; }
-.photo header [data-tool='back'] { border-left: 1px solid var(--rule); }
+.photo header div {
+  display: flex;
+}
+.photo header [data-tool='back'] {
+  border-left: 1px solid var(--rule);
+}
 .photo header span {
   display: flex;
   gap: 14px;
@@ -133,12 +143,13 @@
   padding: 5px 14px;
   margin: 0;
   font: 600 15px/1.15 var(--sans);
-  letter-spacing: .018em;
+  letter-spacing: 0.018em;
   text-align: center;
   background: var(--swipe);
   box-shadow: none;
 }
-.photo-tools, .photo-tools > div {
+.photo-tools,
+.photo-tools > div {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +160,8 @@
   box-shadow: none;
   pointer-events: auto;
 }
-.photo [data-tool='show'], .photo.preview :is(header, footer, .photo-scene) {
+.photo [data-tool='show'],
+.photo.preview :is(header, footer, .photo-scene) {
   display: none;
 }
 .photo.preview [data-tool='show'] {
@@ -200,8 +212,12 @@
     padding: 6px 12px;
     max-width: calc(100% - 3 * var(--key) - 6px);
   }
-  .photo header b { font-size: 17px; }
-  .photo header small { font-size: 12px; }
+  .photo header b {
+    font-size: 17px;
+  }
+  .photo header small {
+    font-size: 12px;
+  }
   .photo-tools {
     display: grid;
     grid-template-columns: repeat(3, auto);
@@ -212,7 +228,9 @@
     margin-left: 3px;
     padding-left: 3px;
   }
-  .photo-tools output { width: 40px; }
+  .photo-tools output {
+    width: 40px;
+  }
   .photo [data-tool='save'] {
     grid-column: 1 / -1;
     margin: 0;
@@ -220,8 +238,17 @@
   }
 }
 @media (max-height: 440px) {
-  .photo { --space: 9px; }
-  .photo footer { gap: 4px; }
-  .photo p { padding: 3px 12px; font-size: 14px; }
-  .photo-tools { padding: 6px 9px; }
+  .photo {
+    --space: 9px;
+  }
+  .photo footer {
+    gap: 4px;
+  }
+  .photo p {
+    padding: 3px 12px;
+    font-size: 14px;
+  }
+  .photo-tools {
+    padding: 6px 9px;
+  }
 }

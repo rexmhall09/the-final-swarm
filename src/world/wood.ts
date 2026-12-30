@@ -39,7 +39,7 @@ export function timber(out: Painter, tree: Pick<Prop, 'p' | 'seed' | 'h'>, limbs
       if (abs(axis.dot(across)) > 0.99) across.set(0, 1, 0)
       across.addScaledVector(axis, -axis.dot(across)).normalize()
       up.crossVectors(axis, across)
-      const foot = (kind === 0 || kind === 3) ? clamp(1 - points[i][1] / (tree.h * 0.13)) : 0,
+      const foot = kind === 0 || kind === 3 ? clamp(1 - points[i][1] / (tree.h * 0.13)) : 0,
         width = mix(start, end, i / last) * girth * (1 + 0.25 * foot),
         wood = kind === 3 ? old : blend(old, bark, clamp(points[i][1] / (tree.h * 0.3))),
         color = blend(blend(wood, 0x877d69, kind === 2 ? 0.3 : kind === 1 ? 0.15 : 0), 0x64643b, foot * 0.56)
@@ -54,11 +54,12 @@ export function timber(out: Painter, tree: Pick<Prop, 'p' | 'seed' | 'h'>, limbs
           color: blend(color, 0x2d2023, groove * 0.32),
         })
       }
-      if (i) for (let j = 0; j < sides; j++) {
-        const k = (j + 1) % sides
-        tri(previous[j], previous[k], row[j])
-        tri(previous[k], row[k], row[j])
-      }
+      if (i)
+        for (let j = 0; j < sides; j++) {
+          const k = (j + 1) % sides
+          tri(previous[j], previous[k], row[j])
+          tri(previous[k], row[k], row[j])
+        }
       if (!i || i === last) {
         const n = axis.clone().multiplyScalar(i ? 1 : -1),
           tip = { p: center.addScaledVector(n, width * 0.55), n, color }

@@ -80,7 +80,9 @@ export class Photo {
       if (name) this.use(name)
     })
     window.addEventListener('keydown', (e) => this.keydown(e), true)
-    window.addEventListener('resize', () => { this.changed = true })
+    window.addEventListener('resize', () => {
+      this.changed = true
+    })
     const scene = root.querySelector<HTMLElement>('.photo-scene')!
     scene.addEventListener('pointerdown', (e) => {
       if (e.button || this.points.size >= 2) return
@@ -104,13 +106,17 @@ export class Photo {
       this.changed = true
     })
     scene.addEventListener('lostpointercapture', (e) => this.points.delete(e.pointerId))
-    scene.addEventListener('wheel', (e) => {
-      if (!this.session) return
-      e.preventDefault()
-      const unit = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 120 : 1
-      this.session.lens.magnify(Math.exp(clamp(-e.deltaY * unit * 0.002, -0.5, 0.5)))
-      this.changed = true
-    }, { passive: false })
+    scene.addEventListener(
+      'wheel',
+      (e) => {
+        if (!this.session) return
+        e.preventDefault()
+        const unit = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 120 : 1
+        this.session.lens.magnify(Math.exp(clamp(-e.deltaY * unit * 0.002, -0.5, 0.5)))
+        this.changed = true
+      },
+      { passive: false },
+    )
   }
   get active() {
     return !!this.session
@@ -205,16 +211,27 @@ export class Photo {
       return
     }
     const action: Record<string, string> = {
-      Escape: 'back', KeyG: 'grid', KeyR: 'reset', KeyH: 'preview', KeyF: 'place', Equal: 'in', Minus: 'out',
-      NumpadAdd: 'in', NumpadSubtract: 'out', PageUp: 'up', PageDown: 'down',
+      Escape: 'back',
+      KeyG: 'grid',
+      KeyR: 'reset',
+      KeyH: 'preview',
+      KeyF: 'place',
+      Equal: 'in',
+      Minus: 'out',
+      NumpadAdd: 'in',
+      NumpadSubtract: 'out',
+      PageUp: 'up',
+      PageDown: 'down',
     }
     if (action[key]) {
       e.preventDefault()
       if (!e.repeat || !['Escape', 'KeyG', 'KeyR', 'KeyH', 'KeyF'].includes(key)) this.use(action[key])
     } else if (['KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(key)) {
       e.preventDefault()
-      this.session.lens.turn((Number(key === 'KeyD') - Number(key === 'KeyA')) * 0.09,
-        (Number(key === 'KeyW') - Number(key === 'KeyS')) * 0.05)
+      this.session.lens.turn(
+        (Number(key === 'KeyD') - Number(key === 'KeyA')) * 0.09,
+        (Number(key === 'KeyW') - Number(key === 'KeyS')) * 0.05,
+      )
       this.changed = true
     } else if (e.repeat && (key === 'Enter' || key === 'Space')) e.preventDefault()
   }
@@ -226,14 +243,18 @@ export class Photo {
       this.changed = true
     }
     const touch = document.documentElement.classList.contains('touch')
-    const hint = stick ? 'Right stick to orbit · D-pad for tools' :
-      touch ? 'Drag to orbit · Pinch to zoom' : 'Drag or WASD to orbit · Scroll to zoom'
+    const hint = stick
+      ? 'Right stick to orbit · D-pad for tools'
+      : touch
+        ? 'Drag to orbit · Pinch to zoom'
+        : 'Drag or WASD to orbit · Scroll to zoom'
     if (performance.now() >= this.message && this.hint !== hint) this.status.textContent = this.hint = hint
     if (this.changed) this.draw(s)
   }
   private draw({ lens, view, g }: Session) {
     view.spy = { ...lens.frame(innerWidth / innerHeight), shift: this.shift }
-    const output = this.root.querySelector('output')!, value = lens.zoom.toFixed(1) + '×'
+    const output = this.root.querySelector('output')!,
+      value = lens.zoom.toFixed(1) + '×'
     if (output.value !== value) output.value = value
     view.render(g, 0)
     this.changed = false

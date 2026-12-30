@@ -1,3 +1,4 @@
+import { Area, Bot } from '../game/ids'
 import { charged } from '../game/feedback'
 import * as T from 'three'
 import { Glass } from '../drones/glass'
@@ -5,46 +6,11 @@ import { GardenLand } from '../world/gardenLand'
 import { Shafts } from './shafts'
 import { Booms } from './booms'
 import { breeze, lightning, weather } from '../world/weather'
-import {
-  V,
-  PI,
-  abs,
-  arc,
-  bearing,
-  clamp,
-  cos,
-  distance,
-  heading,
-  hypot,
-  max,
-  min,
-  mix,
-  plus,
-  sin,
-  smooth,
-  TAU,
-} from '../game/math'
+import { V, PI, abs, arc, clamp, cos, distance, hypot, max, min, plus, sin, smooth } from '../game/math'
 import { type Landscape, type Prop } from '../ui/map'
 import type { ClimbPose } from '../game/rig'
 import { type Enemy, type Run } from '../game/session'
-import {
-  Brush,
-  Batch,
-  Scenery,
-  Tape,
-  amber,
-  blend,
-  hot,
-  ice,
-  ink,
-  iron,
-  mint,
-  rgb,
-  rust,
-  steel,
-  yellow,
-  sides,
-} from './paint'
+import { Brush, Batch, Scenery, Tape, amber, blend, hot, ice, ink, iron, mint, steel, yellow, sides } from './paint'
 import { Field } from '../world/field'
 import { lens as angleOf } from './framing'
 import { Lighting } from './light'
@@ -234,8 +200,8 @@ export class View {
     for (const p of m.props) {
       if (p.kind === 'tree') continue // The wood and the leaves share a field tile.
       const far = distance(g.p, p.p),
-        inside = m.area >= 3 && p.kind !== 'gate',
-        reach = (inside ? (m.area === 3 ? 85 : 107) : 117) + max(p.w, p.d) * 0.5,
+        inside = m.area >= Area.Halls && p.kind !== 'gate',
+        reach = (inside ? (m.area === Area.Halls ? 85 : 107) : 117) + max(p.w, p.d) * 0.5,
         near = far < (inside ? 46 : 72)
       if (far > reach) {
         if (far < reach + 16) this.due.push([p, near])
@@ -268,16 +234,18 @@ export class View {
       roof = new Tape((above) => {
         const b = new Brush(floor),
           shell = new Brush(above)
-        if (m.area >= 3 && p.kind !== 'gate' && !rehearsed.has(p.kind)) {
+        if (m.area >= Area.Halls && p.kind !== 'gate' && !rehearsed.has(p.kind)) {
           interior(m, p, b, shell, !near)
-          if (m.area === 4) assembly(b, p, shell, !near)
-          if (m.area === 5) shipProp(b, p, shell, !near)
+          if (m.area === Area.Chamber) assembly(b, p, shell, !near)
+          if (m.area === Area.Ship) shipProp(b, p, shell, !near)
         } else ruins(m, p, b, near)
-        if (m.area === 2) relics(m, p, b, near)
+        if (m.area === Area.Island) relics(m, p, b, near)
       })
     })
     // The lens thins these away when they stand before it (light.ts reads the mark).
-    if (p.kind === 'vein') for (const [form, { tint }] of stage.reels) if (form !== 'ico') for (let i = 1; i < tint.length; i += 3) tint[i] += 4
+    if (p.kind === 'vein')
+      for (const [form, { tint }] of stage.reels)
+        if (form !== 'ico') for (let i = 1; i < tint.length; i += 3) tint[i] += 4
     return (both[Number(near)] = { stage, roof })
   }
   // How far along the place the sky has got: it follows the scavenger, and never jumps.
@@ -334,7 +302,12 @@ export class View {
       c.position.copy(this.spy.from)
       c.lookAt(this.spy.at)
     }
-    this.light.params.body.value.set(g.chest.x, g.chest.y, g.chest.z, Number(!this.spy && !g.first && !g.death && !g.ending))
+    this.light.params.body.value.set(
+      g.chest.x,
+      g.chest.y,
+      g.chest.z,
+      Number(!this.spy && !g.first && !g.death && !g.ending),
+    )
     c.updateMatrixWorld()
   }
   private seen = new V()
@@ -436,7 +409,7 @@ export class View {
         },
         this.muzzle,
       )
-      if (g.area < 3) this.light.steps.mark(g, joints.ankle, t, this.fresh)
+      if (g.area < Area.Halls) this.light.steps.mark(g, joints.ankle, t, this.fresh)
       fx.shade(g, g.p, 0.88)
     }
     this.shield.visible = (g.shield > 0.22 || g.shieldPulse > 0) && !g.death
@@ -447,7 +420,7 @@ export class View {
       u.intact.value = Number(g.shield > 0.22)
       u.strength.value = 0.35 + this.motion * 0.65
     }
-    this.barrier.visible = !!g.counts[6] && !g.death
+    this.barrier.visible = !!g.counts[Bot.Barrier] && !g.death
     this.barrier.position.copy(g.chest).addScaledVector(g.facing, 1.18)
     this.barrier.rotation.y = -g.yaw
     if (this.barrier.visible) {
@@ -475,7 +448,7 @@ export class View {
       }
       // A drone at work shows itself: solid while it shoots or carries the scavenger, and for a moment after.
       // (A Shield drone's lamp is lit the whole time its bubble is up, which is no work to show.)
-      const busy = (d.pulse > 0.05 && d.type !== 5) || d.holding
+      const busy = (d.pulse > 0.05 && d.type !== Bot.Shield) || d.holding
       const awake = clamp((this.awake.get(d) ?? 0) + (busy ? dt * 9 : -dt * 1.6), 0, 1.5)
       this.awake.set(d, awake)
       const solid = this.look === 'solid' || awake >= 1
@@ -496,11 +469,10 @@ export class View {
         death: d.death,
         scale: 1 - crowd * near * (0.2 + 0.32 * aim),
       })
-      if (d.pulse > 0) fx.halo(d.p, d.type <= 2 ? yellow : mint, 1.13, d.pulse * 0.46 * keep)
+      if (d.pulse > 0) fx.halo(d.p, d.type <= Bot.RapidGunner ? yellow : mint, 1.13, d.pulse * 0.46 * keep)
       if (d.shield > 0) fx.flare.put(d.p, this.camera.quaternion, 1.34, 1.34, ice, 0.17 * keep, 1)
       if (g.jam > 0) fx.halo(d.p, 0xff76ce, 1.8, 0.33 + 0.31 * sin(t * 27 + d.uid))
-      if (d.hp < g.botHealth * 0.34 && d.hp > 0)
-        fx.halo(plus(d.p, 0, 0.47), hot, 0.52, 0.64 + 0.32 * sin(t * 6))
+      if (d.hp < g.botHealth * 0.34 && d.hp > 0) fx.halo(plus(d.p, 0, 0.47), hot, 0.52, 0.64 + 0.32 * sin(t * 6))
     }
   }
   // A traitor is drawn as the drone it passes for, wreck and all; only its light gives it away.
@@ -522,10 +494,16 @@ export class View {
       malice: red,
       death: e.died,
     })
-    if (red > 0.02 && !e.died) this.effects.halo(plus(e.p, 0.3 * Math.sin(e.yaw), 0, -0.3 * Math.cos(e.yaw)), 0xff3020, 1.1 + 0.5 * red, 0.62 * red)
+    if (red > 0.02 && !e.died)
+      this.effects.halo(
+        plus(e.p, 0.3 * Math.sin(e.yaw), 0, -0.3 * Math.cos(e.yaw)),
+        0xff3020,
+        1.1 + 0.5 * red,
+        0.62 * red,
+      )
   }
   private gate(g: Run, t: number) {
-    if (g.area === 5 || distance(g.p, g.map.goal) > 110) return
+    if (g.area === Area.Ship || distance(g.p, g.map.goal) > 110) return
     const b = this.b,
       p = g.map.goal
     b.place(p, g.map.route(p.x, p.z).yaw)
@@ -551,7 +529,7 @@ export class View {
   }
   // Indoors no beam shows over the roofs, so once a guardian is down light runs along the floor to the open gate.
   private wayOut(g: Run, t: number) {
-    if (!g.clear || g.area < 3 || g.area > 4) return
+    if (!g.clear || g.area < Area.Halls || g.area > Area.Chamber) return
     const from = g.map.route(g.p.x, g.p.z).along,
       reach = min(46, g.map.length - from)
     for (let j = 0; j < 4; j++) {
@@ -592,16 +570,20 @@ export class View {
       if (l.kind === 'Upgrade') L.lamp(plus(l.p, 0, 1.3), 0xffd468, 6.5, 0.85)
       else if (l.kind === 'Scrap' || l.kind === 'Cell') {
         if (d < 14 * 14) L.lamp(l.p, l.kind === 'Cell' ? mint : amber, 2.6, 0.6)
-      } else if (l.kind === 'Alarm' || l.kind === 'Siege') L.lamp(plus(l.p, 0, 2.6), 0xff6a3a, l.kind === 'Siege' ? 12 : 6, l.kind === 'Siege' ? 0.7 + 0.5 * sin(g.t * 9) : 0.6)
+      } else if (l.kind === 'Alarm' || l.kind === 'Siege')
+        L.lamp(
+          plus(l.p, 0, 2.6),
+          0xff6a3a,
+          l.kind === 'Siege' ? 12 : 6,
+          l.kind === 'Siege' ? 0.7 + 0.5 * sin(g.t * 9) : 0.6,
+        )
       else L.lamp(plus(l.p, 0, 0.8), l.kind === 'Hack' ? 0x8bdcff : mint, 5.5, 0.7)
     }
-    for (const s of g.projectiles)
-      L.lamp(s.p, s.style === 'ice' ? ice : s.style === 'shard' ? 0xff84a6 : hot, 4.6, 0.9)
+    for (const s of g.projectiles) L.lamp(s.p, s.style === 'ice' ? ice : s.style === 'shard' ? 0xff84a6 : hot, 4.6, 0.9)
     for (const h of g.hazards) {
       if (h.kind === 'wall') continue
       const live = h.age > h.warn
-      if (h.kind === 'blast')
-        L.lamp(plus(h.from, 0, 1.2), hot, h.radius * (live ? 3.4 : 1.8), live ? 1.7 : 0.5)
+      if (h.kind === 'blast') L.lamp(plus(h.from, 0, 1.2), hot, h.radius * (live ? 3.4 : 1.8), live ? 1.7 : 0.5)
       else if (live) L.lamp(plus(h.from, 0, 1), hot, 7, 1)
     }
     for (const e of g.foes) {
@@ -609,15 +591,11 @@ export class View {
       const charge = e.action !== 'none' && e.elapsed < e.windup ? e.elapsed / e.windup : 0
       const glow = max(charge, e.flash, e.boss ? 0.45 : 0)
       if (glow > 0.05)
-        L.lamp(
-          e.p,
-          e.type === 'Pipe' ? ice : blend(0xff4f37, 0xffb855, charge),
-          3 + e.size * 2.6,
-          glow * 1.1,
-        )
+        L.lamp(e.p, e.type === 'Pipe' ? ice : blend(0xff4f37, 0xffb855, charge), 3 + e.size * 2.6, glow * 1.1)
     }
     for (const r of g.rings)
-      if (r.p.distanceToSquared(g.muzzle) > 1) L.lamp(plus(r.p, 0, 0.6), r.c, r.radius * 1.5, (r.life / r.duration) * 0.9)
+      if (r.p.distanceToSquared(g.muzzle) > 1)
+        L.lamp(plus(r.p, 0, 0.6), r.c, r.radius * 1.5, (r.life / r.duration) * 0.9)
     for (const s of g.beams) L.lamp(s.b, s.c, 3.4 + s.width * 22, (s.life / s.duration) * 0.75)
     for (const b of g.bursts)
       if (b.n >= 12 && this.flashes.length < 12)
@@ -630,16 +608,17 @@ export class View {
       L.lamp(f.p, f.c, f.r, f.life * 0.95)
     }
     this.flashes.length = keep
-    for (const d of g.fleet) if (d.pulse > 0.4 && d.type <= 2) L.lamp(d.p, yellow, 3.2, d.pulse * 0.7)
-    if (g.clear && g.area && g.area < 5) L.lamp(plus(g.map.goal, 0, 3), mint, 15, 0.8)
+    for (const d of g.fleet) if (d.pulse > 0.4 && d.type <= Bot.RapidGunner) L.lamp(d.p, yellow, 3.2, d.pulse * 0.7)
+    if (g.clear && g.area && g.area < Area.Ship) L.lamp(plus(g.map.goal, 0, 3), mint, 15, 0.8)
     // The lamp left alight in the round room of the ring fort.
     const lit = flame(g.map)
-    if (lit && lit.distanceToSquared(eye) < 20 * 20) L.lamp(lit, 0xffc070, 6, 0.95 + 0.06 * sin(this.clock * 9) * sin(this.clock * 5.3))
-    if (g.area === 5) shipLamps(g, this.clock, (p, c, r, k) => L.lamp(p, c, r, k))
-    if (g.area === 1) caveLamps(g.map, eye, (p, c, r, k) => L.lamp(p, c, r, k))
+    if (lit && lit.distanceToSquared(eye) < 20 * 20)
+      L.lamp(lit, 0xffc070, 6, 0.95 + 0.06 * sin(this.clock * 9) * sin(this.clock * 5.3))
+    if (g.area === Area.Ship) shipLamps(g, this.clock, (p, c, r, k) => L.lamp(p, c, r, k))
+    if (g.area === Area.Moor) caveLamps(g.map, eye, (p, c, r, k) => L.lamp(p, c, r, k))
     L.settle(eye)
   }
-  render(g: Run, dt: number, menu = false) {
+  render(g: Run, dt: number) {
     this.clock += dt
     const t = this.clock,
       fx = this.effects,
@@ -669,15 +648,16 @@ export class View {
       skin.calm = 0.15 + 0.85 * smooth(1.5, 6, distance(e.p, this.camera.position) - e.size)
       const brush = skin.frame(e, pose)
       outdoor(brush, e, pose)
-      if (g.area === 2) islander(brush, e, pose)
-      if (g.area >= 3) defenders(brush, e, pose)
+      if (g.area === Area.Island) islander(brush, e, pose)
+      if (g.area >= Area.Halls) defenders(brush, e, pose)
       if (e.type === 'Shrike' || e.type === 'Claw' || e.type === 'Leech') raider(brush, e, pose)
       if (e.type === 'Traitor') this.traitor(e, t)
       else if (odds.has(e.type)) oddity(brush, e, pose)
-      if (e.boss && g.area === 4) finalists(brush, e, pose)
-      if (e.boss && g.area === 5) core(brush, e, pose)
+      if (e.boss && g.area === Area.Chamber) finalists(brush, e, pose)
+      if (e.boss && g.area === Area.Ship) core(brush, e, pose)
       dress(brush, e, pose)
-      if (e.died && e.type === 'Bog') fx.mire(g, e.p, 7.4 * smooth(0.62, 0.86, e.died), 0.85 * (1 - smooth(0.93, 1, e.died)))
+      if (e.died && e.type === 'Bog')
+        fx.mire(g, e.p, 7.4 * smooth(0.62, 0.86, e.died), 0.85 * (1 - smooth(0.93, 1, e.died)))
       if (!e.died) {
         aura(g, e, b, fx, t)
         fx.shade(g, e.p, e.size * 1.22)
@@ -686,15 +666,15 @@ export class View {
       }
     }
     for (const h of g.hazards) if (h.kind === 'wall') rackWall(b, h)
-    if (g.area === 4) assemblyMotion(g, b, fx, t)
-    if (g.area === 5) shipMotion(g, b, fx, t)
+    if (g.area === Area.Chamber) assemblyMotion(g, b, fx, t)
+    if (g.area === Area.Ship) shipMotion(g, b, fx, t)
     if (this.guide) fx.guide(g, this.guide, t)
     fx.sky(g, t)
     fx.fire(g, this.muzzle)
     this.lamps(g, dt)
     fx.particles(g, dt)
     this.debris.motion(g, g.first, fx.rain)
-    this.debris.impacts(g, this.muzzle, fx)
+    this.debris.impacts(g)
     this.debris.update(g, dt, fx, this.wind)
     this.booms.update(g, dt, fx)
     this.actors.flush()

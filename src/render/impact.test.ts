@@ -22,7 +22,11 @@ test("a shot into the moor's own things strikes what they are made of", () => {
   const seen = new Set<string>()
   for (const o of g.map.props) {
     if (!(o.kind in made)) continue
-    const p = new V(o.p.x, Math.max(o.p.y + o.h * 0.6, g.map.ground(o.p.x, o.p.z) + 0.5, g.map.water(o.p.x, o.p.z) + 0.5), o.p.z)
+    const p = new V(
+      o.p.x,
+      Math.max(o.p.y + o.h * 0.6, g.map.ground(o.p.x, o.p.z) + 0.5, g.map.water(o.p.x, o.p.z) + 0.5),
+      o.p.z,
+    )
     expect(`${o.kind}: ${debris.stuff(g, p)}`).toBe(`${o.kind}: ${made[o.kind]}`)
     seen.add(o.kind)
   }
@@ -30,7 +34,10 @@ test("a shot into the moor's own things strikes what they are made of", () => {
 })
 
 // A run standing still at a point, and what the boots there throw up: kinds and colours of every piece alive.
-const PUFF = 0, SPARK = 2, DROP = 5, RIPPLE = 6
+const PUFF = 0,
+  SPARK = 2,
+  DROP = 5,
+  RIPPLE = 6
 type Piece = { on: boolean; kind: number; a: number; c: number; p: V; v: V }
 function boots(map: Run['map'], at: V, rain: number, act: (g: Run, watch: () => void) => void) {
   const g = new Run(map, 4),

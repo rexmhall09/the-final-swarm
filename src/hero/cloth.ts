@@ -2,7 +2,7 @@ import { type BufferGeometry, Uint8BufferAttribute } from 'three'
 
 // Colour and coverage, one sample at each stitch. These stay with the cut
 // of the cloth when a streamer twists or a coat panel kicks up.
-export type Stitch = [colour: number, coverage: number]
+type Stitch = [colour: number, coverage: number]
 
 export function dye(g: BufferGeometry, stitch: (index: number) => Stitch) {
   const n = g.getAttribute('position').count

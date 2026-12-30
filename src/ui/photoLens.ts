@@ -2,7 +2,8 @@ import { lens } from '../render/framing'
 import { PI, clamp, heading, max, min, plus } from '../game/math'
 import type { Run } from '../game/session'
 
-export const closest = 3, widest = 0.6
+export const closest = 3,
+  widest = 0.6
 const reach = 4.5
 type Subject = Pick<Run, 'map' | 'chest' | 'viewYaw'>
 

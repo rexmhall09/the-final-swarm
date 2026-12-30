@@ -127,12 +127,38 @@ export function bog(b: Rig, e: Enemy, m: Motion) {
   for (const k of sides) b.aim('limb', hide, k * 1.75, -0.35, 2.35, k * 0.25, -0.55, 1, 0, -1, 0, 2.7, 3.8, 2.3)
   b.aim('limb', peat, 0, -0.1, 3.3, 0, -0.7, 1, 0, -1, 0, 3, 2.8, 2.2)
   for (let j = 0; j < 4; j++)
-    b.aim('spike', j % 2 ? loam : peat, 0, 2.55 - j * 0.75, 0.6 + j * 0.95, 0, 1, 0.35 + j * 0.2, 0, 0, -1, 1.1 - j * 0.15, 1.1 - j * 0.15, 0.9)
+    b.aim(
+      'spike',
+      j % 2 ? loam : peat,
+      0,
+      2.55 - j * 0.75,
+      0.6 + j * 0.95,
+      0,
+      1,
+      0.35 + j * 0.2,
+      0,
+      0,
+      -1,
+      1.1 - j * 0.15,
+      1.1 - j * 0.15,
+      0.9,
+    )
   for (let j = -1; j <= 1; j++) {
     const x = j * 0.7,
       ex = x * 1.6 + m.lagX * 1.2 + sin(t * 1.1 + j) * 0.2,
       ez = 5.6 + m.lagZ * 1.2 - abs(j) * 0.4
-    b.rod(j ? loam : peat, x, -0.6, 4.1, ex, max(ground + 0.3, -1.9 + abs(j) * 0.3 + m.lagY * 0.5), ez, 0.55, false, 'cone')
+    b.rod(
+      j ? loam : peat,
+      x,
+      -0.6,
+      4.1,
+      ex,
+      max(ground + 0.3, -1.9 + abs(j) * 0.3 + m.lagY * 0.5),
+      ez,
+      0.55,
+      false,
+      'cone',
+    )
   }
   // Shoulders: slabs of muscle either side of the head, bridged by a ridge behind it.
   for (const k of sides) b.rod(peat, k * 1.4, 2.5, -0.1, k * 3.3, 0.9, -1.1, 3.2, false, 'limb')
@@ -157,7 +183,17 @@ export function bog(b: Rig, e: Enemy, m: Motion) {
       const a = j * 1.26 + 0.4,
         x = cos(a) * 2.6 * mantle,
         z = 0.6 + sin(a) * 2.2 * mantle
-      b.part('dome', j % 2 ? blend(moor, straw, 0.3) : moor, x, 2.75 + 0.3 * sin(a), z, 2.1 * mantle, 1.1 * mantle, 1.9 * mantle, a)
+      b.part(
+        'dome',
+        j % 2 ? blend(moor, straw, 0.3) : moor,
+        x,
+        2.75 + 0.3 * sin(a),
+        z,
+        2.1 * mantle,
+        1.1 * mantle,
+        1.9 * mantle,
+        a,
+      )
     }
     for (let j = 0; j < 9; j++) {
       const x = cos(j * 2.4) * 2.4 * mantle,
@@ -259,7 +295,17 @@ export function bog(b: Rig, e: Enemy, m: Motion) {
     -0.35 + gulp * 0.9 + cough * 0.3 + roar * 0.9 - reel * 0.2,
     -2.75 + gulp * 0.9 - cough * 0.9,
     clamp(m.turn * 0.15, -0.4, 0.4) + sway * 0.25,
-    m.gaze * 0.6 + gulp * 0.4 - cough * 0.15 + roar * 0.7 - inhale * 0.3 - reel * 0.2 + hurt * 0.12 + raise * 0.2 + up * 0.5 + last * 0.22 - slack * 0.3,
+    m.gaze * 0.6 +
+      gulp * 0.4 -
+      cough * 0.15 +
+      roar * 0.7 -
+      inhale * 0.3 -
+      reel * 0.2 +
+      hurt * 0.12 +
+      raise * 0.2 +
+      up * 0.5 +
+      last * 0.22 -
+      slack * 0.3,
     totter * 0.12,
   )
   b.part('block', hide, 0, 0, 0, 3.4, 2.3, 3.1)
@@ -277,22 +323,7 @@ export function bog(b: Rig, e: Enemy, m: Motion) {
   b.part('orb', lamp, 1.05, 0.58, -1.25, 0.34, 0.34, 0.34, 0, 0, 0, true)
   for (const k of sides)
     for (let j = 0; j < 2; j++)
-      b.aim(
-        'spike',
-        bone,
-        k * (0.5 + j * 0.75),
-        -0.72,
-        -1.38 + j * 0.3,
-        0,
-        -1,
-        0,
-        0,
-        0,
-        -1,
-        0.42,
-        0.7,
-        0.42,
-      )
+      b.aim('spike', bone, k * (0.5 + j * 0.75), -0.72, -1.38 + j * 0.3, 0, -1, 0, 0, 0, -1, 0.42, 0.7, 0.42)
   b.push(0, -0.5, 0.7, 0, -open * 0.58)
   b.part('dome', loam, 0, -0.5, -1.55, 3.4, 1.2, 2.9, 0, PI)
   b.part('orb', gum, 0, -0.05, -1.5, 2.7, 0.4, 2.3)
@@ -387,8 +418,7 @@ export function bog(b: Rig, e: Enemy, m: Motion) {
     if (metal) b.box(steel, hx, hy + 1.05, hz - 0.3, 2.2, 0.25, 2.0)
     for (let j = 0; j < 4; j++)
       b.part('orb', metal ? steel : hide, hx + (j - 1.5) * 0.6, hy - 0.45, hz - 1.05, 0.72, 0.62, 0.72)
-    for (let j = -1; j <= 1; j++)
-      b.claw(bone, hx + j * 0.8, hy - 0.2, hz - 0.9, j * 0.3, -0.5, -1, 0, -1, 0, 1.5, 0.5)
+    for (let j = -1; j <= 1; j++) b.claw(bone, hx + j * 0.8, hy - 0.2, hz - 0.9, j * 0.3, -0.5, -1, 0, -1, 0, 1.5, 0.5)
     const f = step(ph + (1 - i) * PI, 1.5, 0.8, e.move),
       fx = mix(k * (2.5 + crouch * 0.4), k > 0 ? 1.7 : -0.9 + slack, down),
       fy = ground + f.y + air * 1.6,

@@ -7,7 +7,7 @@
 //
 //   Kit     the tools, at one sample rate: sources, envelopes, filters, resonators, drive, mixing
 //   Curve   a number, or breakpoints as a flat list (time, value, time, value) counted from the start of the sound
-export const { abs, cos, exp, floor, max, min, PI, sin, sqrt, tanh, log2 } = Math
+export const { abs, cos, exp, floor, max, min, PI, sin, sqrt, tanh } = Math
 /** `Math.random`, looked up at each call so that a test can give every sound a fixed seed. */
 export const random = () => Math.random()
 export const rnd = (a: number, b: number) => a + random() * (b - a)
@@ -16,9 +16,9 @@ export const pick = <T>(list: readonly T[]) => list[floor(random() * list.length
 export const vary = (octaves: number) => 2 ** rnd(-octaves, octaves)
 
 export type Buf = Float32Array
-export type Curve = number | number[]
-export type Colour = 'white' | 'pink' | 'brown'
-export type Shape = 'sine' | 'saw' | 'square' | 'tri'
+type Curve = number | number[]
+type Colour = 'white' | 'pink' | 'brown'
+type Shape = 'sine' | 'saw' | 'square' | 'tri'
 /** One sound: a single channel that the mix places, or two that are already a picture of their own. */
 export type Shot = Buf | [Buf, Buf]
 /** A ringing mode of something struck: its pitch, how hard, and the seconds it takes to fall by 1/e. */
@@ -268,7 +268,7 @@ export class Kit {
       a2 = 0,
       a3 = 0
     const set = (v: number) => {
-      g = Math.tan(PI * min(v, sr * 0.46) / sr)
+      g = Math.tan((PI * min(v, sr * 0.46)) / sr)
       a1 = 1 / (1 + g * (g + k))
       a2 = g * a1
       a3 = g * a2
@@ -381,7 +381,15 @@ export class Kit {
    * A scatter of tiny sounds: `count` of them between `from` and `to` seconds, each made by `grain` (given how
    * far through the scatter it falls, 0 to 1) and added at its own level.
    */
-  scatter(into: Buf, count: number, from: number, to: number, grain: (k: number) => Buf, level: (k: number) => number = () => 1, early = 1) {
+  scatter(
+    into: Buf,
+    count: number,
+    from: number,
+    to: number,
+    grain: (k: number) => Buf,
+    level: (k: number) => number = () => 1,
+    early = 1,
+  ) {
     for (let i = 0; i < count; i++) {
       // `early` above 1 crowds them towards the start, as bits falling after a blast do.
       const k = random() ** early

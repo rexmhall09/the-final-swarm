@@ -41,7 +41,17 @@ const clear = {
   blendDstAlpha: T.OneFactor,
 } as const
 
-type Out = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number, mark: number, wind?: number) => void
+type Out = (
+  x: number,
+  y: number,
+  z: number,
+  nx: number,
+  ny: number,
+  nz: number,
+  c: number,
+  mark: number,
+  wind?: number,
+) => void
 
 const lit = [0x6f9f3e, 0x86a942, 0x5c9446],
   deep = 0x3f6b36
@@ -102,7 +112,12 @@ function grown(out: Out) {
       w = wet(x, z),
       stones = byWall(x, z)
     if (w < 1.15 || stones < 0.36 || hypot(x, z) > GARDEN.bed - 0.1) continue
-    const rank = max(smooth(5.4, 7.3, hypot(x, z)), smooth(1, 0.4, stones), 0.75 * smooth(2.1, 1.3, w), smooth(1.4, 0.4, hypot(x - GARDEN.thorn.x, z - GARDEN.thorn.z))),
+    const rank = max(
+        smooth(5.4, 7.3, hypot(x, z)),
+        smooth(1, 0.4, stones),
+        0.75 * smooth(2.1, 1.3, w),
+        smooth(1.4, 0.4, hypot(x - GARDEN.thorn.x, z - GARDEN.thorn.z)),
+      ),
       drift = noise(x * 0.6 + 3, z * 0.6 + 7)
     if (hash(i, 5) > 0.34 + 0.6 * rank + 0.4 * drift) continue
     const y = land(x, z) - 0.02,
@@ -151,7 +166,18 @@ function grown(out: Out) {
     }
   }
   // Ferns, in the shade of the spring and behind the wall: fronds arching out of a crown, leaflets down both sides.
-  for (const [x, z, s] of [[-1.9, -4.5, 1], [0.4, -4.4, 1.15], [1.7, -3.6, 0.8], [-3.7, -2.1, 0.85], [-5.6, 2.9, 1.05], [-5.9, -1.4, 0.95], [4.3, 1.2, 0.8], [3.6, -4.9, 1], [-2.7, 5.4, 0.85], [5.8, 0.9, 0.9]]) {
+  for (const [x, z, s] of [
+    [-1.9, -4.5, 1],
+    [0.4, -4.4, 1.15],
+    [1.7, -3.6, 0.8],
+    [-3.7, -2.1, 0.85],
+    [-5.6, 2.9, 1.05],
+    [-5.9, -1.4, 0.95],
+    [4.3, 1.2, 0.8],
+    [3.6, -4.9, 1],
+    [-2.7, 5.4, 0.85],
+    [5.8, 0.9, 0.9],
+  ]) {
     const y = land(x, z)
     for (let k = 0; k < 10; k++) {
       const a = k * 0.628 + x + 0.25 * hash(k, x),
@@ -159,7 +185,11 @@ function grown(out: Out) {
         cx = cos(a),
         cz = sin(a),
         // Out along the frond: it rises, bows over and hangs.
-        on = (t: number): [number, number, number] => [x + cx * long * t, y + long * (1.15 * t - 0.95 * t * t), z + cz * long * t]
+        on = (t: number): [number, number, number] => [
+          x + cx * long * t,
+          y + long * (1.15 * t - 0.95 * t * t),
+          z + cz * long * t,
+        ]
       for (let j = 0; j < 9; j++) {
         const t = (j + 0.6) / 9.6,
           [px, py, pz] = on(t),
@@ -170,7 +200,13 @@ function grown(out: Out) {
         for (const side of [-1, 1]) {
           v(px, py, pz, blend(c, deep, 0.45), wind)
           v(qx, qy, qz, c, wind)
-          v((px + qx) / 2 - cz * leaf * side + cx * leaf * 0.35, (py + qy) / 2 - leaf * 0.16, (pz + qz) / 2 + cx * leaf * side + cz * leaf * 0.35, c, wind)
+          v(
+            (px + qx) / 2 - cz * leaf * side + cx * leaf * 0.35,
+            (py + qy) / 2 - leaf * 0.16,
+            (pz + qz) / 2 + cx * leaf * side + cz * leaf * 0.35,
+            c,
+            wind,
+          )
         }
       }
     }
@@ -207,7 +243,17 @@ function blossom(out: Mesh, t: ReturnType<typeof thornAt>) {
           petal = (r: number, q: number, lift: number) => {
             const e = cos(b) * 0.1 + cos(q) * r,
               f = sin(b) * 0.1 + sin(q) * r
-            out.vertex(x + t1.x * e + t2.x * f + o.x * lift, y + t2.y * f + o.y * lift, z + t1.z * e + t2.z * f + o.z * lift, o.x * 0.4, 0.9, o.z * 0.4, c, 3, 0.25)
+            out.vertex(
+              x + t1.x * e + t2.x * f + o.x * lift,
+              y + t2.y * f + o.y * lift,
+              z + t1.z * e + t2.z * f + o.z * lift,
+              o.x * 0.4,
+              0.9,
+              o.z * 0.4,
+              c,
+              3,
+              0.25,
+            )
           }
         for (let u = 0; u < 4; u++) {
           petal(0, 0, 0.1)
@@ -384,11 +430,13 @@ void main(){
       s = sin(p.yaw),
       place = (x: number, y: number, z: number) => new V(p.p.x + x * c - z * s, p.p.y + y, p.p.z + x * s + z * c),
       turned = (n: V) => n.set(n.x * c - n.z * s, n.y, n.x * s + n.z * c)
-    const into = (mesh: Mesh): Out => (x, y, z, nx, ny, nz, col, mark, wind = 0) => {
-      const q = place(x, y, z),
-        n = turned(new V(nx, ny, nz))
-      mesh.vertex(q.x, q.y, q.z, n.x, n.y, n.z, col, mark, wind)
-    }
+    const into =
+      (mesh: Mesh): Out =>
+      (x, y, z, nx, ny, nz, col, mark, wind = 0) => {
+        const q = place(x, y, z),
+          n = turned(new V(nx, ny, nz))
+        mesh.vertex(q.x, q.y, q.z, n.x, n.y, n.z, col, mark, wind)
+      }
     const bed = new Mesh(),
       leaf = new Mesh(),
       small = new Mesh()
@@ -401,7 +449,13 @@ void main(){
     const ground = bed.finish(this.light, true)
     // Its triangles are laid either way up; the paint shows both sides.
     this.fine.add(small.finish(this.light, false))
-    this.group.add(ground, leaf.finish(this.light, true), water(place).mesh(this.brook, 3), panes(place, turned).mesh(this.glass, 30), this.fine)
+    this.group.add(
+      ground,
+      leaf.finish(this.light, true),
+      water(place).mesh(this.brook, 3),
+      panes(place, turned).mesh(this.glass, 30),
+      this.fine,
+    )
   }
   /** Drawn only from where it can be seen, and its grass only from close by. */
   see(from: V) {
@@ -410,4 +464,3 @@ void main(){
     this.fine.visible = far < 48
   }
 }
-

@@ -39,7 +39,15 @@ export function hunter(b: Rig, e: Enemy, m: Motion) {
     sin(t * 2.6) * 0.035 * (1 - fall) + rear * 0.22 - strike * 0.12 - drop - stun * 0.25 + hurt * 0.06,
     rear * 0.28 - strike * 0.32 + kick * 0.18 + cos(t * 1.3) * 0.05 * (1 - fall),
     spin + sin(t * 0.8) * 0.06 + clamp(m.turn * 0.04, -0.3, 0.3),
-    m.gaze * 0.85 + lean + rear * 0.32 - strike * 0.55 + kick * 0.22 + hurt * 0.35 - stun * 0.3 - fall * 0.55 + crash * 0.4,
+    m.gaze * 0.85 +
+      lean +
+      rear * 0.32 -
+      strike * 0.55 +
+      kick * 0.22 +
+      hurt * 0.35 -
+      stun * 0.3 -
+      fall * 0.55 +
+      crash * 0.4,
     bank + wobble + fall * 1.3 - crash * 0.9 + hurt * 0.25 * (e.uid % 2 ? -1 : 1),
   )
   b.carry()
@@ -67,7 +75,8 @@ export function hunter(b: Rig, e: Enemy, m: Motion) {
     b.part('orb', bone, k * 0.53, 0.08, 0.42, 0.06)
   }
   // vents on the back, glowing a little hotter through the wind-up
-  for (let j = 0; j < 3; j++) b.light(blend(0x4a1d18, hot, 0.3 + rear * 0.7), (j - 1) * 0.16, 0.24, 0.82, 0.08, 0.05, 0.16)
+  for (let j = 0; j < 3; j++)
+    b.light(blend(0x4a1d18, hot, 0.3 + rear * 0.7), (j - 1) * 0.16, 0.24, 0.82, 0.08, 0.05, 0.16)
   // ----- face: a cowl over the lens, cheek plates, an iris that closes as it aims and a flare as it fires
   b.part('dome', ink, 0, 0.22, -0.4, 0.78, 0.34, 0.64, 0, 0, -0.42)
   b.part('cylinder', soot, 0, -0.02, -0.52, 0.6, 0.26, 0.6, 0, 0, PI / 2)
@@ -77,7 +86,20 @@ export function hunter(b: Rig, e: Enemy, m: Motion) {
   const iris = 0.36 - rear * 0.2 + kick * 0.22
   b.part('orb', dim, 0, -0.02, -0.64, 0.36 + kick * 0.08, 0.36 + kick * 0.08, 0.22, 0, 0, 0, true)
   b.part('ring', ink, 0, -0.02, -0.72, iris + 0.1, iris + 0.1, 0.5)
-  b.part('orb', blend(dim, 0xfff3c0, rear * 0.8 + kick), 0, -0.02, -0.74, 0.1 + rear * 0.05 + kick * 0.14, 0.1 + rear * 0.05 + kick * 0.14, 0.06, 0, 0, 0, true)
+  b.part(
+    'orb',
+    blend(dim, 0xfff3c0, rear * 0.8 + kick),
+    0,
+    -0.02,
+    -0.74,
+    0.1 + rear * 0.05 + kick * 0.14,
+    0.1 + rear * 0.05 + kick * 0.14,
+    0.06,
+    0,
+    0,
+    0,
+    true,
+  )
   for (const k of sides) b.part('orb', dim, k * 0.2, 0.18, -0.6, 0.06, 0.06, 0.06, 0, 0, 0, true)
   // ----- the gun under the chin: twin barrels slide out over the wind-up and kick back at the shot
   const out = rear * 0.22 - kick * 0.16
@@ -91,7 +113,20 @@ export function hunter(b: Rig, e: Enemy, m: Motion) {
     const r = 0.16 + rear * 0.06
     b.part('ring', lamp, 0, -0.33, -0.78 - out * 0.7, r * 1.4, r, 0.4, 0, 0, 0, true)
     if (kick > 0.05) {
-      b.part('cone', 0xfff3c0, 0, -0.33, -1.02 - out - kick * 0.2, kick * 0.32, kick * 0.5, kick * 0.32, 0, 0, -PI / 2, true)
+      b.part(
+        'cone',
+        0xfff3c0,
+        0,
+        -0.33,
+        -1.02 - out - kick * 0.2,
+        kick * 0.32,
+        kick * 0.5,
+        kick * 0.32,
+        0,
+        0,
+        -PI / 2,
+        true,
+      )
       b.part('orb', 0xfff3c0, 0, -0.33, -0.94 - out, kick * 0.22, kick * 0.22, kick * 0.22, 0, 0, 0, true)
     }
   }
@@ -133,7 +168,8 @@ export function hunter(b: Rig, e: Enemy, m: Motion) {
       ny = -0.08 - f * (0.22 + 0.5 * rear) + m.lagY * f * 0.5 + sin(t * 5 + j) * 0.02 - fall * f * 0.3,
       nz = 0.72 + f * 0.75 * (1 - rear * 0.75) + m.lagZ * f * f * 0.6 - rear * f * f * 0.3
     b.limb(j % 2 ? rust : iron, px, py, pz, nx, ny, nz, 0.2 - j * 0.035, soot)
-    if (j < 3) b.aim('spike', plate, (px + nx) / 2, (py + ny) / 2 + 0.08, (pz + nz) / 2, 0, 1, 0.4, 0, 0, -1, 0.1, 0.18, 0.12)
+    if (j < 3)
+      b.aim('spike', plate, (px + nx) / 2, (py + ny) / 2 + 0.08, (pz + nz) / 2, 0, 1, 0.4, 0, 0, -1, 0.1, 0.18, 0.12)
     px = nx
     py = ny
     pz = nz

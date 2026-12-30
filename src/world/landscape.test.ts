@@ -73,49 +73,46 @@ for (const build of [village, moor]) {
     }
     expect(issues).toEqual([])
   })
-  test(
-    build.name + ' thorns grow on a bank, with the full trunk and branches clear of cliffs and structures',
-    () => {
-      const m = build()
-      const issues: string[] = []
-      for (const p of m.props) {
-        if (p.kind !== 'tree') continue
-        const f = thornFrame(p)
-        const label = `tree at ${p.p.x}, ${-p.p.z}`
-        for (let i = 0; i < 12; i++) {
-          const a = (i * Math.PI) / 6
-          const x = p.p.x + Math.cos(a),
-            z = p.p.z + Math.sin(a)
-          if (Math.abs(m.ground(x, z) - p.p.y) > 0.52 || m.ground(x, z) <= m.water(x, z)) {
-            issues.push(label + ' has no clear bank')
-            break
-          }
+  test(build.name + ' thorns grow on a bank, with the full trunk and branches clear of cliffs and structures', () => {
+    const m = build()
+    const issues: string[] = []
+    for (const p of m.props) {
+      if (p.kind !== 'tree') continue
+      const f = thornFrame(p)
+      const label = `tree at ${p.p.x}, ${-p.p.z}`
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6
+        const x = p.p.x + Math.cos(a),
+          z = p.p.z + Math.sin(a)
+        if (Math.abs(m.ground(x, z) - p.p.y) > 0.52 || m.ground(x, z) <= m.water(x, z)) {
+          issues.push(label + ' has no clear bank')
+          break
         }
-        branches: for (const [x0, y0, z0, x1, y1, z1, w] of f.segs) {
-          const len = Math.hypot((x1 - x0) * f.spread, (z1 - z0) * f.spread, (y1 - y0) * f.k)
-          const n = Math.ceil(len / 0.12)
-          for (let i = 0; i <= n; i++) {
-            const t = i / n
-            const x = p.p.x + (x0 + (x1 - x0) * t) * f.spread
-            const z = p.p.z + (z0 + (z1 - z0) * t) * f.spread
-            const y = p.p.y + (y0 + (y1 - y0) * t) * f.k
-            if (y - p.p.y < 0.48) continue
-            if (y - m.ground(x, z) < w * 0.5 + 0.04) {
-              issues.push(label + ' intersects terrain')
+      }
+      branches: for (const [x0, y0, z0, x1, y1, z1, w] of f.segs) {
+        const len = Math.hypot((x1 - x0) * f.spread, (z1 - z0) * f.spread, (y1 - y0) * f.k)
+        const n = Math.ceil(len / 0.12)
+        for (let i = 0; i <= n; i++) {
+          const t = i / n
+          const x = p.p.x + (x0 + (x1 - x0) * t) * f.spread
+          const z = p.p.z + (z0 + (z1 - z0) * t) * f.spread
+          const y = p.p.y + (y0 + (y1 - y0) * t) * f.k
+          if (y - p.p.y < 0.48) continue
+          if (y - m.ground(x, z) < w * 0.5 + 0.04) {
+            issues.push(label + ' intersects terrain')
+            break branches
+          }
+          for (const b of m.blocks) {
+            if (b.x === p.p.x && b.z === p.p.z) continue
+            const margin = w * 0.5 + 0.15
+            if (y < b.top + margin && y > b.bottom - margin && m.inside(b, x, z, margin)) {
+              issues.push(label + ` intersects solid at ${b.x}, ${-b.z}`)
               break branches
-            }
-            for (const b of m.blocks) {
-              if (b.x === p.p.x && b.z === p.p.z) continue
-              const margin = w * 0.5 + 0.15
-              if (y < b.top + margin && y > b.bottom - margin && m.inside(b, x, z, margin)) {
-                issues.push(label + ` intersects solid at ${b.x}, ${-b.z}`)
-                break branches
-              }
             }
           }
         }
       }
-      expect(issues).toEqual([])
-    },
-  )
+    }
+    expect(issues).toEqual([])
+  })
 }

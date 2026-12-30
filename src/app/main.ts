@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { ambience, mute, type Mood, play, soundOn, setVolume } from '../audio/audio'
 import { actionOf, codeOf, keptSetup, type Setup } from '../input/binds'
 import { chamber } from '../world/chamber'
@@ -62,15 +63,20 @@ const ui = new Interface(primary, pause, {
   cross: turnCross,
   controls: setControls,
 })
-const controls = new Controls(canvas, pause, (a) => {
-  if (a === 'drones') openBay()
-  else if (a === 'map') openMap()
-  else if (a === 'look') turnLook()
-  else {
-    pause()
-    if (mode === 'pause') ui.hide(true)
-  }
-}, (make) => ui.setPad(make))
+const controls = new Controls(
+  canvas,
+  pause,
+  (a) => {
+    if (a === 'drones') openBay()
+    else if (a === 'map') openMap()
+    else if (a === 'look') turnLook()
+    else {
+      pause()
+      if (mode === 'pause') ui.hide(true)
+    }
+  },
+  (make) => ui.setPad(make),
+)
 const field = new Field(primary, store, (code) => actionOf(controls.setup, codeOf(code)) === 'map')
 const photo = new Photo()
 function openMap() {
@@ -229,7 +235,7 @@ function instruct() {
     taught = true
   }
 }
-addEventListener('keydown', (e) => {
+window.addEventListener('keydown', (e) => {
   // In play the controls see to these themselves.
   if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || mode !== 'pause') return
   const a = actionOf(controls.setup, codeOf(e.code))
@@ -465,14 +471,26 @@ const mood: Mood = {
 function sound(dt: number) {
   if (title) {
     // At the main menu: the sea under the cliff, some rain, and nothing of the run left there.
-    Object.assign(mood, { area: 0, indoors: false, yaw: 0, rain: 0.5, roof: false, flash: 0, sea: 0.8, fight: 0, boss: false, health: 1, heat: 0 })
+    Object.assign(mood, {
+      area: 0,
+      indoors: false,
+      yaw: 0,
+      rain: 0.5,
+      roof: false,
+      flash: 0,
+      sea: 0.8,
+      fight: 0,
+      boss: false,
+      health: 1,
+      heat: 0,
+    })
     Object.assign(mood, { hover: false, speed: 0, swarm: 5, death: 0, ending: 0, menu: true })
     ambience(mood, dt)
     g.sounds.length = 0
     return
   }
   const m = mood,
-    outside = g.area < 3
+    outside = g.area < Area.Halls
   m.area = g.area
   m.yaw = g.viewYaw
   m.indoors = !outside
@@ -481,7 +499,9 @@ function sound(dt: number) {
   m.flash = sky ? lightning(g.t, sky.storm) : 0
   m.roof = outside && sheltered(g.map, g.p.x, g.p.y + 1.6, g.p.z)
   // The sea is loud on the causeway and at the island's edge, and faint from the moor.
-  m.sea = outside ? clamp(1 - (g.p.y - SEA) / (g.area === 2 ? 26 : 12)) * (g.area === 2 ? 1 : 0.5) : 0
+  m.sea = outside
+    ? clamp(1 - (g.p.y - SEA) / (g.area === Area.Island ? 26 : 12)) * (g.area === Area.Island ? 1 : 0.5)
+    : 0
   m.fight = min(1, g.fight / 1.6)
   m.boss = !!g.boss
   m.health = g.hp / g.maxHP
@@ -614,8 +634,8 @@ if (dev)
     },
   })
 
-addEventListener('pagehide', store)
-addEventListener('resize', () => {
+window.addEventListener('pagehide', store)
+window.addEventListener('resize', () => {
   view?.resize()
   redraw = true
 })

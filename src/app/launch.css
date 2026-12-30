@@ -16,13 +16,19 @@
   align-content: safe center;
   overflow: auto;
   color: var(--ivory);
-  background: linear-gradient(90deg, #06191fed, #0c232ac4 32%, #0e202428 68%),
-    linear-gradient(0deg, #06192044, transparent 33%), #334348 url('../art/menu.webp') 72% 100% / cover;
+  background:
+    linear-gradient(90deg, #06191fed, #0c232ac4 32%, #0e202428 68%),
+    linear-gradient(0deg, #06192044, transparent 33%),
+    #334348 url('../art/menu.webp') 72% 100% / cover;
   font: 500 clamp(18px, 1.55vw, 23px) / 1.26 var(--sans);
   touch-action: pan-y;
 }
-#launch[open] { display: grid; }
-#launch section { width: min(24em, 100%); }
+#launch[open] {
+  display: grid;
+}
+#launch section {
+  width: min(24em, 100%);
+}
 #launch .launch-name {
   display: flex;
   align-items: center;
@@ -30,7 +36,10 @@
   font: 700 1.08em/1.15 var(--serif);
   color: var(--yellow);
 }
-#launch .launch-name img { width: 2.08em; height: auto; }
+#launch .launch-name img {
+  width: 2.08em;
+  height: auto;
+}
 #launch h1 {
   margin: 0.52em 0 0;
   font: 700 clamp(32px, 4.2vw, 68px) / 1.08 var(--serif);
@@ -38,10 +47,16 @@
   text-wrap: balance;
   text-shadow: 0 3px 0 #06192088;
 }
-#launch p { max-width: 21em; margin: 0.9em 0 0; text-wrap: pretty; }
+#launch p {
+  max-width: 21em;
+  margin: 0.9em 0 0;
+  text-wrap: pretty;
+}
 #launch p:empty,
 #launch[data-state='loading'] button,
-#launch:not([data-state='loading']) .launch-track { display: none; }
+#launch:not([data-state='loading']) .launch-track {
+  display: none;
+}
 #launch button {
   display: block;
   margin-top: 1.25em;
@@ -55,7 +70,11 @@
   cursor: pointer;
   mask: var(--stroke);
 }
-#launch button:is(:hover, :focus-visible) { background: var(--ivory); text-decoration: underline; text-underline-offset: 0.18em; }
+#launch button:is(:hover, :focus-visible) {
+  background: var(--ivory);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .launch-track {
   display: flex;
   gap: 9px;
@@ -77,19 +96,33 @@
   background: var(--teal);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .launch-track i { animation: transmit 1.5s ease-in-out infinite; }
-  .launch-track i:nth-child(2) { animation-delay: 0.17s; }
-  .launch-track i:nth-child(3) { animation-delay: 0.34s; }
+  .launch-track i {
+    animation: transmit 1.5s ease-in-out infinite;
+  }
+  .launch-track i:nth-child(2) {
+    animation-delay: 0.17s;
+  }
+  .launch-track i:nth-child(3) {
+    animation-delay: 0.34s;
+  }
   @keyframes transmit {
-    0%, 64%, 100% { opacity: 0.36; }
-    28% { opacity: 1; background: var(--yellow); }
+    0%,
+    64%,
+    100% {
+      opacity: 0.36;
+    }
+    28% {
+      opacity: 1;
+      background: var(--yellow);
+    }
   }
 }
 @media (orientation: portrait) {
   #launch {
     align-content: safe end;
     padding-bottom: max(8vh, env(safe-area-inset-bottom));
-    background: linear-gradient(0deg, #071923 0%, #0b2027f2 26%, #0f222779 52%, transparent 76%),
+    background:
+      linear-gradient(0deg, #071923 0%, #0b2027f2 26%, #0f222779 52%, transparent 76%),
       #334348 url('../art/menu-tall.webp') 50% 100% / cover;
   }
 }
@@ -100,17 +133,39 @@
     align-content: safe center;
     padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
   }
-  #launch .launch-name img { width: 1.65em; }
-  #launch h1 { font-size: 29px; margin-top: 10px; }
-  #launch p { margin-top: 8px; }
-  #launch button { margin-top: 13px; }
+  #launch .launch-name img {
+    width: 1.65em;
+  }
+  #launch h1 {
+    font-size: 29px;
+    margin-top: 10px;
+  }
+  #launch p {
+    margin-top: 8px;
+  }
+  #launch button {
+    margin-top: 13px;
+  }
 }
 @media (max-height: 310px) {
-  #launch { font-size: 16px; }
-  #launch h1 { font-size: 24px; margin-top: 6px; }
-  #launch p { margin-top: 6px; }
-  #launch button { min-height: 44px; margin-top: 9px; padding-block: 7px; }
+  #launch {
+    font-size: 16px;
+  }
+  #launch h1 {
+    font-size: 24px;
+    margin-top: 6px;
+  }
+  #launch p {
+    margin-top: 6px;
+  }
+  #launch button {
+    min-height: 44px;
+    margin-top: 9px;
+    padding-block: 7px;
+  }
 }
 @media (max-width: 500px) and (max-height: 540px) {
-  #launch { background-image: linear-gradient(#0b1c22d9, #0a1c22d9), url('../art/menu-tall.webp'); }
+  #launch {
+    background-image: linear-gradient(#0b1c22d9, #0a1c22d9), url('../art/menu-tall.webp');
+  }
 }

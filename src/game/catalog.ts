@@ -1,3 +1,4 @@
+import { Bot, Up } from './ids'
 // The first fifteen are the original swarm. Five more gunners follow, then the four that
 // only guardians leave behind: those join for free, bring their own slot and cannot be lost.
 // Then three that fill gaps the rest leave: one for a good dodge, one for a crowd, one
@@ -9,14 +10,14 @@ export const bots =
   )
 /** Drone slots a run starts with: how many may fly at once before any are bought, found or given. */
 export const SLOTS = 3
-export const firstRelic = 20
+const firstRelic = Bot.Mire
 // What each guardian leaves: the bog, the mast, the halls and the Remnant.
-export const relics = [-1, 20, 21, 22, 23, -1]
+export const relics = [-1, Bot.Mire, Bot.Beacon, Bot.Warden, Bot.Echo, -1]
 // The shop's own drones: never found, built, traded, hacked or sold anywhere else.
-export const firstExclusive = 27
+export const firstExclusive = Bot.Gannet
 export const exclusives = Array.from({ length: 10 }, (_, i) => firstExclusive + i)
 export const exclusive = (n: number) => n >= firstExclusive && n < firstExclusive + exclusives.length
-export const guardianDrone = (n: number) => n >= firstRelic && n <= 23
+export const guardianDrone = (n: number) => n >= firstRelic && n <= Bot.Echo
 // Kept drones, a guardian's or the shop's: they cannot be broken and are never hunted. A guardian's brings a slot too.
 export const relic = (n: number) => guardianDrone(n) || exclusive(n)
 // What each drone does, in a line, for a kiosk or a card.
@@ -116,7 +117,10 @@ export const bend = (stacks: number) => Math.min(5, stacks) * 0.055 + (stacks >=
 export const aimAssist = (stacks: number, range: number) => bend(stacks) * range
 // Two upgrades run out: five Aim assist is a full lock-on and two Cheaper hacks make a hack cost one cell.
 // A stand or crate for one that is full gives its neighbour instead, so no purchase is ever wasted.
-const full: Record<number, [stacks: number, instead: number]> = { 8: [5, 6], 27: [2, 26] }
+const full: Record<number, [stacks: number, instead: number]> = {
+  [Up.AimAssist]: [5, Up.LongerRange],
+  [Up.CheaperHacks]: [2, Up.MorePowerCells],
+}
 export const given = (n: number, u: number[]) => (full[n] && u[n] >= full[n][0] ? full[n][1] : n)
 // How much likelier each Better crates stack makes a free crate hand over one more stack.
 export const crateBonus = 0.08
@@ -131,10 +135,11 @@ export const reachPerStack = 0.1
 const tune = [3, 3, 4, 6, 8, 10]
 // Scrap pays for drones. Cells wake wrecks and, at a depot, pay for upgrades.
 export function cost(kind: string, u: number[], area = 0, n = 0) {
-  if (kind === 'Hack') return Math.max(1, 3 - u[27])
+  if (kind === 'Hack') return Math.max(1, 3 - u[Up.CheaperHacks])
   if (kind === 'Repair') return 2
   if (kind === 'Tune') return tune[Math.min(area, tune.length - 1)]
-  if (kind === 'Slot') return 30 + 15 * u[11]
-  if (kind === 'Buy') return Math.max(1, Math.ceil(((22 + 6 * area) * (dear[n] ?? 1)) / (1 + 0.3 * u[14])))
-  return Math.max(1, Math.ceil((kind === 'Trade' ? 12 : 8) / (1 + 0.3 * u[14])))
+  if (kind === 'Slot') return 30 + 15 * u[Up.MoreDroneSlots]
+  if (kind === 'Buy')
+    return Math.max(1, Math.ceil(((22 + 6 * area) * (dear[n] ?? 1)) / (1 + 0.3 * u[Up.CheaperDrones])))
+  return Math.max(1, Math.ceil((kind === 'Trade' ? 12 : 8) / (1 + 0.3 * u[Up.CheaperDrones])))
 }

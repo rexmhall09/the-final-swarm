@@ -14,7 +14,16 @@ test('the lane flowers leave the walking line clear and sway with their stems on
     let flowers = 0
     for (const b of lane) {
       const wind: number[] = []
-      paintBlade(m, { vertex(_x, _y, _z, _nx, _ny, _nz, _c, _mark, weight) { wind.push(weight!) } }, b, fine)
+      paintBlade(
+        m,
+        {
+          vertex(_x, _y, _z, _nx, _ny, _nz, _c, _mark, weight) {
+            wind.push(weight!)
+          },
+        },
+        b,
+        fine,
+      )
       if (wind.length <= 9) continue
       flowers++
       expect(wind.length).toBe(9 + 3 * (fine ? 6 : 4))
@@ -28,11 +37,19 @@ test('every flagstone sits in the ground and belongs to one tile even where the 
   const m = village()
   const draw = (left: number, back: number, size: number) => {
     const points: string[] = []
-    paving(m, { vertex(x, y, z) {
-      const height = y - m.ground(x, z)
-      expect(height).toBeWithin(-0.026, 0.051)
-      points.push([x, y, z].join())
-    } }, left, back, size)
+    paving(
+      m,
+      {
+        vertex(x, y, z) {
+          const height = y - m.ground(x, z)
+          expect(height).toBeWithin(-0.026, 0.051)
+          points.push([x, y, z].join())
+        },
+      },
+      left,
+      back,
+      size,
+    )
     return points
   }
   const road = draw(-32, -32, 64)
@@ -43,16 +60,25 @@ test('every flagstone sits in the ground and belongs to one tile even where the 
 for (const make of [village, moor, island]) {
   test(make.name + ' blade roots and windblown tips stay on the bank and out of props', () => {
     const m = make()
-    const seen = new Set<string>(), issues = new Set<string>()
+    const seen = new Set<string>(),
+      issues = new Set<string>()
     for (const blade of readGrass(m.grass)) {
-      const { x, z, stroke: [h,width,dx,dn] } = blade
+      const {
+        x,
+        z,
+        stroke: [h, width, dx, dn],
+      } = blade
       const key = x.toFixed(2) + ', ' + (-z).toFixed(2)
       if (seen.has(key)) issues.add('duplicate root at ' + key)
       seen.add(key)
-      if (m.ground(x,z) < m.water(x,z)+0.08) issues.add('wet root at ' + key)
-      for (const [a,b] of [[x,z],[x+dx,z-dn],[x+dx+0.3*h,z-dn-0.25*h]]) {
-        if (bare(m.props,a,b) || m.blocks.some(r => m.inside(r,a,b,width+0.025)))
-          issues.add('solid through blade at '+key)
+      if (m.ground(x, z) < m.water(x, z) + 0.08) issues.add('wet root at ' + key)
+      for (const [a, b] of [
+        [x, z],
+        [x + dx, z - dn],
+        [x + dx + 0.3 * h, z - dn - 0.25 * h],
+      ]) {
+        if (bare(m.props, a, b) || m.blocks.some((r) => m.inside(r, a, b, width + 0.025)))
+          issues.add('solid through blade at ' + key)
       }
     }
     expect(issues).toEqual(new Set<string>())
@@ -62,11 +88,17 @@ for (const make of [village, moor, island]) {
     const m = make()
     let bad = 0
     for (const blade of readGrass(m.grass))
-      paintBlade(m, {vertex(x,y,z,_nx,_ny,_nz,_color,_mark,wind) {
-        if (wind) return
-        const depth = m.ground(x,z)-y
-        if (!(depth >= 0 && depth < 0.02)) bad++
-      }}, blade)
+      paintBlade(
+        m,
+        {
+          vertex(x, y, z, _nx, _ny, _nz, _color, _mark, wind) {
+            if (wind) return
+            const depth = m.ground(x, z) - y
+            if (!(depth >= 0 && depth < 0.02)) bad++
+          },
+        },
+        blade,
+      )
     expect(bad).toBe(0)
   })
 }

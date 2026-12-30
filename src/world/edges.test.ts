@@ -72,7 +72,10 @@ test('walking off the way anywhere, on any map, always ends back on sound ground
           const q = g.p.clone()
           m.resolve(q, R, H, 0.33)
           if (!Number.isFinite(g.p.x + g.p.y + g.p.z)) bad.push(`${where}: not a number`)
-          else if (g.p.y < m.ground(g.p.x, g.p.z) - 0.08) bad.push(`${where}: under the ground by ${(m.ground(g.p.x, g.p.z) - g.p.y).toFixed(2)}, grounded ${g.grounded}, vy ${g.velocity.y.toFixed(2)}`)
+          else if (g.p.y < m.ground(g.p.x, g.p.z) - 0.08)
+            bad.push(
+              `${where}: under the ground by ${(m.ground(g.p.x, g.p.z) - g.p.y).toFixed(2)}, grounded ${g.grounded}, vy ${g.velocity.y.toFixed(2)}`,
+            )
           else if (air > 60 * 4) bad.push(`${where}: falling for four seconds`)
           else if (fell && (hypot(q.x - g.p.x, q.z - g.p.z) > 0.05 || m.ground(g.p.x, g.p.z) < -4.8 || !g.grounded))
             bad.push(`${where}: put back somewhere unsound`)

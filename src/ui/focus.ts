@@ -37,4 +37,6 @@ export function toward(all: HTMLElement[], here: Element | null, code: string): 
 
 /** Presses a key for a menu, as if on a keyboard. */
 export const strike = (code: string) =>
-  (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }))
+  (document.activeElement ?? document.body).dispatchEvent(
+    new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }),
+  )

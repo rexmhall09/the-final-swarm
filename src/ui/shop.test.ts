@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { shopDue } from '../app/flow'
@@ -63,7 +64,7 @@ test('leaving the village opens the shop once, before the moor; the run waits wh
 test('every crossing up to the mothership has its shop, and the ship’s end has none', () => {
   const seen = new Set<number>()
   const g = new Run(village(), 4)
-  for (let area = 0; area <= 5; area++) {
+  for (let area = 0; area <= Area.Ship; area++) {
     g.area = area
     g.transition = true
     expect(shopDue('play', g, seen)).toBe(area < crossings)
@@ -71,7 +72,7 @@ test('every crossing up to the mothership has its shop, and the ship’s end has
     expect(shopDue('play', g, seen)).toBe(false)
   }
   g.transition = false
-  g.area = 0
+  g.area = Area.Village
   expect(shopDue('play', g, new Set())).toBe(false)
 })
 
@@ -116,7 +117,9 @@ test('the frame loop opens the shop at the crossing and stops the controls first
   // The camera can orbit in pause. Resizing and composing a photo both redraw at zero elapsed time.
   const pause = loop.slice(loop.indexOf("if (mode === 'pause' || mode === 'bay')"), loop.indexOf('if (pace &&'))
   expect(pause).toContain('sound(dt)')
-  expect(pause).toMatch(/if \(photo\.active\) photo\.frame\(dt, controls\.cameraStick\)\s+else if \(redraw\) view\.render\(g, 0\)/)
+  expect(pause).toMatch(
+    /if \(photo\.active\) photo\.frame\(dt, controls\.cameraStick\)\s+else if \(redraw\) view\.render\(g, 0\)/,
+  )
   expect(pause).toMatch(/redraw = false\s+return/)
   expect(pause).not.toMatch(/tick\(|view\.render\(g, dt\)/)
   expect(read('./photo.ts')).toContain('view.render(g, 0)')
@@ -137,14 +140,7 @@ test('the shop fits a phone either way up, scrolls only itself, and shows the ke
   expect(css).toMatch(/\.leave:focus-visible/)
   expect(css).toMatch(/prefers-reduced-motion/)
   // Selectors a scripted playthrough uses to take, buy, trade and leave.
-  for (const s of [
-    'class="pick"',
-    'data-pick=',
-    'class="tune"',
-    'data-tune=',
-    'data-way=',
-    'class="leave"',
-  ])
+  for (const s of ['class="pick"', 'data-pick=', 'class="tune"', 'data-tune=', 'data-way=', 'class="leave"'])
     expect(shopSource).toContain(s)
   expect(shopSource).toContain('el.dataset.state = s')
   // Nothing small to read: no hint line, no picks, no giving back.

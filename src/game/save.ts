@@ -1,3 +1,4 @@
+import { Bot, Up } from './ids'
 import { recall } from './blight'
 import { bots, exclusive, relic, upgrades } from './catalog'
 import { mind } from './elite'
@@ -35,7 +36,20 @@ const scalars = ['t', 'local', 'hp', 'shield', 'cells', 'scrap', 'wave', 'pack',
 // Optional so a run from before these were kept is still playable.
 const condition = ['spare', 'stamina', 'heat', 'dodgeCd', 'shieldDelay', 'chill', 'jam', 'reach', 'pitch'] as const
 const traits = [
-  'yaw', 'life', 'max', 'alert', 'hidden', 'guard', 'swarm', 'roused', 'floor', 'cd', 'cool', 'phase', 'cycle', 'seed',
+  'yaw',
+  'life',
+  'max',
+  'alert',
+  'hidden',
+  'guard',
+  'swarm',
+  'roused',
+  'floor',
+  'cd',
+  'cool',
+  'phase',
+  'cycle',
+  'seed',
 ] as const
 type Data = Record<string, unknown>
 
@@ -57,8 +71,13 @@ export function keep(g: Run, beside: Beside): string | undefined {
   const m = g.map
   const flying = g.fleet.filter((d) => d.hp > 0)
   const drone = (d: Drone) => [
-    d.type, life(d.hp), cut(d.shield), d.hacked ? 1 : 0, cut(d.cd), d.level,
-    d.type === 4 ? cut(mind(d).left) : 0,
+    d.type,
+    life(d.hp),
+    cut(d.shield),
+    d.hacked ? 1 : 0,
+    cut(d.cd),
+    d.level,
+    d.type === Bot.Fixer ? cut(mind(d).left) : 0,
   ]
   return JSON.stringify({
     version: VERSION,
@@ -156,7 +175,7 @@ function read(s: Data, maps: (() => Landscape)[]): Kept {
     check(number(n) && (k === 'pitch' || k === 'shieldDelay' || n >= 0))
     g[k] = n
   }
-  check(whole(g.spare, g.u[33] + 1) && g.stamina <= 1 && g.reach <= 9 && Math.abs(g.pitch) <= 1.3)
+  check(whole(g.spare, g.u[Up.TwoHeavyShots] + 1) && g.stamina <= 1 && g.reach <= 9 && Math.abs(g.pitch) <= 1.3)
   g.hot = s.hot === true
   g.tired = s.tired === true
   for (const kind of list(s.met ?? [])) {
@@ -172,7 +191,9 @@ function read(s: Data, maps: (() => Landscape)[]): Kept {
     list(v).map((d) => {
       // Saves from before drones had levels hold none.
       const [type, hp, shield, hacked, cd, level = 1, rescue = 0] = list(d)
-      check(whole(type, bots.length) && number(hp) && number(shield) && number(cd) && whole(level, TOP + 1) && level > 0)
+      check(
+        whole(type, bots.length) && number(hp) && number(shield) && number(cd) && whole(level, TOP + 1) && level > 0,
+      )
       check(number(rescue) && rescue >= 0 && hp >= 0)
       return { type, hp: life(hp), shield, hacked: !!hacked, cd, level, rescue }
     })
@@ -182,7 +203,7 @@ function read(s: Data, maps: (() => Landscape)[]): Kept {
   for (const { rescue, ...d } of [...flying, ...stowed]) {
     const made = g.companion(d.type, new V(g.p.x, g.p.y + 2, g.p.z), d.hacked)
     Object.assign(made, d)
-    if (rescue && d.type === 4) mind(made).left = rescue
+    if (rescue && d.type === Bot.Fixer) mind(made).left = rescue
   }
   const all = [...g.fleet, ...g.hold].sort((a, b) => a.uid - b.uid)
   g.fleet = all.slice(0, flying.length)
@@ -235,7 +256,25 @@ function place(g: Run, m: Landscape, s: Data, camps = m.camps.length) {
   g.camps = indices(s.camps, camps).map((i) => m.camps[i])
   g.stock = list(s.stock).map((l) => {
     const [kind, n, p, placed, age] = list(l)
-    check(['Upgrade', 'Repair', 'Build', 'Trade', 'Hack', 'Scrap', 'Cell', 'Buy', 'Slot', 'Tune', 'Alarm', 'Siege', 'Pick'].includes(kind as string) && number(n) && number(age))
+    check(
+      [
+        'Upgrade',
+        'Repair',
+        'Build',
+        'Trade',
+        'Hack',
+        'Scrap',
+        'Cell',
+        'Buy',
+        'Slot',
+        'Tune',
+        'Alarm',
+        'Siege',
+        'Pick',
+      ].includes(kind as string) &&
+        number(n) &&
+        number(age),
+    )
     return { kind: kind as Loot['kind'], n, p: vector(p), age, uid: ++g.uid, placed: !!placed || undefined }
   })
   g.foes = []
@@ -304,7 +343,8 @@ function enlarge(g: Run, m: Landscape) {
   if (working) g.camps.push(...m.camps.slice(GREW.camps))
   // A find where a stack of cut peat now stands lies on top of it.
   for (const l of g.stock)
-    if (fresh.some((r) => hypot(r.x - l.p.x, r.z - l.p.z) < 14)) l.p.y = Math.max(l.p.y, m.floorBelow(l.p.x, l.p.y + 1.3, l.p.z) + 0.58)
+    if (fresh.some((r) => hypot(r.x - l.p.x, r.z - l.p.z) < 14))
+      l.p.y = Math.max(l.p.y, m.floorBelow(l.p.x, l.p.y + 1.3, l.p.z) + 0.58)
   // Nobody is left inside a stack, or under the feet of a harvester. Anyone else stays exactly where they stood.
   const near = working ? fresh : []
   const open = (p: V) => {

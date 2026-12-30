@@ -9,7 +9,14 @@ import { tick } from './tick'
 
 // An open yard with nothing in it, so a fight is only what a test puts there.
 function yard() {
-  const m = new Landscape(3, [[0, 0, 0, 40], [0, 126, 0, 40]], [0, 98])
+  const m = new Landscape(
+    3,
+    [
+      [0, 0, 0, 40],
+      [0, 126, 0, 40],
+    ],
+    [0, 98],
+  )
   m.room(0, 55, 120, 177)
   const g = new Run(m.finish(), 36)
   g.foes.length = g.stock.length = g.projectiles.length = 0
@@ -109,11 +116,11 @@ test('Burning shots: a foe that was hit goes on losing health for a moment, then
   g.fireCd = 0
   for (let n = 0; n < 40; n++) weapon(g, { ...idle(), fire: true, pitch: 0 }, 1 / 60)
   const after = e.life
-  for (let t = 0; t < 1; t += 1 / 60) weapon(g, idle(), 1 / 60), (g.t += 1 / 60)
+  for (let t = 0; t < 1; t += 1 / 60) (weapon(g, idle(), 1 / 60), (g.t += 1 / 60))
   expect(e.life).toBeLessThan(after)
   expect(after - e.life).toBeLessThan(BURN * 1.2)
-  for (let t = 0; t < 8; t += 1 / 60) weapon(g, idle(), 1 / 60), (g.t += 1 / 60)
+  for (let t = 0; t < 8; t += 1 / 60) (weapon(g, idle(), 1 / 60), (g.t += 1 / 60))
   const cold = e.life
-  for (let t = 0; t < 2; t += 1 / 60) weapon(g, idle(), 1 / 60), (g.t += 1 / 60)
+  for (let t = 0; t < 2; t += 1 / 60) (weapon(g, idle(), 1 / 60), (g.t += 1 / 60))
   expect(e.life).toBe(cold)
 })

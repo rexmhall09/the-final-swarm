@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import { expect, test } from 'bun:test'
 import { Landscape, GRID } from './map'
 import { V } from '../game/math'
@@ -13,7 +14,7 @@ for (const build of [village, moor, island, halls]) {
       const p = m.along(d)
       expect(Math.abs(p.y - last.y)).toBeLessThan(1)
       expect(m.route(p.x, p.z).along).toBeCloseTo(d, 4)
-      if (m.area >= 3 && d < m.length - 3) {
+      if (m.area >= Area.Halls && d < m.length - 3) {
         const q = p.clone()
         m.resolve(q, 0.45, 2, 0.33)
         expect(p.distanceTo(q)).toBeLessThan(0.12)

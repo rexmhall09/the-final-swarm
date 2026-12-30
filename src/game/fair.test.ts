@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { ARENA } from './arena'
 import { chamber } from '../world/chamber'
@@ -5,7 +6,8 @@ import { awake, regular } from './encounters'
 import { Lesson } from './lesson'
 import { plus } from './math'
 import { fleet } from './scavenger'
-import { type Kind, Run } from './session'
+import { Run } from './session'
+import type { Kind } from '../ui/map'
 import { moor, village } from './surface'
 import { idle } from './session'
 import { tick } from './tick'
@@ -40,7 +42,7 @@ test('a Lancer hits what is close below it', () => {
   let hits = 0
   for (let i = 0; i < 12; i++) {
     const g = open(i + 1)
-    g.companion(17, plus(g.p, 0.5, 2))
+    g.companion(Bot.Lancer, plus(g.p, 0.5, 2))
     const e = g.spawn('Crawler', plus(g.p, Math.sin(i) * 4, 0, -Math.cos(i) * 4))
     e.alert = true
     e.life = e.max = 1e6
@@ -58,7 +60,7 @@ test('a crane or a leech that is stunned lets go of the drone it holds, and so d
   for (const type of ['Claw', 'Leech'] as Kind[])
     for (const how of ['stun', 'shot']) {
       const g = open()
-      const d = g.companion(0, plus(g.p, 1, 2))
+      const d = g.companion(Bot.Gunner, plus(g.p, 1, 2))
       const e = g.spawn(type, plus(g.p, 1, 3, -2))
       e.alert = true
       e.cd = 0
@@ -102,7 +104,7 @@ test('going on with the tutorial from its hunters brings no more of them', () =>
   const g = new Run(village(), 3)
   const l = new Lesson(g)
   l.resume(g, 9)
-  g.companion(0, plus(g.p, 1, 2))
+  g.companion(Bot.Gunner, plus(g.p, 1, 2))
   l.update(g)
   const hunters = () => g.foes.filter((e) => e.type === 'Hunter' && e.alert).length
   expect(hunters()).toBe(2)

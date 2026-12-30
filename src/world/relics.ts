@@ -105,7 +105,8 @@ function dock(m: Landscape, b: Brush, p: Prop) {
     b.box(iron, k * 9.44, 8, 11, 2.19, 19, 3.94)
     for (let j = 0; j < 6; j++) {
       b.light(0x7aa2a2, k * 13.7 + k * 0.11 * (3 + j * 2.8 - 9), 3 + j * 2.8, 11.54, 4.83, 0.16, 0.22)
-      if ((j + (k > 0 ? 1 : 0)) % 3 === 0) b.box(stain, k * 13.7 + k * 0.11 * (2 + j * 2.8 - 9), 2 + j * 2.8, 11.47, 0.5, 1.9, 0.05, 0, -k * 0.11)
+      if ((j + (k > 0 ? 1 : 0)) % 3 === 0)
+        b.box(stain, k * 13.7 + k * 0.11 * (2 + j * 2.8 - 9), 2 + j * 2.8, 11.47, 0.5, 1.9, 0.05, 0, -k * 0.11)
     }
     // The pipe out to the ground: flanged along its length, collared at the block, a footing under its foot.
     const top = new V(k * 16, 18, 8),
@@ -129,7 +130,7 @@ function dock(m: Landscape, b: Brush, p: Prop) {
   b.light(mint, 0, 9.76, 8.79, 12, 0.16, 0.23)
 }
 export function relics(m: Landscape, p: Prop, b: Brush, near = true) {
-  const { kind, w, d } = p
+  const { kind } = p
   b.place(p.p, p.yaw)
   switch (kind) {
     case 'dock':

@@ -1,3 +1,4 @@
+import { Area, Bot, Up } from './ids'
 import { bonus, team } from './teams'
 import { Survey } from './survey'
 import { bots, upgrades, bosses, cost, crateBonus, given, guardianDrone, relic, relics, SLOTS } from './catalog'
@@ -14,24 +15,7 @@ import { FollowCamera } from '../render/follow'
 import { ENTRANCE, remains } from './showdown'
 import type { Spot } from './footing'
 import type { Camp, Kind, Ladder, Landscape, Stock } from '../ui/map'
-import {
-  V,
-  PI,
-  max,
-  min,
-  cos,
-  sin,
-  atan2,
-  hypot,
-  distance,
-  clamp,
-  plus,
-  bearing,
-  seeded,
-  heading,
-  arc,
-  TAU,
-} from './math'
+import { V, PI, max, min, cos, sin, distance, clamp, plus, bearing, seeded, heading, TAU } from './math'
 
 // A guardian's ground: it wakes only for a scavenger within this far of its home and is only hurt from there.
 // Once it wakes the ground closes round the fight until it falls (arena.ts).
@@ -62,7 +46,7 @@ export interface Intent {
 // A flyer's body is a ball of its hit radius. Its centre is kept that far, and a margin for its hover's bob, above
 // the ground under it and above the ground round it where a hillside rises beside it, and it is pushed out of
 // solid cover as the scavenger is. Run at its spawn and after every frame's moves, whatever it is doing.
-export const airGap = 0.35
+const airGap = 0.35
 const airRings = [0.35, 0.7, 0.9, 1].map((s) => [s, Math.sqrt(1 - s * s)])
 export function clearOfGround(m: Landscape, e: Enemy) {
   if (!e.flying) return
@@ -156,12 +140,17 @@ export type Sound =
   | 'breach'
   | 'silence'
 export type Cue = { kind: Sound; p: V; volume: number }
-export type Loot = { p: V; kind: Stock; n: number; age: number; uid: number   /** Put there by the place itself, not dropped: it never fades. */
+export type Loot = {
+  p: V
+  kind: Stock
+  n: number
+  age: number
+  uid: number /** Put there by the place itself, not dropped: it never fades. */
   placed?: boolean
 }
-export type Beam = { a: V; b: V; via?: V; c: number; width: number; duration: number; life: number }
-export type Burst = { p: V; c: number; n: number; force: number }
-export type Ring = { p: V; c: number; radius: number; life: number; duration: number }
+type Beam = { a: V; b: V; via?: V; c: number; width: number; duration: number; life: number }
+type Burst = { p: V; c: number; n: number; force: number }
+type Ring = { p: V; c: number; radius: number; life: number; duration: number }
 export type Round = {
   p: V
   v: V
@@ -627,10 +616,10 @@ export class Run {
     this.enter(m)
   }
   get maxHP() {
-    return 110 + 30 * this.u[17]
+    return 110 + 30 * this.u[Up.MaxHealth]
   }
   get botHealth() {
-    return 58 + 18 * this.u[10]
+    return 58 + 18 * this.u[Up.DroneHealth]
   }
   /** Drone slots: how many may fly at once. A few to start, one for each More drone slots stack, and one more
    * for each drone a guardian left, flying or stowed. */
@@ -638,7 +627,7 @@ export class Run {
     let kept = 0
     for (const d of this.fleet) if (d.hp > 0 && guardianDrone(d.type)) kept++
     for (const d of this.hold) if (guardianDrone(d.type)) kept++
-    return SLOTS + this.u[11] + kept
+    return SLOTS + this.u[Up.MoreDroneSlots] + kept
   }
   /** Drones flying now. */
   get aloft() {
@@ -669,16 +658,10 @@ export class Run {
     // Health rises more slowly past the crossing. Damage and wave pressure
     // keep rising, but a long detour shouldn't make the aisles impassable.
     const t = this.t / 1580
-    return (
-      1 +
-      min(max(this.area - 1, 0), 1) * 0.7 +
-      max(0, this.area - 2) * 0.6 +
-      min(t, 1) +
-      max(0, t - 1) * 0.55
-    )
+    return 1 + min(max(this.area - 1, 0), 1) * 0.7 + max(0, this.area - 2) * 0.6 + min(t, 1) + max(0, t - 1) * 0.55
   }
   get recover() {
-    return 1.66 / (1 + 0.2 * this.u[21]) / bonus(this, 'move', 1.3)
+    return 1.66 / (1 + 0.2 * this.u[Up.FasterDashRecharge]) / bonus(this, 'move', 1.3)
   }
   get active() {
     return !this.death && !this.ending && !this.crossing
@@ -695,13 +678,13 @@ export class Run {
   get goal() {
     if (this.boss) return this.boss.p
     if (!this.clear && this.guardian && this.progress > this.map.length - 84) return this.guardian.p
-    if (this.area === 2 && -this.p.z > 77 && -this.p.z < 104)
+    if (this.area === Area.Island && -this.p.z > 77 && -this.p.z < 104)
       return this.map.along(this.progress + min(8, 104 + this.p.z))
     const r = this.map.route(this.p.x, this.p.z)
     const reach = clamp(38 - r.dist * 0.68, 12, 38)
     // Inside, follow the lit cable up to the next visible turn. A bearing
     // straight through the banks is particularly misleading in the galleries.
-    if (this.area >= 3) {
+    if (this.area >= Area.Halls) {
       for (let n = reach; n > 1; n -= 4) {
         const q = this.map.along(r.along + n)
         if (this.map.trace(this.chest, plus(q, 0, 1.04), 0.21) > 0.98) return q
@@ -895,7 +878,7 @@ export class Run {
       type,
       level: 1,
       hp: this.botHealth,
-      shield: this.u[16] * 13,
+      shield: this.u[Up.DronesGetASmallShield] * 13,
       cd: this.rnd() * 0.42,
       hacked,
       yaw: this.yaw,
@@ -920,16 +903,19 @@ export class Run {
   // Better crates itself is only ever taken one at a time. Each stack is handed over on its own, so
   // one that would fill Aim assist or Cheaper hacks past full goes to its neighbour instead.
   private grant(want: number, at: V, crate = false, times = 1) {
-    const bonus = crate && given(want, this.u) !== 28 ? this.u[28] * crateBonus + (mastered(this, 8) ? 1 / 3 : 0) : 0
+    const bonus =
+      crate && given(want, this.u) !== Up.BetterCrates
+        ? this.u[Up.BetterCrates] * crateBonus + (mastered(this, Bot.Seeker) ? 1 / 3 : 0)
+        : 0
     const gain = times + Math.floor(bonus) + (this.rnd() < bonus % 1 ? 1 : 0)
     const got: number[] = []
     for (let i = 0; i < gain; i++) {
       const n = given(want, this.u)
       this.u[n]++
       if (!got.includes(n)) got.push(n)
-      if (n === 17) this.hp += 30
-      if (n === 10) for (const d of [...this.fleet, ...this.hold]) if (d.hp > 0) d.hp += 18
-      if (n === 16) for (const d of [...this.fleet, ...this.hold]) if (d.hp > 0) d.shield += 13
+      if (n === Up.MaxHealth) this.hp += 30
+      if (n === Up.DroneHealth) for (const d of [...this.fleet, ...this.hold]) if (d.hp > 0) d.hp += 18
+      if (n === Up.DronesGetASmallShield) for (const d of [...this.fleet, ...this.hold]) if (d.hp > 0) d.shield += 13
     }
     this.tell(got.map((n) => upgrades[n] + '  ×' + this.u[n]).join(', '))
     this.cue('open', at)
@@ -945,8 +931,7 @@ export class Run {
     else if (kind === 'Pick') {
       this.grant(n, l.p, false, handful(n))
       close(this, l)
-    }
-    else {
+    } else {
       const power = kind === 'Hack' || kind === 'Repair' || kind === 'Tune',
         gear = kind === 'Tune' || kind === 'Slot',
         price = cost(kind, this.u, this.area, n)
@@ -965,18 +950,23 @@ export class Run {
         this.ring(l.p, 0x72ffcf, 3)
       }
     }
-    this.sparks(l.p, kind === 'Upgrade' || kind === 'Pick' || kind === 'Tune' || kind === 'Slot' ? 0xffda77 : 0x6bffcb, 24, 6)
+    this.sparks(
+      l.p,
+      kind === 'Upgrade' || kind === 'Pick' || kind === 'Tune' || kind === 'Slot' ? 0xffda77 : 0x6bffcb,
+      24,
+      6,
+    )
     this.stock.splice(this.stock.indexOf(l), 1)
     this.near = undefined
     return true
   }
   collect(input: Intent, dt: number) {
-    const sight = 54 * max(1, min(1.5, weight(this, 8)))
+    const sight = 54 * max(1, min(1.5, weight(this, Bot.Seeker)))
     let near = 3.45,
       seek = sight
     this.near = this.seek = undefined
     const center = this.chest
-    const magnet = this.counts[7]
+    const magnet = this.counts[Bot.Salvage]
     for (let i = this.stock.length - 1; i >= 0; i--) {
       const l = this.stock[i],
         raw = l.kind === 'Scrap' || l.kind === 'Cell',
@@ -989,11 +979,11 @@ export class Run {
           continue
         }
       }
-      if (d > max(sight + 1, 14 * magnet + 5 + this.u[29] * 2)) continue
-      if (raw && d < 3.45 + this.u[29] * 2) {
+      if (d > max(sight + 1, 14 * magnet + 5 + this.u[Up.BiggerPickupRange] * 2)) continue
+      if (raw && d < 3.45 + this.u[Up.BiggerPickupRange] * 2) {
         if (d < 1.45) {
-          if (scrap) this.scrap += 1 + this.u[25] + (team(this, 'salvage') ? 1 : 0)
-          else this.cells += 1 + this.u[26]
+          if (scrap) this.scrap += 1 + this.u[Up.MoreScrapFromKills] + (team(this, 'salvage') ? 1 : 0)
+          else this.cells += 1 + this.u[Up.MorePowerCells]
           this.cue('pickup', l.p, scrap ? 0.65 : 1)
           this.sparks(l.p, scrap ? 0xffb55f : 0x74fcdb, 5, 2.7)
           this.stock.splice(i, 1)
@@ -1004,7 +994,7 @@ export class Run {
         this.near = l
         near = d
       }
-      if (this.counts[8] && (l.kind === 'Cell' || l.kind === 'Upgrade') && d < seek) {
+      if (this.counts[Bot.Seeker] && (l.kind === 'Cell' || l.kind === 'Upgrade') && d < seek) {
         this.seek = l
         seek = d
       }
@@ -1036,9 +1026,9 @@ export class Run {
     // A raging guardian attacks so often that each hit buys a longer moment to get clear.
     const b = this.boss
     this.immune = !b || !enraged(b) ? 0.34 : b.life < b.max / 3 ? 1 : 0.85
-    n *= bonus(this, 'guard', 0.8) / (1 + this.u[22] * 0.17)
+    n *= bonus(this, 'guard', 0.8) / (1 + this.u[Up.Armour] * 0.17)
     if (this.boss) n = min(n, this.maxHP * WORST)
-    if (this.shield > 0) for (const d of this.fleet) if (d.type === 5) d.pulse = 1
+    if (this.shield > 0) for (const d of this.fleet) if (d.type === Bot.Shield) d.pulse = 1
     // A guardian's blows carry through a shield: it holds only part of each.
     const held = min(this.shield, this.boss ? n * 0.6 : n),
       left = n - held
@@ -1048,7 +1038,7 @@ export class Run {
       if (!this.shieldHit.lengthSq()) this.shieldHit.copy(this.facing)
       this.shieldPulse = 1
     }
-    if (held > 0 && this.shield <= 0 && mastered(this, 5)) this.shatter()
+    if (held > 0 && this.shield <= 0 && mastered(this, Bot.Shield)) this.shatter()
     this.shieldDelay = 3.45
     this.taken = distance(this.p, source) < 0.05 ? '' : left > 0 ? 'body' : 'shield'
     this.source = bearing(this.p, source)
@@ -1090,7 +1080,9 @@ export class Run {
     this.sparks(d.p, 0xff9a53, 3)
     if (d.hp <= 0) {
       // A level 3 Fixer catches it, if it is ready to.
-      const fixer = this.fleet.find((o) => o !== d && o.type === 4 && o.level > 2 && o.hp > 0 && mind(o).left <= this.t)
+      const fixer = this.fleet.find(
+        (o) => o !== d && o.type === Bot.Fixer && o.level > 2 && o.hp > 0 && mind(o).left <= this.t,
+      )
       if (fixer) {
         mind(fixer).left = this.t + 40
         d.hp = this.botHealth * 0.5
@@ -1112,7 +1104,7 @@ export class Run {
       // Half of what its levels cost comes back.
       const back = Math.floor(spentOn(d) / 2)
       if (back) this.tell(`${bots[d.type]} lost, ${back} scrap back`)
-      this.scrap += this.u[30] * 4 + back
+      this.scrap += this.u[Up.ScrapWhenADroneDies] * 4 + back
       this.counts[d.type]--
       d.death = 0.001
       this.cue('droneLost', d.p)
@@ -1241,10 +1233,10 @@ export class Run {
       this.cue(critical ? 'crit' : 'hit', this.p)
     }
     if (e.life > 0) return
-    this.hp = min(this.maxHP, this.hp + this.u[23] * 3)
+    this.hp = min(this.maxHP, this.hp + this.u[Up.HealOnKill] * 3)
     e.died = 0.001
     this.kills++
-    if (mine && this.u[32] && !e.boss) this.blow(e)
+    if (mine && this.u[Up.KillsExplode] && !e.boss) this.blow(e)
     if (e.locked) e.locked.snared = false
     if (e.belly) disgorge(this, e)
     repay(this, e)
@@ -1263,7 +1255,7 @@ export class Run {
       this.projectiles.length = this.hazards.length = 0
       this.shake = beast ? 0.08 : 0.32
       this.felled = this.entrance = 0
-      if (this.area === 5) {
+      if (this.area === Area.Ship) {
         this.ending = 0.001
         return
       }
@@ -1275,7 +1267,11 @@ export class Run {
         this.companion(kept, e.p)
         // What it gives is handed over at once and shown on a card, not left on the ground to be found.
         const { scrap, cells } = cache(this.area),
-          got = { type: kept, scrap: scrap * (1 + this.u[25]), cells: cells * (1 + this.u[26]) }
+          got = {
+            type: kept,
+            scrap: scrap * (1 + this.u[Up.MoreScrapFromKills]),
+            cells: cells * (1 + this.u[Up.MorePowerCells]),
+          }
         this.scrap += got.scrap
         this.cells += got.cells
         this.prize = got
@@ -1297,7 +1293,7 @@ export class Run {
   // Kills explode: what the scavenger's own hand kills bursts, and takes a share of its health out of whatever is
   // near. A burst kills without setting off another.
   private blow(e: Enemy) {
-    const s = this.u[32],
+    const s = this.u[Up.KillsExplode],
       r = 4 + 0.6 * s
     this.ring(e.p, 0xffc45c, r, 0.4)
     this.sparks(e.p, 0xffc45c, 26, 9)
@@ -1341,7 +1337,14 @@ export class Run {
   nearest(p: V, r: number, except?: Enemy, visible = true) {
     let found: Enemy | undefined
     for (const e of this.foes) {
-      if (e === except || e.life <= 0 || e.hidden || (!e.alert && e.type === 'Harvester') || (e.type === 'Listener' && !e.roused)) continue
+      if (
+        e === except ||
+        e.life <= 0 ||
+        e.hidden ||
+        (!e.alert && e.type === 'Harvester') ||
+        (e.type === 'Listener' && !e.roused)
+      )
+        continue
       const d = p.distanceTo(e.p)
       if (d < r && (!visible || this.map.trace(p, e.p) > 0.985)) {
         found = e

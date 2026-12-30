@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { bots, upgrades } from './catalog'
 import { Landscape } from '../ui/map'
@@ -9,7 +10,14 @@ import { LEAP, STINT, fleet, move } from './scavenger'
 const dt = 1 / 60
 const run = { forward: 1, sprint: true }
 function course() {
-  const m = new Landscape(3, [[0, 0, 0, 12], [0, 82, 0, 12]], [0, 68])
+  const m = new Landscape(
+    3,
+    [
+      [0, 0, 0, 12],
+      [0, 82, 0, 12],
+    ],
+    [0, 68],
+  )
   m.room(0, 31, 60, 96)
   const g = new Run(m.finish(), 194)
   g.foes.length = 0
@@ -84,7 +92,7 @@ test('Double jump is an upgrade, not a drone, and adds one fresh press per stack
 
 test('a tap while falling without Double jump does not turn into a Lift ride, holding still does', () => {
   const g = course()
-  g.companion(13, g.p)
+  g.companion(Bot.Lift, g.p)
   steer(g, { jump: true })
   steer(g, {}, 26)
   const descending = g.velocity.y
@@ -145,7 +153,7 @@ test('a jump just after the edge and a tap just before landing each start one ne
 test('Lift drones take turns: a second one takes over when the first is spent, or is shot down while carrying', () => {
   const ride = (lifts: number, lose = false) => {
     const g = course()
-    for (let k = 0; k < lifts; k++) g.companion(13, g.p)
+    for (let k = 0; k < lifts; k++) g.companion(Bot.Lift, g.p)
     steer(g, { jump: true })
     let t = 0,
       swaps = 0,
@@ -156,7 +164,7 @@ test('Lift drones take turns: a second one takes over when the first is spent, o
       fleet(g, dt)
       if (g.lifter !== before && g.flying) swaps++
       if (t > 30 && g.flying) sag = Math.min(sag, g.velocity.y)
-      if (lose && t === 90) for (const d of g.fleet) if (d.type === 13 && d.p.distanceTo(g.p) < 3) d.hp = 0
+      if (lose && t === 90) for (const d of g.fleet) if (d.type === Bot.Lift && d.p.distanceTo(g.p) < 3) d.hp = 0
       if (t > 30 && !g.flying) break
     }
     return { time: t / 60, swaps, sag }
@@ -181,7 +189,7 @@ test('Lift drones take turns: a second one takes over when the first is spent, o
 test('a Lift drone lost after its stint is spent costs nothing: the one carrying keeps the scavenger up', () => {
   for (const how of ['shot', 'snared'] as const) {
     const g = course()
-    for (let k = 0; k < 2; k++) g.companion(13, g.p)
+    for (let k = 0; k < 2; k++) g.companion(Bot.Lift, g.p)
     steer(g, { jump: true })
     let t = 0,
       lost = false,
@@ -210,7 +218,7 @@ test('a Lift drone lost after its stint is spent costs nothing: the one carrying
 
 test('a Lift drone shot down while carrying hands over with a dip, and the run of turns goes on in order', () => {
   const g = course()
-  for (let k = 0; k < 3; k++) g.companion(13, g.p)
+  for (let k = 0; k < 3; k++) g.companion(Bot.Lift, g.p)
   steer(g, { jump: true })
   let handed = 0,
     dip = 0,

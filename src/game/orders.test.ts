@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { V, bearing, distance } from './math'
 import { command, LEASH, sighted, suggested } from './orders'
@@ -102,7 +103,7 @@ test('no order without a drone to take it or an enemy to go for, and the button 
   command(g, 'hold')
   expect(g.order).toBe('follow')
   expect(g.notice).toBe('No drone to send')
-  g.companion(0, g.chest)
+  g.companion(Bot.Gunner, g.chest)
   command(g, 'attack')
   expect(g.order).toBe('follow')
   expect(suggested(g)).toBe('hold')

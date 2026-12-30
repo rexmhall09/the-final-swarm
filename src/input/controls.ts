@@ -292,7 +292,15 @@ export class Controls {
   private direction() {
     const p = this.pad,
       { x, y } = p.left
-    return p.held(UP) || y < -0.6 ? 'ArrowUp' : p.held(DOWN) || y > 0.6 ? 'ArrowDown' : p.held(LEFT) || x < -0.6 ? 'ArrowLeft' : p.held(RIGHT) || x > 0.6 ? 'ArrowRight' : ''
+    return p.held(UP) || y < -0.6
+      ? 'ArrowUp'
+      : p.held(DOWN) || y > 0.6
+        ? 'ArrowDown'
+        : p.held(LEFT) || x < -0.6
+          ? 'ArrowLeft'
+          : p.held(RIGHT) || x > 0.6
+            ? 'ArrowRight'
+            : ''
   }
   // The menus: the D-pad or the left stick goes from button to button, the bottom button presses, the right one goes back.
   private browse() {
@@ -505,8 +513,7 @@ export class Controls {
       // once the browser's short cool-off has passed; until then the unlocked fallback applies.
       ask.call(c, { unadjustedMovement: true })?.catch((e: Error) => {
         if (e?.name === 'NotSupportedError') plain()
-        else if (again)
-          setTimeout(() => this.active && !this.locked && !this.touch && this.lock(false), 1300)
+        else if (again) setTimeout(() => this.active && !this.locked && !this.touch && this.lock(false), 1300)
       })
     } catch {
       plain()
@@ -660,9 +667,11 @@ export class Controls {
     if (!p?.pending) return
     p.pending = undefined
     const span = Math.hypot(p.a.x - p.b.x, p.a.y - p.b.y)
-    const mx = (p.a.x + p.b.x) / 2, my = (p.a.y + p.b.y) / 2
+    const mx = (p.a.x + p.b.x) / 2,
+      my = (p.a.y + p.b.y) / 2
     if (!p.mode) {
-      const spread = Math.abs(span - p.span), slid = Math.hypot(mx - p.mx, my - p.my)
+      const spread = Math.abs(span - p.span),
+        slid = Math.hypot(mx - p.mx, my - p.my)
       if (Math.max(spread, slid) <= pairSlop) return
       p.mode = spread > slid * 1.5 ? 1 : 2
     }
@@ -690,8 +699,7 @@ export class Controls {
         if (e.type === 'pointerup') this.readPair()
         this.pair = undefined
       }
-      if (!f.pair && f.moved < tapSlop && now - f.born < tapTime && e.type === 'pointerup')
-        this.tapped(f.x, f.y, now)
+      if (!f.pair && f.moved < tapSlop && now - f.born < tapTime && e.type === 'pointerup') this.tapped(f.x, f.y, now)
       else this.tapAt = -1e3
     }
     for (const other of this.fingers.values()) if (other.pad === f.pad) return

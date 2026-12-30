@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Lighting } from '../render/light'
-import { TAU, V, abs, clamp, cos, hash, max, min, mix, noise, seeded, sin, smooth } from '../game/math'
+import { TAU, V, clamp, cos, hash, max, min, mix, noise, seeded, sin, smooth } from '../game/math'
 import { type Brush, blend, rgb } from '../render/paint'
 
 // The coast at the end, life size: a moor sloping from the camera down to a cliff and the sea,
@@ -288,7 +288,7 @@ export function cottage(b: Brush, x: number, z: number, yaw: number) {
 
 // A wind-bent hawthorn: a twisted trunk leaning downwind, limbs that fork three times into
 // twigs, thorns along the young wood, a few clumps of leaf and haws at the ends.
-export interface Seg {
+interface Seg {
   a: V
   b: V
   r0: number
@@ -307,7 +307,10 @@ export function hawthorn(base: V, seed: number): Tree {
     dir = new V(0, 1, 0),
     r = 0.22
   for (let i = 0; i < 6; i++) {
-    dir.addScaledVector(WIND, 0.26).add(new V((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5)).normalize()
+    dir
+      .addScaledVector(WIND, 0.26)
+      .add(new V((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5))
+      .normalize()
     const q = p.clone().addScaledVector(dir, i ? 0.34 : 0.5)
     segs.push({ a: p, b: q, r0: r, r1: r * 0.93, depth: 0 })
     p = q
@@ -374,7 +377,18 @@ export function drawTree(b: Brush, tree: Tree, seed: number) {
   const root = tree.segs[0].a
   for (let i = 0; i < 5; i++) {
     const a = (i * TAU) / 5 + rnd()
-    b.rod(old, root.x, root.y + 0.45, root.z, root.x + cos(a) * 0.55, root.y + 0.05, root.z + sin(a) * 0.55, 0.18, false, 'cone')
+    b.rod(
+      old,
+      root.x,
+      root.y + 0.45,
+      root.z,
+      root.x + cos(a) * 0.55,
+      root.y + 0.05,
+      root.z + sin(a) * 0.55,
+      0.18,
+      false,
+      'cone',
+    )
   }
 }
 // Leaf and haws: small sparse leaf along the outer twigs, shivering in the wind, and haws.
@@ -437,10 +451,7 @@ export class Cloth {
   private colour: number[] = []
   private geo = new T.BufferGeometry()
   private nor: Float32Array
-  constructor(
-    L: Lighting,
-    private cap: number,
-  ) {
+  constructor(L: Lighting, cap: number) {
     this.p = new Float32Array(cap * 3)
     this.o = new Float32Array(cap * 3)
     this.pin = new Float32Array(cap * 3)
@@ -459,7 +470,13 @@ export class Cloth {
     this.mesh.layers.enable(1)
   }
   // `at(i, j)` gives the resting place of the point `i` along and `j` across; `paint` its colour.
-  add(rows: number, cols: number, at: (i: number, j: number) => V, paint: (i: number, j: number) => number, free = false) {
+  add(
+    rows: number,
+    cols: number,
+    at: (i: number, j: number) => V,
+    paint: (i: number, j: number) => number,
+    free = false,
+  ) {
     const start = this.n
     for (let i = 0; i < rows; i++)
       for (let j = 0; j < cols; j++) {
@@ -506,7 +523,12 @@ export class Cloth {
     }
   }
   // One step: gravity, a wind that pushes on the cloth's face, the sticks, then whatever it touches.
-  step(dt: number, wind: (out: V, x: number, y: number, z: number) => V, things: Capsule[], floor: (x: number, z: number) => number) {
+  step(
+    dt: number,
+    wind: (out: V, x: number, y: number, z: number) => V,
+    things: Capsule[],
+    floor: (x: number, z: number) => number,
+  ) {
     const { p, o } = this
     this.normals()
     for (let k = 0; k < this.n; k++) {
@@ -590,7 +612,11 @@ export class Cloth {
       const r = c.r + 0.05
       for (let x = Math.floor((min(c.a.x, c.b.x) - r) / CELL); x <= Math.floor((max(c.a.x, c.b.x) + r) / CELL); x++)
         for (let y = Math.floor((min(c.a.y, c.b.y) - r) / CELL); y <= Math.floor((max(c.a.y, c.b.y) + r) / CELL); y++)
-          for (let z = Math.floor((min(c.a.z, c.b.z) - r) / CELL); z <= Math.floor((max(c.a.z, c.b.z) + r) / CELL); z++) {
+          for (
+            let z = Math.floor((min(c.a.z, c.b.z) - r) / CELL);
+            z <= Math.floor((max(c.a.z, c.b.z) + r) / CELL);
+            z++
+          ) {
             const k = key(x, y, z),
               list = this.grid.get(k)
             if (list) list.push(c)

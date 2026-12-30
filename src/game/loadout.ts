@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { bots, families, family, type Family, rarity, rarityOrder, relic } from './catalog'
 import { wards } from './levels'
 import type { Drone, Run } from './session'
@@ -9,7 +10,7 @@ import type { Drone, Run } from './session'
 /** How fast a stowed drone mends, in health a second. */
 export const MEND = 6
 
-export type Loadout = Pick<Run, 'fleet' | 'hold' | 'counts' | 'cap' | 'aloft' | 'p' | 'ward'>
+type Loadout = Pick<Run, 'fleet' | 'hold' | 'counts' | 'cap' | 'aloft' | 'p' | 'ward'>
 
 /** Takes a stowed drone out of the hold to fly, if a slot is free. */
 export function equip(g: Loadout, d: Drone) {
@@ -34,7 +35,7 @@ export function stow(g: Loadout, d: Drone) {
   g.fleet.splice(i, 1)
   g.counts[d.type]--
   d.holding = d.snared = false
-  if (d.type === 6) g.ward = Math.min(g.ward, wards(g))
+  if (d.type === Bot.Barrier) g.ward = Math.min(g.ward, wards(g))
   g.hold.push(d)
   return true
 }
@@ -90,6 +91,8 @@ export const LOOKS: readonly Look[] = ['sheer', 'solid', 'hidden']
 /** The look after this one, in the order the G key and the button step through them. */
 export const nextLook = (l: Look): Look => LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]
 /** A look kept from an earlier visit, or see-through if there is none or it is not a look. */
-export const keptLook = (s: string | null): Look => (LOOKS as readonly string[]).includes(s ?? '') ? (s as Look) : 'sheer'
+export const keptLook = (s: string | null): Look =>
+  (LOOKS as readonly string[]).includes(s ?? '') ? (s as Look) : 'sheer'
 /** Whether a drone is drawn: always, unless drones are hidden; then only a Lift drone that has the scavenger. */
-export const drawn = (l: Look, d: Pick<Drone, 'holding'>, carry: number) => l !== 'hidden' || (!!d.holding && carry > 0.02)
+export const drawn = (l: Look, d: Pick<Drone, 'holding'>, carry: number) =>
+  l !== 'hidden' || (!!d.holding && carry > 0.02)

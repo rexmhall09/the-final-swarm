@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import { aimAssist, bosses, bots, cost, given, upgrades } from './catalog'
 import { stackText } from './stacks'
@@ -14,12 +15,12 @@ test('the fifth Aim assist stack snaps to a much wider cone', () => {
 test('discounts use independent resources and never pay the player', () => {
   const u = upgrades.map(() => 0)
   expect(cost('Hack', u)).toBe(3)
-  u[27] = 1
+  u[Up.CheaperHacks] = 1
   expect(cost('Hack', u)).toBe(2)
-  u[27] = 2
+  u[Up.CheaperHacks] = 2
   expect(cost('Hack', u)).toBe(1)
   expect(cost('Build', u)).toBe(8)
-  u[14] = 100
+  u[Up.CheaperDrones] = 100
   expect(cost('Trade', u)).toBe(1)
   expect(cost('Repair', u)).toBe(2)
 })

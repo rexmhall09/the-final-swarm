@@ -136,8 +136,7 @@ test('a big kill leaves a pile scattered where it fell and marked in gold; a gua
   const at = [...scrap, ...cells].map((l) => l.p)
   for (let i = 0; i < at.length; i++)
     for (let j = i + 1; j < at.length; j++) expect(at[i].distanceTo(at[j])).toBeGreaterThan(0.4)
-  for (const p of at)
-    expect(new V(p.x, 0, p.z).distanceTo(new V(golem.p.x, 0, golem.p.z))).toBeLessThan(3.5)
+  for (const p of at) expect(new V(p.x, 0, p.z).distanceTo(new V(golem.p.x, 0, golem.p.z))).toBeLessThan(3.5)
   expect(g.rings.some((r) => r.c === 0xffd27a)).toBe(true)
   // A hunter leaves one scrap, a cell now and then and sometimes a drone to hack, as before.
   let pieces = 0
@@ -168,7 +167,21 @@ const run = (g: Run, seconds: number) => {
     tick(g, idle(0))
   }
 }
-const open = ['Hunter', 'Crawler', 'Soldier', 'Guard', 'Golem', 'Nester', 'Wraith', 'Swarm', 'Shrike', 'Claw', 'Leech', 'Jammer', 'Double'] as const
+const open = [
+  'Hunter',
+  'Crawler',
+  'Soldier',
+  'Guard',
+  'Golem',
+  'Nester',
+  'Wraith',
+  'Swarm',
+  'Shrike',
+  'Claw',
+  'Leech',
+  'Jammer',
+  'Double',
+] as const
 
 test('whatever walks or flies comes for the scavenger from the very edge of where it is drawn', () => {
   for (const kind of open) {

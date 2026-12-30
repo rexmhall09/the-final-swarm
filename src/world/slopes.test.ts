@@ -121,7 +121,7 @@ for (const [name, map, area] of [
     g.wave = 1e9
     g.immune = 1e9
     const m = g.map
-    const { at, on, rise } = bank(m, ...area)
+    const { at, on, rise } = bank(m, area[0], area[1])
     expect(rise).toBeGreaterThan(0.6)
     g.p.set(on.x, m.ground(on.x, on.z) + 0.4, on.z)
     const worst: string[] = []
@@ -201,12 +201,15 @@ test('every walker a map places stands on its own ground, out of solid cover', (
     for (const e of g.foes) {
       if (e.flying) {
         const c = clearance(m, e)
-        if (c < 0.1) wrong.push(`${name} ${e.type} at ${e.p.x.toFixed(0)}, ${e.p.z.toFixed(0)}: ${c.toFixed(2)} m clear`)
+        if (c < 0.1)
+          wrong.push(`${name} ${e.type} at ${e.p.x.toFixed(0)}, ${e.p.z.toFixed(0)}: ${c.toFixed(2)} m clear`)
         continue
       }
       const feet = e.p.y - e.height - m.ground(e.p.x, e.p.z)
       if (Math.abs(feet) > 0.05 && e.type !== 'Sea')
-        wrong.push(`${name} ${e.type} at ${e.p.x.toFixed(0)}, ${e.p.z.toFixed(0)}: feet ${feet.toFixed(2)} m off the ground`)
+        wrong.push(
+          `${name} ${e.type} at ${e.p.x.toFixed(0)}, ${e.p.z.toFixed(0)}: feet ${feet.toFixed(2)} m off the ground`,
+        )
     }
   }
   expect(wrong).toEqual([])

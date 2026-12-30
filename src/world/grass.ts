@@ -58,15 +58,18 @@ export function readGrass(sheet: GrassSheet) {
 export function paintBlade(m: Landscape, out: Painter, { x, z, stroke }: Blade, fine = true) {
   const [h, width, dx, dn, yaw, base, tip] = stroke
   const y = m.ground(x, z)
-  const wx = Math.cos(yaw) * width, wz = Math.sin(yaw) * width
-  const mx = x + dx * 0.28, mz = z - dn * 0.28, my = y + h * 0.56
+  const wx = Math.cos(yaw) * width,
+    wz = Math.sin(yaw) * width
+  const mx = x + dx * 0.28,
+    mz = z - dn * 0.28,
+    my = y + h * 0.56
   const mid = blend(base, tip, 0.6)
   const left = m.ground(x - wx, z - wz) - 0.013
   const right = m.ground(x + wx, z + wz) - 0.013
-  const nx = (left - right) * wx / (2 * width * width)
-  const nz = (left - right) * wz / (2 * width * width)
+  const nx = ((left - right) * wx) / (2 * width * width)
+  const nz = ((left - right) * wz) / (2 * width * width)
   const v = (a: number, b: number, c: number, color: number, weight: number) =>
-    out.vertex(a,b,c,nx,1,nz,color,2,weight)
+    out.vertex(a, b, c, nx, 1, nz, color, 2, weight)
   v(x - wx, left, z - wz, base, 0)
   v(x + wx, right, z + wz, base, 0)
   v(mx + wx * 0.68, my, mz + wz * 0.68, mid, h * 0.21)
@@ -87,7 +90,9 @@ export function paintBlade(m: Landscape, out: Painter, { x, z, stroke }: Blade, 
   const eye = pink ? 0x9f4562 : cotton ? 0xe2bc83 : 0xe49829
   const count = fine ? 6 : 4
   const size = (cotton ? 0.059 : 0.094) * (0.74 + 0.49 * turn)
-  const cx = x + dx, cy = y + h, cz = z - dn
+  const cx = x + dx,
+    cy = y + h,
+    cz = z - dn
   // Reuse the tip's wind weight at the edges of the cup, so the petals
   // stay with the stem when a gust passes.
   const petal = (a: number, up: number, radius: number) =>

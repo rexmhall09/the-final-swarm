@@ -1,3 +1,4 @@
+import { Bot } from '../game/ids'
 import { PI, glow, grow, mix, model, part, pop, push, shift, smooth, turn } from './crewParts'
 import { COPPER, INNARD, IVORY2, K, METAL, STEEL_LT, TAU, body, eye, muzzle, pylon, rotor, visor } from './crewKit'
 
@@ -10,23 +11,23 @@ const { sin, cos } = Math
 /** Draws shop drone `type` at the current transform, from how it is doing in `K`. */
 export function elite(type: number) {
   switch (type) {
-    case 27:
+    case Bot.Gannet:
       return gannet()
-    case 28:
+    case Bot.Starling:
       return starling()
-    case 29:
+    case Bot.Kiln:
       return kiln()
-    case 30:
+    case Bot.Cairn:
       return cairn()
-    case 31:
+    case Bot.Lodestone:
       return lodestone()
-    case 32:
+    case Bot.Hearth:
       return hearth()
-    case 33:
+    case Bot.Bothy:
       return bothy()
-    case 34:
+    case Bot.Swift:
       return swift()
-    case 35:
+    case Bot.Rime:
       return rime()
     default:
       return magpie()
@@ -196,7 +197,8 @@ function hearth() {
     turn(PI + bloom)
     body('shutter', -0.07, 0, 0)
     body('shutter', 0.07, 0, 0)
-    for (let k = -1; k <= 1; k += 2) glow('box', mix(INNARD, K.L, 0.55 + 0.45 * p), k * 0.07, -0.1, -0.04, 0.02, 0.08, 0.008)
+    for (let k = -1; k <= 1; k += 2)
+      glow('box', mix(INNARD, K.L, 0.55 + 0.45 * p), k * 0.07, -0.1, -0.04, 0.02, 0.08, 0.008)
     pop()
   }
   for (let k = -1; k <= 1; k += 2) {
@@ -287,7 +289,8 @@ function rime() {
     turn(0, 0, (k < 0 ? -1 : 1) * 0.0 - 0.2 - 0.1 * open)
     grow(0.84)
     body('radiator')
-    for (let i = 0; i < 3; i++) glow('cylinder', mix(INNARD, K.L, 0.45 + 0.55 * p), 0.045, (i - 1) * 0.1, 0, 0.016, 0.42, 0.016, PI / 2)
+    for (let i = 0; i < 3; i++)
+      glow('cylinder', mix(INNARD, K.L, 0.45 + 0.55 * p), 0.045, (i - 1) * 0.1, 0, 0.016, 0.42, 0.016, PI / 2)
     pop()
     // breath coming off the fins
     if (p > 0.04)

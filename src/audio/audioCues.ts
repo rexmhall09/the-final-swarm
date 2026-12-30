@@ -8,9 +8,26 @@
 // What the scavenger does well is dry, close and made of struck things: plates, bolts, glass. What is coming
 // at them is lower, rougher and swells towards the moment it lands, so that it can be heard coming and from where.
 import type { Sound } from '../game/session'
-import { type Buf, clink, crack, type Kit, max, min, type Mode, pick, ping, random, rnd, type Shot, struck, thud, vary } from './audioForge'
+import {
+  type Buf,
+  clink,
+  crack,
+  type Kit,
+  max,
+  min,
+  type Mode,
+  pick,
+  ping,
+  random,
+  rnd,
+  type Shot,
+  struck,
+  thud,
+  vary,
+} from './audioForge'
 import { degree, type Key } from './audioScore'
 import { classicCool, classicFire, classicHot } from './audioClassic'
+import { Area } from '../game/ids'
 import { type Family, recording } from './audioSamples'
 
 /** What a recipe may know about the moment it is played in. */
@@ -58,12 +75,23 @@ const chime = (k: Kit, hz: number, tau: number): Buf => {
 /** A hollow knock at a pitch: noise let ring in a pipe. */
 const tok = (k: Kit, hz: number, tau: number): Buf => k.hit(k.ring(k.noise(tau * 6 + 0.01, 'pink'), hz, 16), tau, 0.002)
 /** Air pushed aside: noise in a band that sweeps, swelling and going. */
-const whoosh = (k: Kit, seconds: number, hz: number[], q: number, rise: number, fall: number, colour: 'white' | 'pink' = 'pink') =>
-  k.swell(k.bp(k.noise(seconds, colour), hz, q), rise, fall)
+const whoosh = (
+  k: Kit,
+  seconds: number,
+  hz: number[],
+  q: number,
+  rise: number,
+  fall: number,
+  colour: 'white' | 'pink' = 'pink',
+) => k.swell(k.bp(k.noise(seconds, colour), hz, q), rise, fall)
 /** Rotors: two saws a hair apart, chopped by the blades, as they spin from one speed to another. */
 function rotors(k: Kit, seconds: number, hz: number[], chop: number[], top: number[]) {
   const a = k.osc(seconds, 'saw', hz),
-    b = k.osc(seconds, 'saw', hz.map((v, i) => (i & 1 ? v * 1.021 : v)))
+    b = k.osc(
+      seconds,
+      'saw',
+      hz.map((v, i) => (i & 1 ? v * 1.021 : v)),
+    )
   k.add(a, b)
   return k.shake(k.lp(a, top, 1), chop, 0.5)
 }
@@ -119,7 +147,14 @@ function boot(k: Kit, ground: number, hard: boolean): Buf {
 }
 /** What the scavenger carries, shaken: buckles and bolts, very small. */
 function gear(k: Kit, into: Buf, count: number, level: number, from = 0.01, to = 0.12) {
-  return k.scatter(into, count, from, to, () => clink(k, rnd(2300, 4800), rnd(0.008, 0.016)), () => level * rnd(0.5, 1))
+  return k.scatter(
+    into,
+    count,
+    from,
+    to,
+    () => clink(k, rnd(2300, 4800), rnd(0.008, 0.016)),
+    () => level * rnd(0.5, 1),
+  )
 }
 /** A boot on metal: the floor answers with its own modes, by place. */
 function plate(k: Kit, place: number, hard: boolean): Buf {
@@ -130,7 +165,12 @@ function plate(k: Kit, place: number, hard: boolean): Buf {
     return k.sum(
       0.34,
       [thud(k, 120, 68, 0.025), 0, 0.7 * w],
-      struck(k, 0.3, [[188 * p, 0.5, 0.035], [331 * p, 0.42, 0.05], [706 * p, 0.26, 0.04], [1240 * p, 0.1, 0.02]] as Mode[]),
+      struck(k, 0.3, [
+        [188 * p, 0.5, 0.035],
+        [331 * p, 0.42, 0.05],
+        [706 * p, 0.26, 0.04],
+        [1240 * p, 0.1, 0.02],
+      ] as Mode[]),
       [crack(k, 1500, 0.007, 0.8, 'pink'), 0, 0.5],
       [crack(k, 1900, 0.005, 1, 'pink'), rnd(0.06, 0.085), 0.14],
     )
@@ -140,7 +180,12 @@ function plate(k: Kit, place: number, hard: boolean): Buf {
     return k.sum(
       0.36,
       [thud(k, 132, 74, 0.022), 0, 0.6 * w],
-      struck(k, 0.34, [[412 * p, 0.3, 0.03], [1130 * p, 0.3, 0.055], [1940 * p, 0.22, 0.045], [2790 * p, 0.12, 0.03]] as Mode[]),
+      struck(k, 0.34, [
+        [412 * p, 0.3, 0.03],
+        [1130 * p, 0.3, 0.055],
+        [1940 * p, 0.22, 0.045],
+        [2790 * p, 0.12, 0.03],
+      ] as Mode[]),
       [crack(k, 1500, 0.008, 0.8, 'pink'), 0, 0.55],
     )
   }
@@ -148,7 +193,12 @@ function plate(k: Kit, place: number, hard: boolean): Buf {
   return k.sum(
     0.6,
     [thud(k, 100, 54, 0.045), 0, 0.8 * w],
-    struck(k, 0.6, [[98 * p, 0.6, 0.1], [233 * p, 0.34, 0.13], [412 * p, 0.2, 0.09], [655 * p, 0.08, 0.05]] as Mode[]),
+    struck(k, 0.6, [
+      [98 * p, 0.6, 0.1],
+      [233 * p, 0.34, 0.13],
+      [412 * p, 0.2, 0.09],
+      [655 * p, 0.08, 0.05],
+    ] as Mode[]),
     [k.hit(k.lp(k.noise(0.06, 'pink'), 1100), 0.012, 0.001), 0, 1.2],
   )
 }
@@ -162,7 +212,16 @@ function chunk(k: Kit, weight: number) {
     0.9,
     [thud(k, f, f * 0.42, 0.11, 2), 0, weight],
     [k.hit(k.lp(k.noise(0.4, 'pink'), rnd(600, 1600)), 0.07, 0.004), 0, weight * 2.4],
-    [struck(k, 0.8, [[m, 0.3, 0.22], [m * 1.71, 0.2, 0.16], [m * 2.63, 0.12, 0.1], [m * 4.2, 0.05, 0.05]] as Mode[]), 0.004, weight * 0.5],
+    [
+      struck(k, 0.8, [
+        [m, 0.3, 0.22],
+        [m * 1.71, 0.2, 0.16],
+        [m * 2.63, 0.12, 0.1],
+        [m * 4.2, 0.05, 0.05],
+      ] as Mode[]),
+      0.004,
+      weight * 0.5,
+    ],
   )
 }
 
@@ -234,7 +293,7 @@ export const RECIPES: Record<Sound, Recipe> = {
   // And coming down: two feet a moment apart, the ground giving, the pack settling.
   land: {
     takes: 4,
-    version: (x) => (x.area >= 3 ? 'deck' : 'ground'),
+    version: (x) => (x.area >= Area.Halls ? 'deck' : 'ground'),
     recorded: (k, v) => recorded(k, v === 'deck' ? 'deck' : 'thump', LAND_LEVEL),
     make(k) {
       const p = vary(0.07),
@@ -297,7 +356,14 @@ export const RECIPES: Record<Sound, Recipe> = {
         0.62,
         [crack(k, 2100, 0.004, 4, 'pink'), 0, 0.6],
         [thud(k, 170, 92, 0.03), 0.004, 0.5],
-        [k.env(rotors(k, 0.55, [0, 64, 0.38, 148], [0, 16, 0.38, 74], [0, 420, 0.38, 1500]), [0, 0, 0.06, 0.6, 0.38, 0.55, 0.55, 0]), 0.02, 0.5],
+        [
+          k.env(
+            rotors(k, 0.55, [0, 64, 0.38, 148], [0, 16, 0.38, 74], [0, 420, 0.38, 1500]),
+            [0, 0, 0.06, 0.6, 0.38, 0.55, 0.55, 0],
+          ),
+          0.02,
+          0.5,
+        ],
         [whoosh(k, 0.55, [0, 500, 0.38, 1500], 1, 0.15, 0.2), 0.02, 0.7],
         [k.shake(k.swell(k.ring(k.noise(0.3, 'pink'), [0, 470, 0.26, 560], 22), 0.05, 0.1), 31, 0.7), 0.12, 0.05],
       )
@@ -321,7 +387,11 @@ export const RECIPES: Record<Sound, Recipe> = {
       const p = vary(0.07),
         f = rnd(880, 1500),
         // Plate, not a bell: its modes fall where they like, and the high ones are gone at once.
-        plate: Mode[] = [1, rnd(1.3, 1.7), rnd(2, 2.6), rnd(2.9, 3.6), rnd(4, 5.2)].map((r, i) => [f * r, 0.34 - 0.05 * i, 0.03 / (1 + 0.6 * i)])
+        plate: Mode[] = [1, rnd(1.3, 1.7), rnd(2, 2.6), rnd(2.9, 3.6), rnd(4, 5.2)].map((r, i) => [
+          f * r,
+          0.34 - 0.05 * i,
+          0.03 / (1 + 0.6 * i),
+        ])
       return k.norm(
         k.sum(
           0.2,
@@ -342,7 +412,11 @@ export const RECIPES: Record<Sound, Recipe> = {
     make(k) {
       const p = vary(0.05),
         // Shards: eight modes anywhere between one and six kilohertz, none of them a chord with another.
-        glass: Mode[] = Array.from({ length: 8 }, (_, i) => [rnd(1200, 1700) * (1 + i * rnd(0.42, 0.58)), 0.34 - 0.03 * i, rnd(0.05, 0.11) / (1 + 0.25 * i)]),
+        glass: Mode[] = Array.from({ length: 8 }, (_, i) => [
+          rnd(1200, 1700) * (1 + i * rnd(0.42, 0.58)),
+          0.34 - 0.03 * i,
+          rnd(0.05, 0.11) / (1 + 0.25 * i),
+        ]),
         out = k.sum(
           0.6,
           [k.hit(k.hp(k.noise(0.05), 2200), 0.006, 0.0003), 0, 1.1],
@@ -350,7 +424,15 @@ export const RECIPES: Record<Sound, Recipe> = {
           [thud(k, 520 * p, 240, 0.02, 1.5), 0, 0.7],
           [struck(k, 0.55, glass, 0.002), 0.002, 0.5],
         )
-      k.scatter(out, 9, 0.02, 0.3, () => ping(k, rnd(3200, 7600), rnd(0.006, 0.016), 0.4), (u) => 0.16 * (1 - 0.7 * u), 1.6)
+      k.scatter(
+        out,
+        9,
+        0.02,
+        0.3,
+        () => ping(k, rnd(3200, 7600), rnd(0.006, 0.016), 0.4),
+        (u) => 0.16 * (1 - 0.7 * u),
+        1.6,
+      )
       return k.norm(out, 0.9)
     },
     wander: 0.02,
@@ -367,7 +449,15 @@ export const RECIPES: Record<Sound, Recipe> = {
         k.sum(
           0.38,
           [crack(k, 1400, 0.007, 1.2, 'pink'), 0, 1],
-          [struck(k, 0.3, [[1870 * p, 0.5, 0.06], [2790 * p, 0.36, 0.045], [4310 * p, 0.18, 0.025]] as Mode[]), 0, 0.7],
+          [
+            struck(k, 0.3, [
+              [1870 * p, 0.5, 0.06],
+              [2790 * p, 0.36, 0.045],
+              [4310 * p, 0.18, 0.025],
+            ] as Mode[]),
+            0,
+            0.7,
+          ],
           [k.env(whine, [0, 0, 0.03, 0.5, 0.33, 0]), 0.015, 0.4],
         ),
         0.9,
@@ -468,10 +558,19 @@ export const RECIPES: Record<Sound, Recipe> = {
           1.6,
           [thud(k, 140, 62, 0.035, 1.6), 0, 0.9],
           [crack(k, 1100, 0.012, 1.5, 'pink'), 0, 0.8],
-          [struck(k, 0.2, [[410, 0.3, 0.05], [960, 0.2, 0.04]] as Mode[]), 0.002, 0.4],
+          [
+            struck(k, 0.2, [
+              [410, 0.3, 0.05],
+              [960, 0.2, 0.04],
+            ] as Mode[]),
+            0.002,
+            0.4,
+          ],
           [k.swell(k.bp(k.noise(0.5), [0, 1500, 0.45, 5200], 1.4), 0.08, 0.36), 0.05, 0.14],
         )
-      ;[root, fifth, octave, ninth].forEach((f, i) => k.add(out, chime(k, f * 2, 0.26 - 0.03 * i), 0.13 + i * 0.075, 0.42 - 0.04 * i))
+      ;[root, fifth, octave, ninth].forEach((f, i) =>
+        k.add(out, chime(k, f * 2, 0.26 - 0.03 * i), 0.13 + i * 0.075, 0.42 - 0.04 * i),
+      )
       return k.norm(out, 0.9)
     },
   },
@@ -484,7 +583,14 @@ export const RECIPES: Record<Sound, Recipe> = {
       return k.norm(
         k.sum(
           0.9,
-          [k.env(rotors(k, 0.4, [0, 90, 0.32, 250], [0, 22, 0.32, 125], [0, 600, 0.32, 2200]), [0, 0, 0.05, 0.5, 0.32, 0.4, 0.4, 0]), 0, 0.45],
+          [
+            k.env(
+              rotors(k, 0.4, [0, 90, 0.32, 250], [0, 22, 0.32, 125], [0, 600, 0.32, 2200]),
+              [0, 0, 0.05, 0.5, 0.32, 0.4, 0.4, 0],
+            ),
+            0,
+            0.45,
+          ],
           [whoosh(k, 0.38, [0, 700, 0.32, 2000], 1.2, 0.16, 0.08), 0, 0.5],
           [tok(k, fifth * 2, 0.05), 0.37, 0.9],
           [chime(k, fifth * 2, 0.06), 0.37, 0.3],
@@ -545,7 +651,15 @@ export const RECIPES: Record<Sound, Recipe> = {
       const take = recording(k, 'blast')
       if (!take) return
       const out = k.sum(1.1, [take, 0, 1])
-      k.scatter(out, 9, 0.12, 0.85, () => clink(k, rnd(1300, 4200), rnd(0.012, 0.03)), (u) => 0.06 * (1 - 0.75 * u), 1.5)
+      k.scatter(
+        out,
+        9,
+        0.12,
+        0.85,
+        () => clink(k, rnd(1300, 4200), rnd(0.012, 0.03)),
+        (u) => 0.06 * (1 - 0.75 * u),
+        1.5,
+      )
       return k.norm(out, 0.9 * EXPLODE_LEVEL)
     },
     make(k) {
@@ -561,8 +675,24 @@ export const RECIPES: Record<Sound, Recipe> = {
           [k.env(k.shake(down, [0, 48, 0.4, 14], 0.5), [0, 0, 0.02, 0.5, 0.42, 0]), 0.03, 0.1],
         )
       // What is left of it lands: fewer and smaller as they go.
-      k.scatter(out, 11, 0.09, 0.85, () => clink(k, rnd(1300, 4200), rnd(0.012, 0.03)), (u) => 0.11 * (1 - 0.75 * u), 1.5)
-      k.scatter(out, 5, 0.12, 0.6, () => crack(k, rnd(500, 1300), 0.012, 1.2, 'pink'), (u) => 0.5 * (1 - 0.6 * u), 1.4)
+      k.scatter(
+        out,
+        11,
+        0.09,
+        0.85,
+        () => clink(k, rnd(1300, 4200), rnd(0.012, 0.03)),
+        (u) => 0.11 * (1 - 0.75 * u),
+        1.5,
+      )
+      k.scatter(
+        out,
+        5,
+        0.12,
+        0.6,
+        () => crack(k, rnd(500, 1300), 0.012, 1.2, 'pink'),
+        (u) => 0.5 * (1 - 0.6 * u),
+        1.4,
+      )
       return k.norm(out, 0.9)
     },
     wander: 0.04,
@@ -576,7 +706,15 @@ export const RECIPES: Record<Sound, Recipe> = {
         shell = recording(k, 'blast')
       if (!low || !shell) return
       const out = k.sum(1.5, [k.norm(low, 0.9), 0, 1], [k.norm(shell, 0.9), 0, 0.55])
-      k.scatter(out, 14, 0.2, 1.2, () => crack(k, rnd(600, 2600), rnd(0.004, 0.012), 1.5, 'pink'), (u) => 0.12 * (1 - 0.7 * u), 1.3)
+      k.scatter(
+        out,
+        14,
+        0.2,
+        1.2,
+        () => crack(k, rnd(600, 2600), rnd(0.004, 0.012), 1.5, 'pink'),
+        (u) => 0.12 * (1 - 0.7 * u),
+        1.3,
+      )
       return k.norm(out, 0.9 * BLAST_LEVEL)
     },
     make(k) {
@@ -588,7 +726,15 @@ export const RECIPES: Record<Sound, Recipe> = {
         [k.hit(k.drive(k.osc(1, 'tri', [0, 62, 0.7, 31], 0), 4), 0.3, 0.01), 0, 0.4],
         [k.swell(k.bp(k.noise(1.3, 'pink'), [0, 520, 1.1, 180], 0.9), 0.2, 0.9), 0.05, 0.9],
       )
-      k.scatter(out, 14, 0.2, 1.2, () => crack(k, rnd(600, 2600), rnd(0.004, 0.012), 1.5, 'pink'), (u) => 0.22 * (1 - 0.7 * u), 1.3)
+      k.scatter(
+        out,
+        14,
+        0.2,
+        1.2,
+        () => crack(k, rnd(600, 2600), rnd(0.004, 0.012), 1.5, 'pink'),
+        (u) => 0.22 * (1 - 0.7 * u),
+        1.3,
+      )
       return k.norm(out, 0.9)
     },
   },
@@ -633,7 +779,14 @@ export const RECIPES: Record<Sound, Recipe> = {
         k.sum(
           0.98,
           [k.env(k.drive(k.gain(horn, 0.5), 2.2), [0, 0, 0.07, 0.7, 0.6, 1, 0.8, 0.65, 0.93, 0]), 0, 1],
-          [k.env(k.osc(0.95, 'sine', [0, 49 * p, 0.14, 49 * p, 0.55, 58.3 * p], 0), [0, 0, 0.1, 0.7, 0.7, 0.9, 0.93, 0]), 0, 0.6],
+          [
+            k.env(
+              k.osc(0.95, 'sine', [0, 49 * p, 0.14, 49 * p, 0.55, 58.3 * p], 0),
+              [0, 0, 0.1, 0.7, 0.7, 0.9, 0.93, 0],
+            ),
+            0,
+            0.6,
+          ],
           [whoosh(k, 0.9, [0, 600, 0.6, 1500], 0.9, 0.5, 0.3), 0, 0.5],
         ),
         0.9,
@@ -647,11 +800,31 @@ export const RECIPES: Record<Sound, Recipe> = {
       const p = vary(0.08),
         line = [0, 1450 * p, 0.14, 2500 * p, 0.5, 2200 * p, 0.72, 1400 * p],
         cry = k.ring(k.noise(0.76, 'pink'), throat(0.76, line, 0.04), 16)
-      k.add(cry, k.osc(0.76, 'saw', throat(0.76, line.map((v, i) => (i & 1 ? v / 2 : v)), 0.03)), 0, 0.5)
+      k.add(
+        cry,
+        k.osc(
+          0.76,
+          'saw',
+          throat(
+            0.76,
+            line.map((v, i) => (i & 1 ? v / 2 : v)),
+            0.03,
+          ),
+        ),
+        0,
+        0.5,
+      )
       k.shake(cry, [0, 24, 0.7, 33], 0.75, true)
       const low = k.shake(k.ring(k.noise(0.76, 'pink'), [0, 430 * p, 0.5, 720 * p, 0.72, 380], 5), 57, 0.6)
       return k.norm(
-        k.lp(k.sum(0.78, [k.swell(k.drive(k.hp(cry, 700), 2), 0.04, 0.14), 0, 0.8], [k.swell(k.drive(low, 2), 0.05, 0.14), 0, 0.5]), 5200),
+        k.lp(
+          k.sum(
+            0.78,
+            [k.swell(k.drive(k.hp(cry, 700), 2), 0.04, 0.14), 0, 0.8],
+            [k.swell(k.drive(low, 2), 0.05, 0.14), 0, 0.5],
+          ),
+          5200,
+        ),
         0.9,
       )
     },
@@ -703,7 +876,14 @@ export const RECIPES: Record<Sound, Recipe> = {
           [k.hit(k.osc(0.7, 'tri', [0, 146, 0.5, 44], 0), 0.2, 0.01), 0, 0.4],
           [k.swell(roll, 0.08, 0.7), 0, 3],
         )
-      k.scatter(out, 8, 0.08, 0.8, () => ping(k, rnd(320, 900), rnd(0.008, 0.02), 0.8), (u) => 0.12 * (1 - 0.6 * u))
+      k.scatter(
+        out,
+        8,
+        0.08,
+        0.8,
+        () => ping(k, rnd(320, 900), rnd(0.008, 0.02), 0.8),
+        (u) => 0.12 * (1 - 0.6 * u),
+      )
       return k.norm(out, 0.9)
     },
   },
@@ -713,7 +893,13 @@ export const RECIPES: Record<Sound, Recipe> = {
     make(k) {
       const T = 0.92,
         scrape = k.buf(T)
-      for (const [f, q, l] of [[310, 10, 1], [765, 14, 0.8], [1160, 18, 0.6], [1890, 22, 0.35], [2650, 24, 0.2]] as const) {
+      for (const [f, q, l] of [
+        [310, 10, 1],
+        [765, 14, 0.8],
+        [1160, 18, 0.6],
+        [1890, 22, 0.35],
+        [2650, 24, 0.2],
+      ] as const) {
         const g = f * vary(0.04)
         k.add(scrape, k.ring(k.noise(T, 'pink'), [0, g, T, g * rnd(1.03, 1.12)], q), 0, l * 0.2)
       }
@@ -736,7 +922,14 @@ export const RECIPES: Record<Sound, Recipe> = {
         [k.swell(k.bp(k.noise(0.56, 'pink'), [0, 2200, 0.4, 1200], 1.2), 0.03, 0.42), 0, 0.5],
         [k.swell(k.shake(k.ring(k.noise(0.5, 'pink'), [0, 950, 0.4, 1500], 22), 41, 0.7), 0.05, 0.3), 0.02, 0.05],
       )
-      k.scatter(out, 9, 0.04, 0.5, () => clink(k, rnd(2900, 5600), rnd(0.012, 0.03)), () => rnd(0.08, 0.16))
+      k.scatter(
+        out,
+        9,
+        0.04,
+        0.5,
+        () => clink(k, rnd(2900, 5600), rnd(0.012, 0.03)),
+        () => rnd(0.08, 0.16),
+      )
       return k.norm(k.lp(out, 7500), 0.9)
     },
   },
@@ -748,7 +941,10 @@ export const RECIPES: Record<Sound, Recipe> = {
         air = k.env(k.bp(k.noise(0.5, 'pink'), [0, 2400, 0.45, 280], 2.6), e),
         tone = k.env(k.osc(0.5, 'sine', [0, 320, 0.45, 70], 0), e),
         rasp = k.env(k.lp(k.osc(0.5, 'saw', [0, 640, 0.45, 140]), 1200), e)
-      return k.norm(k.sum(0.6, [air, 0, 1.6], [tone, 0, 0.4], [rasp, 0, 0.25], [thud(k, 64, 38, 0.035, 1.5), 0.46, 0.6]), 0.9)
+      return k.norm(
+        k.sum(0.6, [air, 0, 1.6], [tone, 0, 0.4], [rasp, 0, 0.25], [thud(k, 64, 38, 0.035, 1.5), 0.46, 0.6]),
+        0.9,
+      )
     },
   },
   // A cable or a harpoon takes hold: a ratchet running up, then the bite.
@@ -756,9 +952,20 @@ export const RECIPES: Record<Sound, Recipe> = {
     takes: 3,
     make(k) {
       const out = k.buf(0.4)
-      ;[2100, 1750, 1500, 1300].forEach((f, i) => k.add(out, crack(k, f * vary(0.03), 0.004, 4, 'pink'), [0, 0.05, 0.085, 0.115][i], 0.6))
+      ;[2100, 1750, 1500, 1300].forEach((f, i) =>
+        k.add(out, crack(k, f * vary(0.03), 0.004, 4, 'pink'), [0, 0.05, 0.085, 0.115][i], 0.6),
+      )
       k.add(out, thud(k, 172, 88, 0.03, 1.8), 0.13, 0.9)
-      k.add(out, struck(k, 0.25, [[312, 0.4, 0.05], [824, 0.3, 0.04], [1910, 0.12, 0.02]] as Mode[]), 0.13, 0.6)
+      k.add(
+        out,
+        struck(k, 0.25, [
+          [312, 0.4, 0.05],
+          [824, 0.3, 0.04],
+          [1910, 0.12, 0.02],
+        ] as Mode[]),
+        0.13,
+        0.6,
+      )
       k.add(out, crack(k, 1100, 0.008, 1.5, 'pink'), 0.13, 0.8)
       return k.norm(out, 0.9)
     },
@@ -810,8 +1017,26 @@ export const RECIPES: Record<Sound, Recipe> = {
       const [root, fifth] = chord(x.key),
         line = [0, root, 0.3, fifth],
         tone = k.osc(0.46, 'sine', line)
-      k.add(tone, k.osc(0.46, 'sine', line.map((v, i) => (i & 1 ? v * 2 : v))), 0, 0.12)
-      k.add(tone, k.ring(k.noise(0.46, 'pink'), line.map((v, i) => (i & 1 ? v * 2 : v)), 9), 0, 0.3)
+      k.add(
+        tone,
+        k.osc(
+          0.46,
+          'sine',
+          line.map((v, i) => (i & 1 ? v * 2 : v)),
+        ),
+        0,
+        0.12,
+      )
+      k.add(
+        tone,
+        k.ring(
+          k.noise(0.46, 'pink'),
+          line.map((v, i) => (i & 1 ? v * 2 : v)),
+          9,
+        ),
+        0,
+        0.3,
+      )
       return k.norm(k.swell(tone, 0.14, 0.26), 0.9)
     },
   },
@@ -822,7 +1047,14 @@ export const RECIPES: Record<Sound, Recipe> = {
       return k.norm(
         k.sum(
           0.62,
-          [k.env(rotors(k, 0.58, [0, 98, 0.46, 196], [0, 49, 0.46, 98], [0, 700, 0.46, 1700]), [0, 0, 0.08, 0.6, 0.5, 0.5, 0.58, 0]), 0, 0.5],
+          [
+            k.env(
+              rotors(k, 0.58, [0, 98, 0.46, 196], [0, 49, 0.46, 98], [0, 700, 0.46, 1700]),
+              [0, 0, 0.08, 0.6, 0.5, 0.5, 0.58, 0],
+            ),
+            0,
+            0.5,
+          ],
           [whoosh(k, 0.58, [0, 500, 0.5, 1700], 1.3, 0.12, 0.2), 0, 0.8],
         ),
         0.9,
@@ -839,7 +1071,12 @@ export const RECIPES: Record<Sound, Recipe> = {
       k.ring(zip, [0, 2900 * p, 0.04, 1150 * p], 3)
       return k.norm(
         k.lp(
-          k.sum(0.1, [crack(k, 2700 * p, 0.0028, 2), 0, 0.5], [k.hit(zip, 0.013, 0.0006), 0, 0.5], [thud(k, 330 * p, 170, 0.011, 1), 0, 0.4]),
+          k.sum(
+            0.1,
+            [crack(k, 2700 * p, 0.0028, 2), 0, 0.5],
+            [k.hit(zip, 0.013, 0.0006), 0, 0.5],
+            [thud(k, 330 * p, 170, 0.011, 1), 0, 0.4],
+          ),
           5200,
         ),
         0.9,
@@ -879,9 +1116,24 @@ export const RECIPES: Record<Sound, Recipe> = {
         [bolt, W, 2],
         [k.hit(k.drive(k.lp(k.noise(0.9, 'brown'), [0, 1900, 0.6, 140]), 3), 0.2, 0.006), W, 0.9],
         [k.hit(k.bp(k.noise(0.7, 'pink'), [0, 5600, 0.5, 1500], 0.9), 0.16, 0.02), W + 0.015, 0.9],
-        [struck(k, 0.7, [[610 * p, 0.6, 0.16], [1650 * p, 0.4, 0.11], [2840 * p, 0.18, 0.06]] as Mode[]), W + 0.003, 0.4],
+        [
+          struck(k, 0.7, [
+            [610 * p, 0.6, 0.16],
+            [1650 * p, 0.4, 0.11],
+            [2840 * p, 0.18, 0.06],
+          ] as Mode[]),
+          W + 0.003,
+          0.4,
+        ],
       )
-      k.scatter(out, 5, W + 0.08, W + 0.5, () => crack(k, rnd(1200, 2400), 0.004, 2.4, 'pink'), (u) => 0.12 * (1 - 0.6 * u))
+      k.scatter(
+        out,
+        5,
+        W + 0.08,
+        W + 0.5,
+        () => crack(k, rnd(1200, 2400), 0.004, 2.4, 'pink'),
+        (u) => 0.12 * (1 - 0.6 * u),
+      )
       return k.norm(k.drive(k.norm(out, 0.85), 1.3), 0.9)
     },
   },
@@ -919,8 +1171,24 @@ export const RECIPES: Record<Sound, Recipe> = {
       k.add(sparks, k.noise(0.22), 0, 0.25)
       k.bp(sparks, [0, 4300 * p, 0.18, 2400], 2.4)
       k.shake(sparks, rnd(85, 120), 0.8, true)
-      const buzz = k.shake(k.lp(k.osc(0.2, 'saw', [0, 1150 * p, 0.03, 700, 0.06, 1300, 0.1, 600, 0.17, 900]), 3000), 97, 0.8, true)
-      return k.norm(k.lp(k.sum(0.24, [k.hit(sparks, 0.06, 0.001), 0, 1], [k.hit(buzz, 0.05, 0.002), 0, 0.12], [thud(k, 240, 120, 0.012), 0, 0.3]), 6500), 0.9)
+      const buzz = k.shake(
+        k.lp(k.osc(0.2, 'saw', [0, 1150 * p, 0.03, 700, 0.06, 1300, 0.1, 600, 0.17, 900]), 3000),
+        97,
+        0.8,
+        true,
+      )
+      return k.norm(
+        k.lp(
+          k.sum(
+            0.24,
+            [k.hit(sparks, 0.06, 0.001), 0, 1],
+            [k.hit(buzz, 0.05, 0.002), 0, 0.12],
+            [thud(k, 240, 120, 0.012), 0, 0.3],
+          ),
+          6500,
+        ),
+        0.9,
+      )
     },
     wander: 0.06,
   },
@@ -930,12 +1198,26 @@ export const RECIPES: Record<Sound, Recipe> = {
     make(k) {
       const out = k.sum(
         0.75,
-        [k.env(rotors(k, 0.5, [0, 260, 0.45, 55], [0, 130, 0.45, 27], [0, 2200, 0.45, 400]), [0, 0, 0.01, 0.6, 0.45, 0.3, 0.5, 0]), 0, 0.5],
+        [
+          k.env(
+            rotors(k, 0.5, [0, 260, 0.45, 55], [0, 130, 0.45, 27], [0, 2200, 0.45, 400]),
+            [0, 0, 0.01, 0.6, 0.45, 0.3, 0.5, 0],
+          ),
+          0,
+          0.5,
+        ],
         [whoosh(k, 0.45, [0, 1800, 0.4, 500], 1.2, 0.02, 0.4), 0, 0.5],
         [crack(k, 2400, 0.008, 1.5), 0.44, 0.7],
         [thud(k, 180, 60, 0.03, 1.8), 0.445, 0.8],
       )
-      k.scatter(out, 4, 0.46, 0.68, () => clink(k, rnd(1500, 3600), rnd(0.012, 0.025)), () => rnd(0.06, 0.12))
+      k.scatter(
+        out,
+        4,
+        0.46,
+        0.68,
+        () => clink(k, rnd(1500, 3600), rnd(0.012, 0.025)),
+        () => rnd(0.06, 0.12),
+      )
       return k.norm(out, 0.9)
     },
   },
@@ -971,7 +1253,15 @@ export const RECIPES: Record<Sound, Recipe> = {
           [k.env(k.hp(k.noise(0.6), [0, 6200, 0.5, 2800]), [0, 0, 0.04, 0.2, 0.5, 0]), 0, 0.5],
           [k.env(k.ring(k.noise(0.9, 'pink'), [0.1, 900, 0.8, 760], 24), [0, 0, 0.3, 0.02, 0.8, 0]), 0.05, 1],
           [thud(k, 132, 48, 0.07, 2.4), 0.86, 1.4],
-          [struck(k, 0.6, [[210, 0.4, 0.14], [488, 0.3, 0.11], [1130, 0.14, 0.06]] as Mode[]), 0.862, 0.5],
+          [
+            struck(k, 0.6, [
+              [210, 0.4, 0.14],
+              [488, 0.3, 0.11],
+              [1130, 0.14, 0.06],
+            ] as Mode[]),
+            0.862,
+            0.5,
+          ],
           [crack(k, 720, 0.016, 1.2, 'pink'), 0.86, 1],
         ),
         0.9,
@@ -1005,22 +1295,53 @@ export const RECIPES: Record<Sound, Recipe> = {
   collapse: {
     takes: 1,
     make(k) {
-      const groan = k.shake(k.ring(k.osc(2.6, 'saw', throat(2.6, [0, 230, 2.2, 44], 0.025)), [0, 700, 2.2, 160], 5), 6, 0.3),
+      const groan = k.shake(
+          k.ring(k.osc(2.6, 'saw', throat(2.6, [0, 230, 2.2, 44], 0.025)), [0, 700, 2.2, 160], 5),
+          6,
+          0.3,
+        ),
         out = k.sum(
           3.6,
           [k.hit(k.hp(k.noise(0.08), 900), 0.012, 0.0003), 0, 1],
           // The blast: the whole width of hearing at once, and gone.
           [k.hit(k.bp(k.noise(0.9, 'pink'), [0, 2600, 0.5, 520], 0.5), 0.16, 0.002), 0, 2.4],
           [thud(k, 112, 24, 0.4, 3), 0, 1.3],
-          [k.env(k.drive(k.lp(k.noise(3.2, 'brown'), [0, 2800, 1.2, 240, 3, 90]), 4), [0, 0, 0.01, 1, 1.4, 0.4, 3.1, 0]), 0, 1.5],
+          [
+            k.env(
+              k.drive(k.lp(k.noise(3.2, 'brown'), [0, 2800, 1.2, 240, 3, 90]), 4),
+              [0, 0, 0.01, 1, 1.4, 0.4, 3.1, 0],
+            ),
+            0,
+            1.5,
+          ],
           // What comes down after it, sliding.
-          [k.env(k.bp(k.noise(3.2, 'pink'), [0, 2000, 1.2, 760, 3, 320], 0.7), [0, 0, 0.02, 1, 0.8, 0.5, 3.1, 0]), 0, 1.5],
+          [
+            k.env(k.bp(k.noise(3.2, 'pink'), [0, 2000, 1.2, 760, 3, 320], 0.7), [0, 0, 0.02, 1, 0.8, 0.5, 3.1, 0]),
+            0,
+            1.5,
+          ],
           // Its shell tearing: plates that ring long, no two in tune.
-          [struck(k, 2.6, Array.from({ length: 7 }, () => [rnd(180, 1900), rnd(0.3, 1), rnd(0.25, 0.9)]) as Mode[], 0.004), 0.03, 0.9],
+          [
+            struck(
+              k,
+              2.6,
+              Array.from({ length: 7 }, () => [rnd(180, 1900), rnd(0.3, 1), rnd(0.25, 0.9)]) as Mode[],
+              0.004,
+            ),
+            0.03,
+            0.9,
+          ],
           [k.env(k.drive(groan, 2), [0, 0, 0.3, 0.3, 1.6, 0.25, 2.5, 0]), 0.2, 0.7],
         )
       for (let i = 0; i < 6; i++) k.add(out, chunk(k, 1 - 0.12 * i), 0.32 + i * 0.4 + rnd(0, 0.2), 0.75)
-      k.scatter(out, 18, 0.4, 3.2, () => clink(k, rnd(900, 3400), rnd(0.015, 0.04)), (u) => 0.1 * (1 - 0.7 * u))
+      k.scatter(
+        out,
+        18,
+        0.4,
+        3.2,
+        () => clink(k, rnd(900, 3400), rnd(0.015, 0.04)),
+        (u) => 0.1 * (1 - 0.7 * u),
+      )
       return k.norm(out, 0.9)
     },
   },
@@ -1041,7 +1362,12 @@ export const RECIPES: Record<Sound, Recipe> = {
         )
         return out
       }
-      const fallen = k.sum(0.6, [thud(k, 132, 46, 0.08, 2.2), 0, 1], [k.hit(k.lp(k.noise(0.3, 'brown'), 480), 0.06, 0.005), 0, 2.4], [crack(k, 900, 0.012, 0.9, 'pink'), 0, 0.6])
+      const fallen = k.sum(
+        0.6,
+        [thud(k, 132, 46, 0.08, 2.2), 0, 1],
+        [k.hit(k.lp(k.noise(0.3, 'brown'), 480), 0.06, 0.005), 0, 2.4],
+        [crack(k, 900, 0.012, 0.9, 'pink'), 0, 0.6],
+      )
       gear(k, fallen, 6, 0.08, 0.02, 0.3)
       const l = side(1),
         r = side(1.004)
@@ -1066,7 +1392,11 @@ export const RECIPES: Record<Sound, Recipe> = {
           T,
           [k.env(k.drive(roll, 4), [0, 0, 0.05, 1, 2.4, 0.75, 4.6, 1, 5.5, 0]), 0, 1.3],
           // The pressure in the air, rising all the way to the cut.
-          [k.env(k.bp(k.noise(T, 'pink'), [0.8, 300, 4.6, 2600], 0.7), [0, 0, 0.8, 0, 2.6, 0.5, 4.6, 1, 5.5, 0]), 0, 2.4],
+          [
+            k.env(k.bp(k.noise(T, 'pink'), [0.8, 300, 4.6, 2600], 0.7), [0, 0, 0.8, 0, 2.6, 0.5, 4.6, 1, 5.5, 0]),
+            0,
+            2.4,
+          ],
         )
         return out
       }
@@ -1077,9 +1407,23 @@ export const RECIPES: Record<Sound, Recipe> = {
           T,
           [k.hit(k.hp(k.noise(0.15), 600), 0.02, 0.0003), 0, 1],
           [k.hit(k.bp(k.noise(1.1, 'pink'), [0, 2200, 0.6, 420], 0.5), 0.2, 0.002), 0, 1.6],
-          [k.env(k.drive(k.osc(T, 'sine', [0, 62, 1.5, 30, 4.6, 24], 0), 2), [0, 0, 0.01, 1, 1.2, 0.7, 4.6, 0.9, 5.5, 0]), 0, 0.6],
+          [
+            k.env(
+              k.drive(k.osc(T, 'sine', [0, 62, 1.5, 30, 4.6, 24], 0), 2),
+              [0, 0, 0.01, 1, 1.2, 0.7, 4.6, 0.9, 5.5, 0],
+            ),
+            0,
+            0.6,
+          ],
           [k.env(k.drive(k.osc(T, 'tri', [0, 46, 4.6, 33], 0), 5), [0, 0, 0.4, 0.5, 4.6, 0.7, 5.5, 0]), 0, 0.4],
-          [k.env(k.lp(k.osc(T, 'saw', [2.2, 110, 4.6, 520]), [2.2, 300, 4.6, 2200]), [0, 0, 2.2, 0, 4.6, 0.12, 5.5, 0]), 0, 1],
+          [
+            k.env(
+              k.lp(k.osc(T, 'saw', [2.2, 110, 4.6, 520]), [2.2, 300, 4.6, 2200]),
+              [0, 0, 2.2, 0, 4.6, 0.12, 5.5, 0],
+            ),
+            0,
+            1,
+          ],
         )
       for (const at of [0.9, 1.9, 2.6, 3.2, 3.7, 4.05, 4.35]) k.add(mid, chunk(k, 1), at, 0.6)
       k.add(l, mid)
@@ -1088,7 +1432,10 @@ export const RECIPES: Record<Sound, Recipe> = {
       ;[0.5, 1.6, 2.6, 3.3, 3.9].forEach((at, i) => {
         const f = rnd(130, 240),
           len = 1.1,
-          groan = k.env(k.drive(k.ring(k.osc(len, 'saw', throat(len, [0, f, 1, f * 0.35], 0.03)), [0, f * 4, 1, f * 1.2], 6), 4), [0, 0, 0.15, 0.3, 0.8, 0.2, len, 0])
+          groan = k.env(
+            k.drive(k.ring(k.osc(len, 'saw', throat(len, [0, f, 1, f * 0.35], 0.03)), [0, f * 4, 1, f * 1.2], 6), 4),
+            [0, 0, 0.15, 0.3, 0.8, 0.2, len, 0],
+          )
         k.add(l, groan, at, i & 1 ? 0.55 : 0.2)
         k.add(r, groan, at + rnd(0.004, 0.012), i & 1 ? 0.2 : 0.55)
       })
@@ -1103,7 +1450,11 @@ export const RECIPES: Record<Sound, Recipe> = {
     make(k) {
       // No tone in it: a thread of air, narrow enough to be nearly a pitch, that wavers as it thins.
       const ear = (hz: number) =>
-        k.sum(3.6, [thud(k, 90, 30, 0.05, 1.2), 0, 0.5], [k.env(k.norm(k.ring(k.noise(3.5, 'pink'), hz, 70), 0.09), [0, 0, 0.3, 1, 1.2, 0.4, 3.4, 0]), 0.02, 1])
+        k.sum(
+          3.6,
+          [thud(k, 90, 30, 0.05, 1.2), 0, 0.5],
+          [k.env(k.norm(k.ring(k.noise(3.5, 'pink'), hz, 70), 0.09), [0, 0, 0.3, 1, 1.2, 0.4, 3.4, 0]), 0.02, 1],
+        )
       return [ear(2780), ear(2791)]
     },
   },
@@ -1129,20 +1480,20 @@ export const LEVELS: Record<Sound, [level: number, gap: number, rank: 0 | 1 | 2]
   armor: [0.69, 0.07, 1],
   hot: [0.82, 0.3, 2],
   cool: [0.56, 0.3, 1],
-  hurt: [1.20, 0.12, 2],
-  break: [1.60, 0.1, 1],
+  hurt: [1.2, 0.12, 2],
+  break: [1.6, 0.1, 1],
   fall: [0.32, 0.5, 1],
   pickup: [0.38, 0.05, 0],
   open: [0.57, 0.2, 1],
   online: [0.64, 0.2, 1],
   deny: [0.65, 0.25, 1],
   target: [0.61, 0.25, 1],
-  explode: [1.20, 0.07, 1],
+  explode: [1.2, 0.07, 1],
   blast: [1.58, 0.12, 1],
   burst: [1.02, 0.06, 1],
-  alarm: [0.60, 0.2, 2],
+  alarm: [0.6, 0.2, 2],
   screech: [0.48, 0.15, 1],
-  snarl: [0.40, 0.15, 1],
+  snarl: [0.4, 0.15, 1],
   swing: [0.68, 0.12, 1],
   shock: [1.02, 0.15, 1],
   grind: [0.51, 0.2, 1],
@@ -1151,13 +1502,13 @@ export const LEVELS: Record<Sound, [level: number, gap: number, rank: 0 | 1 | 2]
   latch: [0.91, 0.1, 1],
   warp: [0.64, 0.12, 1],
   block: [0.74, 0.08, 1],
-  heal: [0.10, 0.25, 0],
+  heal: [0.1, 0.25, 0],
   lift: [0.36, 0.2, 1],
   lightShot: [0.69, 0.06, 0],
   heavyShot: [0.49, 0.1, 0],
   lance: [1.277, 0.3, 2],
   zap: [0.86, 0.09, 0],
-  droneLost: [0.80, 0.12, 1],
+  droneLost: [0.8, 0.12, 1],
   hack: [0.656, 0.2, 1],
   door: [1.01, 0.4, 2],
   shift: [1.59, 0.5, 2],
@@ -1240,4 +1591,3 @@ export const SPACE: Partial<Record<Sound, number>> = {
   armor: 0.5,
   target: 0.4,
 }
-

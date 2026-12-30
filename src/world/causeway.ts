@@ -21,7 +21,7 @@ const salt = 0xd2cfbd,
   crete = 0x5e6468
 
 // How far gone the deck is at this distance from the shore: sound near the land, wrecked at the washed-out span.
-export function storm(s: number) {
+function storm(s: number) {
   return s < 101 ? 0.16 + 0.84 * smooth(18, 98, s) ** 1.4 : 1 - 0.65 * smooth(102, 150, s)
 }
 
@@ -49,10 +49,30 @@ function fracture(b: Brush, rnd: () => number, r: number, z: number, out: number
   for (let i = 0; i < 7; i++) {
     const x = -r + 0.7 + (i * (2 * r - 1.4)) / 6 + (rnd() - 0.5) * 0.8,
       l = 0.7 + rnd() * 1.4
-    b.rod(i % 2 ? rust : iron, x, -0.3, z, x + (rnd() - 0.5) * 0.9, -0.3 - rnd() * 0.8, z + out * l, 0.045 + 0.02 * (i % 3))
+    b.rod(
+      i % 2 ? rust : iron,
+      x,
+      -0.3,
+      z,
+      x + (rnd() - 0.5) * 0.9,
+      -0.3 - rnd() * 0.8,
+      z + out * l,
+      0.045 + 0.02 * (i % 3),
+    )
   }
   for (const k of sides) {
-    b.box(slabs[(k + 3) % 6], k * (r * 0.5), -0.4, z + out * 0.45, r - 0.3, 0.7, 0.9 + rnd() * 0.5, 0, 0, out * 0.14 + (rnd() - 0.5) * 0.1)
+    b.box(
+      slabs[(k + 3) % 6],
+      k * (r * 0.5),
+      -0.4,
+      z + out * 0.45,
+      r - 0.3,
+      0.7,
+      0.9 + rnd() * 0.5,
+      0,
+      0,
+      out * 0.14 + (rnd() - 0.5) * 0.1,
+    )
     b.box(crete, k * (r * 0.55), -0.85, z + out * 0.65, r - 0.9, 0.5, 1.2, 0.1 * k)
   }
   // The flap: deck still joined at the far side, hanging down into the gap.
@@ -71,7 +91,11 @@ function lifeboat(b: Brush, x: number, z: number, yaw: number) {
   b.box(iron, x, 0.96, z - 0.1, 0.14, 0.16, 4.0, yaw, 0, 0.03)
   b.part('wedge', hull, x, 0.5, z - 2.4, 0.2, 1.0, 1.1, yaw, 0, PI / 2 + 0.1)
   for (const k of sides) {
-    for (const [dx, y] of [[1.0, 0.28], [0.72, 0.58]]) b.box(blend(hull, ink, 0.4), x + k * dx, y, z + 0.1, 0.06, 0.07, 3.8 - (y - 0.28) * 2, yaw)
+    for (const [dx, y] of [
+      [1.0, 0.28],
+      [0.72, 0.58],
+    ])
+      b.box(blend(hull, ink, 0.4), x + k * dx, y, z + 0.1, 0.06, 0.07, 3.8 - (y - 0.28) * 2, yaw)
     b.box(salt, x + k * 0.5, 0.82, z + 0.4, 0.06, 0.05, 2.4, yaw)
   }
   b.box(rust, x + 0.1, 0.3, z + 2.45, 0.5, 0.55, 0.4, yaw + 0.3)
@@ -93,7 +117,17 @@ function bridge(b: Brush, p: Prop) {
     rivets(b, 0, 0.05, 0.2, 5, 0.3, 'x')
     for (const k of sides) b.light(0xffcf72, k * 0.89, 0.039, 0, 0.15, 0.09, 2.57)
     crack(b, rnd, 0.2, -0.7, 1.4)
-    for (let i = 0; i < 4; i++) b.rod(i % 2 ? rust : iron, -r + 0.2 + i * 0.28, -0.4, -f, -r + 0.1 + i * 0.3, -0.9 - rnd() * 0.4, -f - 0.7 - rnd() * 0.4, 0.045)
+    for (let i = 0; i < 4; i++)
+      b.rod(
+        i % 2 ? rust : iron,
+        -r + 0.2 + i * 0.28,
+        -0.4,
+        -f,
+        -r + 0.1 + i * 0.3,
+        -0.9 - rnd() * 0.4,
+        -f - 0.7 - rnd() * 0.4,
+        0.045,
+      )
     b.part('ico', salt, r - 0.3, 0.0, -0.6, 0.6, 0.06, 0.8, rnd())
     return
   }
@@ -120,15 +154,59 @@ function bridge(b: Brush, p: Prop) {
       if (j !== 1 && rnd() < 0.09 * bad) {
         b.box(0x252c33, cx, -0.62, c, pw, 0.3, len - 0.08)
         for (let q = 0; q < 5; q++)
-          b.rod(q % 2 ? rust : iron, cx - pw * 0.45 + q * pw * 0.225, -0.45, c - len * 0.4, cx - pw * 0.45 + q * pw * 0.225 + 0.05, -0.45, c + len * 0.4, 0.04)
-        for (let q = 0; q < 3; q++) b.part('ico', slabs[(q + n) % 6], cx + (q - 1) * pw * 0.28, -0.42, c + (rnd() - 0.5) * len * 0.6, 0.7, 0.28, 0.5, rnd() * 3, 0.2, 0.15)
+          b.rod(
+            q % 2 ? rust : iron,
+            cx - pw * 0.45 + q * pw * 0.225,
+            -0.45,
+            c - len * 0.4,
+            cx - pw * 0.45 + q * pw * 0.225 + 0.05,
+            -0.45,
+            c + len * 0.4,
+            0.04,
+          )
+        for (let q = 0; q < 3; q++)
+          b.part(
+            'ico',
+            slabs[(q + n) % 6],
+            cx + (q - 1) * pw * 0.28,
+            -0.42,
+            c + (rnd() - 0.5) * len * 0.6,
+            0.7,
+            0.28,
+            0.5,
+            rnd() * 3,
+            0.2,
+            0.15,
+          )
         continue
       }
       const sink = rnd() * 0.045 * (0.5 + bad)
-      b.box(pick, cx, -0.37 - sink, c, pw, 0.72, len - 0.06, 0, (rnd() - 0.5) * 0.012 * bad, (rnd() - 0.5) * 0.012 * bad)
-      if (rnd() < 0.3 + 0.5 * bad) crack(b, rnd, cx + (rnd() - 0.5) * pw * 0.5, c + (rnd() - 0.5) * 0.7, 1.1 + rnd() * 1.1)
+      b.box(
+        pick,
+        cx,
+        -0.37 - sink,
+        c,
+        pw,
+        0.72,
+        len - 0.06,
+        0,
+        (rnd() - 0.5) * 0.012 * bad,
+        (rnd() - 0.5) * 0.012 * bad,
+      )
+      if (rnd() < 0.3 + 0.5 * bad)
+        crack(b, rnd, cx + (rnd() - 0.5) * pw * 0.5, c + (rnd() - 0.5) * 0.7, 1.1 + rnd() * 1.1)
       // A repair: a rectangle of tarred patch, squarer than the slab round it, and the damp dark along the kerb.
-      if (rnd() < 0.2 + 0.2 * bad) b.box(blend(tar, pick, 0.66), cx + (rnd() - 0.5) * pw * 0.5, 0.0, c + (rnd() - 0.5) * len * 0.5, 0.5 + rnd() * 0.8, 0.02, 0.4 + rnd() * 0.6, (rnd() - 0.5) * 0.3)
+      if (rnd() < 0.2 + 0.2 * bad)
+        b.box(
+          blend(tar, pick, 0.66),
+          cx + (rnd() - 0.5) * pw * 0.5,
+          0.0,
+          c + (rnd() - 0.5) * len * 0.5,
+          0.5 + rnd() * 0.8,
+          0.02,
+          0.4 + rnd() * 0.6,
+          (rnd() - 0.5) * 0.3,
+        )
       if (j !== 1) {
         const out = j === 0 ? x0 : x1
         b.box(blend(pick, 0x2f383d, 0.22 + 0.2 * bad), out + (j === 0 ? 0.55 : -0.55), 0.0, c, 1.1, 0.012, len - 0.15)
@@ -137,7 +215,17 @@ function bridge(b: Brush, p: Prop) {
           const sx = out + (j === 0 ? 0.6 : -0.6) + (rnd() - 0.5) * 0.5,
             sz = c + (rnd() - 0.5) * len * 0.5
           for (let q = 0; q < 4; q++)
-            b.part('ico', blend(pick, salt, 0.2 + 0.2 * rnd()), sx + (rnd() - 0.5) * 0.9, 0.0, sz + (rnd() - 0.5) * 0.8, 0.14 + rnd() * 0.3, 0.035, 0.12 + rnd() * 0.3, rnd() * 3)
+            b.part(
+              'ico',
+              blend(pick, salt, 0.2 + 0.2 * rnd()),
+              sx + (rnd() - 0.5) * 0.9,
+              0.0,
+              sz + (rnd() - 0.5) * 0.8,
+              0.14 + rnd() * 0.3,
+              0.035,
+              0.12 + rnd() * 0.3,
+              rnd() * 3,
+            )
         }
       }
     }
@@ -155,19 +243,61 @@ function bridge(b: Brush, p: Prop) {
       const gone = rnd() < 0.12 * bad,
         high = 0.28 + rnd() * 0.1
       if (gone) {
-        for (let q = 0; q < 3; q++) b.rod(q % 2 ? rust : iron, k * (r - 0.15), -0.1, c - len * 0.3 + q * len * 0.3, k * (r + 0.1 + rnd() * 0.3), -0.5 - rnd() * 0.5, c - len * 0.3 + q * len * 0.3 + (rnd() - 0.5) * 0.4, 0.045)
+        for (let q = 0; q < 3; q++)
+          b.rod(
+            q % 2 ? rust : iron,
+            k * (r - 0.15),
+            -0.1,
+            c - len * 0.3 + q * len * 0.3,
+            k * (r + 0.1 + rnd() * 0.3),
+            -0.5 - rnd() * 0.5,
+            c - len * 0.3 + q * len * 0.3 + (rnd() - 0.5) * 0.4,
+            0.045,
+          )
         b.part('ico', slabs[(n + 2) % 6], k * (r - 0.2), 0.02, c + (rnd() - 0.5) * len * 0.5, 0.6, 0.3, 0.5, rnd() * 3)
       } else {
-        b.box(blend(0x4c5357, slabs[(n + 1) % 7], 0.35), k * (r - 0.15), -0.02 + (high - 0.32) * 0.5, c, 0.32, high, len - 0.07, 0, (rnd() - 0.5) * 0.03)
-        if (rnd() < 0.5) b.part('ico', salt, k * (r - 0.15), 0.15 + (high - 0.32) * 0.5, c + (rnd() - 0.5) * len * 0.4, 0.34, 0.06, len * (0.2 + rnd() * 0.4), 0)
+        b.box(
+          blend(0x4c5357, slabs[(n + 1) % 7], 0.35),
+          k * (r - 0.15),
+          -0.02 + (high - 0.32) * 0.5,
+          c,
+          0.32,
+          high,
+          len - 0.07,
+          0,
+          (rnd() - 0.5) * 0.03,
+        )
+        if (rnd() < 0.5)
+          b.part(
+            'ico',
+            salt,
+            k * (r - 0.15),
+            0.15 + (high - 0.32) * 0.5,
+            c + (rnd() - 0.5) * len * 0.4,
+            0.34,
+            0.06,
+            len * (0.2 + rnd() * 0.4),
+            0,
+          )
       }
       // A rib under the kerb at the joint, crusted white at the waterline and bearded with weed.
       b.box(crete, k * (r + 0.02), -1.35, z, 0.22, 1.7, 0.42)
       b.box(salt, k * (r + 0.1), -1.52, z, 0.06, 0.22, len * 0.9, 0, 0, 0)
-      if (rnd() < 0.6) b.rod(weed, k * (r + 0.1), -1.5, c + (rnd() - 0.5) * len * 0.6, k * (r + 0.15), -2.1, c + (rnd() - 0.5) * len * 0.6, 0.05)
+      if (rnd() < 0.6)
+        b.rod(
+          weed,
+          k * (r + 0.1),
+          -1.5,
+          c + (rnd() - 0.5) * len * 0.6,
+          k * (r + 0.15),
+          -2.1,
+          c + (rnd() - 0.5) * len * 0.6,
+          0.05,
+        )
       // The lane lights down the edge, every so often one out.
       b.box(ink, k * (r - 0.82), -0.022, c, 0.15, 0.045, len - 0.046)
-      if ((n + 2 * k) % 2 === 0 && rnd() < 0.85 - 0.3 * bad) b.light(0xffd07c, k * (r - 0.5), 0.096, c, 0.16, 0.09, 0.81)
+      if ((n + 2 * k) % 2 === 0 && rnd() < 0.85 - 0.3 * bad)
+        b.light(0xffd07c, k * (r - 0.5), 0.096, c, 0.16, 0.09, 0.81)
     }
     z -= len
     n++
@@ -182,7 +312,17 @@ function bridge(b: Brush, p: Prop) {
     b.box(iron, tray, 0.1, zz - 0.9, 0.5, 0.2, 1.7)
     if (!cut) b.box(blend(steel, 0x7d8288, 0.3), tray, 0.22, zz - 0.9, 0.46, 0.05, 1.62, 0, 0.02 * (rnd() - 0.5))
     else
-      for (let q = 0; q < 3; q++) b.rod(q === 1 ? 0x2a4d5c : ink, tray - 0.15 + q * 0.15, 0.18, zz - 0.1, tray - 0.15 + q * 0.15 + (rnd() - 0.5) * 0.12, 0.18, zz - 1.7, 0.07)
+      for (let q = 0; q < 3; q++)
+        b.rod(
+          q === 1 ? 0x2a4d5c : ink,
+          tray - 0.15 + q * 0.15,
+          0.18,
+          zz - 0.1,
+          tray - 0.15 + q * 0.15 + (rnd() - 0.5) * 0.12,
+          0.18,
+          zz - 1.7,
+          0.07,
+        )
     b.rod(steel, pipe, 0.22, zz - 0.9, pipe, 0.22, zz - 0.9 - (rnd() < 0.15 * bad ? 0.4 : 1.7), 0.15)
     b.box(iron, pipe, 0.1, zz - 0.4, 0.3, 0.2, 0.12)
     b.box(iron, pipe, 0.1, zz - 1.4, 0.3, 0.2, 0.12)
@@ -208,7 +348,18 @@ function bridge(b: Brush, p: Prop) {
     const kind = i % 4
     if (kind === 0) b.box(driftwood, x, 0.07, zz, 0.2, 0.17, 1.6 + rnd() * 1.4, (rnd() - 0.5) * 0.9, 0, 0.03)
     else if (kind === 1)
-      for (let q = 0; q < 5; q++) b.part('ico', q % 2 ? weed : blend(weed, 0x5a5a3e, 0.5), x + (rnd() - 0.5) * 0.9, 0.04, zz + (rnd() - 0.5) * 0.9, 0.5 + rnd() * 0.4, 0.09, 0.4 + rnd() * 0.3, rnd() * 3)
+      for (let q = 0; q < 5; q++)
+        b.part(
+          'ico',
+          q % 2 ? weed : blend(weed, 0x5a5a3e, 0.5),
+          x + (rnd() - 0.5) * 0.9,
+          0.04,
+          zz + (rnd() - 0.5) * 0.9,
+          0.5 + rnd() * 0.4,
+          0.09,
+          0.4 + rnd() * 0.3,
+          rnd() * 3,
+        )
     else if (kind === 2) b.part('ring', 0x9a8760, x, 0.06, zz, 0.9, 0.9, 0.9, 0, PI / 2 + 0.05)
     else {
       b.part('orb', 0xc0553a, x, 0.2, zz, 0.42)

@@ -1,5 +1,5 @@
-import { V, PI, TAU, abs, bearing, clamp, cos, sin, max, min, mix, plus, smooth } from '../game/math'
-import { Brush, hot, bone, ink, rust, steel, iron, amber, blend, sides, ice, mint, yellow } from '../render/paint'
+import { V, PI, bearing, clamp, cos, sin, max, smooth } from '../game/math'
+import { Brush, hot, bone, ink, steel, iron, amber, blend, sides, ice } from '../render/paint'
 import type { Motion } from './beasts'
 import type { Enemy, Hazard } from '../game/session'
 import { rack } from '../world/interior'
@@ -11,7 +11,6 @@ import { hallsHeart, upright } from '../world/hallsHeart'
 const black = 0x111421,
   lacquer = 0x7f3845,
   lead = 0x393447,
-  tin = 0xa5907c,
   cord = 0xb24d46,
   plum = 0x532649
 const axis = PI * 0.5
@@ -29,11 +28,24 @@ function mouth(b: Brush, e: Enemy, m: Motion) {
   // stares wide as it fires; stunned, it rolls up and the lids sag; dying, it dims and the lids close.
   const stun = e.stun > 0 && !m.dead ? 1 : 0,
     blink = max(0, sin(m.t * 0.7 + e.seed)) ** 40,
-    lid = clamp(0.75 - blink - m.coil * 0.35 + m.swing * 0.5 + m.pop * 0.3 - stun * 0.4 - m.dead * 1.2 + m.hurt * 0.3, 0.05, 1),
+    lid = clamp(
+      0.75 - blink - m.coil * 0.35 + m.swing * 0.5 + m.pop * 0.3 - stun * 0.4 - m.dead * 1.2 + m.hurt * 0.3,
+      0.05,
+      1,
+    ),
     eye = blend(m.lamp, 0x2a1020, max(m.dead, stun * 0.4)),
     look = stun ? 0.35 + 0.1 * sin(m.t * 3) : 0.08 * sin(m.t * 0.9 + e.seed) + clamp(m.gaze, -0.4, 0.4)
   b.part('orb', eye, 0, 2.12, z + 0.21, 0.78 + m.charge * 0.49, 1.31, 0.79, 0, 0, 0, !m.dead)
-  b.part('oct', black, 0.05 * sin(m.t * 0.6), 2.12 + look, z + 0.61, 0.22 - m.coil * 0.1 + m.swing * 0.15, 0.89 - stun * 0.3, 0.19)
+  b.part(
+    'oct',
+    black,
+    0.05 * sin(m.t * 0.6),
+    2.12 + look,
+    z + 0.61,
+    0.22 - m.coil * 0.1 + m.swing * 0.15,
+    0.89 - stun * 0.3,
+    0.19,
+  )
   for (const k of sides) {
     const gap = lid * 0.66
     b.part('dome', k > 0 ? plum : lacquer, 0, 2.12 + k * (gap + 0.4), z + 0.24, 1.25, 0.8, 1.0, 0, k > 0 ? 0 : PI)
@@ -60,18 +72,7 @@ function mouth(b: Brush, e: Enemy, m: Motion) {
       const x = (j - 1.5) * 0.45,
         y = 2.13 + k * (0.84 + 0.47 * open + 0.36 * m.charge)
       b.rod(lacquer, x, 2.1 + k * 1.42, 0.77, x, y, z + 0.32, 0.3)
-      b.rod(
-        bone,
-        x,
-        y,
-        z + 0.32,
-        x + 0.05 * sin(a),
-        y - k * (0.47 + 0.11 * cos(a)),
-        z + 0.51,
-        0.23,
-        false,
-        'cone',
-      )
+      b.rod(bone, x, y, z + 0.32, x + 0.05 * sin(a), y - k * (0.47 + 0.11 * cos(a)), z + 0.51, 0.23, false, 'cone')
     }
     const px = k * (2.14 + sin(m.t * 4) * 0.23),
       py = 1.24 + 0.53 * k + 0.23 * cos(m.t * 4.83),
@@ -97,9 +98,14 @@ function coolant(b: Brush, e: Enemy, m: Motion) {
     lunge = spraying && coil === 0 ? smooth(0, 0.12, act) * (1 - smooth(0.8, 1, act)) : 0,
     slump = smooth(0, 0.45, dead),
     out = 1 - smooth(0.05, 0.5, dead)
-  const chill = blend(blend(0x68b6db, 0xe2fcff, max(charge, rear)), 0x1a2a33, max(1 - out, stun * (sin(t * 19) > 0.2 ? 0.6 : 0)))
+  const chill = blend(
+    blend(0x68b6db, 0xe2fcff, max(charge, rear)),
+    0x1a2a33,
+    max(1 - out, stun * (sin(t * 19) > 0.2 ? 0.6 : 0)),
+  )
   // where the head hangs and how it turns
-  const sway = sin(t * 2.17) * 0.18 * (1 - rear) + stun * 0.35 * sin(t * 1.6) + slump * 0.25 * sin(t * 2.4) * (1 - dead),
+  const sway =
+      sin(t * 2.17) * 0.18 * (1 - rear) + stun * 0.35 * sin(t * 1.6) + slump * 0.25 * sin(t * 2.4) * (1 - dead),
     hx = sway,
     hy = 0.55 * rear - 0.25 * lunge - 0.5 * stun + slump * max(ground + 1.25, -1.6),
     hz = 0.65 * rear - 0.85 * lunge + 0.25 * hurt,
@@ -124,7 +130,20 @@ function coolant(b: Brush, e: Enemy, m: Motion) {
         (1 - u) * (1 - u) * top.z + 2 * u * (1 - u) * bow.z + u * u * end.z,
       )
     b.beam(last, p, i % 2 ? lead : steel, 1.0 - 0.3 * u, false, 'cylinder')
-    b.part('cylinder', i % 2 ? chill : ink, p.x, p.y, p.z, 1.12 - 0.3 * u, 0.16, 1.12 - 0.3 * u, 0, 0, 0, i % 2 === 1 && out > 0.2)
+    b.part(
+      'cylinder',
+      i % 2 ? chill : ink,
+      p.x,
+      p.y,
+      p.z,
+      1.12 - 0.3 * u,
+      0.16,
+      1.12 - 0.3 * u,
+      0,
+      0,
+      0,
+      i % 2 === 1 && out > 0.2,
+    )
     last = p
   }
   // the head
@@ -149,7 +168,18 @@ function coolant(b: Brush, e: Enemy, m: Motion) {
       dy = sin(a),
       rr = 0.95 + 0.75 * jaw
     b.rod(i % 2 ? iron : lacquer, dx * 0.55, dy * 0.55, -0.85, dx * rr, dy * rr, -1.3, 0.3)
-    b.rod(bone, dx * rr, dy * rr, -1.3, dx * (rr - 0.35 - 0.3 * jaw), dy * (rr - 0.35 - 0.3 * jaw), -2.0 + 0.2 * jaw, 0.28, false, 'cone')
+    b.rod(
+      bone,
+      dx * rr,
+      dy * rr,
+      -1.3,
+      dx * (rr - 0.35 - 0.3 * jaw),
+      dy * (rr - 0.35 - 0.3 * jaw),
+      -2.0 + 0.2 * jaw,
+      0.28,
+      false,
+      'cone',
+    )
     b.part('oct', hot, dx * 0.82, dy * 0.82, -1.0, 0.2, 0.22, 0.2, 0, 0, 0, out > 0.2)
     if (spraying && coil === 0) {
       const f = (t * 1.68 + i / 6) % 1
@@ -160,7 +190,20 @@ function coolant(b: Brush, e: Enemy, m: Motion) {
   if (rear > 0.05)
     for (let j = 0; j < 3; j++) {
       const f = (t * 2.3 + j / 3) % 1
-      b.part('oct', 0xe2fcff, 0.3 * sin(j * 2.1 + t), 0.3 * cos(j * 2.1 + t), -1.4 - (1 - f) * 0.9, 0.16 * rear * f, 0.16 * rear * f, 0.16 * rear * f, t * 3, 0, 0, true)
+      b.part(
+        'oct',
+        0xe2fcff,
+        0.3 * sin(j * 2.1 + t),
+        0.3 * cos(j * 2.1 + t),
+        -1.4 - (1 - f) * 0.9,
+        0.16 * rear * f,
+        0.16 * rear * f,
+        0.16 * rear * f,
+        t * 3,
+        0,
+        0,
+        true,
+      )
     }
   r.pop()
   r.pop()
@@ -189,7 +232,19 @@ function swarm(b: Brush, e: Enemy, m: Motion) {
   for (let o = 0; o < 2; o++) {
     const tilt = o ? 0.7 : -0.5,
       rad = 2.1 + breath * 0.1 + burst * 0.8
-    b.part('ring', o ? lead : black, 0, 0, 0, rad * (1 - split * 0.4), rad * (1 - split * 0.4), 0.18, t * (o ? 0.5 : -0.4), tilt, PI / 2 + tilt * 0.4)
+    b.part(
+      'ring',
+      o ? lead : black,
+      0,
+      0,
+      0,
+      rad * (1 - split * 0.4),
+      rad * (1 - split * 0.4),
+      0.18,
+      t * (o ? 0.5 : -0.4),
+      tilt,
+      PI / 2 + tilt * 0.4,
+    )
   }
   if (dead > 0.1) r.scatter(smooth(0.1, 1, dead), 3.2, 1.2, 6, e.p.y - e.height + 0.1, smooth(0.6, 1, dead) * 0.6)
   for (let j = 0; j < 24; j++) {
@@ -214,8 +269,7 @@ function swarm(b: Brush, e: Enemy, m: Motion) {
 export function rackWall(b: Brush, h: Hazard) {
   const [a, z] = hazardLine(h)
   const yaw = bearing(h.from, h.to)
-  const lift =
-    13.05 * (1 - smooth(0, h.warn * 0.84, h.age) + smooth(h.duration - 0.37, h.duration, h.age - h.warn))
+  const lift = 13.05 * (1 - smooth(0, h.warn * 0.84, h.age) + smooth(h.duration - 0.37, h.duration, h.age - h.warn))
   const mid = a.clone().lerp(z, 0.5)
   mid.y = lift + 0.08
   b.place(mid, yaw)
@@ -225,8 +279,7 @@ export function rackWall(b: Brush, h: Hazard) {
     b.light(hot, 0, 4.47, k * 1.34, h.radius * 2.12, 0.18, 0.11)
     b.box(steel, k * 4.91, 6.41, 0, 0.89, 4.15, 1.1)
     b.light(hot, k * 5.33, 2.1, 0, 0.18, 4.32, 1.66)
-    if (peak.y < 16.51)
-      b.box(iron, k * 4.91, (17.5 - lift + 7) / 2, 0, 0.48, max(0.3, 17.5 - lift - 7), 0.77)
+    if (peak.y < 16.51) b.box(iron, k * 4.91, (17.5 - lift + 7) / 2, 0, 0.48, max(0.3, 17.5 - lift - 7), 0.77)
   }
   for (let j = 0; j < 4; j++) {
     const p = a.clone().lerp(z, (j + 0.5) / 4)

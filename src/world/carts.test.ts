@@ -7,9 +7,14 @@ import { ruins } from './ruins'
 import { moor, village } from '../game/surface'
 
 type Piece = ReturnType<typeof piece>
-const places = [['village', village()], ['moor', moor()], ['island', island()]] as const
+const places = [
+  ['village', village()],
+  ['moor', moor()],
+  ['island', island()],
+] as const
 const carts = places.flatMap(([place, m]) =>
-  m.props.filter((p) => p.kind === 'cart').map((p) => ({ name: `${place} ${p.p.x}, ${-p.p.z}`, m, p })))
+  m.props.filter((p) => p.kind === 'cart').map((p) => ({ name: `${place} ${p.p.x}, ${-p.p.z}`, m, p })),
+)
 
 const drawn = (m: Landscape, p: Prop, near = true) => {
   const all: Piece[] = []
@@ -49,7 +54,8 @@ test('every cart stands on its wheel and its shafts, with its bed clear of the g
     const piles = all.slice(all.lastIndexOf(wheels(p, all)[1]) - 4).slice(0, 4)
     for (const i of [0, 2]) {
       if (over(m, [piles[i]])[0] > 0) issues.push(`${name}: a pile of stones is off the ground`)
-      if (apart(piles[i], piles[i + 1], 0.001) > 0.01 || apart(piles[i + 1], all[0], 0.001) > 0.02) issues.push(`${name}: a pile of stones does not reach the bed`)
+      if (apart(piles[i], piles[i + 1], 0.001) > 0.01 || apart(piles[i + 1], all[0], 0.001) > 0.02)
+        issues.push(`${name}: a pile of stones does not reach the bed`)
     }
   }
   expect(carts.length).toBeGreaterThan(14)
@@ -61,7 +67,8 @@ test('the wheel that came off lies flat on the ground beside its cart, level eno
   for (const { name, m, p } of carts) {
     const [, loose] = wheels(p, drawn(m, p)),
       [low, high] = over(m, [loose])
-    if (low < -0.08 || low > 0.1 || high > 0.35) issues.push(`${name}: from ${low.toFixed(2)} to ${high.toFixed(2)} m over the ground`)
+    if (low < -0.08 || low > 0.1 || high > 0.35)
+      issues.push(`${name}: from ${low.toFixed(2)} to ${high.toFixed(2)} m over the ground`)
     if (loose.hi.y - loose.lo.y > 0.6) issues.push(`${name}: it lies on a slope`)
     if (Math.abs((loose.hi.y + loose.lo.y) / 2 - p.p.y) > 0.6) issues.push(`${name}: it is not on the cart's level`)
   }
@@ -72,7 +79,13 @@ test('a cart has both its wheels and its tarpaulin from far off, where they were
   for (const { m, p } of carts) {
     const near = drawn(m, p),
       far = drawn(m, p, false)
-    for (const q of far) expect(near.some((n) => n.form === q.form && n.color === q.color && n.lo.distanceTo(q.lo) < 1e-6 && n.hi.distanceTo(q.hi) < 1e-6)).toBe(true)
+    for (const q of far)
+      expect(
+        near.some(
+          (n) =>
+            n.form === q.form && n.color === q.color && n.lo.distanceTo(q.lo) < 1e-6 && n.hi.distanceTo(q.hi) < 1e-6,
+        ),
+      ).toBe(true)
     expect(far.filter((q) => q.form === 'ring').length).toBe(2)
     expect(far.some((q) => q.color === 0x4b5a63)).toBe(true)
   }
@@ -97,7 +110,12 @@ test('the harbour’s cart and boat stand wholly on the shelf, clear of each oth
   for (const p of [cart, boat])
     for (const [x, z] of spots(p)) expect(Math.abs(m.ground(x, z) - p.p.y)).toBeLessThan(0.45)
   // Straight down the slip and out to the stage, wide enough for the scavenger.
-  const way = [[28, -17], [30.5, -25], [34, -29], [38, -29]]
+  const way = [
+    [28, -17],
+    [30.5, -25],
+    [34, -29],
+    [38, -29],
+  ]
   const solids = [...spots(cart), ...spots(boat)]
   for (let i = 1; i < way.length; i++)
     for (let t = 0; t <= 1; t += 0.05) {
@@ -105,5 +123,6 @@ test('the harbour’s cart and boat stand wholly on the shelf, clear of each oth
         z = -(way[i - 1][1] + (way[i][1] - way[i - 1][1]) * t)
       for (const [a, b] of solids) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(0.9)
     }
-  for (const [a, b] of spots(cart, 0.1)) for (const [x, z] of spots(boat, 0.1)) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(0.2)
+  for (const [a, b] of spots(cart, 0.1))
+    for (const [x, z] of spots(boat, 0.1)) expect(Math.hypot(a - x, b - z)).toBeGreaterThan(0.2)
 })

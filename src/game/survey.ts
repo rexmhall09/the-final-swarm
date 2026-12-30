@@ -1,3 +1,4 @@
+import { Area } from './ids'
 import type { Landscape, PropKind } from '../ui/map'
 import { distance, V } from './math'
 import type { Run } from './session'
@@ -12,7 +13,7 @@ export interface Site {
   p: V
   radius: number
 }
-export type Track = [east: number, z: number]
+type Track = [east: number, z: number]
 const limit = 640
 const sights: Partial<Record<PropKind, string>> = {
   trawler: 'Harbour trawler',
@@ -27,22 +28,23 @@ const sights: Partial<Record<PropKind, string>> = {
 function landmarks(m: Landscape) {
   const sites: Site[] = []
   const add = (kind: Bearing, key: string, name: string, p: V, radius = 7) => sites.push({ kind, key, name, p, radius })
-  add('gate', 'gate', m.area === 5 ? 'Power core' : 'Exit gate', m.area === 5 ? m.boss : m.goal, 9)
+  add('gate', 'gate', m.area === Area.Ship ? 'Power core' : 'Exit gate', m.area === Area.Ship ? m.boss : m.goal, 9)
   for (const { kind, p } of m.props) {
     const name = sights[kind]
     if (name) add('place', kind, name, p, kind === 'leviathan' ? 19 : 11)
   }
-  if (m.area === 3) add('place', 'plant', 'Cooling plant', m.at(76, 66), 15)
-  if (m.area === 4) add('place', 'street', 'Practice street', m.at(71, 35), 16)
+  if (m.area === Area.Halls) add('place', 'plant', 'Cooling plant', m.at(76, 66), 15)
+  if (m.area === Area.Chamber) add('place', 'street', 'Practice street', m.at(71, 35), 16)
   let i = 0
-  for (const [x, s, kind] of m.stock) if (kind === 'Alarm') {
-    ++i
-    add('alarm', 'post' + i, 'Alarm post ' + i, m.at(x, s))
-  }
+  for (const [x, s, kind] of m.stock)
+    if (kind === 'Alarm') {
+      ++i
+      add('alarm', 'post' + i, 'Alarm post ' + i, m.at(x, s))
+    }
   // A key is the harvester's place among the camps, which saves hold; on the moor the numbers shown run from the arrival
   // to the gate, whatever order they were added in.
   const rigs = m.camps.filter((c) => c[2] === 'Harvester').map(([x, s], n) => ({ key: 'rig' + (n + 1), p: m.at(x, s) }))
-  if (m.area === 1) rigs.sort((a, b) => m.route(a.p.x, a.p.z).along - m.route(b.p.x, b.p.z).along)
+  if (m.area === Area.Moor) rigs.sort((a, b) => m.route(a.p.x, a.p.z).along - m.route(b.p.x, b.p.z).along)
   for (const [n, { key, p }] of rigs.entries()) add('rig', key, 'Harvester ' + (n + 1), p, 11)
   return sites
 }
@@ -97,10 +99,13 @@ export class Survey {
 }
 
 export function siteState(g: Run, site: Site) {
-  if (site.kind === 'gate') return g.area === 5 ? 'Final objective' : g.clear ? 'Open' : 'Guarded'
-  if (site.kind === 'rig') return g.rigs.some((r) => r.x === site.p.x && r.z === site.p.z && r.freed < 0) ? 'Draining land' : 'Freed'
+  if (site.kind === 'gate') return g.area === Area.Ship ? 'Final objective' : g.clear ? 'Open' : 'Guarded'
+  if (site.kind === 'rig')
+    return g.rigs.some((r) => r.x === site.p.x && r.z === site.p.z && r.freed < 0) ? 'Draining land' : 'Freed'
   if (site.kind === 'alarm') {
-    const post = g.stock.find((l) => (l.kind === 'Alarm' || l.kind === 'Siege' || l.kind === 'Pick') && distance(l.p, site.p) < 9)
+    const post = g.stock.find(
+      (l) => (l.kind === 'Alarm' || l.kind === 'Siege' || l.kind === 'Pick') && distance(l.p, site.p) < 9,
+    )
     return !post ? 'Cleared' : post.kind === 'Siege' ? 'Ringing' : post.kind === 'Pick' ? 'Claim reward' : 'Idle'
   }
   return g.survey.seen.has(site.key) ? 'Visited' : 'Unexplored'

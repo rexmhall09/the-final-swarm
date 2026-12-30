@@ -55,7 +55,7 @@ export function odd(g: Run, e: Enemy, dt: number) {
 // ---- The cave listener
 
 /** How far off the scavenger is heard, in metres, for what they are doing now. Walking, they are all but silent. */
-export function noise(g: Run) {
+function noise(g: Run) {
   if (g.recoil > 1.6) return 70
   if (g.recoil > 0.85) return 48
   if (g.dash > 0) return 20
@@ -307,7 +307,7 @@ export function disgorge(g: Run, e: Enemy) {
 // ---- The gun jammer
 
 /** How far its magnet reaches, how long it holds, and how long it then has to cool, when the gun works again. */
-export const HUSH = 23
+const HUSH = 23
 const HOLDS = 7,
   COOLS = 3.2
 export const magnetic = (e: Enemy) => (e.special ?? 0) > 0
@@ -464,7 +464,8 @@ function double(g: Run, e: Enemy, dt: number) {
   }
   if ((e.special ?? 0) > 0) {
     e.special -= dt
-    if (e.special <= 0 && sees) fan(g, e, 1, 0, 9, 5, 'heat', g.chest, plus(e.p, sin(e.yaw) * 0.8, 0.3, -cos(e.yaw) * 0.8))
+    if (e.special <= 0 && sees)
+      fan(g, e, 1, 0, 9, 5, 'heat', g.chest, plus(e.p, sin(e.yaw) * 0.8, 0.3, -cos(e.yaw) * 0.8))
   }
 }
 /** Nothing touches it while it dashes, any more than it would them. */
@@ -473,7 +474,7 @@ export const slips = (e: Enemy) => (e.dodge ?? 0) > 0
 // ---- The traitor drone
 
 /** How long it is seen for what it is once it has shot, or been shot, before it slips back in among the others. */
-export const BARE = 6
+const BARE = 6
 const BIDES = 5.5
 /** A wreck like any other, until somebody comes to see to it. It takes the shape of a drone they have already. */
 export function enlist(g: Run, e: Enemy) {
@@ -561,4 +562,10 @@ function traitor(g: Run, e: Enemy, dt: number) {
 }
 /** How red its light is: a blink now and then while it passes for a friend, full while it means harm. */
 export const malice = (e: Enemy, t: number) =>
-  !e.alert ? 0 : !e.hidden ? 1 : e.action === 'volley' ? clamp((e.elapsed / e.windup) * 1.6) : max(0, 1 - abs(((t * 0.42 + e.seed) % 1) - 0.08) / 0.07)
+  !e.alert
+    ? 0
+    : !e.hidden
+      ? 1
+      : e.action === 'volley'
+        ? clamp((e.elapsed / e.windup) * 1.6)
+        : max(0, 1 - abs(((t * 0.42 + e.seed) % 1) - 0.08) / 0.07)

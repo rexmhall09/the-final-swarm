@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import { bots, exclusive, relic } from './catalog'
 import { fleet } from './scavenger'
@@ -12,7 +13,7 @@ const fresh = (seed = 7) => {
   const g = new Run(moor(), seed)
   g.foes.length = 0
   g.stock.length = 0
-  g.u[11] = 40
+  g.u[Up.MoreDroneSlots] = 40
   return g
 }
 const at = (g: Run, type: number, level = 1) => {
@@ -133,7 +134,14 @@ test('a level 3 Barrier sends a shot back', () => {
   g.ward = 4
   const e = g.spawn('Soldier', plus(g.p, 0, 0, -12))
   g.facing.set(0, 0, -1)
-  g.projectiles.push({ p: plus(g.chest, 0, 0, -4), v: new V(0, 0, 20), damage: 10, life: 3, radius: 0.2, style: 'heat' })
+  g.projectiles.push({
+    p: plus(g.chest, 0, 0, -4),
+    v: new V(0, 0, 20),
+    damage: 10,
+    life: 3,
+    radius: 0.2,
+    style: 'heat',
+  })
   for (let i = 0; i < 30; i++) rounds(g, 1 / 60)
   expect(g.hp).toBe(g.maxHP)
   expect(e.life).toBeLessThan(e.max)
@@ -157,7 +165,7 @@ test('a level 3 Fixer saves a drone once, then has to rest', () => {
 test('a guardian measures a raised swarm as a bigger one', () => {
   const size = (level: number) => {
     const g = new Run(moor(), 9)
-    g.u[11] = 40
+    g.u[Up.MoreDroneSlots] = 40
     for (let i = 0; i < 5; i++) at(g, 0, level)
     g.rouse(g.guardian!)
     return g.guardian!.max
@@ -205,7 +213,8 @@ test('the drone a Fixer saves from the sea is out of its grip', () => {
   d.p.y = -6
   g.damageBot(d, 1e4)
   expect(d.hp).toBeGreaterThan(0)
-  expect([d.snared, foe.locked, d.p.y > g.p.y]).toEqual([false, undefined, true])
+  expect([d.snared, d.p.y > g.p.y]).toEqual([false, true])
+  expect(foe.locked).toBeUndefined()
   // It has been used now.
   g.damageBot(d, 1e4)
   expect([d.hp > 0, fixer.hp > 0]).toEqual([false, true])

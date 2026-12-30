@@ -21,7 +21,8 @@ test('the reticle gauges hide themselves, and nothing else that borrows their na
   // The class is still styled, so the pad shows the teal rim for a Lift drone, and no rule can hide it.
   expect(css).toContain(`.pad.jump.${pad} .rim path`)
   for (const r of rules)
-    for (const s of r.selectors) if (s.includes(`.${pad}`)) expect(r.body).not.toMatch(/opacity:\s*0\s*;|display:\s*none/)
+    for (const s of r.selectors)
+      if (s.includes(`.${pad}`)) expect(r.body).not.toMatch(/opacity:\s*0\s*;|display:\s*none/)
 })
 
 test('the cue for movement held through a fall is a status line, in the words of the input, only while playing', () => {
@@ -59,7 +60,8 @@ test('what comes up under the compass is stacked, so nothing in it can cover the
   expect(at).toEqual([...at].sort((a, b) => a - b))
   // Placed from the top one by one they would run into each other again: only the stack is.
   for (const r of rules)
-    if (r.selectors.some((s) => /(^|[\s>)])\.(guard|siege|prize|lesson)(\.on)?$/.test(s))) expect(r.body, r.selectors.join()).not.toMatch(/(^|[\s;])top:/)
+    if (r.selectors.some((s) => /(^|[\s>)])\.(guard|siege|prize|lesson)(\.on)?$/.test(s)))
+      expect(r.body, r.selectors.join()).not.toMatch(/(^|[\s;])top:/)
 })
 
 test('a guardian in view hides only its own mark while the compass points at anything else', () => {

@@ -53,7 +53,8 @@ export class Glass {
   private passes: Batch[]
   constructor(scene: T.Object3D, solid: T.ShaderMaterial) {
     const depth = new T.ShaderMaterial({
-      vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*(modelMatrix*instanceMatrix*vec4(position,1.));}',
+      vertexShader:
+        'void main(){gl_Position=projectionMatrix*viewMatrix*(modelMatrix*instanceMatrix*vec4(position,1.));}',
       fragmentShader: `void main(){gl_FragColor=vec4(0.,0.,0.,${UNLINED});}`,
       transparent: true,
       // Colour as it was; only the mark is written.

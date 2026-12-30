@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import type { Landscape, Prop } from '../ui/map'
 import { cos, hash, max, min, sin } from '../game/math'
 
@@ -107,7 +108,7 @@ export function fixtures(m: Landscape) {
   if (all) return all
   all = new Map()
   grids.set(m, all)
-  if (m.area !== 3) return all
+  if (m.area !== Area.Halls) return all
   const blockers = m.props.filter((p) => ['truss', 'tubes', 'column', 'vein'].includes(p.kind))
   const veins = blockers.filter((p) => p.kind === 'vein')
   const clear = (x: number, z: number) =>
@@ -152,7 +153,7 @@ function at(p: Prop, lx: number, lz: number): [number, number] {
 }
 
 // The lamps under one gantry that still burn: a few tubes have failed, and their bays stay dark.
-export function bays(p: Prop) {
+function bays(p: Prop) {
   const list: { x: number; z: number; n: number }[] = []
   for (let j = -p.w / 2 + 3, n = 0; j < p.w / 2; j += 6, n++) {
     if (hash(p.seed * 1.7, n) < 0.16) continue
@@ -163,8 +164,10 @@ export function bays(p: Prop) {
 }
 // Every gantry lamp in the room and the light it gives (shafts.ts).
 export function gantryLamps(m: Landscape) {
-  const c = tint(lampOf[m.area], 0xf2f4ea, m.area === 3 ? 0.5 : m.area === 4 ? 0 : 0.3)
-  return m.props.filter((p) => p.kind === 'truss').flatMap((p) => bays(p).map((l) => ({ ...l, y: p.p.y + p.h - 2.8, yaw: p.yaw, c })))
+  const c = tint(lampOf[m.area], 0xf2f4ea, m.area === Area.Halls ? 0.5 : m.area === Area.Chamber ? 0 : 0.3)
+  return m.props
+    .filter((p) => p.kind === 'truss')
+    .flatMap((p) => bays(p).map((l) => ({ ...l, y: p.p.y + p.h - 2.8, yaw: p.yaw, c })))
 }
 
 function halls(plan: Plan, p: Prop, area: number) {
@@ -173,13 +176,21 @@ function halls(plan: Plan, p: Prop, area: number) {
     f = d * 0.5,
     lamp = lampOf[area]
   // The ceiling lamps are tinted towards white, so the pools read as light, not paint.
-  const white = tint(lamp, 0xf2f4ea, area === 3 ? 0.5 : area === 4 ? 0 : 0.3)
+  const white = tint(lamp, 0xf2f4ea, area === Area.Halls ? 0.5 : area === Area.Chamber ? 0 : 0.3)
   switch (kind) {
     case 'truss':
       // A gantry's lamps hang under it; the higher the gantry, the wider and fainter the pool.
       for (const { x, z, n } of bays(p)) {
         const spread = 3 + h * 0.2
-        plan.glow(x, z, white, (0.95 + 0.25 * hash(seed, n + 3)) * min(1, 22 / h), 3.4 + spread, max(spread, d * 1.1), yaw)
+        plan.glow(
+          x,
+          z,
+          white,
+          (0.95 + 0.25 * hash(seed, n + 3)) * min(1, 22 / h),
+          3.4 + spread,
+          max(spread, d * 1.1),
+          yaw,
+        )
       }
       break
     case 'deck':
@@ -193,7 +204,7 @@ function halls(plan: Plan, p: Prop, area: number) {
         const [x, z] = at(p, 0, j)
         plan.glow(x, z, rgb(lamp), 0.55, 3.6, 3.2, yaw)
         // The chillers sweat: condensate collects under the runs.
-        if (area === 3 && hash(seed, n * 3 + 1) < 0.55) {
+        if (area === Area.Halls && hash(seed, n * 3 + 1) < 0.55) {
           const [a, b] = at(p, (hash(seed, n) - 0.5) * 3, j + 1.4)
           plan.damp(a, b, 0.9, 2.6 + 2.2 * hash(n, seed), 1.6 + 1.4 * hash(seed, n + 9), yaw + n)
         }
@@ -215,7 +226,7 @@ function halls(plan: Plan, p: Prop, area: number) {
         plan.glow(x, z, rgb(lamp), 0.5, w * 0.3 + 1.6, d * 0.7 + 1.6, yaw)
       }
       // Cooling units weep.
-      if (area === 3) plan.damp(p.p.x, p.p.z, 0.85, r + 2.4, d * 0.5 + 2, yaw)
+      if (area === Area.Halls) plan.damp(p.p.x, p.p.z, 0.85, r + 2.4, d * 0.5 + 2, yaw)
       break
     case 'vein': {
       // The growth bleeds: a red heart and a wide, dull plum spill, with a dark sheen of ichor.
@@ -240,7 +251,7 @@ function halls(plan: Plan, p: Prop, area: number) {
       }
       break
     case 'cable': {
-      const c = rgb(area === 5 ? 0xf4d399 : 0x87daca)
+      const c = rgb(area === Area.Ship ? 0xf4d399 : 0x87daca)
       for (let j = -f + 1; j < f; j += 3.5) {
         const [x, z] = at(p, 0, j)
         plan.glow(x, z, c, 0.22, 1.1, 2.4, yaw)
@@ -349,7 +360,7 @@ function ship(plan: Plan, p: Prop) {
 
 // Bounds of the props, the texture laid over them, and every fixture stamped in.
 export function bake(m: Landscape): Pools | undefined {
-  if (m.area < 3) return
+  if (m.area < Area.Halls) return
   let x0 = Infinity,
     x1 = -Infinity,
     z0 = Infinity,
@@ -368,8 +379,8 @@ export function bake(m: Landscape): Pools | undefined {
   const plan = new Plan(m, w, h, x0, z0, cell)
   for (const p of m.props) {
     halls(plan, p, m.area)
-    if (m.area === 4) assembly(plan, p)
-    if (m.area === 5) ship(plan, p)
+    if (m.area === Area.Chamber) assembly(plan, p)
+    if (m.area === Area.Ship) ship(plan, p)
   }
   const data = new Uint8Array(w * h * 4)
   for (let i = 0; i < w * h; i++) {

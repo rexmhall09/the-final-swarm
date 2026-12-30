@@ -19,7 +19,7 @@ export interface Insets {
   b: number
   l: number
 }
-export interface Layout {
+interface Layout {
   portrait: boolean
   fire: Box
   jump: Box
@@ -39,7 +39,7 @@ export interface Layout {
   hud: Hud
 }
 // The bars and counters along the top edge: health with the counters under it, the tape, a guardian's bar.
-export interface Hud {
+interface Hud {
   // Estimated size of what the rows hold, for checking that nothing overlaps.
   vital: Box
   store: Box
@@ -47,15 +47,15 @@ export interface Hud {
   guard: Box
 }
 /** What the counters can grow to: scrap in the thousands and cells. */
-export const storeWidth = 112
-export const wayWidth = 112
+const storeWidth = 112
+const wayWidth = 112
 
 /** Space left between neighbouring targets, in CSS pixels. */
-export const gap = 12
+const gap = 12
 /** The smallest a target may be: the platform guidelines say 44, and a thumb rolls. */
 export const least = 48
 /** Margins kept from the edge whatever the safe area says. */
-export const margin: Insets = { t: 12, r: 14, b: 12, l: 14 }
+const margin: Insets = { t: 12, r: 14, b: 12, l: 14 }
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x))
 const box = (cx: number, cy: number, size: number): Box => ({
@@ -162,7 +162,9 @@ export function layout(w: number, h: number, raw: Insets, lefty = false): Layout
   const wayY = ins.t + (!portrait ? 0 : (w - wayWidth) / 2 < right(store) ? 68 : 52)
   const way: Box = { x: (w - wayWidth) / 2, y: wayY, w: wayWidth, h: 15 }
   // A guardian's bar sits under the tape, narrowed to keep between the counters and the buttons.
-  const gw = portrait ? Math.min(400, w * 0.72) : Math.min(400, w * 0.44, 2 * (w / 2 - right(store) - 8), 2 * (order.x - w / 2 - 8))
+  const gw = portrait
+    ? Math.min(400, w * 0.72)
+    : Math.min(400, w * 0.44, 2 * (w / 2 - right(store) - 8), 2 * (order.x - w / 2 - 8))
   const guard: Box = { x: (w - gw) / 2, y: wayY + 24, w: gw, h: 36 }
   const hud: Hud = { vital, store, way, guard }
 
@@ -170,10 +172,7 @@ export function layout(w: number, h: number, raw: Insets, lefty = false): Layout
     ? { bottom: h - top + 10, width: w - ins.l - ins.r }
     : {
         bottom: ins.b + 8,
-        width: Math.max(
-          150,
-          2 * Math.min(left - gap - w / 2, w / 2 - (right(stick) + gap)),
-        ),
+        width: Math.max(150, 2 * Math.min(left - gap - w / 2, w / 2 - (right(stick) + gap))),
       }
   return { portrait, fire, jump, dash, heavy, use, halt, drones, order, stick, zone, calls, hud }
 }

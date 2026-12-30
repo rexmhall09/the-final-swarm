@@ -437,7 +437,10 @@
   z-index: 1;
   font: 700 15px/1 var(--sans);
   color: var(--yellow);
-  text-shadow: 0 0 3px #13282d, 0 0 3px #13282d, 0 0 5px #13282d;
+  text-shadow:
+    0 0 3px #13282d,
+    0 0 3px #13282d,
+    0 0 5px #13282d;
 }
 .dock-hp {
   position: absolute;

@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { bots, cost, given, upgrades } from './catalog'
 import { handful } from './alarm'
 import { stackText } from './stacks'
@@ -19,9 +20,8 @@ const verbs: Record<string, string> = {
   Hack: 'Hack',
   Repair: 'Repair',
 }
-const slotUpgrade = upgrades.indexOf('More drone slots')
 
-export interface Offer {
+interface Offer {
   // "Hack Gunner", "Repair Healer", "Faster fire".
   text: string
   verb: string
@@ -40,7 +40,7 @@ export interface Offer {
   // Why a press would fail ("Need 2 more"), where a drone would go when the slots are full ("Goes to your spares"), or nothing.
   why: string
 }
-export interface Purse {
+interface Purse {
   u: number[]
   area: number
   scrap: number
@@ -67,7 +67,7 @@ export function offer(l: { kind: string; n: number }, g: Purse, alive: number): 
     free = pick || l.kind === 'Upgrade',
     upgrade = free || slot || l.kind === 'Tune',
     power = l.kind === 'Hack' || l.kind === 'Repair' || l.kind === 'Tune',
-    which = slot ? slotUpgrade : given(l.n, g.u),
+    which = slot ? Up.MoreDroneSlots : given(l.n, g.u),
     price = free ? 0 : cost(l.kind, g.u, g.area, l.n),
     have = power ? g.cells : g.scrap,
     crowded = !upgrade && alive >= g.cap,

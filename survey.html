@@ -47,8 +47,10 @@
   }
   window.shot = async (name, q = 0.82) => {
     const c = document.querySelector('canvas')
-    const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q))
-    await fetch('http://127.0.0.1:5199/?name=' + name + '.jpg', { method: 'POST', body: b })
+    const link = document.createElement('a')
+    link.href = c.toDataURL('image/jpeg', q)
+    link.download = name + '.jpg'
+    link.click()
     return name
   }
   // Close-ups. `orbit` circles the scavenger, `watch` an enemy (`foe`) or companion (`bot`) by index;

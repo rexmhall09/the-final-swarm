@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import * as T from 'three'
 import { V, PI, abs, cos, hypot, max, min, seeded, sin, smooth, TAU } from '../game/math'
 import { blend } from './paint'
@@ -60,7 +61,7 @@ export class Debris {
   /** Where the floor indoors is wet (light.ts). */
   plan?: Pools
   private cap: number
-  constructor(private touch: boolean) {
+  constructor(touch: boolean) {
     this.cap = touch ? 56 : 104
     this.bits = Array.from({ length: this.cap }, () => ({
       on: false,
@@ -81,7 +82,18 @@ export class Debris {
     this.ground = true
     this.wasDash = 0
   }
-  private put(kind: number, p: V, vx: number, vy: number, vz: number, life: number, size: number, c: number, c2 = c, a = 1) {
+  private put(
+    kind: number,
+    p: V,
+    vx: number,
+    vy: number,
+    vz: number,
+    life: number,
+    size: number,
+    c: number,
+    c2 = c,
+    a = 1,
+  ) {
     const b = this.bits[this.cursor]
     this.cursor = (this.cursor + 1) % this.cap
     b.on = true
@@ -105,11 +117,22 @@ export class Debris {
     const { made, wet } = this.under
     alpha *= (1 - wet) * (made === 'earth' ? 1 : made === 'stone' ? 0.6 : made === 'wood' ? 0.4 : 0)
     if (alpha < 0.03) return
-    const c = made !== 'earth' ? 0xaeaaa0 : g.area === 1 ? 0xa89c84 : 0xb3a78e
+    const c = made !== 'earth' ? 0xaeaaa0 : g.area === Area.Moor ? 0xa89c84 : 0xb3a78e
     for (let i = 0; i < n; i++) {
       const a = this.rnd() * TAU
       const s = speed * (0.4 + 0.6 * this.rnd())
-      this.put(PUFF, this.lift.copy(p).setY(p.y + up), cos(a) * s, 0.25 + 0.5 * this.rnd(), sin(a) * s, 0.55 + 0.3 * this.rnd(), size * 1.4 * (0.7 + 0.5 * this.rnd()), c, c, alpha)
+      this.put(
+        PUFF,
+        this.lift.copy(p).setY(p.y + up),
+        cos(a) * s,
+        0.25 + 0.5 * this.rnd(),
+        sin(a) * s,
+        0.55 + 0.3 * this.rnd(),
+        size * 1.4 * (0.7 + 0.5 * this.rnd()),
+        c,
+        c,
+        alpha,
+      )
     }
   }
   // What a boot throws up where it is wet. Standing water gives drops and a ring, damp ground a few drops when it is
@@ -126,16 +149,39 @@ export class Debris {
         s = (0.5 + 1.5 * force) * (0.5 + 0.5 * this.rnd()),
         vy = (1.1 + 1.5 * force) * (0.6 + 0.4 * this.rnd())
       // gone as it comes down again, so no drop is seen to pass into the ground
-      this.put(DROP, at, cos(a) * s + bx * 2.4, vy, sin(a) * s + bz * 2.4, vy / 7, 0.022 + 0.012 * this.rnd(), 0xc6d8df, 0xc6d8df, 0.75)
+      this.put(
+        DROP,
+        at,
+        cos(a) * s + bx * 2.4,
+        vy,
+        sin(a) * s + bz * 2.4,
+        vy / 7,
+        0.022 + 0.012 * this.rnd(),
+        0xc6d8df,
+        0xc6d8df,
+        0.75,
+      )
     }
     // The puddles outdoors open a ring of their own under each boot (light.ts).
-    if (water === 'deep' || (standing && (g.area >= 3 || this.rain <= 0))) this.put(RIPPLE, at, 0, 0, 0, 0.42, 0.5 + 0.7 * force, 0xb4cbd3, 0xb4cbd3, 0.38)
+    if (water === 'deep' || (standing && (g.area >= Area.Halls || this.rain <= 0)))
+      this.put(RIPPLE, at, 0, 0, 0, 0.42, 0.5 + 0.7 * force, 0xb4cbd3, 0xb4cbd3, 0.38)
     if (force < 0.15 && !standing) return
     const mist = force > 0.45 ? 3 : force > 0.25 ? 2 : 1
     for (let i = 0; i < mist; i++) {
       const a = this.rnd() * TAU,
         s = 0.3 + 1.3 * force
-      this.put(PUFF, at, cos(a) * s + bx * 2.2, 0.12, sin(a) * s + bz * 2.2, 0.3 + 0.14 * this.rnd(), 0.26 + 0.3 * force, 0xafbdc2, 0xafbdc2, (0.12 + 0.1 * force) * wet)
+      this.put(
+        PUFF,
+        at,
+        cos(a) * s + bx * 2.2,
+        0.12,
+        sin(a) * s + bz * 2.2,
+        0.3 + 0.14 * this.rnd(),
+        0.26 + 0.3 * force,
+        0xafbdc2,
+        0xafbdc2,
+        (0.12 + 0.1 * force) * wet,
+      )
     }
   }
   // Watch the scavenger: a footfall, a landing, the start of a dash or a jump each throw up a little of whatever is
@@ -151,7 +197,8 @@ export class Debris {
       this.splash(g, p, min(1, 0.3 + 0.7 * g.landing))
       // Even a swept steel floor gives up a breath of dust to a long fall.
       if (u.made === 'metal' && u.wet < 0.5 && g.landing > 0.6)
-        for (let i = 0; i < 2; i++) this.put(PUFF, p, i ? 1.6 : -1.6, 0.15, this.r() * 1.2, 0.5, 0.6, 0x9aa2a4, 0x9aa2a4, 0.13)
+        for (let i = 0; i < 2; i++)
+          this.put(PUFF, p, i ? 1.6 : -1.6, 0.15, this.r() * 1.2, 0.5, 0.6, 0x9aa2a4, 0x9aa2a4, 0.13)
     } else if (!grounded && this.ground && g.velocity.y > 2.5) {
       // from where the boots pushed off, not from the air they are in now
       p.copy(this.stood)
@@ -174,7 +221,11 @@ export class Debris {
         const l = hypot(g.velocity.x, g.velocity.z)
         const f = l > 0.1 ? -0.12 / l : 0
         this.right.set(cos(g.yaw), 0, sin(g.yaw))
-        p.set(g.p.x + g.velocity.x * f + this.right.x * 0.12 * side, g.p.y, g.p.z + g.velocity.z * f + this.right.z * 0.12 * side)
+        p.set(
+          g.p.x + g.velocity.x * f + this.right.x * 0.12 * side,
+          g.p.y,
+          g.p.z + g.velocity.z * f + this.right.z * 0.12 * side,
+        )
         if (first) p.addScaledVector(g.facing, 0.1)
         underfoot(g.map, p, rain, this.plan, this.under)
         this.dust(g, p, 1 + (run > 0.5 ? 1 : 0), 0.35 + 0.5 * run, 0.36 + 0.16 * run, 0.34 + 0.1 * run, 0.1)
@@ -191,12 +242,25 @@ export class Debris {
     else back.set(-g.facing.x, 0, -g.facing.z)
     this.dust(g, p, 4, 2.2, 0.7, 0.32)
     if (made !== 'metal' && wet < 0.9)
-      for (let i = 0; i < 2; i++) this.put(PUFF, p, back.x * 3, 0.3, back.z * 3, 0.55, 0.7, 0xb3a78e, 0xb3a78e, 0.4 * (1 - wet) * (made === 'earth' ? 1 : 0.5))
+      for (let i = 0; i < 2; i++)
+        this.put(
+          PUFF,
+          p,
+          back.x * 3,
+          0.3,
+          back.z * 3,
+          0.55,
+          0.7,
+          0xb3a78e,
+          0xb3a78e,
+          0.4 * (1 - wet) * (made === 'earth' ? 1 : 0.5),
+        )
     this.splash(g, p, 0.6, back.x, back.z)
     if (made !== 'metal' || wet > 0.3) return
-    if (g.area === 5) {
+    if (g.area === Area.Ship) {
       // The ship's floors are polished: a thin breath along them, and nothing struck from them.
-      for (let i = 0; i < 2; i++) this.put(PUFF, p, back.x * (1.6 + i), 0.08, back.z * (1.6 + i), 0.4, 0.4, 0xb4bccb, 0xb4bccb, 0.12)
+      for (let i = 0; i < 2; i++)
+        this.put(PUFF, p, back.x * (1.6 + i), 0.08, back.z * (1.6 + i), 0.4, 0.4, 0xb4bccb, 0xb4bccb, 0.12)
       return
     }
     // Hobnails on plate: a few sparks, no higher than the boot.
@@ -205,7 +269,18 @@ export class Debris {
       const s = 2.2 + 2.4 * this.rnd(),
         out = this.r() * 1.1,
         vy = 0.5 + 0.7 * this.rnd()
-      this.put(SPARK, at, back.x * s - back.z * out, vy, back.z * s + back.x * out, vy / 5, 0.026, 0xffe2a4, 0xe0793a, 0.75)
+      this.put(
+        SPARK,
+        at,
+        back.x * s - back.z * out,
+        vy,
+        back.z * s + back.x * out,
+        vy / 5,
+        0.026,
+        0xffe2a4,
+        0xe0793a,
+        0.75,
+      )
     }
   }
   private stuff(g: Run, p: V): Stuff {
@@ -218,13 +293,13 @@ export class Debris {
       }
     }
     const y = m.ground(p.x, p.z)
-    if (g.area >= 3) return 'metal'
+    if (g.area >= Area.Halls) return 'metal'
     const level = m.water(p.x, p.z)
     if (p.y < max(y, level) + 0.32) return level > y + 0.02 ? 'water' : 'earth'
     return material(m, p)
   }
   // What the scavenger's own beams strike, once each, the first time they are seen.
-  impacts(g: Run, muzzle: V, fx: Effects) {
+  impacts(g: Run) {
     for (const s of g.beams) {
       if (this.seen.has(s)) continue
       this.seen.add(s)
@@ -237,7 +312,11 @@ export class Debris {
       if (what === 'body') n.copy(into).negate()
       else if (what === 'earth' || what === 'water') {
         const m = g.map
-        n.set(m.ground(p.x - 0.4, p.z) - m.ground(p.x + 0.4, p.z), 0.8, m.ground(p.x, p.z - 0.4) - m.ground(p.x, p.z + 0.4)).normalize()
+        n.set(
+          m.ground(p.x - 0.4, p.z) - m.ground(p.x + 0.4, p.z),
+          0.8,
+          m.ground(p.x, p.z - 0.4) - m.ground(p.x, p.z + 0.4),
+        ).normalize()
       } else n.set(-into.x, 0.25, -into.z).normalize()
       // pushed a little off the surface, so what is thrown is never inside it
       this.q.copy(p).addScaledVector(n, 0.06)
@@ -245,15 +324,36 @@ export class Debris {
       const hot = s.c
       if (what === 'body') {
         for (let i = 0; i < 4; i++)
-          this.put(SPARK, q, n.x * 5 + this.r() * 3, n.y * 5 + this.r() * 3 + 1, n.z * 5 + this.r() * 3, 0.17 + 0.1 * this.rnd(), 0.05, 0xfff1b8, blend(hot, 0xff9a40, 0.6))
+          this.put(
+            SPARK,
+            q,
+            n.x * 5 + this.r() * 3,
+            n.y * 5 + this.r() * 3 + 1,
+            n.z * 5 + this.r() * 3,
+            0.17 + 0.1 * this.rnd(),
+            0.05,
+            0xfff1b8,
+            blend(hot, 0xff9a40, 0.6),
+          )
         this.put(PING, q, 0, 0, 0, 0.17, 0.95, blend(hot, 0xffffff, 0.35))
       } else if (what === 'metal') {
         for (let i = 0; i < 6; i++)
-          this.put(SPARK, q, n.x * 6 + this.r() * 4.5, n.y * 6 + this.r() * 4.5 + 1.2, n.z * 6 + this.r() * 4.5, 0.2 + 0.2 * this.rnd(), 0.05, 0xfff4c4, 0xff8a3a)
+          this.put(
+            SPARK,
+            q,
+            n.x * 6 + this.r() * 4.5,
+            n.y * 6 + this.r() * 4.5 + 1.2,
+            n.z * 6 + this.r() * 4.5,
+            0.2 + 0.2 * this.rnd(),
+            0.05,
+            0xfff4c4,
+            0xff8a3a,
+          )
         this.put(GLOW, q, 0, 0, 0, 0.13, 0.95, 0xffefb0)
         this.put(PUFF, q, n.x * 0.5, 0.5, n.z * 0.5, 0.45, 0.34, 0x5c5f60, 0x5c5f60, 0.2)
       } else if (what === 'water') {
-        for (let i = 0; i < 6; i++) this.put(DROP, q, this.r() * 1.4, 2.6 + 2.2 * this.rnd(), this.r() * 1.4, 0.5, 0.05, 0xe4f4ff)
+        for (let i = 0; i < 6; i++)
+          this.put(DROP, q, this.r() * 1.4, 2.6 + 2.2 * this.rnd(), this.r() * 1.4, 0.5, 0.05, 0xe4f4ff)
         this.put(PUFF, q, 0, 0.5, 0, 0.45, 0.6, 0xdcecef, 0xdcecef, 0.3)
         this.put(RIPPLE, q, 0, 0, 0, 0.35, 1.5, 0xcfe6ee)
       } else {
@@ -263,9 +363,28 @@ export class Debris {
         const bits = what === 'wood' ? 3 : 4
         const chip = stone ? 0x8b8d89 : what === 'wood' ? 0x86694a : 0x5f4b37
         for (let i = 0; i < bits; i++)
-          this.put(CHIP, q, n.x * 2.2 + this.r() * 1.8, n.y * 2.2 + 1.6 + 2 * this.rnd(), n.z * 2.2 + this.r() * 1.8, 0.5 + 0.25 * this.rnd(), 0.06 + 0.06 * this.rnd(), chip)
+          this.put(
+            CHIP,
+            q,
+            n.x * 2.2 + this.r() * 1.8,
+            n.y * 2.2 + 1.6 + 2 * this.rnd(),
+            n.z * 2.2 + this.r() * 1.8,
+            0.5 + 0.25 * this.rnd(),
+            0.06 + 0.06 * this.rnd(),
+            chip,
+          )
         for (let i = 0; i < (stone ? 3 : 2); i++)
-          this.put(SPARK, q, n.x * 4 + this.r() * 3, n.y * 4 + this.r() * 3 + 1, n.z * 4 + this.r() * 3, 0.16 + 0.1 * this.rnd(), 0.04, 0xffe9a0, 0xff9640)
+          this.put(
+            SPARK,
+            q,
+            n.x * 4 + this.r() * 3,
+            n.y * 4 + this.r() * 3 + 1,
+            n.z * 4 + this.r() * 3,
+            0.16 + 0.1 * this.rnd(),
+            0.04,
+            0xffe9a0,
+            0xff9640,
+          )
         this.put(GLOW, q, 0, 0, 0, 0.2, 0.7, 0xffe2a0)
         this.put(SCORCH, q, n.x, n.y, n.z, 1.3, stone ? 0.5 : 0.75, 0x14100c, 0x14100c, what === 'earth' ? 0.5 : 0.36)
       }
@@ -320,7 +439,14 @@ export class Debris {
       } else if (bit.kind === SCORCH) {
         // soot: flat on the ground, or turned to the lens on a wall; it fades slowly
         const on = bit.v.y > 0.7
-        fx.mist.put(p, on ? flat : cam, bit.size, bit.size * (on ? 1 : 0.8), bit.c, bit.a * smooth(0, 0.05, u) * (1 - u) * (1 - u))
+        fx.mist.put(
+          p,
+          on ? flat : cam,
+          bit.size,
+          bit.size * (on ? 1 : 0.8),
+          bit.c,
+          bit.a * smooth(0, 0.05, u) * (1 - u) * (1 - u),
+        )
       } else {
         // a ring that opens on the thing that was hit, or flat on the water
         const r = bit.size * (0.3 + 0.9 * smooth(0, 1, u))

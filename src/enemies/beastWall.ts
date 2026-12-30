@@ -58,8 +58,7 @@ export function wallCrawler(b: Rig, e: Enemy, m: Motion) {
   prev.copy(e.p)
   for (let j = 0; j < n; j++) {
     const head = j === 0,
-      tail = j === n - 1,
-      f = j / (n - 1)
+      tail = j === n - 1
     // ----- where this ring lies: the head on the hit centre, the rest on the trail it has crawled, or in a line
     // behind when it has none, swaying a little
     let yaw = e.yaw,
@@ -71,7 +70,11 @@ export function wallCrawler(b: Rig, e: Enemy, m: Motion) {
       if (q && q.distanceTo(prev) < 1.6) at.lerpVectors(q, e.trail[j * 2 - 1], clamp(e.trail[0].distanceTo(e.p) / 0.36))
       else {
         const sway = sin(t * 0.9 - j * 0.8) * 0.05 * (1 - mv)
-        at.set(prev.x - Math.sin(yaw0 + sway) * 0.72, prev.y - Math.tan(m.pitch) * 0.72, prev.z + Math.cos(yaw0 + sway) * 0.72)
+        at.set(
+          prev.x - Math.sin(yaw0 + sway) * 0.72,
+          prev.y - Math.tan(m.pitch) * 0.72,
+          prev.z + Math.cos(yaw0 + sway) * 0.72,
+        )
       }
       yaw = atan2(prev.x - at.x, at.z - prev.z)
       tilt = clamp(atan2(prev.y - at.y, 0.72), -0.8, 0.8)
@@ -121,7 +124,22 @@ export function wallCrawler(b: Rig, e: Enemy, m: Motion) {
       // each plate a stone of its own: a little higher or lower, a little askew
       const rough = hash(e.uid * 7 + j) - 0.5,
         hi = 1.56 * (1 + rough * 0.16) * (j < 4 ? 1.04 : 1)
-      b.aim('half', j % 2 ? slab : slabDark, 0, -0.12 + br, 0.02, rough * 0.1, 0.14, 1, rough * 0.12, -1, 0, 1.36, 0.84, hi)
+      b.aim(
+        'half',
+        j % 2 ? slab : slabDark,
+        0,
+        -0.12 + br,
+        0.02,
+        rough * 0.1,
+        0.14,
+        1,
+        rough * 0.12,
+        -1,
+        0,
+        1.36,
+        0.84,
+        hi,
+      )
       b.part('arc', edge, 0, -0.07 + br, 0.42, 1.4, hi * 1.02, 0.55, 0, rough * 0.12)
       // a stone knob on every other ring, lichen on every third
       if (j % 2) b.aim('spike', edge, 0, 0.62 + br, 0.12, 0, 1, 0.7, 0, 0, 1, 0.2, 0.36, 0.16)
@@ -196,7 +214,18 @@ export function wallCrawler(b: Rig, e: Enemy, m: Motion) {
         my = 0.55 - sweep * 0.2 + sin(t * 2.7 + k3) * 0.05,
         mz = -1.0 + sweep * 0.6 + m.lagZ * 0.2
       b.rod(bone, k3 * 0.18, 0.02, -0.6, mx, my, mz, 0.06)
-      b.rod(bone, mx, my, mz, k3 * 0.85 + m.lagX * 0.5, 0.82 - sweep * 0.1 + sin(t * 3.3 + k3 * 2) * 0.08, -0.66 + sweep * 0.9 + m.lagZ * 0.4, 0.04, false, 'cone')
+      b.rod(
+        bone,
+        mx,
+        my,
+        mz,
+        k3 * 0.85 + m.lagX * 0.5,
+        0.82 - sweep * 0.1 + sin(t * 3.3 + k3 * 2) * 0.08,
+        -0.66 + sweep * 0.9 + m.lagZ * 0.4,
+        0.04,
+        false,
+        'cone',
+      )
     }
     // the venom claws: hooked, red at the root, spreading with the mouth and closing on the bite
     for (const k3 of [-1, 1]) {

@@ -16,7 +16,6 @@ const turf = [0x5f6e3e, 0x6c7a45, 0x56653a, 0x7a8048]
 const enamels = [0xc9c2a6, 0x6e8087, 0xb28049, 0x9c4e3f]
 const hide = 0x343c40
 
-
 // The hillside is not level under these buildings. Every piece that stands on the ground is set on the lowest
 // ground under its footprint, so none hangs over a slope, and a piece the slope has already buried is left alone.
 // Heights here are relative to the prop's base, the ground under its centre.
@@ -89,7 +88,18 @@ function seat(
 }
 // A round stone (a boulder, a lens) is not stretched to reach the ground: it is sunk until its lowest point meets
 // it. `drop` is how far a tipped piece's lowest point lies below its middle-bottom.
-function sink(m: Landscape, p: Prop, b: Brush, x: number, y: number, z: number, rad: number, half: number, yaw = 0, drop = 0) {
+function sink(
+  m: Landscape,
+  p: Prop,
+  b: Brush,
+  x: number,
+  y: number,
+  z: number,
+  rad: number,
+  half: number,
+  yaw = 0,
+  drop = 0,
+) {
   return min(y, low(m, p, b, x, z, rad, rad, yaw) - 0.05 + half + drop)
 }
 // A flat patch of lichen on a stone's face.
@@ -123,7 +133,20 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
       pitch = rnd() * 0.3,
       x = sin(a) * r * 0.99,
       z = cos(a) * r * 0.99
-    if (i % 3) b.part('oct', c, x, sink(m, p, b, x, 0.3 * s, z, s * 0.6, s * 0.35, yaw, lean(s * 0.6, roll, pitch)), z, s * 1.2, s * 0.7, s * 1.0, yaw, roll, pitch)
+    if (i % 3)
+      b.part(
+        'oct',
+        c,
+        x,
+        sink(m, p, b, x, 0.3 * s, z, s * 0.6, s * 0.35, yaw, lean(s * 0.6, roll, pitch)),
+        z,
+        s * 1.2,
+        s * 0.7,
+        s * 1.0,
+        yaw,
+        roll,
+        pitch,
+      )
     else {
       const [by, bh] = seat(m, p, b, x, 0.3 * s, z, s * 1.2, s * 0.7, s * 1.0, yaw, roll, pitch)
       b.part('box', c, x, by, z, s * 1.2, bh, s * 1.0, yaw, roll, pitch)
@@ -158,7 +181,8 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
       // Only the bottom course has to reach the ground; the courses above rest on it.
       const [sy, sh] = j === 0 ? seat(m, p, b, x, cy, z, bw, tall, bd, -a, roll, pitch) : [cy, tall]
       b.box(c, x, sy, z, bw, sh, bd, -a, roll, pitch)
-      if (near && rnd() < 0.07) lichen(b, rnd, sin(a) * (radius + 0.62), y, cos(a) * (radius + 0.62), -a, 0.6 + rnd() * 0.7)
+      if (near && rnd() < 0.07)
+        lichen(b, rnd, sin(a) * (radius + 0.62), y, cos(a) * (radius + 0.62), -a, 0.6 + rnd() * 0.7)
     }
   }
   // The roof: turf on the slab that closes the beehive.
@@ -174,7 +198,18 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
         x = sin(a) * r * 0.92,
         z = cos(a) * r * 0.92,
         sw = 1.6 - i * 0.12
-      b.part('ico', rocks[(i * 3 + seed) % 9], x, sink(m, p, b, x, 0.3 + i * 0.1, z, sw * 0.5, 0.45, a, lean(sw * 0.5, 0.1, 0)), z, sw, 0.9, 1.3, a, 0.1)
+      b.part(
+        'ico',
+        rocks[(i * 3 + seed) % 9],
+        x,
+        sink(m, p, b, x, 0.3 + i * 0.1, z, sw * 0.5, 0.45, a, lean(sw * 0.5, 0.1, 0)),
+        z,
+        sw,
+        0.9,
+        1.3,
+        a,
+        0.1,
+      )
     }
     for (let i = 0; i < (near ? 9 : 4); i++) {
       const a = hole + (rnd() - 0.5) * 1.5,
@@ -186,12 +221,33 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
         pitch = rnd() * 0.3,
         x = sin(a) * q,
         z = cos(a) * q
-      b.part('ico', c, x, sink(m, p, b, x, 0.35, z, sw * 0.5, 0.3, yaw, lean(sw * 0.5, roll, pitch)), z, sw, 0.6, 0.8, yaw, roll, pitch)
+      b.part(
+        'ico',
+        c,
+        x,
+        sink(m, p, b, x, 0.35, z, sw * 0.5, 0.3, yaw, lean(sw * 0.5, roll, pitch)),
+        z,
+        sw,
+        0.6,
+        0.8,
+        yaw,
+        roll,
+        pitch,
+      )
     }
     // Poles laid across the hole under the plate, lashed with rope. Each one rests on the stubs at the rim.
     for (let i = 0; i < 3; i++) {
       const a = hole + (i - 1) * 0.26
-      b.rod(0x5c4a3b, sin(a) * r * 0.2, stub + 0.1, cos(a) * r * 0.2, sin(a) * r * 0.9, stub + 0.1, cos(a) * r * 0.9, 0.16)
+      b.rod(
+        0x5c4a3b,
+        sin(a) * r * 0.2,
+        stub + 0.1,
+        cos(a) * r * 0.2,
+        sin(a) * r * 0.9,
+        stub + 0.1,
+        cos(a) * r * 0.9,
+        0.16,
+      )
     }
   }
   // Salvage: a hull plate off a wreck, lashed to the roof; its paint gone to primer in streaks.
@@ -203,12 +259,32 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
       py = breach ? stub + 0.2 : h * 0.8
     const tilt = breach ? 0.06 : 0.62
     b.box(enamel, px, py, pz, 3.0, 0.13, 2.3, -ang, 0.05, -tilt)
-    b.box(blend(enamel, 0x6c5a4d, 0.65), px + sin(ang) * 0.1, py + 0.07, pz + cos(ang) * 0.1, 0.9, 0.05, 2.2, -ang, 0.05, -tilt)
+    b.box(
+      blend(enamel, 0x6c5a4d, 0.65),
+      px + sin(ang) * 0.1,
+      py + 0.07,
+      pz + cos(ang) * 0.1,
+      0.9,
+      0.05,
+      2.2,
+      -ang,
+      0.05,
+      -tilt,
+    )
     b.box(rust, px, py + 0.075, pz, 3.0, 0.03, 0.2, -ang, 0.05, -tilt)
     for (const k of sides) {
       const ex = px * 1.45 + cos(ang) * k * 0.6,
         ez = pz * 1.45 - sin(ang) * k * 0.6
-      b.rod(0x7a6d52, px + cos(ang) * k * 0.8, py + 0.05, pz - sin(ang) * k * 0.8, ex, low(m, p, b, ex, ez, 0, 0) + 0.6, ez, 0.05)
+      b.rod(
+        0x7a6d52,
+        px + cos(ang) * k * 0.8,
+        py + 0.05,
+        pz - sin(ang) * k * 0.8,
+        ex,
+        low(m, p, b, ex, ez, 0, 0) + 0.6,
+        ez,
+        0.05,
+      )
     }
   }
   // A stovepipe through the turf: dented hood, a black stain above it, and its wire to an aerial. In a
@@ -225,7 +301,14 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
     b.rod(steel, px - 0.3, fy + 0.2, pz, px - 0.8, fy + 2.8, pz - 0.2, 0.07)
     b.rod(steel, px - 1.0, fy + 2.4, pz - 0.3, px - 0.5, fy + 2.4, pz - 0.1, 0.05)
     b.light(0xff774e, px - 0.8, fy + 2.85, pz - 0.2, 0.16, 0.16, 0.16)
-    b.wire(0x1d2128, new V(px - 0.8, fy + 2.7, pz - 0.2), new V(-sin(a) * r * 0.9, 1.8, -cos(a) * r * 0.9), 0.5, 0.045, 6)
+    b.wire(
+      0x1d2128,
+      new V(px - 0.8, fy + 2.7, pz - 0.2),
+      new V(-sin(a) * r * 0.9, 1.8, -cos(a) * r * 0.9),
+      0.5,
+      0.045,
+      6,
+    )
   }
   // The door: two jamb stones, a long lintel across them, a worn threshold, and the dark inside.
   const [iy, ih] = seat(m, p, b, 0, 1.23, r - 0.1, 2.41, 2.51, 0.66)
@@ -260,7 +343,19 @@ export function roundhouse(m: Landscape, p: Prop, b: Brush, near: boolean) {
         pd = 0.4 + rnd() * 0.3,
         yaw = rnd() * 6,
         pitch = rnd() * 0.3
-      b.part('wedge', c, x, sink(m, p, b, x, 0.06, z, pw * 0.5, 0.035, yaw, lean(max(pw, pd) * 0.5, 0, pitch)), z, pw, 0.07, pd, yaw, 0, pitch)
+      b.part(
+        'wedge',
+        c,
+        x,
+        sink(m, p, b, x, 0.06, z, pw * 0.5, 0.035, yaw, lean(max(pw, pd) * 0.5, 0, pitch)),
+        z,
+        pw,
+        0.07,
+        pd,
+        yaw,
+        0,
+        pitch,
+      )
     }
     const lx = 1.3,
       lz = dx + 0.6,
@@ -305,13 +400,44 @@ export function gateway(m: Landscape, p: Prop, b: Brush, near: boolean) {
       // Only the bottom slab has to reach the ground; the ones above rest on it.
       const [ty, th] = j === 0 ? seat(m, p, b, x, y, sz, sw, sh, sd, yaw, roll, pitch) : [y, sh]
       b.box(rocks[(j * 2 + (k > 0 ? 3 : 0) + seed) % 9], x, ty, sz, sw, th, sd, yaw, roll, pitch)
-      if (near && rnd() < 0.3) lichen(b, rnd, k * r + jog + (k > 0 ? -1 : 1) * 1.08, (h * (j + 0.3)) / (slabs + 0.5), (rnd() - 0.5) * 0.5, PI / 2, 0.4 + rnd() * 0.5)
+      if (near && rnd() < 0.3)
+        lichen(
+          b,
+          rnd,
+          k * r + jog + (k > 0 ? -1 : 1) * 1.08,
+          (h * (j + 0.3)) / (slabs + 0.5),
+          (rnd() - 0.5) * 0.5,
+          PI / 2,
+          0.4 + rnd() * 0.5,
+        )
       if (!near || j === 0) continue
       // Pinning stones driven into the joint under this slab, and turf rooted in the odd gap.
       const joint = y - sh * 0.5
       for (const z of sides)
-        if (rnd() < 0.45) b.part('wedge', blend(rocks[(j + seed) % 9], 0x2f3235, 0.45), x + (rnd() - 0.5) * sw * 0.6, joint, z * sd * 0.47 + sz, 0.5 + rnd() * 0.3, 0.16, 0.22, z > 0 ? 0 : PI)
-      if (rnd() < 0.18) b.part('ico', turf[(j + seed) % 4], x - k * sw * 0.3, joint + 0.05, (rnd() < 0.5 ? -1 : 1) * sd * 0.46, 0.5, 0.22, 0.3, rnd() * 3)
+        if (rnd() < 0.45)
+          b.part(
+            'wedge',
+            blend(rocks[(j + seed) % 9], 0x2f3235, 0.45),
+            x + (rnd() - 0.5) * sw * 0.6,
+            joint,
+            z * sd * 0.47 + sz,
+            0.5 + rnd() * 0.3,
+            0.16,
+            0.22,
+            z > 0 ? 0 : PI,
+          )
+      if (rnd() < 0.18)
+        b.part(
+          'ico',
+          turf[(j + seed) % 4],
+          x - k * sw * 0.3,
+          joint + 0.05,
+          (rnd() < 0.5 ? -1 : 1) * sd * 0.46,
+          0.5,
+          0.22,
+          0.3,
+          rnd() * 3,
+        )
     }
     b.part('ico', turf[(seed + (k > 0 ? 1 : 0)) % 4], k * r, h * 0.97, 0, 2.4, 0.5, d * 0.9, rnd() * 3)
     // Fallen slabs at the foot.
@@ -341,8 +467,26 @@ export function gateway(m: Landscape, p: Prop, b: Brush, near: boolean) {
     // The underside of the dropped length, where it bears on the prop: its height at x, for a box rolled by -1.8 sl.
     const soffit = (x: number) => h - 0.69 + sin(-sl * 1.8) * (x - w * 0.26)
     // The props rise from the ground to the soffit, so each one meets the lintel instead of stopping short.
-    b.rod(steel, w * 0.2, low(m, p, b, w * 0.2, d * 0.35, 0, 0) + 0.1, d * 0.35, w * 0.14, soffit(w * 0.14) + 0.03, d * 0.36, 0.2)
-    b.rod(steel, w * 0.2, low(m, p, b, w * 0.2, -d * 0.35, 0, 0) + 0.1, -d * 0.35, w * 0.14, soffit(w * 0.14) + 0.03, -d * 0.36, 0.2)
+    b.rod(
+      steel,
+      w * 0.2,
+      low(m, p, b, w * 0.2, d * 0.35, 0, 0) + 0.1,
+      d * 0.35,
+      w * 0.14,
+      soffit(w * 0.14) + 0.03,
+      d * 0.36,
+      0.2,
+    )
+    b.rod(
+      steel,
+      w * 0.2,
+      low(m, p, b, w * 0.2, -d * 0.35, 0, 0) + 0.1,
+      -d * 0.35,
+      w * 0.14,
+      soffit(w * 0.14) + 0.03,
+      -d * 0.36,
+      0.2,
+    )
     b.box(rust, w * 0.14, h - 0.55, 0, 0.4, 0.12, d * 0.8)
     b.box(0x827e72, w * 0.02, h + 0.65, 0, 1.3, 0.2, d * 0.6)
     if (near) {
@@ -378,6 +522,17 @@ export function tread(b: Brush, p: Prop, m: Landscape) {
     b.part('ico', blend(c, 0x39383a, 0.4), k * (w * 0.5 - 0.3), h * 0.85, -d * 0.15, 0.7, 0.3, 0.6, rnd() * 3)
     b.part('ico', c, k * (w * 0.5 - 0.1), h * 0.2, -d * 0.8, 0.28, 0.14, 0.24, rnd() * 3)
   }
-  if (rnd() < 0.32) b.part('ico', lichens[seed % 5], (rnd() - 0.5) * w * 0.8, h * 0.99, (rnd() - 0.5) * d * 0.5, 0.8 + rnd() * 0.8, 0.05, 0.35, rnd() * 3)
+  if (rnd() < 0.32)
+    b.part(
+      'ico',
+      lichens[seed % 5],
+      (rnd() - 0.5) * w * 0.8,
+      h * 0.99,
+      (rnd() - 0.5) * d * 0.5,
+      0.8 + rnd() * 0.8,
+      0.05,
+      0.35,
+      rnd() * 3,
+    )
   if (rnd() < 0.3) b.part('ico', turf[seed % 4], (rnd() - 0.5) * w, h * 0.96, d * 0.38, 0.9, 0.12, 0.2, rnd())
 }

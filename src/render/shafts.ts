@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import * as T from 'three'
 import { skylight } from '../world/cave'
 import { min } from '../game/math'
@@ -81,17 +82,30 @@ export class Shafts {
       this.mesh = undefined
     }
     const sky = skylight(m)
-    if (m.area < 3 && !sky) return
+    if (m.area < Area.Halls && !sky) return
     const all: { x: number; y: number; z: number; yaw: number; w: number; d: number; c: T.Color; k: number }[] = []
     if (sky) all.push({ ...sky, c: rgb(0xc4d6dc), k: 1.15 })
-    else for (const list of fixtures(m).values())
-      for (const l of list) if (l.state !== 3) all.push({ ...l, yaw: 0, w: 3.6, d: 2.5, c: rgb(FIXTURE_TINT[l.state]), k: 0.62 })
-    if (!sky) for (const l of gantryLamps(m)) all.push({ ...l, c: new T.Color(...l.c), w: 3.4, d: 2.8, k: 0.54 * min(1, 14 / l.y) })
+    else
+      for (const list of fixtures(m).values())
+        for (const l of list)
+          if (l.state !== 3) all.push({ ...l, yaw: 0, w: 3.6, d: 2.5, c: rgb(FIXTURE_TINT[l.state]), k: 0.62 })
+    if (!sky)
+      for (const l of gantryLamps(m))
+        all.push({ ...l, c: new T.Color(...l.c), w: 3.4, d: 2.8, k: 0.54 * min(1, 14 / l.y) })
     // Afternoon light under each lamp of the glass garden.
     for (const p of m.props)
       if (p.kind === 'garden')
         for (const { x, y, z } of lampsIn())
-          all.push({ x: p.p.x + x * Math.cos(p.yaw) - z * Math.sin(p.yaw), y, z: p.p.z + x * Math.sin(p.yaw) + z * Math.cos(p.yaw), yaw: 0, w: 2.7, d: 2.7, c: rgb(0xffe2a0), k: 0.5 })
+          all.push({
+            x: p.p.x + x * Math.cos(p.yaw) - z * Math.sin(p.yaw),
+            y,
+            z: p.p.z + x * Math.sin(p.yaw) + z * Math.cos(p.yaw),
+            yaw: 0,
+            w: 2.7,
+            d: 2.7,
+            c: rgb(0xffe2a0),
+            k: 0.5,
+          })
     if (!all.length) return
     const mesh = new T.InstancedMesh(shape, this.material, all.length)
     all.forEach((l, i) => {

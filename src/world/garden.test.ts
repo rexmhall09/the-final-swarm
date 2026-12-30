@@ -15,7 +15,12 @@ function roam(from: V, jump: number, reach = 20) {
     queue = [from]
   got.set(key(from), from)
   for (const a of queue)
-    for (const [dx, dz] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
+    for (const [dx, dz] of [
+      [0.5, 0],
+      [-0.5, 0],
+      [0, 0.5],
+      [0, -0.5],
+    ]) {
       const q = new V(a.x + dx, a.y, a.z + dz)
       if (Math.hypot(q.x - p.p.x, q.z - p.p.z) > reach) continue
       const top = m.resolve(q, 0.43, 1.92, jump)
@@ -27,7 +32,8 @@ function roam(from: V, jump: number, reach = 20) {
       got.set(key(q), q)
       queue.push(q)
     }
-  return (to: V, by = 0.8) => [...got.values()].some((q) => Math.hypot(q.x - to.x, q.z - to.z) < by && Math.abs(q.y - to.y) < 0.4)
+  return (to: V, by = 0.8) =>
+    [...got.values()].some((q) => Math.hypot(q.x - to.x, q.z - to.z) < by && Math.abs(q.y - to.y) < 0.4)
 }
 const nave = new V(-3, 0, p.p.z)
 
@@ -71,9 +77,18 @@ test('the glass that is whole stops a shot and a body', () => {
   for (let i = 1; i < 16; i++) {
     const a = (i * Math.PI) / 8,
       [s, c] = [Math.sin(a), Math.cos(a)]
-    for (const [y, k] of [[2, 0], [4.2, 1], [5.7, 2], [7, 3]]) {
+    for (const [y, k] of [
+      [2, 0],
+      [4.2, 1],
+      [5.7, 2],
+      [7, 3],
+    ]) {
       const open = m.trace(at(s * 8, y, c * 8), at(s * 12.6, y, c * 12.6)) === 1
-      expect([i, k, open]).toEqual([i, k, ['3,0', '2,1', '10,1', '11,1', '11,2', '12,2', '4,3', '14,3'].includes(`${i},${k}`)])
+      expect([i, k, open]).toEqual([
+        i,
+        k,
+        ['3,0', '2,1', '10,1', '11,1', '11,2', '12,2', '4,3', '14,3'].includes(`${i},${k}`),
+      ])
     }
   }
   expect(m.trace(at(3, 5, 0), at(3, 14, 0))).toBeLessThan(0.7)

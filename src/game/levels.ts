@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { type Rarity, rarity } from './catalog'
 import type { Drone, Run } from './session'
 
@@ -8,7 +9,7 @@ import type { Drone, Run } from './session'
 
 export const TOP = 3
 /** How much better a level 2 drone is at what it does. */
-export const BETTER = 1.5
+const BETTER = 1.5
 /** What an enemy caught in a level 3 Slow field, or in a level 3 Mire's acid, takes more of from everything. */
 export const FRAIL = 1.2
 
@@ -71,11 +72,12 @@ export function weight(g: Pick<Run, 'fleet'>, type: number) {
   return n
 }
 /** The first flying drone of a type that has reached the last level, if any. */
-export const mastered = (g: Pick<Run, 'fleet'>, type: number) => g.fleet.find((d) => d.type === type && up(d) && master(d))
+export const mastered = (g: Pick<Run, 'fleet'>, type: number) =>
+  g.fleet.find((d) => d.type === type && up(d) && master(d))
 
 /** What the Shields hold, and how many shots the Barriers can stop before they have to refill. */
-export const bubble = (g: Pick<Run, 'fleet'>) => 28 * weight(g, 5)
-export const wards = (g: Pick<Run, 'fleet'>) => 3 * weight(g, 6)
+export const bubble = (g: Pick<Run, 'fleet'>) => 28 * weight(g, Bot.Shield)
+export const wards = (g: Pick<Run, 'fleet'>) => 3 * weight(g, Bot.Barrier)
 
 /** What a level 2 or 3 drone has had spent on it. */
 export function spentOn(d: Pick<Drone, 'level' | 'type'>) {
@@ -85,7 +87,8 @@ export function spentOn(d: Pick<Drone, 'level' | 'type'>) {
 }
 
 /** Whether a drone has a level left and the run the scrap for it. */
-export const canRaise = (g: Pick<Run, 'scrap'>, d: Drone) => d.level < TOP && d.hp > 0 && g.scrap >= levelPrice(d.type, d.level)
+export const canRaise = (g: Pick<Run, 'scrap'>, d: Drone) =>
+  d.level < TOP && d.hp > 0 && g.scrap >= levelPrice(d.type, d.level)
 /** Raises a drone a level, if there is one left and the scrap for it. */
 export function raise(g: Pick<Run, 'scrap' | 'fleet' | 'hold'>, d: Drone) {
   if (!canRaise(g, d) || !(g.fleet.includes(d) || g.hold.includes(d))) return false

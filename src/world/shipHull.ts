@@ -34,7 +34,7 @@ const flip = PI,
 
 // A rib is a chain of tapering bones with a ball at every joint. It is thickest at
 // the shoulder and thins towards the keel and towards the talon.
-function nave(b: Brush, shell: Brush, p: Prop, coarse: boolean) {
+function nave(b: Brush, shell: Brush, coarse: boolean) {
   for (const k of sides) {
     const z = k * 1.5
     let w = 6.4
@@ -80,17 +80,7 @@ function nave(b: Brush, shell: Brush, p: Prop, coarse: boolean) {
         len = hypot(x1 - x0, y1 - y0)
       const x = (x0 + x1) / 2 - sin(a) * -2.4,
         y = (y0 + y1) / 2 + cos(a) * -2.4
-      shell.box(
-        i === 8 ? navy1 : navy0,
-        k * x,
-        y + 1.2,
-        -SPAN / 2,
-        len + 2.4,
-        0.9,
-        SPAN + 0.6,
-        0,
-        k > 0 ? a : PI - a,
-      )
+      shell.box(i === 8 ? navy1 : navy0, k * x, y + 1.2, -SPAN / 2, len + 2.4, 0.9, SPAN + 0.6, 0, k > 0 ? a : PI - a)
     }
     if (!coarse) b.part('orb', gold, k * 34.4, 9.6, z, 1.9, 1.9, 1.9, 0, 0, 0, true)
   }
@@ -139,18 +129,7 @@ function cage(b: Brush, shell: Brush, p: Prop) {
   const lower = [EQUATOR, 106, 84, 58, 32, 16]
   w = 7.6
   for (let i = 0; i + 1 < lower.length; i++) {
-    b.rod(
-      navy0,
-      0,
-      dome(lower[i], true),
-      lower[i],
-      0,
-      dome(lower[i + 1], true),
-      lower[i + 1],
-      w,
-      false,
-      'taper',
-    )
+    b.rod(navy0, 0, dome(lower[i], true), lower[i], 0, dome(lower[i + 1], true), lower[i + 1], w, false, 'taper')
     if (i) b.part('orb', navy0, 0, dome(lower[i], true), lower[i], w * 1.08)
     w *= 0.82
   }
@@ -236,8 +215,7 @@ function ark(b: Brush, p: Prop, coarse: boolean) {
   const tiers = coarse ? 2 : max(3, Math.round(h / 4.2)),
     step = h / tiers
   b.part('hex', lamp, 0, h / 2, 0, w * 0.82, h - 0.2, w * 0.82, 0, 0, 0, true)
-  for (let i = 0; i < tiers; i++)
-    b.part('hex', i % 2 ? navy1 : navy2, 0, (i + 0.5) * step, 0, w, step * 0.74, w)
+  for (let i = 0; i < tiers; i++) b.part('hex', i % 2 ? navy1 : navy2, 0, (i + 0.5) * step, 0, w, step * 0.74, w)
   b.part('dome', navy0, 0, h + w * 0.28, 0, w * 1.16, w * 0.56, w * 1.16)
   b.part('dome', navy0, 0, -w * 0.28, 0, w * 1.16, w * 0.56, w * 1.16, 0, flip)
   b.rod(navy0, 0, h + w * 0.5, 0, 0, h + d, 0, 0.42)
@@ -256,20 +234,7 @@ function hive(b: Brush, p: Prop, coarse: boolean) {
   for (let i = 0; i < 5; i++) {
     const a = i * 2.4 + seed,
       u = 0.34 + 0.12 * i
-    b.part(
-      'orb',
-      ember,
-      cos(a) * w * 0.52,
-      -h * u - 0.4,
-      sin(a) * w * 0.52,
-      0.62,
-      0.74,
-      0.62,
-      0,
-      0,
-      0,
-      true,
-    )
+    b.part('orb', ember, cos(a) * w * 0.52, -h * u - 0.4, sin(a) * w * 0.52, 0.62, 0.74, 0.62, 0, 0, 0, true)
   }
 }
 function cradle(b: Brush, p: Prop) {
@@ -316,8 +281,7 @@ function floor(b: Brush, p: Prop, coarse: boolean) {
   const { w, d } = p,
     style = Math.round(p.h - CEILING)
   if (style === 2) return
-  if (style === 1)
-    b.part('dome', navy0, 0, -1.4 - min(w, d) * 0.16, 0, w * 0.96, min(w, d) * 0.32, d * 0.96, 0, flip)
+  if (style === 1) b.part('dome', navy0, 0, -1.4 - min(w, d) * 0.16, 0, w * 0.96, min(w, d) * 0.32, d * 0.96, 0, flip)
   else b.part('half', navy0, 0, -1.4, 0, w * 0.84, d, w * 0.62, 0, 0, lie)
   if (coarse) return
   for (const [x, from, to] of inlays.get(p) ?? []) b.light(inlay, x, 0.012, (from + to) / 2, 0.1, 0.02, to - from)
@@ -337,7 +301,7 @@ export function shipProp(b: Brush, p: Prop, shell: Brush, coarse: boolean) {
       break
     case 'ship':
       shell.place(p.p, p.yaw)
-      nave(b, shell, p, coarse)
+      nave(b, shell, coarse)
       break
     case 'spine':
       spine(b, p, coarse)
@@ -377,7 +341,8 @@ export function shipProp(b: Brush, p: Prop, shell: Brush, coarse: boolean) {
         for (let i = 0; i < n; i++) {
           const x = ((i + 0.5) / n - 0.5) * w * 0.88
           b.box(navy1, x, h * 0.27, k * (d / 2 + 0.012), (w / n) * 0.78, h * 0.24, 0.03)
-          for (let j = 0; j < 3; j++) b.box(navy0, x, h * (0.2 + j * 0.065), k * (d / 2 + 0.03), (w / n) * 0.5, 0.035, 0.02)
+          for (let j = 0; j < 3; j++)
+            b.box(navy0, x, h * (0.2 + j * 0.065), k * (d / 2 + 0.03), (w / n) * 0.5, 0.035, 0.02)
         }
         b.box(brassDark, k * (w / 2 + 0.015), h * 0.4, 0, 0.04, h * 0.42, d * 0.46)
         b.box(navy1, k * (w / 2 + 0.03), h * 0.4, 0, 0.04, h * 0.34, d * 0.38)

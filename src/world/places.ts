@@ -79,14 +79,25 @@ function jetty(b: Brush, p: Prop, rnd: () => number, near: boolean) {
       if (tall > 0.5) b.part('cylinder', iron, k * (r - 0.02), tall - 0.1, z, 0.39, 0.1, 0.39)
     }
     b.box(blend(oldBark, ink, 0.25), 0, -0.38, z, w + 0.5, 0.26, 0.3)
-    if (i < bays && i % 2 === 0) for (const k of sides) b.rod(blend(oldBark, ink, 0.4), k * (r - 0.1), -1.6, z, k * (r - 0.1), -0.45, z + d / bays, 0.13, false, 'box')
+    if (i < bays && i % 2 === 0)
+      for (const k of sides)
+        b.rod(blend(oldBark, ink, 0.4), k * (r - 0.1), -1.6, z, k * (r - 0.1), -0.45, z + d / bays, 0.13, false, 'box')
   }
   for (const k of sides) b.box(blend(oldBark, ink, 0.2), k * (r - 0.35), -0.2, 0, 0.22, 0.18, d)
   const boards = Math.round(d / 0.42)
   for (let i = 0; i < boards; i++) {
     const z = -f + ((i + 0.5) / boards) * d
     if (i > 5 && i < boards - 5 && rnd() < 0.045) continue
-    b.box(blend(oldBark, 0x9a917f, 0.3 + rnd() * 0.4), (rnd() - 0.5) * 0.1, -0.06 + (rnd() - 0.5) * 0.02, z, w + (rnd() - 0.5) * 0.2, 0.1, (d / boards) * 0.93, (rnd() - 0.5) * 0.025)
+    b.box(
+      blend(oldBark, 0x9a917f, 0.3 + rnd() * 0.4),
+      (rnd() - 0.5) * 0.1,
+      -0.06 + (rnd() - 0.5) * 0.02,
+      z,
+      w + (rnd() - 0.5) * 0.2,
+      0.1,
+      (d / boards) * 0.93,
+      (rnd() - 0.5) * 0.025,
+    )
   }
   // A line slung between the tall piles on the one side; the other is where boats lie.
   for (let i = 1; i + 2 <= bays; i += 2) {
@@ -98,15 +109,21 @@ function jetty(b: Brush, p: Prop, rnd: () => number, near: boolean) {
   creel(b, -r + 0.7, 0, f - 1, 0.3)
   creel(b, -r + 0.75, 0.48, f - 1.05, 0.5)
   creel(b, -r + 0.7, 0, f - 1.95, -0.2)
-  for (let i = 0; i < 3; i++) b.part('ring', 0x9a8a6b, r - 0.7, 0.05 + i * 0.07, f - 0.9, 0.7 - i * 0.05, 0.7 - i * 0.05, 1.1, 0, 0, PI / 2)
+  for (let i = 0; i < 3; i++)
+    b.part('ring', 0x9a8a6b, r - 0.7, 0.05 + i * 0.07, f - 0.9, 0.7 - i * 0.05, 0.7 - i * 0.05, 1.1, 0, 0, PI / 2)
 }
 // A lobster pot: a slatted base under three hoops with a net over them.
 function creel(b: Brush, x: number, y: number, z: number, yaw: number) {
   const c = cos(yaw),
     s = sin(yaw)
   b.box(oldBark, x, y + 0.05, z, 0.95, 0.07, 0.6, yaw)
-  for (const k of [-1, 0, 1]) b.part('arc', 0x7d6a4c, x + k * 0.42 * c, y + 0.08, z + k * 0.42 * s, 0.62, 0.8, 0.5, yaw + PI / 2)
-  for (const [u, v] of [[-0.24, 0.24], [0, 0.38], [0.24, 0.24]] as const)
+  for (const k of [-1, 0, 1])
+    b.part('arc', 0x7d6a4c, x + k * 0.42 * c, y + 0.08, z + k * 0.42 * s, 0.62, 0.8, 0.5, yaw + PI / 2)
+  for (const [u, v] of [
+    [-0.24, 0.24],
+    [0, 0.38],
+    [0.24, 0.24],
+  ] as const)
     b.box(0x4f5a55, x - u * s, y + v, z + u * c, 0.92, 0.035, 0.05, yaw)
 }
 
@@ -116,7 +133,18 @@ function plank(b: Brush, c: number, a: V, e: V, h: number, t: number) {
     dy = e.y - a.y,
     dz = e.z - a.z,
     out = hypot(dx, dz)
-  b.box(c, (a.x + e.x) / 2, (a.y + e.y) / 2, (a.z + e.z) / 2, t, h, hypot(out, dy) + t * 0.55, atan2(-dx, dz), 0, -atan2(dy, out))
+  b.box(
+    c,
+    (a.x + e.x) / 2,
+    (a.y + e.y) / 2,
+    (a.z + e.z) / 2,
+    t,
+    h,
+    hypot(out, dy) + t * 0.55,
+    atan2(-dx, dz),
+    0,
+    -atan2(dy, out),
+  )
 }
 // Carvel-built, broad and high in the bow. The paint is what the family chose, gone chalky and run with rust under
 // every bolt. Tyres hung over the side, a net heaped aft, the wheelhouse with its windows salted over.
@@ -149,7 +177,14 @@ function trawler(b: Brush, p: Prop, rnd: () => number, near: boolean) {
         if (y > 0 && abs((z0 + z1) / 2) < HULL.gap * 0.7) continue
         const a = beam(w, d, z0) * draw,
           e = beam(w, d, z1) * draw
-        plank(b, blend(c, 0x2b2626, rnd() * 0.1), new V(k * a, y + up(z0) * rise, z0), new V(k * e, y + up(z1) * rise, z1), t * 1.04 + up((z0 + z1) / 2) * 0.26, 0.2)
+        plank(
+          b,
+          blend(c, 0x2b2626, rnd() * 0.1),
+          new V(k * a, y + up(z0) * rise, z0),
+          new V(k * e, y + up(z1) * rise, z1),
+          t * 1.04 + up((z0 + z1) / 2) * 0.26,
+          0.2,
+        )
       }
     }
   // The transom, the stem and the keel.
@@ -166,7 +201,15 @@ function trawler(b: Brush, p: Prop, rnd: () => number, near: boolean) {
       half = min(beam(w, d, at(i)), beam(w, d, at(i + 1))) + 0.12,
       lanes = 6
     for (let j = 0; j < lanes; j++)
-      b.box(blend(0x8b7a5e, oldBark, 0.15 + rnd() * 0.35), ((j + 0.5) / lanes - 0.5) * 2 * half, -0.07, z, (2 * half) / lanes - 0.02, 0.12, d / n + 0.01)
+      b.box(
+        blend(0x8b7a5e, oldBark, 0.15 + rnd() * 0.35),
+        ((j + 0.5) / lanes - 0.5) * 2 * half,
+        -0.07,
+        z,
+        (2 * half) / lanes - 0.02,
+        0.12,
+        d / n + 0.01,
+      )
   }
   // The wheelhouse.
   const [hw, hh, hd, hz] = HULL.house,
@@ -174,7 +217,8 @@ function trawler(b: Brush, p: Prop, rnd: () => number, near: boolean) {
   b.box(white, 0, hh * 0.32, hz, hw, hh * 0.64, hd)
   b.box(paint, 0, 0.12, hz, hw + 0.06, 0.24, hd + 0.06)
   b.box(white, 0, hh - 0.1, hz, hw, 0.2, hd)
-  for (const k of sides) for (const j of sides) b.box(white, k * (hw / 2 - 0.09), hh * 0.76, hz + j * (hd / 2 - 0.09), 0.18, hh * 0.3, 0.18)
+  for (const k of sides)
+    for (const j of sides) b.box(white, k * (hw / 2 - 0.09), hh * 0.76, hz + j * (hd / 2 - 0.09), 0.18, hh * 0.3, 0.18)
   // Dim glass behind the posts, all the way round.
   b.box(0x33464c, 0, hh * 0.77, hz, hw - 0.16, hh * 0.28, hd - 0.16)
   for (const k of [-0.33, 0.33]) b.box(white, k * hw, hh * 0.77, hz - hd / 2 + 0.05, 0.09, hh * 0.28, 0.08)
@@ -198,7 +242,13 @@ function trawler(b: Brush, p: Prop, rnd: () => number, near: boolean) {
   b.box(blend(oldBark, ink, 0.2), 0, 0.14, -0.9, 1.5, 0.3, 1.3)
   b.box(blend(oldBark, 0x9a917f, 0.4), 0, 0.31, -0.9, 1.62, 0.07, 1.42)
   // Tyres over the side, to take the knocks.
-  for (const [z, k] of [[-2.6, 1], [2.1, 1], [-2.4, -1], [2.4, -1], [4.4, 1]] as const) {
+  for (const [z, k] of [
+    [-2.6, 1],
+    [2.1, 1],
+    [-2.4, -1],
+    [2.4, -1],
+    [4.4, 1],
+  ] as const) {
     const x = k * (beam(w, d, z) + 0.2)
     b.part('ring', ink, x, -0.1, z, 0.78, 0.78, 1.7, PI / 2)
     b.rod(0x8d7f66, x - k * 0.06, 0.25, z, x - k * 0.16, HULL.rail, z, 0.045)
@@ -213,8 +263,20 @@ function trawler(b: Brush, p: Prop, rnd: () => number, near: boolean) {
   b.part('cylinder', iron, 0, 0.35, 0.75, 0.42, 1.2, 0.42, 0, PI / 2)
   for (const k of sides) b.part('cylinder', steel, k * 0.6, 0.35, 0.75, 0.72, 0.09, 0.72, 0, PI / 2)
   // The net, let fall in a heap at the stern, its floats still on it.
-  for (let i = 0; i < 6; i++) b.part('ico', blend(0x3f6660, 0x6a7a58, rnd()), -0.7 + rnd() * 1.4, 0.12 + rnd() * 0.12, f - 1.3 + rnd() * 0.7, 0.9, 0.42, 0.75, rnd() * 3)
-  for (let i = 0; i < 5; i++) b.part('orb', 0xd0803a, -1 + i * 0.45 + rnd() * 0.2, 0.4 + rnd() * 0.1, f - 1.2 + rnd() * 0.6, 0.2)
+  for (let i = 0; i < 6; i++)
+    b.part(
+      'ico',
+      blend(0x3f6660, 0x6a7a58, rnd()),
+      -0.7 + rnd() * 1.4,
+      0.12 + rnd() * 0.12,
+      f - 1.3 + rnd() * 0.7,
+      0.9,
+      0.42,
+      0.75,
+      rnd() * 3,
+    )
+  for (let i = 0; i < 5; i++)
+    b.part('orb', 0xd0803a, -1 + i * 0.45 + rnd() * 0.2, 0.4 + rnd() * 0.1, f - 1.2 + rnd() * 0.6, 0.2)
 }
 
 // A passage grave, older than anything else on the land. The wall is white quartz with dark cobbles set through it,
@@ -231,7 +293,16 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
       z = cos(a) * r
     if (z > 0 && abs(x) < hall + 0.55) continue
     const g = min(0, floor(x, z))
-    b.box(blend(stone[i % 4], ink, 0.1), x, (g - 0.6 + top - 0.3) / 2, z, (TAU * r) / around + 0.12, top - 0.3 - g + 0.6, 0.5, -a)
+    b.box(
+      blend(stone[i % 4], ink, 0.1),
+      x,
+      (g - 0.6 + top - 0.3) / 2,
+      z,
+      (TAU * r) / around + 0.12,
+      top - 0.3 - g + 0.6,
+      0.5,
+      -a,
+    )
     // Hand-sized quartz over great stones: courses that wander, joints broken, a dark cobble set in here and there.
     const rows = near ? 8 : 5
     for (let c = 0; c < rows; c++) {
@@ -240,7 +311,18 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
         turn = a + ((c % 2) * 0.5 * TAU) / around,
         out = r * (1.032 + rnd() * 0.016)
       if (cos(turn) > 0 && abs(sin(turn) * r) < hall + 0.62) continue
-      b.box(rnd() < 0.12 ? 0x565a5c : quartz[Math.floor(rnd() * 4)], sin(turn) * out, cy, cos(turn) * out, ((TAU * r) / around) * (0.8 + rnd() * 0.22), each * (0.8 + rnd() * 0.2), 0.26, -turn, (rnd() - 0.5) * 0.22, (rnd() - 0.5) * 0.12)
+      b.box(
+        rnd() < 0.12 ? 0x565a5c : quartz[Math.floor(rnd() * 4)],
+        sin(turn) * out,
+        cy,
+        cos(turn) * out,
+        ((TAU * r) / around) * (0.8 + rnd() * 0.22),
+        each * (0.8 + rnd() * 0.2),
+        0.26,
+        -turn,
+        (rnd() - 0.5) * 0.22,
+        (rnd() - 0.5) * 0.12,
+      )
     }
   }
   // The kerb.
@@ -250,7 +332,18 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
       x = sin(a) * (r + 0.42),
       z = cos(a) * (r + 0.42)
     if (z > 0 && abs(x) < hall + 0.95) continue
-    b.box(stone[Math.floor(rnd() * 4)], x, floor(x, z) + 0.36, z, 2.35, 1.1 + rnd() * 0.16, 0.8, -a, (rnd() - 0.5) * 0.05, (rnd() - 0.5) * 0.12)
+    b.box(
+      stone[Math.floor(rnd() * 4)],
+      x,
+      floor(x, z) + 0.36,
+      z,
+      2.35,
+      1.1 + rnd() * 0.16,
+      0.8,
+      -a,
+      (rnd() - 0.5) * 0.05,
+      (rnd() - 0.5) * 0.12,
+    )
     b.part('ico', turf[i % 3], x, floor(x, z) + 0.95, z, 1.7, 0.14, 0.6, -a)
   }
   // The turf over it: a low crown, and tufts hanging over the top of the wall.
@@ -260,7 +353,8 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
     b.part('ico', turf[i % 3], sin(a) * (r - 0.05), top - 0.02, cos(a) * (r - 0.05), 1.7, 0.3 + rnd() * 0.18, 0.95, -a)
   }
   // The way in: two uprights and a lintel with a slot over it, for the one morning a year the sun comes in.
-  for (const k of sides) b.box(stone[k > 0 ? 1 : 3], k * (hall + 0.38), y / 2 - 0.1, r + 0.1, 0.72, y + 0.5, 1, 0, k * -0.02)
+  for (const k of sides)
+    b.box(stone[k > 0 ? 1 : 3], k * (hall + 0.38), y / 2 - 0.1, r + 0.1, 0.72, y + 0.5, 1, 0, k * -0.02)
   b.box(stone[0], 0, y + 0.18, r + 0.12, 2 * hall + 1.9, 0.5, 1.15, 0, 0.015)
   b.box(stone[2], 0, top + 0.12, r - 0.05, 2 * hall + 1.1, 0.34, 1.2)
   b.box(0x22282a, 0, y + 0.56, r + 0.12, 1.2, 0.26, 0.9)
@@ -272,7 +366,19 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
   for (const k of sides) b.box(back, k * ((room + hall) / 2 + 0.2), y / 2, to + 0.3, room - hall + 0.4, y + 0.4, 0.5)
   b.box(back, 0, y + 0.1, (from + r) / 2, 2 * room + 1, 0.24, r - from)
   // The uprights down the passage and round the room, each its own height and lean.
-  const post = (x: number, z: number, w: number, a: number) => b.box(blend(stone[Math.floor(rnd() * 4)], ink, 0.12), x, y / 2 - 0.08, z, w, y - 0.1 - rnd() * 0.18, 0.4, a, (rnd() - 0.5) * 0.05, (rnd() - 0.5) * 0.06)
+  const post = (x: number, z: number, w: number, a: number) =>
+    b.box(
+      blend(stone[Math.floor(rnd() * 4)], ink, 0.12),
+      x,
+      y / 2 - 0.08,
+      z,
+      w,
+      y - 0.1 - rnd() * 0.18,
+      0.4,
+      a,
+      (rnd() - 0.5) * 0.05,
+      (rnd() - 0.5) * 0.06,
+    )
   for (const k of sides) {
     for (let z = r - 0.9; z > to + 0.4; z -= 1.08) post(k * (hall + 0.24), z, 1, PI / 2)
     for (let z = to - 0.5; z > from; z -= 1.12) post(k * (room + 0.12), z, 1.05, PI / 2)
@@ -282,7 +388,11 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
   // The end stone, and three spirals cut in it that run into one another.
   b.box(stone[1], 0, y / 2 - 0.05, from - 0.1, 2.9, y - 0.1, 0.42)
   const cut = 0xe8d9a0
-  for (const [x, cy, turns] of [[-0.42, 1.25, 1], [0.42, 1.25, -1], [0, 1.88, 1]] as const) {
+  for (const [x, cy, turns] of [
+    [-0.42, 1.25, 1],
+    [0.42, 1.25, -1],
+    [0, 1.88, 1],
+  ] as const) {
     let last: V | undefined
     const steps = near ? 34 : 16
     for (let i = 0; i <= steps; i++) {
@@ -294,16 +404,52 @@ function tomb(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
     }
   }
   // Roof slabs across the way in, corbelled over the room.
-  for (let z = r - 0.7; z > to; z -= 1.25) b.box(blend(stone[Math.floor(rnd() * 4)], ink, 0.2), 0, y - 0.02, z, 2 * hall + 0.8, 0.22, 1.18, (rnd() - 0.5) * 0.04)
+  for (let z = r - 0.7; z > to; z -= 1.25)
+    b.box(
+      blend(stone[Math.floor(rnd() * 4)], ink, 0.2),
+      0,
+      y - 0.02,
+      z,
+      2 * hall + 0.8,
+      0.22,
+      1.18,
+      (rnd() - 0.5) * 0.04,
+    )
   for (let i = 0; i < 3; i++) {
     const s = room * 2 + 0.7 - i * 0.2
     for (const k of sides) {
-      b.box(blend(stone[(i + 1) % 4], ink, 0.25), k * (s / 2 - 0.35 - i * 0.42), y - 0.3 + i * 0.13, (from + to) / 2, 0.85, 0.15, to - from + 0.2)
-      b.box(blend(stone[i], ink, 0.25), 0, y - 0.3 + i * 0.13, (from + to) / 2 + k * ((to - from) / 2 - 0.2 - i * 0.36), s, 0.15, 0.75)
+      b.box(
+        blend(stone[(i + 1) % 4], ink, 0.25),
+        k * (s / 2 - 0.35 - i * 0.42),
+        y - 0.3 + i * 0.13,
+        (from + to) / 2,
+        0.85,
+        0.15,
+        to - from + 0.2,
+      )
+      b.box(
+        blend(stone[i], ink, 0.25),
+        0,
+        y - 0.3 + i * 0.13,
+        (from + to) / 2 + k * ((to - from) / 2 - 0.2 - i * 0.36),
+        s,
+        0.15,
+        0.75,
+      )
     }
   }
   // Flags underfoot, and a basin stone in the room with the ash of small fires in it.
-  for (let z = r + 0.6; z > from + 0.3; z -= 1.15) b.box(blend(stone[Math.floor(rnd() * 4)], 0x4d4a40, 0.3), (rnd() - 0.5) * 0.12, 0.01, z, (z > to ? hall : room) * 1.9, 0.09, 1.05, (rnd() - 0.5) * 0.06)
+  for (let z = r + 0.6; z > from + 0.3; z -= 1.15)
+    b.box(
+      blend(stone[Math.floor(rnd() * 4)], 0x4d4a40, 0.3),
+      (rnd() - 0.5) * 0.12,
+      0.01,
+      z,
+      (z > to ? hall : room) * 1.9,
+      0.09,
+      1.05,
+      (rnd() - 0.5) * 0.06,
+    )
 }
 
 // One stone stood on end by people who had to drag it here: broader at the foot, its top broken on a slant.
@@ -314,7 +460,18 @@ function menhir(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: numb
     lean = (rnd() - 0.5) * 0.12
   // Two faces of the one stone, a little turned to each other, so it narrows and catches the light like broken rock.
   b.box(c, 0, g + h * 0.42 - 0.3, 0, w, h * 0.84 + 0.6, d, 0.1, lean)
-  b.box(blend(c, bone, 0.07), -lean * h * 0.08, g + h * 0.48 - 0.3, 0, w * 0.86, h * 0.96 + 0.6, d * 0.94, -0.14, lean * 1.2, 0.03)
+  b.box(
+    blend(c, bone, 0.07),
+    -lean * h * 0.08,
+    g + h * 0.48 - 0.3,
+    0,
+    w * 0.86,
+    h * 0.96 + 0.6,
+    d * 0.94,
+    -0.14,
+    lean * 1.2,
+    0.03,
+  )
   b.box(blend(c, ink, 0.06), 0, g + h * 0.26 - 0.3, 0.02, w * 1.1, h * 0.52 + 0.6, d * 0.84, 0.3, lean, -0.04)
   b.part('ico', 0x8f9466, w * 0.3, g + h * 0.55, d * 0.42, w * 0.5, h * 0.2, 0.12)
   b.part('ico', turf[p.seed % 3], 0, g + 0.02, 0, w * 1.7, 0.4, d * 2.1)
@@ -354,10 +511,22 @@ function hold(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
     for (const k of sides) {
       const buckle = (rnd() - 0.5) * 0.05
       b.box(blend(shell, ink, rnd() * 0.15), k * (r - wall / 2), 1.1, z, wall * 0.7, 2.3, bay + 0.01, 0, buckle)
-      if (!torn || k > 0) b.box(blend(pale, shell, rnd() * 0.5), k * (r - wall / 2 - 0.02), 3.1, z, wall * 0.62, 1.8, bay + 0.01, 0, -buckle)
+      if (!torn || k > 0)
+        b.box(
+          blend(pale, shell, rnd() * 0.5),
+          k * (r - wall / 2 - 0.02),
+          3.1,
+          z,
+          wall * 0.62,
+          1.8,
+          bay + 0.01,
+          0,
+          -buckle,
+        )
       b.box(orange, k * (r - 0.08), 2.18, z, 0.16, 0.3, bay - 0.1)
       // The shoulder, where the wall leans in to the roof.
-      if (!torn) b.box(blend(shell, ink, 0.1 + rnd() * 0.15), k * (r - 0.42), h - 0.62, z, 0.26, 1.15, bay + 0.01, 0, k * -0.62)
+      if (!torn)
+        b.box(blend(shell, ink, 0.1 + rnd() * 0.15), k * (r - 0.42), h - 0.62, z, 0.26, 1.15, bay + 0.01, 0, k * -0.62)
       // The frame, inside and out.
       b.box(steel, k * (r + 0.03), h * 0.42, z - bay / 2, 0.24, h * 0.86, 0.3)
       b.box(iron, k * (r - wall - 0.02), h * 0.42, z - bay / 2, 0.18, h * 0.86, 0.22)
@@ -365,7 +534,18 @@ function hold(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
     }
     if (z + bay / 2 > hole[0] + 0.1 && z - bay / 2 < hole[1] - 0.1) {
       // Plates peeled back round the hole.
-      for (const k of sides) b.box(blend(shell, ink, 0.2), k * (r - 0.55), h - 0.02, z, 0.95, 0.13, bay * 0.9, (rnd() - 0.5) * 0.2, k * (0.3 + rnd() * 0.3))
+      for (const k of sides)
+        b.box(
+          blend(shell, ink, 0.2),
+          k * (r - 0.55),
+          h - 0.02,
+          z,
+          0.95,
+          0.13,
+          bay * 0.9,
+          (rnd() - 0.5) * 0.2,
+          k * (0.3 + rnd() * 0.3),
+        )
     } else if (!torn) {
       b.box(blend(shell, ink, rnd() * 0.2), 0, h - 0.1, z, w - 0.9, 0.2, bay + 0.01, 0, (rnd() - 0.5) * 0.02)
       b.box(iron, 0, h - 0.26, z - bay / 2, w - 1.4, 0.16, 0.2)
@@ -380,15 +560,38 @@ function hold(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
     const a = (i / 8) * PI,
       x = cos(a) * (r - 0.3),
       y = 0.4 + sin(a) * (h - 0.9)
-    b.part('spike', blend(shell, rust, rnd() * 0.6), x, y, -f - 0.2, 0.7, 1.1 + rnd() * 0.9, 0.12, 0, a - PI / 2 + (rnd() - 0.5) * 0.5, -0.5 + rnd() * 0.4)
+    b.part(
+      'spike',
+      blend(shell, rust, rnd() * 0.6),
+      x,
+      y,
+      -f - 0.2,
+      0.7,
+      1.1 + rnd() * 0.9,
+      0.12,
+      0,
+      a - PI / 2 + (rnd() - 0.5) * 0.5,
+      -0.5 + rnd() * 0.4,
+    )
   }
   for (let i = 0; i < 7; i++) {
     const x = (i / 6 - 0.5) * (w + 1.6)
-    b.part('ico', blend(0x5a4a38, turf[i % 3], rnd() * 0.6), x, floor(x, -f - 0.4) + 0.1, -f - 0.4 - rnd() * 0.5, 2, 0.9 + rnd() * 0.5, 1.7, rnd())
+    b.part(
+      'ico',
+      blend(0x5a4a38, turf[i % 3], rnd() * 0.6),
+      x,
+      floor(x, -f - 0.4) + 0.1,
+      -f - 0.4 - rnd() * 0.5,
+      2,
+      0.9 + rnd() * 0.5,
+      1.7,
+      rnd(),
+    )
   }
   // The ramp, down on the ground, and the rams that let it down.
   b.box(blend(iron, shell, 0.3), 0, deck / 2 - 0.02, f + 1.35, w - 1.5, 0.12, 2.9, 0, 0, 0.115)
-  for (let i = 0; i < 6; i++) b.box(steel, 0, deck / 2 + 0.2 - i * 0.052, f + 0.35 + i * 0.44, w - 1.7, 0.05, 0.09, 0, 0, 0.115)
+  for (let i = 0; i < 6; i++)
+    b.box(steel, 0, deck / 2 + 0.2 - i * 0.052, f + 0.35 + i * 0.44, w - 1.7, 0.05, 0.09, 0, 0, 0.115)
   for (const k of sides) {
     b.rod(steel, k * (r - 0.6), 2.5, f - 0.1, k * (r - 0.85), 0.35, f + 1.7, 0.11)
     b.rod(iron, k * (r - 0.6), 2.5, f - 0.1, k * (r - 0.72), 1.45, f + 0.8, 0.2)
@@ -399,11 +602,13 @@ function hold(b: Brush, p: Prop, rnd: () => number, floor: (x: number, z: number
     const y = deck + ch / 2,
       tone = [orange, 0x55706f, 0x8b8468][i % 3]
     b.box(tone, x, y, z, cw - 0.14, ch - 0.08, cd - 0.14)
-    for (const k of sides) for (const j of sides) b.box(iron, x + k * (cw / 2 - 0.06), y, z + j * (cd / 2 - 0.06), 0.14, ch, 0.14)
-    for (const e of [-1, 1]) for (const j of sides) {
-      b.box(iron, x, y + e * (ch / 2 - 0.05), z + j * (cd / 2 - 0.06), cw, 0.12, 0.14)
-      b.box(iron, x + j * (cw / 2 - 0.06), y + e * (ch / 2 - 0.05), z, 0.14, 0.12, cd)
-    }
+    for (const k of sides)
+      for (const j of sides) b.box(iron, x + k * (cw / 2 - 0.06), y, z + j * (cd / 2 - 0.06), 0.14, ch, 0.14)
+    for (const e of [-1, 1])
+      for (const j of sides) {
+        b.box(iron, x, y + e * (ch / 2 - 0.05), z + j * (cd / 2 - 0.06), cw, 0.12, 0.14)
+        b.box(iron, x + j * (cw / 2 - 0.06), y + e * (ch / 2 - 0.05), z, 0.14, 0.12, cd)
+      }
     b.box(blend(tone, bone, 0.6), x, y + ch * 0.1, z + cd / 2 - 0.05, cw * 0.4, ch * 0.24, 0.05)
     if (near) for (const u of [-0.25, 0.25]) b.box(ink, x + u * cw, y, z, 0.08, ch + 0.02, cd + 0.02)
   })
@@ -441,15 +646,36 @@ function dummy(b: Brush, p: Prop, rnd: () => number) {
   b.part('orb', sack, at(1.62), 1.62 * s, 0, 0.36 * s, 0.4 * s, 0.35 * s, rnd())
   b.part('cylinder', rust, at(1.45), 1.46 * s, 0, 0.21 * s, 0.05, 0.21 * s)
   // Straw at the cuffs, the hem and the neck.
-  for (const k of sides) for (let i = 0; i < 3; i++) b.rod(straw, at(1.2) + k * 0.7 * s, 1.21 * s, 0, at(1.2) + k * (0.84 + rnd() * 0.06) * s, (1.12 + rnd() * 0.14) * s, (rnd() - 0.5) * 0.12, 0.022)
+  for (const k of sides)
+    for (let i = 0; i < 3; i++)
+      b.rod(
+        straw,
+        at(1.2) + k * 0.7 * s,
+        1.21 * s,
+        0,
+        at(1.2) + k * (0.84 + rnd() * 0.06) * s,
+        (1.12 + rnd() * 0.14) * s,
+        (rnd() - 0.5) * 0.12,
+        0.022,
+      )
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * TAU
-    b.rod(straw, at(0.5) + cos(a) * 0.24 * s, 0.5 * s, sin(a) * 0.17 * s, at(0.4) + cos(a) * 0.3 * s, (0.28 + rnd() * 0.1) * s, sin(a) * 0.22 * s, 0.03)
+    b.rod(
+      straw,
+      at(0.5) + cos(a) * 0.24 * s,
+      0.5 * s,
+      sin(a) * 0.17 * s,
+      at(0.4) + cos(a) * 0.3 * s,
+      (0.28 + rnd() * 0.1) * s,
+      sin(a) * 0.22 * s,
+      0.03,
+    )
   }
   // The ring, and what has already gone through it.
   for (const k of sides) {
     b.part('ring', 0xe8e0cc, at(1.02), 1.02 * s, k * 0.235 * s, 0.4 * s, 0.4 * s, 0.35)
     b.part('ring', 0xc4452e, at(1.02), 1.02 * s, k * 0.24 * s, 0.2 * s, 0.2 * s, 0.35)
   }
-  for (let i = 0; i < seed % 4; i++) b.part('orb', ink, at(1) + (rnd() - 0.5) * 0.36, (0.8 + rnd() * 0.5) * s, 0.2 * s, 0.07, 0.07, 0.06)
+  for (let i = 0; i < seed % 4; i++)
+    b.part('orb', ink, at(1) + (rnd() - 0.5) * 0.36, (0.8 + rnd() * 0.5) * s, 0.2 * s, 0.07, 0.07, 0.06)
 }

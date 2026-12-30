@@ -68,7 +68,17 @@ const between = (a: Corner, b: Corner, cut: number): Corner => {
   if (b.x < a.x || (b.x === a.x && b.z < a.z)) [a, b] = [b, a]
   const t = (cut - a.bed) / (b.bed - a.bed),
     at = (u: number, v: number) => u + (v - u) * t
-  return { x: at(a.x, b.x), y: at(a.y, b.y), z: at(a.z, b.z), bed: cut, bare: at(a.bare, b.bare), turf: blend(a.turf, b.turf, t), nx: at(a.nx, b.nx), ny: at(a.ny, b.ny), nz: at(a.nz, b.nz) }
+  return {
+    x: at(a.x, b.x),
+    y: at(a.y, b.y),
+    z: at(a.z, b.z),
+    bed: cut,
+    bare: at(a.bare, b.bare),
+    turf: blend(a.turf, b.turf, t),
+    nx: at(a.nx, b.nx),
+    ny: at(a.ny, b.ny),
+    nz: at(a.nz, b.nz),
+  }
 }
 
 /** One triangle of steep ground, broken into its beds. */

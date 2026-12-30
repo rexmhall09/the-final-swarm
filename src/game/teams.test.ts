@@ -1,3 +1,4 @@
+import { Up } from './ids'
 import { expect, test } from 'bun:test'
 import { bots, type Family, families, family } from './catalog'
 import { equip, stowAll } from './loadout'
@@ -9,7 +10,7 @@ import { alone, bonuses, EMPTY, inForce, TEAM, team } from './teams'
 const flying = (f: Family, n: number) => {
   const g = new Run(moor(), 7),
     of = bots.map((_, i) => i).filter((i) => family(i) === f)
-  g.u[11] = 3
+  g.u[Up.MoreDroneSlots] = 3
   for (let i = 0; i < n; i++) g.companion(of[i % of.length], g.p)
   return g
 }

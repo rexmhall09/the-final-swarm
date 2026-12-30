@@ -1,3 +1,4 @@
+import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { distance, plus } from './math'
 import { DIGEST, magnetic, odd, watched } from './oddities'
@@ -87,7 +88,7 @@ test('a stone that is looked at shrugs off the gun, but not a heavy shot', () =>
 })
 test('a Drone snapper swallows a drone, and killing it gives the drone back', () => {
   const { g, e } = met('Snapper', 9)
-  const d = g.companion(3, g.chest)!
+  const d = g.companion(Bot.Healer, g.chest)!
   run(g, 5)
   expect(e.belly).toEqual([d])
   expect(d.snared).toBe(true)
@@ -100,7 +101,7 @@ test('a Drone snapper swallows a drone, and killing it gives the drone back', ()
 })
 test('a drone left inside a Drone snapper is lost', () => {
   const { g, e } = met('Snapper', 9)
-  const d = g.companion(3, g.chest)!
+  const d = g.companion(Bot.Healer, g.chest)!
   g.immune = 99
   run(g, 5 + DIGEST + 2)
   expect(d.hp).toBeLessThanOrEqual(0)
@@ -109,7 +110,7 @@ test('a drone left inside a Drone snapper is lost', () => {
 
 test('getting clear of a sleeping snapper never strands the drone out of play', () => {
   const { g, e } = met('Snapper', 9)
-  const d = g.companion(3, g.chest)
+  const d = g.companion(Bot.Healer, g.chest)
   run(g, 5)
   expect(d.snared).toBe(true)
   e.p.z -= 160
@@ -140,7 +141,7 @@ test('the gun is dead in sight of a Gun jammer, and works while its magnet cools
 test('drones can kill a Gun jammer', () => {
   const { g, e } = met('Jammer', 12)
   g.immune = 99
-  for (let i = 0; i < 4; i++) g.companion(0, g.chest)
+  for (let i = 0; i < 4; i++) g.companion(Bot.Gunner, g.chest)
   const life = e.life
   run(g, 4)
   expect(e.life).toBeLessThan(life)
@@ -188,7 +189,7 @@ test('a Traitor drone lies wrecked until it is come to, joins the swarm, and sho
   expect(g.met.has('Traitor')).toBe(true)
   // Seen for what it is, for a while; then one of the swarm again.
   let hid = 0
-  g.health = 1e6
+  g.hp = 1e6
   run(g, 9, {}, () => (hid += +e.hidden))
   expect(hid).toBeGreaterThan(0)
 })

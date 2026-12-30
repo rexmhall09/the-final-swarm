@@ -1,3 +1,4 @@
+import { Area } from '../game/ids'
 import './fieldGuide.css'
 import { type Family, families, upgrades } from '../game/catalog'
 import { bounds, draw, markers, relief, Sheet, symbol } from './chart'
@@ -57,7 +58,13 @@ const contents = `
 
 // How a place stands, where the word needs a colour.
 const tones: Record<string, string> = {
-  Ringing: 'hot', 'Claim reward': 'good', Open: 'good', 'Final objective': 'good', Freed: 'done', Cleared: 'done', Visited: 'done',
+  Ringing: 'hot',
+  'Claim reward': 'good',
+  Open: 'good',
+  'Final objective': 'good',
+  Freed: 'done',
+  Cleared: 'done',
+  Visited: 'done',
 }
 // The same seal the place has on the map.
 const seal = 'M19.6 1.6c9.4-.4 17.4 6.6 18.6 16.4.9 10-6 18.8-16 20.3C12 39.5 3 32.6 1.8 22.4.8 12.6 8.8 2.3 19.6 1.6z'
@@ -78,11 +85,15 @@ const tile = (d: string, name: string, line: string, stacks = 0) =>
 
 // What the loadout itself pays: a team's bonus, or a stronger gun for each slot left empty.
 function bonuses(g: Run) {
-  return inForce(g).map((s) => {
-    const [who, what] = s.split(': ')
-    const f = (Object.keys(families) as Family[]).find((f) => who.startsWith(families[f] + ' '))
-    return tile(f ? icons[f] : icons.ugun, who, what[0].toUpperCase() + what.slice(1))
-  }).join('') || '<li class="tip">Fly three drones of one type for a team bonus.</li>'
+  return (
+    inForce(g)
+      .map((s) => {
+        const [who, what] = s.split(': ')
+        const f = (Object.keys(families) as Family[]).find((f) => who.startsWith(families[f] + ' '))
+        return tile(f ? icons[f] : icons.ugun, who, what[0].toUpperCase() + what.slice(1))
+      })
+      .join('') || '<li class="tip">Fly three drones of one type for a team bonus.</li>'
+  )
 }
 
 // A crate somebody got to first.
@@ -98,12 +109,16 @@ const crate = `<svg class="field-crate" viewBox="0 0 150 112" aria-hidden="true"
 
 function gear(g: Run) {
   const part = (key: Group) => {
-    const rows = g.u.map((stacks, n) => (stacks && group(n) === key ? tile(marks[n], upgrades[n], stackNow(n, stacks), stacks) : '')).join('')
+    const rows = g.u
+      .map((stacks, n) => (stacks && group(n) === key ? tile(marks[n], upgrades[n], stackNow(n, stacks), stacks) : ''))
+      .join('')
     const team = key === 'drones' ? bonuses(g) : ''
     return rows || team ? `<section><h3>${names[key]}</h3><ul>${team}${rows}</ul></section>` : ''
   }
   // Three columns where there is room, and none of them empty.
-  const sides = ([['gun', 'power'], ['body', 'yield'], ['drones']] as Group[][]).map((keys) => keys.map(part).join('')).filter((side) => side)
+  const sides = ([['gun', 'power'], ['body', 'yield'], ['drones']] as Group[][])
+    .map((keys) => keys.map(part).join(''))
+    .filter((side) => side)
   const stat = (picture: string, value: number, of: string, name: string) =>
     `<div>${picture}<strong>${value}${of && `<i>/${of}</i>`}</strong><small>${name}</small></div>`
   return `<section class="field-stats" aria-label="What you have">
@@ -132,7 +147,11 @@ export class Field {
   private spots?: ReturnType<typeof markers>
   private frame = 0
 
-  constructor(private resume: () => void, private save: () => void, private own: (code: string) => boolean) {
+  constructor(
+    private resume: () => void,
+    private save: () => void,
+    private own: (code: string) => boolean,
+  ) {
     const r = this.root
     r.className = 'field'
     r.setAttribute('aria-labelledby', 'field-name atlas-tab')
@@ -230,12 +249,15 @@ export class Field {
     const pin = this.g?.survey.pin
     for (const b of this.root.querySelectorAll<HTMLButtonElement>('[data-site]'))
       b.setAttribute('aria-pressed', String(pin?.key === b.dataset.site))
-    this.at('.field-status').textContent = pin ? `${pin.name} is on your compass` : 'Pick a place to pin it on your compass'
+    this.at('.field-status').textContent = pin
+      ? `${pin.name} is on your compass`
+      : 'Pick a place to pin it on your compass'
     this.at('.field-clear').classList.toggle('on', !!pin)
   }
 
   private track(site: Site) {
-    const g = this.g!, sheet = this.sheet!
+    const g = this.g!,
+      sheet = this.sheet!
     g.survey.pin = g.survey.pin === site || distance(g.p, site.p) <= site.radius ? undefined : site
     this.legend()
     if (distance(g.p, site.p) <= site.radius) this.at('.field-status').textContent = 'You’re at ' + site.name
@@ -252,20 +274,24 @@ export class Field {
   private glance(site?: Site) {
     if (this.near === site) return
     this.near = site
-    for (const b of this.root.querySelectorAll<HTMLElement>('[data-site]')) b.classList.toggle('near', b.dataset.site === site?.key)
+    for (const b of this.root.querySelectorAll<HTMLElement>('[data-site]'))
+      b.classList.toggle('near', b.dataset.site === site?.key)
     this.redraw()
   }
 
   private fit() {
-    const g = this.g, w = this.canvas.clientWidth, h = this.canvas.clientHeight
+    const g = this.g,
+      w = this.canvas.clientWidth,
+      h = this.canvas.clientHeight
     if (!this.ready || !g || !w || !h || (this.sheet?.width === w && this.sheet?.height === h)) return
-    const box = bounds(g), old = this.sheet
+    const box = bounds(g),
+      old = this.sheet
     this.sheet = new Sheet(w, h, box)
     // A turned phone or a resized window keeps the view it had.
     if (old && old.zoom > 1) Object.assign(this.sheet, { x: old.x, z: old.z, zoom: old.zoom })
     if (g.map !== this.land) {
       this.land = g.map
-      this.ground = g.area < 3 ? relief(g.map, box) : undefined
+      this.ground = g.area < Area.Halls ? relief(g.map, box) : undefined
     }
     this.paint()
   }
@@ -304,7 +330,8 @@ export class Field {
   private zoom(how: string) {
     const s = this.sheet
     if (!s) return
-    const { p, survey } = this.g!, on = how === 'me' ? p : how === 'in' && s.zoom === 1 ? survey.pin?.p ?? p : s
+    const { p, survey } = this.g!,
+      on = how === 'me' ? p : how === 'in' && s.zoom === 1 ? (survey.pin?.p ?? p) : s
     s.x = on.x
     s.z = on.z
     s.magnify(how === 'all' ? 1 : how === 'me' ? Math.max(s.zoom, 2.5) : s.zoom * (how === 'out' ? 0.625 : 1.6))
@@ -312,7 +339,8 @@ export class Field {
   }
 
   private gestures() {
-    const canvas = this.canvas, contacts = new Map<number, { x: number; y: number }>()
+    const canvas = this.canvas,
+      contacts = new Map<number, { x: number; y: number }>()
     let dragged = false
     canvas.onwheel = (e) => {
       if (!this.sheet) return
@@ -329,20 +357,25 @@ export class Field {
       dragged = contacts.size > 1
     }
     canvas.onpointermove = (e) => {
-      const s = this.sheet, p = contacts.get(e.pointerId)
+      const s = this.sheet,
+        p = contacts.get(e.pointerId)
       if (s && !p && e.pointerType === 'mouse') {
         const site = this.under(e.offsetX, e.offsetY)
         canvas.classList.toggle('over', !!site)
         this.glance(site)
       }
       if (!s || !p) return
-      const x = e.offsetX, y = e.offsetY, dx = x - p.x, dy = y - p.y
+      const x = e.offsetX,
+        y = e.offsetY,
+        dx = x - p.x,
+        dy = y - p.y
       if (!dragged && Math.hypot(dx, dy) < 5) return
       dragged = true
       const other = [...contacts.values()].find((v) => v !== p)
       if (other) {
         const before = Math.hypot(p.x - other.x, p.y - other.y)
-        if (before > 4) s.magnify(s.zoom * Math.hypot(x - other.x, y - other.y) / before, (x + other.x) / 2, (y + other.y) / 2)
+        if (before > 4)
+          s.magnify((s.zoom * Math.hypot(x - other.x, y - other.y)) / before, (x + other.x) / 2, (y + other.y) / 2)
       }
       if (s.zoom > 1) s.pan(dx / contacts.size, dy / contacts.size)
       p.x = x
@@ -369,7 +402,8 @@ export class Field {
     }
     if (!e.code.startsWith('Arrow')) return
     e.preventDefault()
-    const here = document.activeElement, gear = this.at('#gear')
+    const here = document.activeElement,
+      gear = this.at('#gear')
     const across = e.code === 'ArrowRight' || e.code === 'ArrowLeft'
     if (here?.matches('.tab') && across) return this.tab(gear.hidden)
     if (!gear.hidden && !across && gear.scrollHeight > gear.clientHeight + 1) {
@@ -381,8 +415,10 @@ export class Field {
     const all = [...this.root.querySelectorAll<HTMLButtonElement>('button')].filter(
       (b) => b.getClientRects().length && !b.matches('.field-clear:not(.on)'),
     )
-    const next = here?.matches('.tab') && e.code === 'ArrowDown' && gear.hidden
-      ? this.at('[data-site][aria-pressed="true"]') ?? this.at('[data-site]') : toward(all, here, e.code)
+    const next =
+      here?.matches('.tab') && e.code === 'ArrowDown' && gear.hidden
+        ? (this.at('[data-site][aria-pressed="true"]') ?? this.at('[data-site]'))
+        : toward(all, here, e.code)
     next?.focus()
   }
 }

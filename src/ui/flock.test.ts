@@ -6,7 +6,14 @@ const swarm = (n: number, kinds: number, levels = 1) =>
   Array.from({ length: n }, (_, i) => ({ type: i % kinds, level: 1 + (Math.floor(i / kinds) % levels) }))
 
 test('every drone is in the tile of its own kind, however many there are', () => {
-  for (const [n, kinds, levels] of [[0, 1, 1], [3, 3, 1], [12, 3, 2], [40, 1, 3], [63, 30, 3], [200, bots.length, 3]]) {
+  for (const [n, kinds, levels] of [
+    [0, 1, 1],
+    [3, 3, 1],
+    [12, 3, 2],
+    [40, 1, 3],
+    [63, 30, 3],
+    [200, bots.length, 3],
+  ]) {
     const drones = swarm(n, kinds, levels),
       { tiles, seats } = flock(drones)
     expect(tiles.length).toBe(Math.min(n, kinds))
@@ -14,7 +21,8 @@ test('every drone is in the tile of its own kind, however many there are', () =>
     expect(tiles.reduce((sum, t) => sum + t.n, 0)).toBe(n)
     tiles.forEach((t, i) => expect(seats.filter((s) => s === i).length).toBe(t.n))
     drones.forEach((d, i) => expect(tiles[seats[i]].type).toBe(d.type))
-    for (const t of tiles) expect(t.level).toBe(Math.max(...drones.filter((d) => d.type === t.type).map((d) => d.level)))
+    for (const t of tiles)
+      expect(t.level).toBe(Math.max(...drones.filter((d) => d.type === t.type).map((d) => d.level)))
   }
 })
 
