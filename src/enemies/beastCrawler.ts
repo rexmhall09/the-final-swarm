@@ -1,4 +1,4 @@
-import { V, PI, abs, clamp, cos, max, mix, sin, smooth } from '../game/math'
+import { V, PI, abs, clamp, max, mix, sin, smooth } from '../game/math'
 import type { Enemy } from '../game/session'
 import { bone, hot, ink, iron, rust, sides, steel } from '../render/paint'
 import { type Rig, bend, bump, pace, snap, step } from './beastKit'

@@ -5,7 +5,6 @@ import { type Rig, bump, leg, pace, step } from './beastKit'
 import type { Motion } from './beasts'
 
 const enamel = 0xb9b2a6,
-  ochre = 0xc28a36,
   soot = 0x1a222c,
   moss = 0x7f8644,
   oxide = 0x7a3b33

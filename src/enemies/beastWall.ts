@@ -58,8 +58,7 @@ export function wallCrawler(b: Rig, e: Enemy, m: Motion) {
   prev.copy(e.p)
   for (let j = 0; j < n; j++) {
     const head = j === 0,
-      tail = j === n - 1,
-      f = j / (n - 1)
+      tail = j === n - 1
     // ----- where this ring lies: the head on the hit centre, the rest on the trail it has crawled, or in a line
     // behind when it has none, swaying a little
     let yaw = e.yaw,

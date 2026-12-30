@@ -13,7 +13,7 @@ import type { Run } from './session'
 // Below this the ground is a drop, not a slope: the same line a spot has always had to stay clear of.
 export const DROP = -4.8
 // What a respawn wants round it, and along the way the scavenger was going, metres. A dash covers 5.7 m.
-export const ROOM = 2.4
+const ROOM = 2.4
 export const RUNWAY = 6.6
 // How the trail of ground walked is kept: a spot every STEP metres of travel, about 25 m of it in all.
 const STEP = 1.3

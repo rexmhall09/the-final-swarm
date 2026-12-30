@@ -18,7 +18,7 @@ import {
   smooth,
   TAU,
 } from './math'
-import { type Enemy, type Drone, enraged, GROUND, bodies, RAGE, Run, TORN } from './session'
+import { type Enemy, enraged, GROUND, bodies, RAGE, Run, TORN } from './session'
 import { relic } from './catalog'
 import type { Kind } from '../ui/map'
 import { aimFoot, arrive, arriving, begin, fan, impact, lift, pace, zone } from './ordnance'

@@ -14,24 +14,7 @@ import { FollowCamera } from '../render/follow'
 import { ENTRANCE, remains } from './showdown'
 import type { Spot } from './footing'
 import type { Camp, Kind, Ladder, Landscape, Stock } from '../ui/map'
-import {
-  V,
-  PI,
-  max,
-  min,
-  cos,
-  sin,
-  atan2,
-  hypot,
-  distance,
-  clamp,
-  plus,
-  bearing,
-  seeded,
-  heading,
-  arc,
-  TAU,
-} from './math'
+import { V, PI, max, min, cos, sin, distance, clamp, plus, bearing, seeded, heading, TAU } from './math'
 
 // A guardian's ground: it wakes only for a scavenger within this far of its home and is only hurt from there.
 // Once it wakes the ground closes round the fight until it falls (arena.ts).
@@ -62,7 +45,7 @@ export interface Intent {
 // A flyer's body is a ball of its hit radius. Its centre is kept that far, and a margin for its hover's bob, above
 // the ground under it and above the ground round it where a hillside rises beside it, and it is pushed out of
 // solid cover as the scavenger is. Run at its spawn and after every frame's moves, whatever it is doing.
-export const airGap = 0.35
+const airGap = 0.35
 const airRings = [0.35, 0.7, 0.9, 1].map((s) => [s, Math.sqrt(1 - s * s)])
 export function clearOfGround(m: Landscape, e: Enemy) {
   if (!e.flying) return
@@ -164,9 +147,9 @@ export type Loot = {
   uid: number /** Put there by the place itself, not dropped: it never fades. */
   placed?: boolean
 }
-export type Beam = { a: V; b: V; via?: V; c: number; width: number; duration: number; life: number }
-export type Burst = { p: V; c: number; n: number; force: number }
-export type Ring = { p: V; c: number; radius: number; life: number; duration: number }
+type Beam = { a: V; b: V; via?: V; c: number; width: number; duration: number; life: number }
+type Burst = { p: V; c: number; n: number; force: number }
+type Ring = { p: V; c: number; radius: number; life: number; duration: number }
 export type Round = {
   p: V
   v: V

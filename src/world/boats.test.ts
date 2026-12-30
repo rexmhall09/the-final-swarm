@@ -162,7 +162,7 @@ test('the trawler’s winch stands on its deck, and a stag’s antlers on its sk
         const all = drawn(m, p, true)
         const rods = all.filter((q) => q.form === 'cylinder')
         for (const group of loose(all)) {
-          if (!group.some((q) => rods.includes(q))) continue
+          if (!group.some((q) => rods.some((r) => r === q))) continue
           const ground = Math.min(...group.flatMap((q) => q.pts.map((v) => v.y - m.ground(v.x, v.z))))
           let gap = Infinity
           for (const a of group) for (const b of all) if (!group.includes(b)) gap = Math.min(gap, apart(a, b, 0.001))

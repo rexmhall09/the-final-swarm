@@ -9,13 +9,13 @@ import { frame, pose, reach, stage } from './shopScenes'
 // gone, or every card when motion is reduced, is drawn once and held still.
 
 /** What a card shows: the drone of `type` on the canvas it owns. */
-export interface Card {
+interface Card {
   canvas: Surface
   type: number
 }
-export type Look = 'ready' | 'taken' | 'gone'
+type Look = 'ready' | 'taken' | 'gone'
 /** The bit of a canvas element this uses, so the loop can be tested without a page. */
-export interface Surface {
+interface Surface {
   width: number
   height: number
   readonly clientWidth: number
@@ -24,7 +24,7 @@ export interface Surface {
   getContext(kind: '2d'): Pick<CanvasRenderingContext2D, 'clearRect' | 'drawImage'> | null
 }
 /** Draws one card's picture, `w` by `h` pixels, and hands back what to copy it from (its top-left corner). */
-export interface Lens {
+interface Lens {
   paint(type: number, t: number, still: boolean, w: number, h: number, level?: number): CanvasImageSource | null
   /** Lets go of the drawing buffer while nothing is shown. */
   rest(): void
@@ -33,7 +33,7 @@ export interface Lens {
   /** Called when the context is lost or comes back. */
   wake?: () => void
 }
-export interface Clock {
+interface Clock {
   now(): number
   frame(f: (now: number) => void): number
   cancel(id: number): void
@@ -44,9 +44,9 @@ export interface Clock {
 }
 
 /** Frames a second the cards are drawn at: their motion is slow, and the game waits underneath. */
-export const FPS = 30
+const FPS = 30
 /** The most pixels one card is drawn with. */
-export const BUDGET = 360_000
+const BUDGET = 360_000
 // Each card's loop starts this much later than the one before, so the three never act at once.
 const STAGGER = 1.37
 
@@ -302,7 +302,7 @@ export function portrait(type: number, level = 1): string {
 }
 
 /** The one renderer the cards share, or nothing where WebGL cannot be had. */
-export function studio(): Lens | null {
+function studio(): Lens | null {
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
   let renderer: T.WebGLRenderer

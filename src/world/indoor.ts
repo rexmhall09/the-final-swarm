@@ -12,12 +12,12 @@ import { PI, atan2, hypot } from '../game/math'
 // East, south edge, west... in metres: [west, south, east, north].
 type Box = [x0: number, s0: number, x1: number, s1: number]
 // A floor at height `y` under a ceiling at `top`. One that is not `drawn` has its slab drawn by tiles round a pit.
-export type Floor = [x0: number, s0: number, x1: number, s1: number, y: number, top: number, drawn?: boolean]
+type Floor = [x0: number, s0: number, x1: number, s1: number, y: number, top: number, drawn?: boolean]
 // A wall from one corner to the next with the room on its left. Each letter of `looks` is one panel, in order:
 //   .  plain bays           r  conduit riser        v  louvred vent        g  growth at its foot
 //   o  an old human conduit run, taken          w  glass onto what lies beyond          d  a sealed hatch
 //   b  dark bays, no lamp
-export type Wall = [
+type Wall = [
   x0: number,
   s0: number,
   x1: number,
@@ -28,16 +28,16 @@ export type Wall = [
   thick?: number,
 ]
 // A lamp hanging over the floor: lit, old amber, taken by the growth, or dead. `y` is the height it hangs at.
-export type Lamp = [x: number, s: number, state: 0 | 1 | 2 | 3, y?: number]
+type Lamp = [x: number, s: number, state: 0 | 1 | 2 | 3, y?: number]
 // A lineup of racks bolted side by side, its first slot at (x, s), the fronts facing `face`. Slots run north
 // along an east or west face, and east along a north or south one, 2.59 m apart. Each letter is one slot:
 //   R  rack, cold lights      r  rack, another rhythm   c  rack with a riser to the tray overhead
 //   h  rack running hot       o  doors hanging open     d  rack gone dark          g  growth over it
 //   G  rack half eaten by the growth                    p  rack pulled out of the line
 //   M  a mimic standing in the slot                     -  an empty slot
-export type Lineup = [x: number, s: number, face: 'n' | 'e' | 's' | 'w', slots: string]
+type Lineup = [x: number, s: number, face: 'n' | 'e' | 's' | 'w', slots: string]
 // Anything else, placed where it stands: [kind, x, s, width, height, depth, yaw, solid, look, floor height].
-export type Item = [
+type Item = [
   kind: PropKind,
   x: number,
   s: number,
@@ -50,9 +50,9 @@ export type Item = [
   base?: number,
 ]
 // A catwalk deck whose top is at `y`, with a rail along each side named in `rails` (n, e, s, w).
-export type Walk = [x0: number, s0: number, x1: number, s1: number, y: number, rails: string]
+type Walk = [x0: number, s0: number, x1: number, s1: number, y: number, rails: string]
 // A ramp rising towards `up` from one height to another, railed along the sides named.
-export type Ramp = [
+type Ramp = [
   x0: number,
   s0: number,
   x1: number,
@@ -63,7 +63,7 @@ export type Ramp = [
   rails: string,
 ]
 // A cable laid along the floor through these points.
-export type Path = [x: number, s: number][]
+type Path = [x: number, s: number][]
 
 export interface Plan {
   area: number

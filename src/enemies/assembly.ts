@@ -20,7 +20,7 @@ const arc = PI / 2
 
 // What a frame holds, as its line in chamberPlan.ts chose. pools.ts lights a frame from the same number: a casing
 // (2 mod 5 and up) burns orange, a broken frame (1 mod 7) not at all, the rest pale.
-export const FRAME = {
+const FRAME = {
   // A casing being built, a welder at work on it.
   building: 2,
   // A finished casing, waiting.

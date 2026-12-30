@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Draw, Form } from '../game/rig'
-import { V, cos, sin, atan2, hypot, min, max, clamp, mix, plus, PI } from '../game/math'
+import { V, cos, sin, clamp, mix } from '../game/math'
 import { heroForms } from '../hero/heroForms'
 import { crewForms } from '../drones/crewForms'
 
@@ -27,8 +27,7 @@ export const blend = (a: number, b: number, t: number) => {
   )
 }
 export const sides = [-1, 1]
-export const unitY = new V(0, 1, 0),
-  unitZ = new V(0, 0, 1)
+const unitY = new V(0, 1, 0)
 
 function wedge() {
   const p = [

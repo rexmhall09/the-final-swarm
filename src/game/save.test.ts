@@ -332,7 +332,7 @@ test('a sliver of life never rounds down to an unreadable save or a dead drone',
 
 // moorOfThree.json is what the game itself wrote at c081621, the last version whose moor had three harvesters: one run
 // with the first of them freed, one with all three, both with the second pinned on the map.
-type Old = typeof old.partway
+type Old = typeof old.partway | typeof old.freed
 // One moor for all of these: it takes a while to lay out, and a run does not change it.
 const land = moor(),
   same = maps.map((make) => (make === moor ? () => land : make))
@@ -345,7 +345,7 @@ test('a run on the moor of three harvesters goes on where it was, with the three
     n = carried(s)
   // Raise this with GREW in save.ts if the moor is changed again, or the runs it carries begin again.
   expect(JSON.parse(keep(n, plain)!).sign).toBe('615.234,45,47,743')
-  expect(n.p.toArray()).toEqual(s.p)
+  expect<number[]>(n.p.toArray()).toEqual(s.p)
   expect([n.scrap, n.cells, n.u[0], n.t]).toEqual([77, s.cells, 3, s.t])
   expect(n.fleet.map((d) => d.type)).toEqual([0, 3, 8])
   expect(n.stock.map((l) => [l.kind, l.n, ...l.p.toArray()])).toEqual(
@@ -370,7 +370,7 @@ test('a run on the moor of three harvesters goes on where it was, with the three
 test('with all three freed the old moor is finished: no more work, no second crate, the guardian as weak as it was', () => {
   const s = old.freed,
     n = carried(s)
-  expect(n.p.toArray()).toEqual(s.p)
+  expect<number[]>(n.p.toArray()).toEqual(s.p)
   expect(n.rigs.every((r) => r.freed >= 0)).toBe(true)
   expect(rigCamps(n)).toBe(0)
   expect(n.survey.sites.filter((p) => p.kind === 'rig').map((p) => siteState(n, p))).toEqual(Array(6).fill('Freed'))
@@ -397,7 +397,7 @@ test('with all three freed the old moor is finished: no more work, no second cra
 test('with the guardian already down the gate stays open, and what was not freed can still be', () => {
   const n = carried(old.partway, { clear: true, foes: [] })
   expect([n.clear, n.guardian, n.foes.length]).toEqual([true, undefined, 0])
-  expect(n.p.toArray()).toEqual(old.partway.p)
+  expect<number[]>(n.p.toArray()).toEqual(old.partway.p)
   expect(rigCamps(n)).toBe(5)
 })
 

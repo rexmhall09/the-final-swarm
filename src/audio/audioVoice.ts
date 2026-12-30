@@ -3,9 +3,9 @@
 //   Bank   every forged sound, made when it is first wanted, kept, and handed out one take at a time
 //   Bed    a continuous layer that is taken out of the graph while it is silent
 //   rooms  the two spaces a sound can ring in: open country, and a hall of steel
-import { abs, type Buf, exp, floor, Kit, max, min, random, rnd, type Shot, sqrt, tanh } from './audioForge'
+import { abs, exp, floor, Kit, max, min, random, rnd, type Shot, sqrt, tanh } from './audioForge'
 
-export { abs, exp, floor, max, min, random, rnd, sqrt, tanh }
+export { exp, floor, max, min, random, rnd, sqrt }
 export { pick, vary, PI, sin, cos } from './audioForge'
 export const { hypot } = Math
 export const unit = (x: number) => max(0, min(1, x))
@@ -14,10 +14,10 @@ export const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-export type Colour = 'white' | 'pink' | 'brown'
+type Colour = 'white' | 'pink' | 'brown'
 
 /** Noise that loops without a seam, two channels that have nothing to do with each other. */
-export function noise(c: BaseAudioContext, colour: Colour, seconds: number) {
+function noise(c: BaseAudioContext, colour: Colour, seconds: number) {
   const k = new Kit(c.sampleRate),
     n = k.n(seconds),
     buffer = c.createBuffer(2, n, c.sampleRate)
@@ -27,7 +27,7 @@ export function noise(c: BaseAudioContext, colour: Colour, seconds: number) {
 }
 
 /** Put a forged sound into a buffer the context can play. Its last few thousandths of a second are faded. */
-export function toBuffer(c: BaseAudioContext, shot: Shot, rate = c.sampleRate) {
+function toBuffer(c: BaseAudioContext, shot: Shot, rate = c.sampleRate) {
   const sides = shot instanceof Float32Array ? [shot] : shot,
     n = sides[0].length,
     buffer = c.createBuffer(sides.length, n, rate),
@@ -271,5 +271,3 @@ export class Bed {
     this.rig.aim(this.out.gain, v, glide)
   }
 }
-
-export type { Buf, Shot }

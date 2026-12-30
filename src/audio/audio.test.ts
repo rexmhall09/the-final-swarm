@@ -1483,7 +1483,7 @@ test('thunder rolls densely, and enough of it lies where a phone or a laptop can
   const k = new Kit(24000),
     rms = (x: Float32Array) => Math.sqrt(x.reduce((a, b) => a + b * b, 0) / x.length)
   for (let i = 0; i < 4; i++) {
-    const x = EVENTS.thunder(k, KEYS[1]) as Float32Array<ArrayBuffer>,
+    const x = EVENTS.thunder(k, KEYS[1]) as Float32Array,
       head = x.slice(0, 24000 * 2.5)
     expect(x.length / 24000).toBeGreaterThan(4.5)
     expect(rms(head)).toBeGreaterThan(0.2)

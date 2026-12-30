@@ -560,16 +560,6 @@ function approach(m: Landscape) {
 //     way down.
 //   405–505 m, the hollow: rush at the pools, but the guardian's floor is bare black peat, grey where it is
 //     stripped; only the edges of the hollow and the notch to the gate keep a little grass.
-export const moorCover = [
-  [0, 45, 'short grass on the verges, tussock and rush at the pools, heather on the moraine'],
-  [45, 100, 'rush and tussock at the pools and causeway, short grass on the bank tops, bare cut faces'],
-  [100, 135, 'bare stripped peat, long grass on the drain banks and round the boat'],
-  [135, 185, 'short grass verges, heather on the rim'],
-  [185, 260, 'heather and short grass on the heath, tufts at the stones'],
-  [260, 345, 'long grass at the walls, meadow in the fields, bare where stripped'],
-  [345, 405, 'tussock along the march dyke and at the lip'],
-  [405, 505, 'rush at the pools, bare black peat on the floor, a little grass at the edges'],
-] as const
 
 // The moor walked scene by scene. Each stretch has something in front, something to look at, and a reason to
 // step off the way. The old life of the place, the turf-cutters' and the farmers', is wall and clamp and

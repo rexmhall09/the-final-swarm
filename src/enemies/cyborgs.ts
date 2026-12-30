@@ -1,4 +1,4 @@
-import { V, PI, abs, clamp, cos, hypot, max, min, mix, sin, smooth, atan2 } from '../game/math'
+import { V, PI, clamp, cos, hypot, max, mix, sin, smooth, atan2 } from '../game/math'
 import { hot, bone, ink, rust, steel, iron, ice, blend, sides } from '../render/paint'
 import { Rig, bend, bump, pace, step } from './beastKit'
 import type { Motion } from './beasts'
@@ -64,7 +64,6 @@ export function recall(e: Enemy, m: Motion) {
 }
 
 const hip = new V(),
-  knee = new V(),
   ank = new V(),
   hand = new V(),
   elbow = new V()
@@ -75,7 +74,7 @@ const kneeAt: V[] = [new V(), new V()],
 
 export function cyborg(b: Rig, e: Enemy, m: Motion) {
   const guard = e.type === 'Guard',
-    { t, charge, pop, lamp } = m
+    { t, pop, lamp } = m
   const mind = recall(e, m),
     rest = mind.rest,
     burst = e.action === 'volley' && e.duration > 0 ? e.duration : BURST

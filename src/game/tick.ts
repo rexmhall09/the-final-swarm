@@ -1,4 +1,4 @@
-import { clamp, distance, max, min, V } from './math'
+import { distance, max, min } from './math'
 import { type Intent, clearOfGround, pull, Run } from './session'
 import { move, weapon, fleet } from './scavenger'
 import { awake, director, regular } from './encounters'

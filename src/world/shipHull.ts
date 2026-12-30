@@ -34,7 +34,7 @@ const flip = PI,
 
 // A rib is a chain of tapering bones with a ball at every joint. It is thickest at
 // the shoulder and thins towards the keel and towards the talon.
-function nave(b: Brush, shell: Brush, p: Prop, coarse: boolean) {
+function nave(b: Brush, shell: Brush, coarse: boolean) {
   for (const k of sides) {
     const z = k * 1.5
     let w = 6.4
@@ -301,7 +301,7 @@ export function shipProp(b: Brush, p: Prop, shell: Brush, coarse: boolean) {
       break
     case 'ship':
       shell.place(p.p, p.yaw)
-      nave(b, shell, p, coarse)
+      nave(b, shell, coarse)
       break
     case 'spine':
       spine(b, p, coarse)

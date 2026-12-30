@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Lighting } from '../render/light'
-import { TAU, V, abs, clamp, cos, hash, max, min, mix, noise, seeded, sin, smooth } from '../game/math'
+import { TAU, V, clamp, cos, hash, max, min, mix, noise, seeded, sin, smooth } from '../game/math'
 import { type Brush, blend, rgb } from '../render/paint'
 
 // The coast at the end, life size: a moor sloping from the camera down to a cliff and the sea,
@@ -288,7 +288,7 @@ export function cottage(b: Brush, x: number, z: number, yaw: number) {
 
 // A wind-bent hawthorn: a twisted trunk leaning downwind, limbs that fork three times into
 // twigs, thorns along the young wood, a few clumps of leaf and haws at the ends.
-export interface Seg {
+interface Seg {
   a: V
   b: V
   r0: number
@@ -451,10 +451,7 @@ export class Cloth {
   private colour: number[] = []
   private geo = new T.BufferGeometry()
   private nor: Float32Array
-  constructor(
-    L: Lighting,
-    private cap: number,
-  ) {
+  constructor(L: Lighting, cap: number) {
     this.p = new Float32Array(cap * 3)
     this.o = new Float32Array(cap * 3)
     this.pin = new Float32Array(cap * 3)

@@ -17,7 +17,7 @@ export interface Rig {
 export const DRAIN = 19
 const SWEEP = 9
 /** How much of their health the land gives a scavenger who stands on it as it comes back. */
-export const GIFT = 0.35
+const GIFT = 0.35
 /** As many as the ground's shader reads (light.ts): the most any area holds. One more would drain its land unseen. */
 export const RIGS = 6
 

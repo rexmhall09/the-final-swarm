@@ -12,7 +12,7 @@ export interface Site {
   p: V
   radius: number
 }
-export type Track = [east: number, z: number]
+type Track = [east: number, z: number]
 const limit = 640
 const sights: Partial<Record<PropKind, string>> = {
   trawler: 'Harbour trawler',

@@ -60,7 +60,7 @@ export class Debris {
   /** Where the floor indoors is wet (light.ts). */
   plan?: Pools
   private cap: number
-  constructor(private touch: boolean) {
+  constructor(touch: boolean) {
     this.cap = touch ? 56 : 104
     this.bits = Array.from({ length: this.cap }, () => ({
       on: false,
@@ -298,7 +298,7 @@ export class Debris {
     return material(m, p)
   }
   // What the scavenger's own beams strike, once each, the first time they are seen.
-  impacts(g: Run, muzzle: V, fx: Effects) {
+  impacts(g: Run) {
     for (const s of g.beams) {
       if (this.seen.has(s)) continue
       this.seen.add(s)

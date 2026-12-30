@@ -36,7 +36,7 @@ export function stage(solid: Draw, _fx: Draw, type: number, t: number, still = f
 }
 
 // The points a picture must hold, seen from any side.
-export type Cloud = Vector3[]
+type Cloud = Vector3[]
 const clouds = new Map<number, Cloud>()
 /** What a turning drone sweeps through, as rings of points, for framing its whole turn. Worked out once per type. */
 export function reach(type: number): Cloud {

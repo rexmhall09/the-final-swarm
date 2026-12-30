@@ -147,7 +147,7 @@ export function puddled(m: Landscape, x: number, z: number, rain: number) {
   return Math.sqrt(damp) * smooth(0.817, 0.851, level) * shallow > 0.4
 }
 /** Whether a floor indoors has water or oil standing on it there: the puddles of light.ts, from the baked plan. */
-export function pooled(plan: Pools, x: number, z: number) {
+function pooled(plan: Pools, x: number, z: number) {
   const { w, h, data } = plan,
     a = (x - plan.x) / plan.cell - 0.5,
     b = (z - plan.z) / plan.cell - 0.5,

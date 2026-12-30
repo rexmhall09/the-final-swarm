@@ -9,7 +9,7 @@ export const bots =
   )
 /** Drone slots a run starts with: how many may fly at once before any are bought, found or given. */
 export const SLOTS = 3
-export const firstRelic = 20
+const firstRelic = 20
 // What each guardian leaves: the bog, the mast, the halls and the Remnant.
 export const relics = [-1, 20, 21, 22, 23, -1]
 // The shop's own drones: never found, built, traded, hacked or sold anywhere else.

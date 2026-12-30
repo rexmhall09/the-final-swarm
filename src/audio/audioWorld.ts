@@ -322,7 +322,7 @@ interface Placed {
 }
 
 /** A sound from far off: the mix plays it, places it, and takes it out of the graph when it has ended. */
-export type Far = (buffer: AudioBuffer, pan: number, dull: number, level: number, drift?: number) => void
+type Far = (buffer: AudioBuffer, pan: number, dull: number, level: number, drift?: number) => void
 
 export class World {
   private readonly n: ReturnType<World['build']>

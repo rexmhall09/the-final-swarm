@@ -8,7 +8,7 @@ import { clamp, cos, hash, max, min, seeded, sin, sqrt, TAU } from '../game/math
 // Faceted rock is built straight into the field's tiles, so the ground shader lays its courses, joints
 // and mossy ledges over every steep face exactly as it does on the headlands.
 
-export interface Skin {
+interface Skin {
   vertex(
     x: number,
     y: number,

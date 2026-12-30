@@ -212,7 +212,8 @@ test('the drone a Fixer saves from the sea is out of its grip', () => {
   d.p.y = -6
   g.damageBot(d, 1e4)
   expect(d.hp).toBeGreaterThan(0)
-  expect([d.snared, foe.locked, d.p.y > g.p.y]).toEqual([false, undefined, true])
+  expect([d.snared, d.p.y > g.p.y]).toEqual([false, true])
+  expect(foe.locked).toBeUndefined()
   // It has been used now.
   g.damageBot(d, 1e4)
   expect([d.hp > 0, fixer.hp > 0]).toEqual([false, true])

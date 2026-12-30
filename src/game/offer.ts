@@ -21,7 +21,7 @@ const verbs: Record<string, string> = {
 }
 const slotUpgrade = upgrades.indexOf('More drone slots')
 
-export interface Offer {
+interface Offer {
   // "Hack Gunner", "Repair Healer", "Faster fire".
   text: string
   verb: string
@@ -40,7 +40,7 @@ export interface Offer {
   // Why a press would fail ("Need 2 more"), where a drone would go when the slots are full ("Goes to your spares"), or nothing.
   why: string
 }
-export interface Purse {
+interface Purse {
   u: number[]
   area: number
   scrap: number

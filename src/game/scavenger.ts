@@ -10,26 +10,7 @@ import { BURN, SKY } from './stacks'
 import { blend } from '../render/paint'
 import { refuge, remember, steady } from './footing'
 import { grit } from '../world/underfoot'
-import {
-  V,
-  abs,
-  arc,
-  atan2,
-  bearing,
-  clamp,
-  cos,
-  distance,
-  heading,
-  hypot,
-  max,
-  min,
-  mix,
-  PI,
-  plus,
-  sin,
-  smooth,
-  TAU,
-} from './math'
+import { V, abs, arc, atan2, bearing, clamp, cos, distance, heading, hypot, max, min, mix, PI, plus, sin } from './math'
 import { type Ladder, RUNGS } from '../ui/map'
 import { type Drone, type Enemy, type Intent, MARK, type Round, Run } from './session'
 
@@ -1082,7 +1063,7 @@ const ways: Record<number, 'back' | 'ring' | 'lead' | number> = {
   18: 6.5,
 }
 /** How far a lone Salvage drone goes for scrap; each further one adds a little. */
-export const FETCH = 16
+const FETCH = 16
 function salvage(g: Run, d: Drone, center: V, goal: V, dt: number) {
   let l = d.fetch
   const range = FETCH * better(d)

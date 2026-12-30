@@ -152,7 +152,7 @@ function at(p: Prop, lx: number, lz: number): [number, number] {
 }
 
 // The lamps under one gantry that still burn: a few tubes have failed, and their bays stay dark.
-export function bays(p: Prop) {
+function bays(p: Prop) {
   const list: { x: number; z: number; n: number }[] = []
   for (let j = -p.w / 2 + 3, n = 0; j < p.w / 2; j += 6, n++) {
     if (hash(p.seed * 1.7, n) < 0.16) continue

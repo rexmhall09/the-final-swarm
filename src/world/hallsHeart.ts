@@ -1,5 +1,5 @@
 import { Euler, Quaternion } from 'three'
-import { V, PI, clamp, cos, sin, max, min, mix, smooth } from '../game/math'
+import { V, PI, clamp, cos, sin, max, mix, smooth } from '../game/math'
 import { blend, iron, sides, steel, yellow } from '../render/paint'
 import type { Motion } from '../enemies/beasts'
 import type { Enemy } from '../game/session'

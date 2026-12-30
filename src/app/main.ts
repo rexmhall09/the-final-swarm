@@ -234,7 +234,7 @@ function instruct() {
     taught = true
   }
 }
-addEventListener('keydown', (e) => {
+window.addEventListener('keydown', (e) => {
   // In play the controls see to these themselves.
   if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || mode !== 'pause') return
   const a = actionOf(controls.setup, codeOf(e.code))
@@ -631,8 +631,8 @@ if (dev)
     },
   })
 
-addEventListener('pagehide', store)
-addEventListener('resize', () => {
+window.addEventListener('pagehide', store)
+window.addEventListener('resize', () => {
   view?.resize()
   redraw = true
 })

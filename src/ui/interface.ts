@@ -18,7 +18,7 @@ import { blowShown, charged, gunJammed, marks, seized } from '../game/feedback'
 import { shrink } from './fit'
 import { abreast, flock } from './flock'
 import type { Motion } from '../render/follow'
-import { bots, family, rarity, roles, standing, upgrades } from '../game/catalog'
+import { bots, family, rarity, roles, standing } from '../game/catalog'
 import { colours, type Crosshair, type Part, plainCrosshair, shapes, sizes } from './crosshair'
 import { lampOf } from '../drones/crew'
 import { icon, icons } from './glyphs'
@@ -84,11 +84,9 @@ const fill = '<i class="wait"></i>'
 // The stroke through a pad whose gun is jammed.
 const seize = '<i class="seize"></i>'
 // Drone types the HUD reads by name, so a longer catalogue never moves them.
-const shieldType = bots.indexOf('Shield')
 const liftType = bots.indexOf('Lift')
 const gauge = (name: string, d: string) =>
   `<g class="${name}"><path class="track" d="${d}"/><path class="level" pathLength="100" d="${d}"/></g>`
-const key = (...names: string[]) => names.map((n) => `<kbd>${n}</kbd>`).join('')
 /** A control as it looks under the hand: a mouse with its button lit, or a key. */
 const cap = (a: Action, name: string) => {
   const side = name === 'Left button' ? 'left' : name === 'Right button' ? 'right' : ''
@@ -398,7 +396,7 @@ export class Interface {
       e.preventDefault()
       toward(all, here, e.code)?.focus()
     })
-    addEventListener('resize', () => this.fit())
+    window.addEventListener('resize', () => this.fit())
     this.states = [...r.querySelectorAll<HTMLElement>('.states span')]
     const e: Record<string, HTMLElement> = {}
     for (const [key, s] of Object.entries({
@@ -589,7 +587,7 @@ export class Interface {
       if (!empty && !allowed(code)) return
       change(bind(this.setup, b.dataset.bind as Action, +b.dataset.place!, empty ? undefined : code))
     }
-    addEventListener(
+    window.addEventListener(
       'keydown',
       (e) => {
         if (!this.asking) return
@@ -600,7 +598,7 @@ export class Interface {
       },
       true,
     )
-    addEventListener(
+    window.addEventListener(
       'mousedown',
       (e) => {
         if (!this.asking) return
@@ -612,7 +610,7 @@ export class Interface {
       true,
     )
     for (const type of ['keyup', 'click', 'auxclick', 'mouseup'])
-      addEventListener(
+      window.addEventListener(
         type,
         (e) => {
           if (performance.now() > swallow) return

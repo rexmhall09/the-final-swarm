@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { awake, director } from './encounters'
 import { guardian } from '../enemies/guardians'
-import { bots, cost, relic, relics, roles, upgrades } from './catalog'
+import { bots, cost, relic, relics, roles } from './catalog'
 import { chamber } from '../world/chamber'
 import { halls } from '../world/facility'
 import { island } from '../world/island'
@@ -21,7 +21,7 @@ test('the only supplies placed on arrival are the ones in the authored map', () 
     const m = make()
     for (const seed of [7, 28]) {
       const g = new Run(m, seed)
-      expect(g.stock.map((l) => [l.p.x, -l.p.z, l.kind, l.n])).toEqual(m.stock.map((l) => l.slice(0, 4)))
+      expect<unknown[]>(g.stock.map((l) => [l.p.x, -l.p.z, l.kind, l.n])).toEqual(m.stock.map((l) => l.slice(0, 4)))
       // The village only teaches. Past it, every area has upgrades off the way and room for one more drone.
       expect(m.stock.filter((l) => l[2] === 'Tune').length).toBeGreaterThanOrEqual(m.area ? 4 : 0)
       expect(m.stock.filter((l) => l[2] === 'Slot').length).toBe(m.area ? 1 : 0)

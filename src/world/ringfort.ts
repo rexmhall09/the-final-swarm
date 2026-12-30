@@ -59,7 +59,7 @@ const spin = (a: number, r: number): [number, number] => [sin(a * rad) * r, cos(
 /** The middle of the round room, in the fort's own axes. */
 export const ROOM = spin(WAY.at, WAY.far)
 /** The lamp still burning in it: where, and how high. */
-export const LAMP = { a: 154, r: 2.35, y: 1.02 }
+const LAMP = { a: 154, r: 2.35, y: 1.02 }
 /** Every length of the wall that still stands: its middle, how high it is, and how high its walk is. */
 function wall() {
   const out: { a: number; h: number; walk: number }[] = []
@@ -87,7 +87,7 @@ function rounds() {
   return out
 }
 
-export interface Stone {
+interface Stone {
   u: number
   v: number
   w: number
@@ -420,19 +420,12 @@ export function ringfort(m: Landscape, b: Brush, p: Prop, near: boolean) {
       0.5 + sin((i + 1) * 30 * rad) * 0.28,
     )
 
-  souterrain(b, p, near, rnd, at, floor)
+  souterrain(near, rnd, at)
 }
 
 // The covered way. Two legs that do not line up, so neither end can be seen from the other, each lined with stones on end
 // under a slab roof and a long back of turf; and the round room they meet in, its courses closing in to one capstone.
-function souterrain(
-  b: Brush,
-  p: Prop,
-  near: boolean,
-  rnd: () => number,
-  at: (u: number, v: number, a: number) => Brush,
-  floor: (u: number, v: number) => number,
-) {
+function souterrain(near: boolean, rnd: () => number, at: (u: number, v: number, a: number) => Brush) {
   const { hall, ceiling, top, room, dome, legs } = WAY,
     [cu, cv] = ROOM,
     off = (n: number) => (rnd() - 0.5) * n,

@@ -248,7 +248,7 @@ export function leg(
 export const pace = (reach: number) => 0.903 / reach
 // One foot through a cycle: half of it planted and sliding back under the body,
 // half lifted and swung forward. `z` is behind the rest point when positive.
-export const foot = { y: 0, z: 0, down: 0 }
+const foot = { y: 0, z: 0, down: 0 }
 export function step(phase: number, reach: number, lift: number, move: number) {
   const u = (((phase / TAU) % 1) + 1) % 1
   if (u < 0.5) {

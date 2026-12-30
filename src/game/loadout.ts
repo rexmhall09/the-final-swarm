@@ -9,7 +9,7 @@ import type { Drone, Run } from './session'
 /** How fast a stowed drone mends, in health a second. */
 export const MEND = 6
 
-export type Loadout = Pick<Run, 'fleet' | 'hold' | 'counts' | 'cap' | 'aloft' | 'p' | 'ward'>
+type Loadout = Pick<Run, 'fleet' | 'hold' | 'counts' | 'cap' | 'aloft' | 'p' | 'ward'>
 
 /** Takes a stowed drone out of the hold to fly, if a slot is free. */
 export function equip(g: Loadout, d: Drone) {

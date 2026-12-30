@@ -5,46 +5,11 @@ import { GardenLand } from '../world/gardenLand'
 import { Shafts } from './shafts'
 import { Booms } from './booms'
 import { breeze, lightning, weather } from '../world/weather'
-import {
-  V,
-  PI,
-  abs,
-  arc,
-  bearing,
-  clamp,
-  cos,
-  distance,
-  heading,
-  hypot,
-  max,
-  min,
-  mix,
-  plus,
-  sin,
-  smooth,
-  TAU,
-} from '../game/math'
+import { V, PI, abs, arc, clamp, cos, distance, hypot, max, min, plus, sin, smooth } from '../game/math'
 import { type Landscape, type Prop } from '../ui/map'
 import type { ClimbPose } from '../game/rig'
 import { type Enemy, type Run } from '../game/session'
-import {
-  Brush,
-  Batch,
-  Scenery,
-  Tape,
-  amber,
-  blend,
-  hot,
-  ice,
-  ink,
-  iron,
-  mint,
-  rgb,
-  rust,
-  steel,
-  yellow,
-  sides,
-} from './paint'
+import { Brush, Batch, Scenery, Tape, amber, blend, hot, ice, ink, iron, mint, steel, yellow, sides } from './paint'
 import { Field } from '../world/field'
 import { lens as angleOf } from './framing'
 import { Lighting } from './light'
@@ -652,7 +617,7 @@ export class View {
     if (g.area === 1) caveLamps(g.map, eye, (p, c, r, k) => L.lamp(p, c, r, k))
     L.settle(eye)
   }
-  render(g: Run, dt: number, menu = false) {
+  render(g: Run, dt: number) {
     this.clock += dt
     const t = this.clock,
       fx = this.effects,
@@ -708,7 +673,7 @@ export class View {
     this.lamps(g, dt)
     fx.particles(g, dt)
     this.debris.motion(g, g.first, fx.rain)
-    this.debris.impacts(g, this.muzzle, fx)
+    this.debris.impacts(g)
     this.debris.update(g, dt, fx, this.wind)
     this.booms.update(g, dt, fx)
     this.actors.flush()

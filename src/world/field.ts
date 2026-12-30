@@ -4,7 +4,7 @@ import { Lighting } from '../render/light'
 import { meadow } from './meadow'
 import { paving } from './slate'
 import { blend, rgb } from '../render/paint'
-import { abs, cos, floor, hash, hypot, max, min, noise, round, sin, smooth } from '../game/math'
+import { abs, cos, floor, hypot, max, min, noise, round, sin, smooth } from '../game/math'
 import { crown } from './crowns'
 import { boulders } from './boulders'
 import { quarry, tor } from './cave'
@@ -130,7 +130,6 @@ function soil(m: Landscape, x: number, z: number, y: number, slope: number, prop
 
 function ground(m: Landscape, light: Lighting, left: number, back: number) {
   const out = new Mesh(true),
-    area = m.area,
     props = nearby(m, left, back),
     n = chunk / GRID + 1
   const ys: number[] = [],

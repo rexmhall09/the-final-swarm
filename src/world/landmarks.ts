@@ -131,7 +131,7 @@ export function belfry(m: Landscape, b: Brush, p: Prop, near: boolean) {
 
 // A spire's broken facet: the dark inside, the rafters across it, ragged slates round the edge. Needs the
 // spire's own proportions, so it lives beside the belfry that owns them.
-export function bite(b: Brush, p: Prop, rnd: () => number) {
+function bite(b: Brush, p: Prop, rnd: () => number) {
   const { w, h } = p
   const R = w * 0.76,
     Hs = 8,
@@ -236,7 +236,6 @@ export function cart(m: Landscape, b: Brush, p: Prop, near: boolean) {
   const { w, d, seed } = p,
     r = w / 2,
     f = d / 2,
-    rnd = seeded(seed * 53 + 1),
     gnd = ground(m, b, p),
     gone = seed % 2 ? 1 : -1
   // Down on one side, where a wheel has come off: the bed slumps towards the missing wheel and the whole cart is

@@ -1,16 +1,14 @@
 import { PUMP, type Landscape, type Prop } from '../ui/map'
-import { Brush, amber, blend, bone, hot, ink, iron, mint, rust, sides, steel, yellow } from '../render/paint'
+import { Brush, blend, hot, ink, iron, mint, rust, sides, steel } from '../render/paint'
 import { cottage } from './cottages'
 import { belfry, cart, well } from './landmarks'
 import { moorland } from './moorProps'
 import { places } from './places'
 import { wreck } from './wrecks'
-import { PI, V, abs, atan2, cos, max, min, seeded, sin, sqrt, TAU } from '../game/math'
+import { PI, V, abs, cos, max, min, seeded, sin, sqrt, TAU } from '../game/math'
 
 const wood = 0x614239,
   board = 0x89705a,
-  slate = 0x344051,
-  rock = 0x736e64,
   darkStone = 0x46474a
 const stones = [0x585959, 0x72726a, 0x66635d, 0x7f786d, 0x858777, 0x45494c, 0x525858]
 
@@ -769,7 +767,6 @@ function railFence(m: Landscape, b: Brush, p: Prop, rnd: () => number, near: boo
 export function ruins(m: Landscape, p: Prop, b: Brush, near = true) {
   const { kind, w, h, d, seed } = p,
     rnd = seeded(seed * 129 + 50),
-    r = w * 0.5,
     f = d * 0.5
   b.place(p.p, p.yaw)
   switch (kind) {

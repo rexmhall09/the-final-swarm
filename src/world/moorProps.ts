@@ -31,7 +31,7 @@ export function moorland(m: Landscape, b: Brush, p: Prop, near: boolean) {
     case 'stake':
       return stake(b, p, rnd, floor)
     case 'turf':
-      return p.w >= 1.6 ? blocks(b, p, rnd, floor, near) : clamp(b, p, rnd, floor, near)
+      return p.w >= 1.6 ? blocks(b, p, floor, near) : clamp(b, p, rnd, floor, near)
     case 'bones':
       return bones(b, p, rnd, floor)
     case 'boat':
@@ -112,7 +112,7 @@ function clamp(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean
 
 // The machines' way: black peat cut in squared blocks, stacked square on a steel skid and strapped, with a
 // tag lamp on the strap, waiting to be taken.
-function blocks(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean) {
+function blocks(b: Brush, p: Prop, floor: Floor, near: boolean) {
   const { w, h, d } = p,
     g = Math.max(floor(-w / 2, -d / 2), floor(w / 2, -d / 2), floor(-w / 2, d / 2), floor(w / 2, d / 2), floor(0, 0))
   // The skid: it rests on the high corner and is propped where the ground falls away.

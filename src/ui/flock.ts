@@ -2,7 +2,7 @@
 // with "the rest": drones of one kind share a tile with their number on it, and the more kinds there are the smaller the
 // tiles, so the whole swarm stays in the same corner of the screen.
 
-export type Tile = {
+type Tile = {
   /** The drone's type. */
   type: number
   /** The highest level among them: the picture is of that one. */

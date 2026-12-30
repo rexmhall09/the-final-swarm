@@ -1,27 +1,8 @@
 import { named } from './strains'
 import { mastered } from './levels'
 import type { Landscape } from '../ui/map'
-import {
-  V,
-  abs,
-  arc,
-  atan2,
-  bearing,
-  clamp,
-  cos,
-  distance,
-  heading,
-  hypot,
-  max,
-  min,
-  mix,
-  PI,
-  plus,
-  sin,
-  smooth,
-  TAU,
-} from './math'
-import { type Attack, type Enemy, type Round, type Hazard, type Drone, type Sound, enraged, RAGE, Run } from './session'
+import { V, abs, atan2, bearing, clamp, distance, heading, max, min, PI, plus, TAU } from './math'
+import { type Attack, type Enemy, type Round, type Hazard, type Sound, enraged, RAGE, Run } from './session'
 
 const red = 0xff5c40,
   ember = 0xff6a3d,
@@ -52,7 +33,7 @@ export function begin(
 // Every aimed shot flies twice as fast as in the area before: the moor's at double what is written beside the attack,
 // the island's at four times. It stops at a speed that crosses a room in a fifth of a second, past which a shot could
 // only be avoided by luck.
-export const FASTEST = 110
+const FASTEST = 110
 export const pace = (g: Pick<Run, 'area'>, speed: number) => min(FASTEST, speed * 2 ** g.area)
 export function fan(
   g: Run,
@@ -141,9 +122,7 @@ function land(g: Run, e: Enemy) {
 }
 // What a guardian calls up comes in its own colour, one after another: it throws a spark from its body in a high arc,
 // a ring closes where that will land, and the spot breaks open as it does.
-export const summons: Partial<
-  Record<Enemy['type'], { kind: Enemy['type']; n: [number, number, number]; tint: number }>
-> = {
+const summons: Partial<Record<Enemy['type'], { kind: Enemy['type']; n: [number, number, number]; tint: number }>> = {
   Bog: { kind: 'Crawler', n: [5, 7, 9], tint: 0xb6e35a },
   Mast: { kind: 'Shrike', n: [6, 8, 10], tint: 0x9de8ff },
   Halls: { kind: 'Soldier', n: [3, 4, 5], tint: 0xff5a5a },
@@ -194,7 +173,7 @@ export function arriving(g: Run, e: Enemy, dt: number) {
   return e.arriving > 0
 }
 // How many may be up against the scavenger at once before a guardian calls no more.
-export const CROWD = 16
+const CROWD = 16
 /** A guardian calls up its own kind round itself. Called up in numbers, each has two thirds of the usual life. */
 export function summon(g: Run, e: Enemy, share = 1) {
   const s = summons[e.type]

@@ -217,10 +217,6 @@ export function bone(
 }
 
 // A form set at a world point, square to the world: balls at joints, small lights.
-export function knob(shape: Form, color: number, v: Vector3, s: number, unlit = false) {
-  world.makeScale(s, s, s).setPosition(v)
-  out(shape, world, unlit ? color : tone(color), unlit)
-}
 
 // Two-bone reach from `from` towards `goal`, bending towards `pole`. Fills `mid` and `end`;
 // `end` stops short of the goal when the goal is out of reach.

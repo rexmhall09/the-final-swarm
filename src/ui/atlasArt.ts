@@ -6,7 +6,7 @@ import { cos, hash, max, min, PI, sin, TAU } from '../game/math'
 export type Pen = CanvasRenderingContext2D
 export const ink = '#1d2925'
 export const ivory = '#f8edcf'
-export const sepia = '#4b3b29'
+const sepia = '#4b3b29'
 
 // Each picture is cut from a few flat shapes on a 24-unit square that stands on its bottom edge, lit from the
 // left. A shape with no colour is a line.
@@ -375,7 +375,7 @@ const plans: Partial<Record<PropKind, (c: Pen, w: number, d: number, px: number)
   },
 }
 
-export function footprint(c: Pen, r: Rect, out = 0) {
+function footprint(c: Pen, r: Rect, out = 0) {
   c.save()
   c.transform(r.c, r.s, -r.s, r.c, r.x, r.z)
   c.fillRect(-r.w - out, -r.d - out, 2 * (r.w + out), 2 * (r.d + out))

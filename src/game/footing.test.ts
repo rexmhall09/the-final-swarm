@@ -44,7 +44,7 @@ function deck() {
 function standing(m: Landscape, x: number, z: number) {
   const g = new Run(m, 3)
   g.area = m.area
-  g.hp = g.maxHp = 1e9
+  g.hp = 1e9
   g.p.set(x, m.ground(x, z), z)
   g.safe.copy(g.p)
   g.trail = []
@@ -171,7 +171,7 @@ test('the ship lane that looped: stepping off its west lip holding forward is on
     const g = new Run(m, 3)
     g.area = 5
     g.t = 1800
-    g.hp = g.maxHp = 1e9
+    g.hp = 1e9
     g.p.set(-90, m.ground(-90, -380), -380)
     g.safe.copy(g.p)
     g.grounded = true

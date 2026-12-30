@@ -8,7 +8,6 @@ import { Hangar } from './hangar'
 import { mark } from './interface'
 import {
   buy,
-  crossings,
   exchange,
   family,
   pickText,

@@ -1,5 +1,5 @@
 import { HOUSE, type Landscape, type Prop } from '../ui/map'
-import { Brush, blend, ink, iron, rust, sides } from '../render/paint'
+import { Brush, blend, iron, rust, sides } from '../render/paint'
 import { surround } from './lived'
 import { PI, abs, cos, max, seeded, sin, TAU } from '../game/math'
 
@@ -20,7 +20,6 @@ const wood = 0x614239,
 const washes = [0xb4ac91, 0xa3a794, 0xb49b7c, 0x9fa8a5, 0xb19a90]
 const shutters = [0x6a4a3c, 0x56604f, 0x4f5b6a, 0x7a4a40]
 const stones = [0x585959, 0x72726a, 0x66635d, 0x7f786d, 0x858777, 0x45494c, 0x525858]
-const ivy = [0x2f4a2e, 0x3d5f33, 0x55763a, 0x6b8a43, 0x2a3f2b]
 const lean = 0.54,
   { wall: T, floor: FLOOR } = HOUSE
 
@@ -353,7 +352,7 @@ function slope(c: Ctx, k: number, u: number, v: number, lift: number): [number, 
 }
 
 function roof(c: Ctx) {
-  const { b, p, r, f, h, rnd, near, m } = c,
+  const { b, p, r, f, h, rnd, near } = c,
     d = p.d
   const L = r * 1.2 + 0.34
   const gnd = floorAt(c)

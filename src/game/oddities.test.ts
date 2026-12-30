@@ -188,7 +188,7 @@ test('a Traitor drone lies wrecked until it is come to, joins the swarm, and sho
   expect(g.met.has('Traitor')).toBe(true)
   // Seen for what it is, for a while; then one of the swarm again.
   let hid = 0
-  g.health = 1e6
+  g.hp = 1e6
   run(g, 9, {}, () => (hid += +e.hidden))
   expect(hid).toBeGreaterThan(0)
 })

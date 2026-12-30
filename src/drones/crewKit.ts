@@ -1,5 +1,5 @@
 import type { CrewForm } from './crewForms'
-import { PI, clamp, glow, mix, model, part, pop, push, rod, shift, smooth, turn } from './crewParts'
+import { PI, glow, mix, model, part, pop, push, rod, shift, turn } from './crewParts'
 
 // The parts every friendly drone is built from: rotors in ducts or guards, sensor eyes, pylons, skids, cables,
 // plates and muzzles. Each works in the current space of the matrix stack (crewParts.ts), with -Z ahead and +Y up,
@@ -11,22 +11,17 @@ export const TAU = PI * 2
 // Hulls: warm enamel over slate works, with salvaged plates in rust. Lights come from the drone's own lamp colour.
 export const IVORY = 0xcfc5a8
 export const IVORY2 = 0xbdb293
-export const BONE = 0xe9e0c6
-export const SLATE = 0x4f5d66
 export const SLATE_DK = 0x37434b
 export const INNARD = 0x1d2227
 export const METAL = 0x3b474d
 export const STEEL = 0x2b343a
 export const STEEL_LT = 0x5a6a70
 export const RUST = 0x8a5a3c
-export const RUST_LT = 0xa8653f
 export const COPPER = 0xb5733c
 export const OCHRE = 0xc8902f
 export const RUBBER = 0x22272b
-export const BLUR = 0x8c969a
 
 // Phones skip the smallest details (bolts, the second strut of a rotor).
-export const fine = !(typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0)
 
 // How the drone being drawn is doing. companion() fills this in before it draws a type.
 export const K = {
@@ -154,18 +149,8 @@ export function body(form: CrewForm, x = 0, y = 0, z = 0, s = 1, rx = 0, ry = 0,
 }
 
 // A hull in two halves: an enamel shell over a slate belly, with a dark seam where they meet at height `y`.
-export function pod(w: number, h: number, d: number, y: number, z: number, top = IVORY, belly = SLATE) {
-  part('dome', top, 0, y + h * 0.25, z, w, h * 0.5, d)
-  part('dome', belly, 0, y - h * 0.2, z, w * 0.94, h * 0.4, d * 0.94, PI)
-  part('ring', INNARD, 0, y, z, w * 1.02, d * 1.02, 0.25, PI / 2)
-  // a painted stripe from nose to tail, a touch proud of the shell
-  if (top === IVORY) part('dome', K.C, 0, y + h * 0.25 + 0.004, z, w * 0.34, h * 0.5 + 0.012, d * 0.985)
-}
 
 // A tail fin or a small wing: a thin blade, tall at the back and sloping away to the front, leaning out by `rz`.
-export function fin(x: number, y: number, z: number, h: number, d: number, rz = 0, c = K.C, w = 0.026) {
-  part('fin', c, x, y, z, w * 1.5, h, d * 1.15, 0, 0, rz)
-}
 
 // A visor: a dark band across a round nose with one wide light in it.
 export function visor(y: number, z: number, w: number, h: number) {
@@ -227,25 +212,8 @@ export function flare(x: number, y: number, z: number, len: number) {
 }
 
 // A bolted plate laid over a hull, a touch proud of it; salvaged ones sit a little askew.
-export function plate(
-  c: number,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  d: number,
-  rx = 0,
-  ry = 0,
-  rz = 0,
-) {
-  part('box', c, x, y, z, w, h, d, rx, ry, rz)
-}
 
 // A small bolt head, only where it will be seen up close.
-export function bolt(x: number, y: number, z: number, s = 0.022) {
-  if (fine) part('orb', STEEL_LT, x, y, z, s, s, s)
-}
 
 // A whip antenna with a lamp at its tip that blinks now and then.
 export function aerial(x: number, y: number, z: number, h: number, lean = 0, side = 0) {
@@ -258,10 +226,6 @@ export function aerial(x: number, y: number, z: number, h: number, lean = 0, sid
 }
 
 // A hazard band in ochre and slate, wrapped round a round part along Y.
-export function hazard(x: number, y: number, z: number, w: number, h: number) {
-  part('cylinder', OCHRE, x, y, z, w, h, w)
-  part('cylinder', STEEL, x, y, z, w * 1.02, h * 0.35, w * 1.02)
-}
 
 // A hanging chain of lengths that sways from its top, each a little later than the one above, ending in a
 // small light.
@@ -297,5 +261,3 @@ export function strand(
 export const droop = (rest: number, limp: number) => rest + (limp - rest) * K.slack
 
 // The flinch and strain helpers some rigs share.
-export const ease = smooth
-export { push, pop, shift, turn, part, glow, model, rod, mix, clamp, PI }

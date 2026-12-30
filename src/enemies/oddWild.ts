@@ -1,7 +1,7 @@
 import type { Motion } from './beasts'
 import { type Rig, bump, leg, pace, snap, step } from './beastKit'
 import { PI, TAU, abs, clamp, cos, max, mix, sin, smooth } from '../game/math'
-import { blend, bone, ink, iron, sides, steel } from '../render/paint'
+import { blend, bone, ink, iron, sides } from '../render/paint'
 import type { Enemy } from '../game/session'
 
 // The odd kinds that are flesh, stone and leaf (oddities.ts): the cave listener, the walking stone, the drone snapper.

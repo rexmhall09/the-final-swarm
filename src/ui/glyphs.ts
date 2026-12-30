@@ -29,7 +29,6 @@ export const icons = {
 export const icon = (d: string) =>
   `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`
 export const check = icon('M1.6 8.4 3.2 6.8l3 3 6.6-6.6 1.6 1.6-8.2 8.2z')
-export const arrow = icon('M1 7h10.2L7.6 3.4 8.9 2.1 14.8 8l-5.9 5.9-1.3-1.3L11.2 9H1z')
 
 // A drone seen from the front, small enough to leave room under it for what is raised.
 const small = 'M1 2h5v1.5H1zM10 2h5v1.5h-5zM3.4 3.5h1.5l1.7 1.5-1 1zM12.6 3.5h-1.5L9.4 5l1 1zM8 3.5l3 2.8L8 9.1 5 6.3z'

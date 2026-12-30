@@ -12,8 +12,8 @@ export type Ink = number
 
 export type P = [number, number, number]
 /** Where on a lofted hull a face lies, from its keel up to its deck. */
-export type Zone = 'keel' | 'bilge' | 'low' | 'seam' | 'side' | 'shoulder' | 'deck' | 'nose' | 'tail'
-export interface Loft {
+type Zone = 'keel' | 'bilge' | 'low' | 'seam' | 'side' | 'shoulder' | 'deck' | 'nose' | 'tail'
+interface Loft {
   /** The height of the seam between the shell and the belly. */
   belt?: number
   seam?: number

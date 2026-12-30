@@ -12,7 +12,6 @@ import {
   heading,
   max,
   min,
-  mix,
   PI,
   plus,
   seeded,
@@ -20,7 +19,7 @@ import {
   smooth,
   TAU,
 } from '../game/math'
-import { type Enemy, type Loot, Run, release, warning } from '../game/session'
+import { type Enemy, type Loot, Run, warning } from '../game/session'
 import { hazardLine } from '../game/ordnance'
 import { companion } from '../drones/crew'
 import { BLAZE, blazes } from '../game/elite'

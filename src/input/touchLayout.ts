@@ -19,7 +19,7 @@ export interface Insets {
   b: number
   l: number
 }
-export interface Layout {
+interface Layout {
   portrait: boolean
   fire: Box
   jump: Box
@@ -39,7 +39,7 @@ export interface Layout {
   hud: Hud
 }
 // The bars and counters along the top edge: health with the counters under it, the tape, a guardian's bar.
-export interface Hud {
+interface Hud {
   // Estimated size of what the rows hold, for checking that nothing overlaps.
   vital: Box
   store: Box
@@ -47,15 +47,15 @@ export interface Hud {
   guard: Box
 }
 /** What the counters can grow to: scrap in the thousands and cells. */
-export const storeWidth = 112
-export const wayWidth = 112
+const storeWidth = 112
+const wayWidth = 112
 
 /** Space left between neighbouring targets, in CSS pixels. */
-export const gap = 12
+const gap = 12
 /** The smallest a target may be: the platform guidelines say 44, and a thumb rolls. */
 export const least = 48
 /** Margins kept from the edge whatever the safe area says. */
-export const margin: Insets = { t: 12, r: 14, b: 12, l: 14 }
+const margin: Insets = { t: 12, r: 14, b: 12, l: 14 }
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x))
 const box = (cx: number, cy: number, size: number): Box => ({

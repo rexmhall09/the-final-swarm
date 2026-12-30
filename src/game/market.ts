@@ -48,7 +48,7 @@ export const SCRAP_PER_CELL = 8
 export const SCRAP_FOR_CELL = 4
 
 const doubleJump = upgrades.indexOf('Double jump')
-export const heavyStack = upgrades.indexOf('Stronger heavy shot')
+const heavyStack = upgrades.indexOf('Stronger heavy shot')
 // Upgrades in groups, so a shelf mixes them. More drone slots has a place of its own, and what only raises the takings,
 // or helps drones that are bought or hacked, is found in crates, never sold here.
 export type Group = 'gun' | 'power' | 'drones' | 'body' | 'yield'
@@ -65,7 +65,7 @@ export const group = (n: number) =>
 export const own = (n: number) => ['gun', 'power', 'body'].includes(group(n))
 export { family }
 
-export interface Tune {
+interface Tune {
   // The upgrade it raises, in catalog order (a full Aim assist raises its neighbour, as a crate does).
   n: number
   price: number
@@ -92,7 +92,7 @@ export interface Counter extends Visit {
   want?: number
 }
 /** What a visit is weighed against. A Run is one. */
-export interface Purse {
+interface Purse {
   scrap: number
   cells: number
   u: number[]
@@ -171,7 +171,7 @@ export function take(g: Run, v: Visit, n: number): Drone | undefined {
   return g.companion(n, g.p.clone().setY(g.p.y + 2))
 }
 
-export type State = 'ready' | 'short' | 'taken'
+type State = 'ready' | 'short' | 'taken'
 export function state(t: Tune, p: Purse): State {
   if (!t.repeat && t.bought) return 'taken'
   return p.cells < t.price ? 'short' : 'ready'

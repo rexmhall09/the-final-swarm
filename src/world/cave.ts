@@ -349,7 +349,7 @@ const stone = 0x908a8e,
   glow = 0x7df0dc,
   turf = 0x5f7a3c
 
-export interface Skin {
+interface Skin {
   vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number, mark: number): void
 }
 const cut = new Map<number, number[]>()

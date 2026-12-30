@@ -130,7 +130,7 @@ function dock(m: Landscape, b: Brush, p: Prop) {
   b.light(mint, 0, 9.76, 8.79, 12, 0.16, 0.23)
 }
 export function relics(m: Landscape, p: Prop, b: Brush, near = true) {
-  const { kind, w, d } = p
+  const { kind } = p
   b.place(p.p, p.yaw)
   switch (kind) {
     case 'dock':

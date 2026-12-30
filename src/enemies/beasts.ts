@@ -1,4 +1,4 @@
-import { V, PI, abs, arc, atan2, clamp, cos, max, min, mix, plus, seeded, sin, smooth } from '../game/math'
+import { V, PI, abs, arc, clamp, cos, max, min, mix, plus, seeded, sin, smooth } from '../game/math'
 import { ARRIVAL } from '../game/ordnance'
 import { cushion } from '../world/ruins'
 import { type Enemy, warning, release } from '../game/session'
@@ -12,17 +12,13 @@ import { hunter } from './beastHunter'
 import { crawler } from './beastCrawler'
 import { golem } from './beastGolem'
 import { wallCrawler } from './beastWall'
-import { recall } from './cyborgs'
 
-const shell = 0x7d3a48,
-  hide = 0x3b2a37,
-  tendon = 0xc4573f,
+const hide = 0x3b2a37,
   peat = 0x4d4138,
   loam = 0x33292a,
   moss = 0x7f8644,
   straw = 0xb3a45c,
   gum = 0x93402f,
-  slate = 0x5a677a,
   dusk = 0x3c4558,
   plume = 0x2c3349,
   covert = 0xb04a3b,

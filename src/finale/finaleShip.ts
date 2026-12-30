@@ -4,21 +4,7 @@ import { Brush, blend, rgb, sides } from '../render/paint'
 import type { Draw, Form } from '../game/rig'
 import type { Sprites } from './finaleFx'
 import { WIND } from './finaleWorld'
-import {
-  CS,
-  RIBS,
-  azure,
-  dome,
-  ember,
-  flank,
-  gold,
-  goldHot,
-  navy0,
-  navy1,
-  navy2,
-  navy3,
-  slate,
-} from '../world/shipPlan'
+import { CS, RIBS, azure, dome, ember, flank, gold, goldHot, navy0, navy1, navy2, navy3 } from '../world/shipPlan'
 
 // The mothership from outside, life size, in metres around the floor of the core chamber: the
 // ribbed nave running out to the mouth, the ribcage round the heart, plated over and lit along its
@@ -32,7 +18,7 @@ const white = 0xfff6dc,
   red = 0xc8442a,
   soot = 0x17161d
 
-export interface Burst {
+interface Burst {
   t: number
   p: V
   r: number

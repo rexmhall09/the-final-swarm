@@ -9,7 +9,7 @@ import { cos, hypot, max, min, noise, sin, smooth } from '../game/math'
 const spokes = 120
 const turn = Math.PI * 2
 
-export interface Tarn {
+interface Tarn {
   /** Points round the water's edge: x, z, and the way out from the water. */
   rim: { x: number; z: number; ox: number; oz: number }[]
   /** How far out the ground itself comes up through the water, at each point. */

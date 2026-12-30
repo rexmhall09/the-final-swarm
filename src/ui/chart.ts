@@ -8,8 +8,8 @@ import { siteState, type Bearing, type Site } from '../game/survey'
 // The compass, trail and pins use one projection. On a wide screen a long level runs left to right.
 type Point = { x: number; z: number }
 export { relief }
-export const pinColour = '#ffbf66'
-export const symbols: Record<Bearing, [colour: string, path: string]> = {
+const pinColour = '#ffbf66'
+const symbols: Record<Bearing, [colour: string, path: string]> = {
   gate: ['#9ceadd', 'M3 20V4h18v16h-4V8H7v12z M9 20v-8l6-2v10z'],
   alarm: ['#ff996f', 'M5 15l2-7 3-2 1-3h2l1 3 3 2 2 7 3 3H2z M9 19h6l-1 2h-4z'],
   rig: [
@@ -18,7 +18,7 @@ export const symbols: Record<Bearing, [colour: string, path: string]> = {
   ],
   place: ['#e8ead6', 'M2 20l8-16h3l3 7 2-2 5 11z M8 13l3-2 3 2-3-6z'],
 }
-export const tickMark = 'M2 12l3-3 5 5L20 4l3 3-13 13z'
+const tickMark = 'M2 12l3-3 5 5L20 4l3 3-13 13z'
 const pictures: Record<string, string> = {
   trawler: 'M1 13h22l-5 7H6z M6 12V7h5V3h2v4h4v5h-3V9h-5v3z M3 21h18v2H3z',
   ringfort: 'M2 18V9l5-4h10l5 4v9l-8 3v-6h-4v6z M5 10l5 2h4l5-2-3-2H8z',
@@ -104,7 +104,7 @@ export function bounds(g: Run) {
 
 /** The corners kept clear of marks and lettering: the rose, the zoom buttons (185 x 60 on a large map, 152 x 52 on
  * a small one) and the scale. */
-export function corners({ width: w, height: h }: Sheet) {
+function corners({ width: w, height: h }: Sheet) {
   const large = w >= 560 && h >= 260
   const roomy = large && h >= 420
   return {

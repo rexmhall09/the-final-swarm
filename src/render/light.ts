@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { V, PI, sin, cos, min, max, clamp, smooth } from '../game/math'
+import { V, smooth } from '../game/math'
 import { rgb, type Scenery } from './paint'
 import type { Landscape } from '../ui/map'
 import { bake, type Pools } from './pools'

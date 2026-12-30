@@ -55,7 +55,7 @@ export function odd(g: Run, e: Enemy, dt: number) {
 // ---- The cave listener
 
 /** How far off the scavenger is heard, in metres, for what they are doing now. Walking, they are all but silent. */
-export function noise(g: Run) {
+function noise(g: Run) {
   if (g.recoil > 1.6) return 70
   if (g.recoil > 0.85) return 48
   if (g.dash > 0) return 20
@@ -307,7 +307,7 @@ export function disgorge(g: Run, e: Enemy) {
 // ---- The gun jammer
 
 /** How far its magnet reaches, how long it holds, and how long it then has to cool, when the gun works again. */
-export const HUSH = 23
+const HUSH = 23
 const HOLDS = 7,
   COOLS = 3.2
 export const magnetic = (e: Enemy) => (e.special ?? 0) > 0
@@ -474,7 +474,7 @@ export const slips = (e: Enemy) => (e.dodge ?? 0) > 0
 // ---- The traitor drone
 
 /** How long it is seen for what it is once it has shot, or been shot, before it slips back in among the others. */
-export const BARE = 6
+const BARE = 6
 const BIDES = 5.5
 /** A wreck like any other, until somebody comes to see to it. It takes the shape of a drone they have already. */
 export function enlist(g: Run, e: Enemy) {

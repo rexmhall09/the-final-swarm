@@ -33,8 +33,8 @@ const able = new Set<Kind>(['Hunter', 'Crawler', 'Soldier', 'Guard', 'Golem', 'N
 /** How much bigger one is drawn, and hit. */
 export const GROWN = 1.28
 /** How far its cold reaches, and how far it heals. */
-export const COLD = 6.5
-export const MEND = 15
+const COLD = 6.5
+const MEND = 15
 // How likely a pack is to bring one, by area: none in the village, and never two in one pack.
 const odds = [0, 0.3, 0.42, 0.5, 0.55, 0.6]
 export const named = (e: Enemy) =>

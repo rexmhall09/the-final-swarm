@@ -121,7 +121,7 @@ for (const [name, map, area] of [
     g.wave = 1e9
     g.immune = 1e9
     const m = g.map
-    const { at, on, rise } = bank(m, ...area)
+    const { at, on, rise } = bank(m, area[0], area[1])
     expect(rise).toBeGreaterThan(0.6)
     g.p.set(on.x, m.ground(on.x, on.z) + 0.4, on.z)
     const worst: string[] = []

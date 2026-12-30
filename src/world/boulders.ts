@@ -7,7 +7,7 @@ import { clamp, cos, hash, hypot, max, min, seeded, sin, smooth } from '../game/
 // a squat foot, and moss and lichen painted on by where each patch faces. Built into the field's
 // tiles with the crowns, so they are lit as soft masses and the ground shader never dresses them.
 
-export interface Skin {
+interface Skin {
   vertex(
     x: number,
     y: number,
@@ -22,7 +22,7 @@ export interface Skin {
 }
 
 // Smooth value noise on a lattice in three dimensions, in [0, 1].
-export function lump(x: number, y: number, z: number, seed: number) {
+function lump(x: number, y: number, z: number, seed: number) {
   const ix = Math.floor(x),
     iy = Math.floor(y),
     iz = Math.floor(z)

@@ -27,7 +27,7 @@ export const actions = {
 export type Action = keyof typeof actions
 export const every = Object.keys(actions) as Action[]
 
-export type Binds = Record<Action, (string | undefined)[]> // two places each, either of them empty
+type Binds = Record<Action, (string | undefined)[]> // two places each, either of them empty
 export interface Setup {
   keys: Binds
   aim: number // how fast the aim turns, 1 as it comes

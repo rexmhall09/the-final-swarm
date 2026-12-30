@@ -40,7 +40,7 @@ export const bearing = (bay: number) => (bay * TAU) / G.bays
 export const LEVELS = [G.curb, G.beam.y, 5, 6.5, 7.8, 8.9, 9.6, 9.9]
 export const outAt = (y: number) => (y <= G.beam.y ? G.r : G.r * max(0, 1 - ((y - G.beam.y) / 6.6) ** 2.5) ** 0.4)
 /** Panes that are gone, as [bay, level]. The first is the other way in; 0 on the ground is the door. */
-export const broken: readonly (readonly [bay: number, level: number])[] = [
+const broken: readonly (readonly [bay: number, level: number])[] = [
   [3, 0],
   [10, 1],
   [11, 1],
@@ -92,7 +92,7 @@ export function wet(x: number, z: number) {
   return d
 }
 /** The fallen length, from its foot to its head along the top of it. */
-export function fallen() {
+function fallen() {
   const { r, high } = G.fallen,
     a = bearing(G.gap[1]),
     half = PI / G.bays,
@@ -107,16 +107,7 @@ export const lampsIn = () =>
   })
 
 /** One solid: where, how big, from and to what height, turned how far, and how much of its top is rounded (0 an upright drum). */
-export type Solid = [
-  x: number,
-  z: number,
-  w: number,
-  d: number,
-  from: number,
-  to: number,
-  turn?: number,
-  round?: number,
-]
+type Solid = [x: number, z: number, w: number, d: number, from: number, to: number, turn?: number, round?: number]
 export function gardenSolids(): Solid[] {
   const all: Solid[] = [],
     half = PI / G.bays,

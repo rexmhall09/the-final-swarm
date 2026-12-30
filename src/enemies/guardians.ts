@@ -55,7 +55,7 @@ const LIFT = bots.indexOf('Lift'),
   ember = 0xff6a3d
 
 // The share of full health a guardian gives back as it reaches each new stage.
-export const BREATH = 0.4
+const BREATH = 0.4
 // Each guardian rests less between its attacks than the one before: the core three quarters as long as the bog.
 const haste = (g: Run) => 1 - 0.06 * max(0, g.area - 1)
 
@@ -90,7 +90,7 @@ function lance(g: Run, from: V, at: V, width: number, power: number, warn: numbe
   zone(g, 'ray', from, from.clone().addScaledVector(dir, ARENA * 2), width, power * dread(g), warn, duration)
 }
 // The Lift drones carrying the scavenger lose their hold, and stay spent until the scavenger lands.
-export function grounding(g: Run, from: V, reach = 70) {
+function grounding(g: Run, from: V, reach = 70) {
   if (g.grounded) return 0
   let n = 0
   for (const d of g.fleet) {
@@ -309,7 +309,7 @@ function ray(g: Run, e: Enemy, offset: number, width: number, power: number, del
 // a scavenger hiding from it behind cover: no corner of a closed ground is safe to stand in.
 export const REACH = 30
 // A walking guardian charges a scavenger further off than this between its moves.
-export const CHARGE = 22
+const CHARGE = 22
 function reach(g: Run, e: Enemy, dt: number) {
   const hidden = g.map.trace(e.p, g.chest) < 0.96
   const out = e.mobile ? hidden : distance(e.p, g.p) > REACH || (e.type === 'Halls' && hidden)

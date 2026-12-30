@@ -21,7 +21,7 @@ const salt = 0xd2cfbd,
   crete = 0x5e6468
 
 // How far gone the deck is at this distance from the shore: sound near the land, wrecked at the washed-out span.
-export function storm(s: number) {
+function storm(s: number) {
   return s < 101 ? 0.16 + 0.84 * smooth(18, 98, s) ** 1.4 : 1 - 0.65 * smooth(102, 150, s)
 }
 

@@ -1,5 +1,5 @@
-import { V, PI, TAU, abs, bearing, clamp, cos, sin, max, min, mix, plus, smooth } from '../game/math'
-import { Brush, hot, bone, ink, rust, steel, iron, amber, blend, sides, ice, mint, yellow } from '../render/paint'
+import { V, PI, bearing, clamp, cos, sin, max, smooth } from '../game/math'
+import { Brush, hot, bone, ink, steel, iron, amber, blend, sides, ice } from '../render/paint'
 import type { Motion } from './beasts'
 import type { Enemy, Hazard } from '../game/session'
 import { rack } from '../world/interior'
@@ -11,7 +11,6 @@ import { hallsHeart, upright } from '../world/hallsHeart'
 const black = 0x111421,
   lacquer = 0x7f3845,
   lead = 0x393447,
-  tin = 0xa5907c,
   cord = 0xb24d46,
   plum = 0x532649
 const axis = PI * 0.5

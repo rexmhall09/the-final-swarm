@@ -37,9 +37,6 @@ export function setRecordings(family: Family, list: Take[]) {
 export function clearRecordings() {
   loaded.clear()
 }
-export function hasRecordings(family: Family) {
-  return (loaded.get(family)?.length ?? 0) > 0
-}
 
 /**
  * One take of a family at the kit's rate, never the same take twice running, or undefined while it is not loaded.

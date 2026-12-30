@@ -9,7 +9,7 @@ import { temper } from './strains'
 // themselves and then with drones. The first two targets do not fight back. Nothing is locked, so a player who knows the
 // way can walk past all of it, and a step done early is simply gone when its turn comes. Past the gate it is over.
 
-export type Mark = 'stick' | 'use' | 'fire' | 'heavy' | 'jump' | 'dash' | 'swarm' | 'hold'
+type Mark = 'stick' | 'use' | 'fire' | 'heavy' | 'jump' | 'dash' | 'swarm' | 'hold'
 export interface Step {
   /** What to do, in a few words: the keys beside it and the marker over the thing say the rest. */
   title: string

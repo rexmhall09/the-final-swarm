@@ -8,7 +8,7 @@ import type { Drone, Run } from './session'
 
 export const TOP = 3
 /** How much better a level 2 drone is at what it does. */
-export const BETTER = 1.5
+const BETTER = 1.5
 /** What an enemy caught in a level 3 Slow field, or in a level 3 Mire's acid, takes more of from everything. */
 export const FRAIL = 1.2
 

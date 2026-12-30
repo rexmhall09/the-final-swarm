@@ -154,7 +154,7 @@ export type Camp = [x: number, north: number, kind: Kind, pack?: number, yaw?: n
 export type Knot = [east: number, north: number, height: number, radius: number]
 type Spot = [x: number, north: number, rx: number, rz: number, y: number]
 type Edge = [north: number, x: number]
-export interface Segment {
+interface Segment {
   x: number
   z: number
   dx: number
@@ -178,7 +178,7 @@ export interface Rect {
   radius: number
   faces?: Face[]
 }
-export interface RoutePoint {
+interface RoutePoint {
   x: number
   z: number
   y: number
