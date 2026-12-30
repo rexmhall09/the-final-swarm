@@ -1,0 +1,227 @@
+/* A clear sheet over the stopped scene. Only the game canvas goes into the PNG. */
+.taking-photo .ui {
+  /* Keep the pause layout measurable if the screen turns while the camera is open. */
+  opacity: 0;
+}
+.photo {
+  --film: #102528ed;
+  --rule: #d6e5ce42;
+  --space: clamp(12px, 3vmin, 32px);
+  --key: clamp(40px, 6vmin, 49px);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: max(var(--space), env(safe-area-inset-top)) max(var(--space), env(safe-area-inset-right))
+    max(var(--space), env(safe-area-inset-bottom)) max(var(--space), env(safe-area-inset-left));
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ivory);
+  overflow: hidden;
+  font: 600 17px/1.2 var(--sans);
+  touch-action: none;
+}
+.photo[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.photo::backdrop {
+  background: transparent;
+}
+.photo-scene {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.photo-scene:active {
+  cursor: grabbing;
+}
+.photo.ruled .photo-scene i {
+  position: absolute;
+  inset: 33.3333%;
+  filter: drop-shadow(0 1px 1px #09181cb3);
+}
+.photo.ruled .photo-scene i::before, .photo.ruled .photo-scene i::after {
+  content: "";
+  position: absolute;
+  inset: -100% 0;
+  border-inline: 1px solid #fff9;
+}
+.photo.ruled .photo-scene i::after {
+  inset: 0 -100%;
+  border-inline: 0;
+  border-block: 1px solid #fff9;
+}
+.photo :is(header, footer) {
+  position: relative;
+  display: flex;
+  pointer-events: none;
+}
+.photo header {
+  justify-content: space-between;
+  align-items: center;
+}
+.photo header span, .photo header div, .photo-tools, .photo p {
+  background: var(--film);
+  box-shadow: inset 0 0 0 1px var(--rule), 0 3px 12px #09181c33;
+}
+.photo header div { display: flex; }
+.photo header [data-tool='back'] { border-left: 1px solid var(--rule); }
+.photo header span {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: var(--key);
+  padding: 5px 16px;
+  border-left: 3px solid var(--teal);
+}
+.photo header b {
+  font: 700 19px/1.2 var(--serif);
+}
+.photo header small {
+  color: #a1dfcf;
+  font: 700 14px/1.25 var(--sans);
+}
+.photo button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--key);
+  height: var(--key);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.photo button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+}
+.photo button:is(:hover, :focus-visible) {
+  color: var(--yellow);
+  background: #273b38;
+}
+.photo button[aria-pressed='true'] {
+  color: #9ff3d6;
+  background: #26534f;
+  box-shadow: inset 0 -3px 0 var(--teal);
+}
+.photo svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.photo footer {
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.photo p {
+  padding: 5px 14px;
+  margin: 0;
+  font: 600 15px/1.15 var(--sans);
+  letter-spacing: .018em;
+  text-align: center;
+  background: var(--swipe);
+  box-shadow: none;
+}
+.photo-tools, .photo-tools > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-tools {
+  padding: 7px 11px;
+  background: var(--panel-wide);
+  box-shadow: none;
+  pointer-events: auto;
+}
+.photo [data-tool='show'], .photo.preview :is(header, footer, .photo-scene) {
+  display: none;
+}
+.photo.preview [data-tool='show'] {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  outline: none;
+  cursor: none;
+}
+.photo-tools > div + div {
+  margin-left: 6px;
+  padding-left: 6px;
+  border-left: 1px solid var(--rule);
+}
+.photo-tools output {
+  width: 45px;
+  text-align: center;
+  color: #a1dfcf;
+  font: 700 18px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.photo [data-tool='save'] {
+  width: auto;
+  gap: 9px;
+  padding: 0 22px;
+  margin-left: 9px;
+  background: var(--yellow);
+  color: #11252a;
+  font: 700 17px/1 var(--serif);
+  mask: var(--stroke);
+}
+.photo [data-tool='save']:is(:focus-visible, :hover) {
+  background: #fff6ce;
+  color: #102126;
+  outline: 2px solid #254143;
+  outline-offset: -6px;
+}
+@media (max-width: 550px) {
+  .photo {
+    --key: clamp(38px, 10.5vw, 46px);
+  }
+  .photo header span {
+    display: grid;
+    gap: 2px;
+    padding: 6px 12px;
+    max-width: calc(100% - 3 * var(--key) - 6px);
+  }
+  .photo header b { font-size: 17px; }
+  .photo header small { font-size: 12px; }
+  .photo-tools {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 4px 0;
+    padding: 7px;
+  }
+  .photo-tools > div + div {
+    margin-left: 3px;
+    padding-left: 3px;
+  }
+  .photo-tools output { width: 40px; }
+  .photo [data-tool='save'] {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-height: 43px;
+  }
+}
+@media (max-height: 440px) {
+  .photo { --space: 9px; }
+  .photo footer { gap: 4px; }
+  .photo p { padding: 3px 12px; font-size: 14px; }
+  .photo-tools { padding: 6px 9px; }
+}

@@ -1,0 +1,784 @@
+/* The shop between areas and the drones' own screen (shop.ts, hangar.ts), over the menu's painting gone dark: one page at a
+   time, with one thing on it to choose, in painted frames (frames.css), and one button at the foot that leads on. The whole
+   of a page is in view on every screen: it is laid out for the window's shape here and closed up by fit.ts, and scrolls only
+   in a window smaller than any phone. */
+.shop {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: max(16px, var(--t)) max(16px, var(--r)) max(16px, var(--b)) max(16px, var(--l));
+  background:
+    linear-gradient(rgb(13 27 31 / 0.88), rgb(13 27 31 / 0.8)),
+    #5c6265 url('../art/menu.webp') 72% 100% / cover;
+  color: var(--ivory);
+  font: 500 17px/1.3 var(--sans);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.shop.open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.35s;
+}
+.shop,
+.shop * {
+  touch-action: manipulation;
+}
+.shop p,
+.shop h2,
+.shop h3 {
+  margin: 0;
+}
+.shop svg {
+  display: block;
+  flex: none;
+  fill: currentColor;
+}
+.shop button {
+  border: 0;
+  outline: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.shop [hidden] {
+  display: none !important;
+}
+.shop-sheet {
+  display: grid;
+  gap: 24px;
+  width: min(860px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.shop-sheet,
+.shop-sheet * {
+  touch-action: pan-y;
+}
+.shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.shop-title {
+  font: 700 46px/1 var(--serif);
+}
+.shop-purse {
+  display: flex;
+  gap: 20px;
+  font: 700 26px/1 var(--sans);
+}
+.shop-purse span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shop-purse svg {
+  width: 22px;
+  height: 22px;
+}
+.shop b {
+  color: var(--ivory);
+}
+.shop .scrap {
+  color: var(--yellow);
+}
+.shop .cell {
+  color: var(--teal);
+}
+.shop-label {
+  font: 700 22px/1.1 var(--serif);
+}
+
+/* Only the page that is open. */
+.shop:not([data-step='story'], .bay) .shop-story,
+.shop:not([data-step='drone'], .bay) .shop-picks,
+.shop:not([data-step='wares'], .bay) .shop-tunes,
+.shop:not([data-step='bay'], .bay) .shop-bay,
+.shop:is([data-step='story'], [data-step='drone']) .shop-purse,
+.shop:not([data-step='bay']) .back,
+.shop:not([data-step='wares']) .swap[data-way='cell'],
+.shop:not([data-step='bay']) .swap[data-way='scrap'] {
+  display: none;
+}
+
+/* The story so far. */
+.shop-story {
+  display: grid;
+  gap: 26px;
+}
+.shop-lore {
+  max-width: 32em;
+  font: 500 24px/1.45 var(--sans);
+  text-wrap: pretty;
+}
+.shop-paid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  font: 700 22px/1.1 var(--sans);
+}
+.shop-paid:empty {
+  display: none;
+}
+.shop-paid span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.shop-paid .earned {
+  font-weight: 500;
+}
+.shop-paid svg {
+  width: 20px;
+  height: 20px;
+}
+.shop-paid .kept {
+  color: #8fdccf;
+}
+
+/* Three drones: the one that is lit is taken by the button. */
+.shop-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.pick {
+  position: relative;
+  display: grid;
+  grid-template: auto auto 1fr / 1fr;
+  gap: 6px;
+  padding: 14px 22px 26px;
+  background: var(--panel);
+  transition: translate 0.15s;
+}
+.pick-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 190px;
+}
+.pick-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.pick-view canvas[data-live] {
+  opacity: 1;
+}
+.pick-icon {
+  color: rgb(var(--lamp));
+  transition: opacity 0.25s;
+}
+.pick-view canvas[data-live] + .pick-icon {
+  opacity: 0;
+}
+.pick-icon svg {
+  width: 40px;
+  height: 40px;
+}
+.pick-name {
+  font: 700 28px/1.05 var(--serif);
+}
+.pick-line {
+  font: 500 18px/1.35 var(--sans);
+  color: rgb(239 232 210 / 0.9);
+}
+.pick:hover,
+.pick:focus-visible {
+  background: var(--panel-lit);
+}
+.pick[data-state='taken'] {
+  background: var(--panel-pick);
+}
+.pick[data-state='taken'] .pick-name {
+  color: var(--yellow);
+}
+
+/* The shelf: two sides at the same prices, bought from one purse. */
+.shop-tunes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+}
+.side {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+}
+.tune {
+  display: grid;
+  grid-template: auto auto / auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'mark name price'
+    'mark line price';
+  align-items: center;
+  align-content: center;
+  gap: 2px 14px;
+  min-height: 78px;
+  padding: 12px 20px 14px 18px;
+  background: var(--panel);
+  transition: translate 0.15s;
+}
+.tune-mark {
+  grid-area: mark;
+}
+.tune-mark svg {
+  width: 32px;
+  height: 32px;
+}
+.tune-name {
+  grid-area: name;
+  font: 700 21px/1.1 var(--serif);
+}
+.tune:has(.tune-line:empty) .tune-name {
+  grid-row: 1 / 3;
+}
+.tune-line {
+  grid-area: line;
+  font: 500 17px/1.15 var(--sans);
+  color: rgb(239 232 210 / 0.85);
+}
+.tune-line:empty {
+  display: none;
+}
+.tune-price {
+  grid-area: price;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 23px/1 var(--sans);
+}
+.tune-price svg {
+  width: 18px;
+  height: 18px;
+  color: var(--teal);
+}
+.tune-price > svg:first-child {
+  display: none;
+  color: var(--yellow);
+}
+.tune:hover,
+.tune:focus-visible {
+  background: var(--panel-lit);
+}
+/* Bought: lit, with a tick for its price. Out of reach: faint, with the price in red. */
+.tune[data-state='taken'] {
+  background: var(--panel-pick);
+  cursor: default;
+}
+.tune[data-state='taken'] .tune-price > :not(:first-child) {
+  display: none;
+}
+.tune[data-state='taken'] .tune-price > svg:first-child {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.tune[data-state='short'] {
+  background: var(--panel-soft);
+  cursor: default;
+}
+.tune[data-state='short'] :is(.tune-name, .tune-line, .tune-mark) {
+  opacity: 0.55;
+}
+.tune[data-state='short'] .tune-price b {
+  color: #f0795c;
+}
+
+/* The foot: the way back, a trade, and the one button that leads on. */
+.shop-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px 26px;
+}
+.shop :is(.back, .swap, .dock-clear) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  font: 700 18px/1 var(--sans);
+}
+.swap svg {
+  width: 17px;
+  height: 17px;
+}
+.swap[data-state='short'] {
+  opacity: 0.5;
+  cursor: default;
+}
+:is(.back, .swap, .dock-clear):hover,
+.back:focus-visible,
+.swap:focus-visible,
+.dock-clear:focus-visible {
+  color: var(--yellow);
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+.shop .leave {
+  min-width: 210px;
+  margin-left: auto;
+  padding: 17px 34px 18px;
+  background: var(--yellow);
+  color: rgb(var(--ink));
+  font: 700 24px/1 var(--serif);
+  text-align: center;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+  transition:
+    background 0.15s,
+    translate 0.1s,
+    opacity 0.2s;
+}
+.leave:hover,
+.leave:focus-visible {
+  background: #fff6cf;
+}
+.leave:disabled {
+  background: rgb(239 232 210 / 0.45);
+  cursor: default;
+}
+:is(.leave, .pick, .tune, .dock):active {
+  translate: 0 2px;
+}
+.shop-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The drones: a picture and a name each, those flying over the spares, and one panel for the one that is open. */
+.hangar {
+  display: grid;
+  gap: 12px;
+}
+.bay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shop .dock-clear {
+  min-height: 0;
+}
+.bay-count {
+  font: 700 20px/1 var(--sans);
+}
+.hangar.none-held .bay-hold-label {
+  display: none;
+}
+.bay-slots,
+.bay-hold {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
+}
+.dock {
+  position: relative;
+  display: grid;
+  grid-template: 1fr auto / 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+  height: 118px;
+  padding: 9px 8px 14px;
+  background: var(--panel);
+}
+.dock-icon {
+  display: grid;
+  place-items: center;
+  color: rgb(var(--lamp));
+}
+.dock-icon img {
+  width: 92px;
+  height: 66px;
+  object-fit: contain;
+  scale: 1.08;
+}
+.dock-icon svg {
+  width: 32px;
+  height: 32px;
+}
+.dock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 17px/1.36 var(--serif);
+}
+.dock-level {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  z-index: 1;
+  font: 700 15px/1 var(--sans);
+  color: var(--yellow);
+  text-shadow: 0 0 3px #13282d, 0 0 3px #13282d, 0 0 5px #13282d;
+}
+.dock-hp {
+  position: absolute;
+  inset: 11px auto auto 12px;
+  z-index: 1;
+  width: 34px;
+  height: 7px;
+  background: rgb(0 0 0 / 0.5);
+}
+.dock-hp i {
+  display: block;
+  height: 100%;
+  width: calc(100% * min(1, var(--hp) / var(--hp-full, 58)));
+  background: var(--rust);
+}
+.shop .dock.empty {
+  background: var(--panel-none);
+}
+.dock.empty .dock-name {
+  grid-row: 1 / 3;
+  font: 500 17px/1 var(--sans);
+  opacity: 0.8;
+}
+.dock:hover,
+.dock:focus-visible {
+  background: var(--panel-lit);
+}
+.shop .dock.picked {
+  background: var(--panel-pick);
+}
+/* A spare is waiting to hear which it replaces: those are lit, and the rest stand back. */
+.asking .bay-slots .dock {
+  background: var(--panel-lit);
+  animation: ask 1s ease-in-out infinite alternate;
+}
+/* All are lit, so the one a press would answer with stands out more. */
+.asking .bay-slots .dock:is(:hover, :focus-visible) {
+  background: var(--panel-pick);
+}
+.asking .bay-hold .dock:not(.picked) {
+  opacity: 0.4;
+}
+@keyframes ask {
+  to {
+    translate: 0 -4px;
+  }
+}
+.bay-about {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  min-height: 92px;
+  padding: 16px 26px 19px;
+  background: var(--panel);
+}
+.bay-say {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  font: 500 18px/1.3 var(--sans);
+}
+.bay-role b {
+  margin-right: 5px;
+  font: 700 22px/1.1 var(--serif);
+}
+.bay-role .tier {
+  font-style: normal;
+}
+.bay-role .does {
+  display: block;
+}
+.bay-next:empty,
+.bay-team:empty {
+  display: none;
+}
+.bay-next b {
+  color: var(--yellow);
+}
+.bay-team {
+  display: grid;
+  gap: 3px;
+  font: 500 17px/1.3 var(--sans);
+}
+.bay-team b {
+  font-weight: 700;
+  color: var(--yellow);
+}
+.shop :is(.dock-fly, .dock-out, .dock-raise) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px 12px;
+  background: rgb(239 232 210 / 0.92);
+  color: rgb(var(--ink));
+  font: 700 19px/1 var(--serif);
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+}
+.shop .dock-raise :is(b, span, svg) {
+  color: inherit;
+}
+.dock-raise span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 19px/1 var(--sans);
+}
+.dock-raise svg {
+  width: 16px;
+  height: 16px;
+}
+.shop .dock-raise[data-state='short'] {
+  opacity: 0.45;
+  cursor: default;
+}
+:is(.dock-fly, .dock-out, .dock-raise):is(:hover, :focus-visible) {
+  background: var(--yellow);
+}
+
+/* Upright, on a phone: the cards lie on their sides, and the panel's buttons go under its words. */
+@media (max-width: 620px) {
+  .shop-sheet {
+    gap: 20px;
+  }
+  .shop-title {
+    font-size: 36px;
+  }
+  .shop-lore {
+    font-size: 21px;
+  }
+  .shop-picks {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .pick {
+    grid-template: auto 1fr / 132px 1fr;
+    align-items: center;
+    gap: 2px 14px;
+    min-height: 136px;
+    padding: 10px 18px 14px 12px;
+  }
+  .pick-view {
+    grid-row: 1 / 3;
+    height: 112px;
+  }
+  .pick-name {
+    align-self: end;
+    font-size: 26px;
+  }
+  .pick-line {
+    align-self: start;
+    font-size: 17px;
+  }
+  .shop-tunes {
+    gap: 12px;
+  }
+  .tune {
+    grid-template: auto 1fr auto / auto 1fr;
+    grid-template-areas:
+      'mark price'
+      'name name'
+      'line line';
+    gap: 5px 8px;
+    min-height: 112px;
+    padding: 13px 16px 16px;
+  }
+  .tune-price {
+    justify-self: end;
+  }
+  .tune-mark svg {
+    width: 28px;
+    height: 28px;
+  }
+  .tune-name,
+  .tune:has(.tune-line:empty) .tune-name {
+    grid-row: 2;
+    font-size: 19px;
+  }
+  .bay-slots,
+  .bay-hold {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dock {
+    height: 104px;
+  }
+  .dock-icon img {
+    width: 80px;
+    height: 56px;
+  }
+  .dock-name {
+    font-size: 16px;
+  }
+  .bay-about {
+    flex-wrap: wrap;
+    padding: 14px 18px 17px;
+  }
+  .bay-say {
+    flex: 1 0 100%;
+  }
+  .shop-foot {
+    flex-wrap: wrap;
+  }
+  .shop .leave {
+    flex: 1 0 100%;
+  }
+  .shop .swap {
+    margin-left: auto;
+  }
+}
+
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shop {
+    padding-top: max(10px, var(--t));
+    padding-bottom: max(8px, var(--b));
+  }
+  .shop-sheet {
+    gap: 12px;
+  }
+  .shop-title {
+    font-size: 30px;
+  }
+  .shop-purse {
+    font-size: 22px;
+  }
+  .shop-lore {
+    font-size: 20px;
+  }
+  .shop-label {
+    font-size: 19px;
+  }
+  .pick {
+    padding: 8px 18px 16px;
+    gap: 3px;
+  }
+  .pick-view {
+    height: 96px;
+  }
+  .pick-name {
+    font-size: 23px;
+  }
+  .pick-line {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .side {
+    gap: 7px;
+  }
+  .tune {
+    min-height: 54px;
+    padding: 6px 16px 9px;
+  }
+  .tune-name {
+    font-size: 18px;
+  }
+  .tune-line {
+    font-size: 15px;
+  }
+  .hangar {
+    gap: 7px;
+  }
+  .bay-slots,
+  .bay-hold {
+    grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+    gap: 7px;
+  }
+  .dock {
+    height: 76px;
+    padding: 5px 6px 10px;
+  }
+  .dock-icon img {
+    width: 64px;
+    height: 40px;
+  }
+  .dock-name {
+    font-size: 15px;
+  }
+  .bay-about {
+    min-height: 66px;
+    padding: 7px 18px 10px;
+  }
+  .bay-say {
+    font-size: 16px;
+    line-height: 1.2;
+    gap: 1px;
+  }
+  .bay-role b {
+    font-size: 19px;
+  }
+  .shop .leave {
+    padding: 11px 28px 12px;
+    font-size: 21px;
+  }
+}
+
+/* Tighter still, where the window needs it (fit.ts). */
+.shop-sheet[data-fit]:not([data-fit='0']) {
+  gap: 12px;
+}
+.shop-sheet[data-fit]:not([data-fit='0']) :is(.hangar, .side) {
+  gap: 7px;
+}
+.shop-sheet[data-fit]:not([data-fit='0']) .bay-hold .dock {
+  height: 74px;
+}
+.shop-sheet[data-fit]:not([data-fit='0']) .bay-hold .dock-icon img {
+  width: 60px;
+  height: 38px;
+}
+.shop-sheet[data-fit='2'] .bay-slots .dock {
+  height: 74px;
+}
+.shop-sheet[data-fit='2'] .bay-slots .dock-icon img {
+  width: 60px;
+  height: 38px;
+}
+.shop-sheet[data-fit='2'] .pick {
+  min-height: 0;
+}
+.shop-sheet[data-fit='2'] .tune {
+  min-height: 0;
+}
+
+/* A finger leaves no hover behind it. */
+@media (pointer: coarse) {
+  :is(.pick, .tune, .dock):hover:not(.picked, [data-state='taken'], .empty) {
+    background: var(--panel);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop,
+  .shop.open,
+  .pick,
+  .tune,
+  .pick-view canvas,
+  .pick-icon {
+    transition: none;
+  }
+  .asking .bay-slots .dock {
+    animation: none;
+  }
+}

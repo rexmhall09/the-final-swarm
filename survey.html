@@ -1,0 +1,101 @@
+<!doctype html> <meta name="viewport" content="width=device-width" /><style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #222;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100dvh;
+  }
+</style>
+<canvas></canvas>
+<script type="module">
+  import { View } from './src/render/view.ts'
+  import { Run, idle } from './src/game/session.ts'
+  import { V } from './src/game/math.ts'
+  import { tick } from './src/game/tick.ts'
+  import { village, moor } from './src/game/surface.ts'
+  import { halls } from './src/world/facility.ts'
+  import { chamber } from './src/world/chamber.ts'
+  import { island } from './src/world/island.ts'
+  import { ship } from './src/world/ship.ts'
+  const v = (window.v = new View(document.querySelector('canvas'), false))
+  const g = (window.g = new Run(village()))
+  window.go = (a, d = 0, dx = 0, turn = 0, pitch = -0.12, types = [], script, frames = 1) => {
+    g.enter([village, moor, island, halls, chamber, ship][a]())
+    const at = g.map.along(d, dx),
+      yaw = g.map.route(at.x, at.z).yaw + turn
+    g.p.copy(at)
+    const i = idle(yaw)
+    i.pitch = pitch
+    g.fleet = []
+    g.counts.fill(0)
+    for (const n of types) g.companion(n, g.chest)
+    for (let j = 0; j < frames; j++) {
+      tick(g, i)
+      g.bursts.length = 0
+      g.sounds.length = 0
+    }
+    if (script) script(g)
+    v.resize()
+    v.render(g, 0.016)
+    while (v.field.update(g.map, g.p, 50));
+    v.render(g, 0.016)
+    return { tris: v.renderer.info.render.triangles, at: g.p.toArray(), foes: g.foes.map((e) => e.type) }
+  }
+  window.shot = async (name, q = 0.82) => {
+    const c = document.querySelector('canvas')
+    const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q))
+    await fetch('http://127.0.0.1:5199/?name=' + name + '.jpg', { method: 'POST', body: b })
+    return name
+  }
+  // Close-ups. `orbit` circles the scavenger, `watch` an enemy (`foe`) or companion (`bot`) by index;
+  // `around` is in radians from behind the subject, `off` drops the fixed view again.
+  const from = (p, yaw, dist, around, up, y) => {
+    const a = yaw + Math.PI + around
+    v.spy = {
+      from: p.clone().add({ x: Math.cos(a) * dist, y: up, z: Math.sin(a) * dist }),
+      at: p.clone().add({ x: 0, y, z: 0 }),
+    }
+    v.render(g, 0)
+  }
+  window.orbit = (dist = 4, around = 0, up = 1.6, y = 1) => from(g.p, g.yaw, dist, around, up, y)
+  window.watch = (kind, i = 0, dist = 5, around = Math.PI, up = 1.5, y) => {
+    const e = (kind === 'bot' ? g.fleet : g.foes)[i]
+    from(e.p, e.yaw ?? 0, dist, around, up, y ?? (kind === 'bot' ? 0 : e.size * 0.6))
+  }
+  // A fixed view from one point of the ground to another: east, north, height over the ground at each end.
+  // The scavenger is put behind the camera, out of the picture.
+  window.look = async (name, fe, fn, up, te, tn, tu) => {
+    const from = new V(fe, g.map.ground(fe, -fn) + up, -fn),
+      at = new V(te, g.map.ground(te, -tn) + tu, -tn),
+      b = from.clone().lerp(at, -0.6)
+    g.p.set(b.x, g.map.ground(b.x, b.z), b.z)
+    v.spy = { from, at }
+    v.render(g, 0.016)
+    while (v.field.update(g.map, from, 50));
+    for (let i = 0; i < 4; i++) v.render(g, 0)
+    return shot(name)
+  }
+  window.off = () => {
+    v.spy = undefined
+    v.render(g, 0)
+  }
+  // Advance the game `n` steps under an intent (default: stand still) and draw once.
+  window.run = (n = 1, change) => {
+    const i = idle(g.yaw)
+    if (change) change(i)
+    for (let j = 0; j < n; j++) {
+      tick(g, i)
+      g.sounds.length = 0
+    }
+    v.render(g, n / 60)
+  }
+  window.onresize = () => {
+    v.resize()
+    v.render(g, 0)
+  }
+  go(0)
+</script>

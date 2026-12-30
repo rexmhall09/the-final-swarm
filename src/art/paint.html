@@ -1,0 +1,13 @@
+<!doctype html>
+<title>The main menu's picture</title>
+<p>Paints the main menu's picture again. Save each over the file it names.</p>
+<script type="module">
+  import { paintMenu } from './paint.ts'
+  for (const [name, w, h] of [['menu.webp', 2560, 1440], ['menu-tall.webp', 1200, 2600]]) {
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h })
+    paintMenu(c.getContext('2d'), w, h)
+    const a = Object.assign(document.createElement('a'), { download: name, href: c.toDataURL('image/webp', 0.82), textContent: name })
+    document.body.append(a, c)
+  }
+  document.documentElement.dataset.done = ''
+</script>

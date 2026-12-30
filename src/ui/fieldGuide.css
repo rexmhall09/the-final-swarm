@@ -1,0 +1,952 @@
+/* The field guide (fieldGuide.ts): the map and what the run has gathered, over the stopped scene gone dark. It is set like the
+   pause menu and the shop: words on the dark, painted frames (frames.css) round what is held, and one stroke of the brush
+   under what is chosen. */
+.field {
+  --cream: #fff6cf;
+  --soft: rgb(239 232 210 / 0.85);
+  --gap: 22px;
+  /* A line inked round the map by hand, gone over twice. The map is cut along it. */
+  --inked: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='%230a1315' stroke-width='6' d='M.4 .8L38 .4 99.5 .8 99.7 50 99.4 99.3 55 99.5 .5 99.1 .3 45Z'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke='%23efe8d2' stroke-width='2.4' d='M.4 .8L38 .4 99.5 .8 99.7 50 99.4 99.3 55 99.5 .5 99.1 .3 45Z'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke='%23efe8d2' stroke-opacity='.7' stroke-width='1.2' d='M.6 .5L60 .8 99.3 .5 99.5 40 99.6 99 40 99.2 .3 99.4 .5 60Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(24px, env(safe-area-inset-top)) max(36px, env(safe-area-inset-right), 50vw - 830px)
+    max(22px, env(safe-area-inset-bottom)) max(36px, env(safe-area-inset-left), 50vw - 830px);
+  overflow: hidden;
+  border: 0;
+  color: var(--ivory);
+  background: transparent;
+  font: 500 17px/1.25 var(--sans);
+}
+.field[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: var(--gap);
+  animation: field-in 0.18s;
+}
+.field::backdrop {
+  background: linear-gradient(rgb(13 27 31 / 0.92), rgb(13 27 31 / 0.85));
+}
+/* The pause menu waits unseen underneath, and is as it was when the guide shuts. */
+.reading-map .ui {
+  opacity: 0;
+}
+@keyframes field-in {
+  from {
+    opacity: 0;
+  }
+}
+.field * {
+  word-spacing: 0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.field [hidden] {
+  display: none !important;
+}
+.field :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+.field svg {
+  display: block;
+  flex: none;
+  fill: currentColor;
+}
+.field button {
+  border: 0;
+  outline: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.field h3 {
+  font: 700 22px/1.1 var(--serif);
+}
+
+/* The head: where this is, the two pages, and how the run stands. */
+.field header {
+  display: grid;
+  grid-template: auto / minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-areas: 'title tabs tally close';
+  align-items: center;
+  gap: 0 20px;
+}
+.field-title {
+  grid-area: title;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  white-space: nowrap;
+}
+.field-title h2 {
+  font: 700 46px/1 var(--serif);
+}
+.field-title small {
+  color: #ace2cf;
+  font: 700 18px/1 var(--sans);
+}
+.field-tabs {
+  grid-area: tabs;
+  display: flex;
+  gap: 6px;
+}
+/* A stroke of the brush under a word: solid for the one chosen, faint for the one pointed at. */
+.field :is(.tab, .field-sites button) {
+  position: relative;
+  isolation: isolate;
+}
+.field :is(.tab, .field-sites button)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+}
+.field .tab {
+  min-height: 48px;
+  padding: 0 26px 2px;
+  font: 700 22px/1 var(--serif);
+}
+.field .tab[aria-selected='true'] {
+  color: rgb(var(--ink));
+}
+.field .tab[aria-selected='true']::before,
+.field .field-sites button[aria-pressed='true'][aria-pressed]::before {
+  background: var(--cream);
+}
+.field .tab:not([aria-selected='true']):hover {
+  color: var(--yellow);
+}
+/* The keys are on it: the stroke has a second one showing under it. */
+.field :is(.tab, .field-sites button):focus-visible {
+  outline: 0;
+}
+.field :is([aria-selected='true'], [aria-pressed='true']):focus-visible {
+  filter: drop-shadow(0 3px 0 var(--teal));
+}
+.field-tally {
+  grid-area: tally;
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  font: 700 22px/1 var(--sans);
+}
+.field-tally span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field-tally svg {
+  width: 20px;
+  height: 20px;
+  color: #ace2cf;
+}
+.field .field-close {
+  grid-area: close;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -12px;
+}
+.field-close svg {
+  width: 23px;
+  height: 23px;
+}
+.field :is(.field-close, .field-zoom button, .field-clear):is(:hover, :focus-visible) {
+  color: var(--yellow);
+}
+.field :is(.field-close, .field-zoom button, .field-clear):focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -3px;
+}
+
+/* The map, with its key at the foot and the places beside it. */
+#atlas {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(270px, 23vw, 330px);
+  grid-template-areas:
+    'plot side'
+    'foot side';
+  gap: 10px 26px;
+  min-height: 0;
+}
+.field-plot {
+  grid-area: plot;
+  position: relative;
+  min-height: 0;
+}
+.field canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(0.4% 0.8%, 38% 0.4%, 99.5% 0.8%, 99.7% 50%, 99.4% 99.3%, 55% 99.5%, 0.5% 99.1%, 0.3% 45%);
+}
+.field canvas.loose {
+  cursor: grab;
+}
+.field canvas.loose:active {
+  cursor: grabbing;
+}
+.field canvas.over {
+  cursor: pointer;
+}
+.field-plot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--inked);
+}
+.field-zoom {
+  position: absolute;
+  z-index: 1;
+  left: 13px;
+  bottom: 13px;
+  display: flex;
+  padding: 0 4px 2px;
+  background: var(--panel-wide);
+}
+.field-zoom button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 43px;
+}
+.field-zoom svg {
+  width: 18px;
+  height: 18px;
+}
+.field-zoom button[aria-disabled='true'] {
+  color: inherit;
+  cursor: default;
+}
+.field-zoom button[aria-disabled='true'] svg {
+  opacity: 0.38;
+}
+.field-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  min-height: 44px;
+}
+.field-key {
+  display: flex;
+  gap: 20px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.field-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field-key svg {
+  width: 30px;
+  height: 10px;
+}
+.field-key .you svg {
+  width: 15px;
+  height: 15px;
+  color: #89ffe0;
+}
+.no-paths .aside {
+  display: none !important;
+}
+.field-pin {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: right;
+}
+.field .field-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  font: 700 18px/1 var(--sans);
+  white-space: nowrap;
+  visibility: hidden;
+}
+.field .field-clear.on {
+  visibility: visible;
+}
+.field-clear svg {
+  width: 13px;
+  height: 13px;
+}
+.field-pin:not(:has(.on)) .field-clear {
+  width: 0;
+  margin-left: -18px;
+}
+
+.field-side {
+  grid-area: side;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.field-side h3 {
+  padding: 2px 14px 0;
+}
+.field-sites,
+#gear {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(239 232 210 / 0.45) transparent;
+}
+.field :is(.field-sites, #gear),
+.field :is(.field-sites, #gear) * {
+  touch-action: pan-y;
+}
+.field-sites {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+.field-sites button {
+  display: grid;
+  grid-template: auto auto / auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'seal name far'
+    'seal state far';
+  align-items: center;
+  align-content: center;
+  gap: 1px 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 7px 16px 9px 12px;
+  text-align: left;
+}
+.field-sites svg {
+  grid-area: seal;
+  width: 38px;
+  height: 38px;
+  fill: #1d2925;
+}
+.field-sites .seal {
+  fill: var(--site);
+}
+.field-sites strong {
+  grid-area: name;
+  font: 700 19px/1.1 var(--serif);
+}
+.field-sites small {
+  grid-area: state;
+  color: var(--soft);
+  font: 500 16px/1.1 var(--sans);
+}
+.field-sites b {
+  grid-area: far;
+  font: 700 18px/1 var(--sans);
+  white-space: nowrap;
+}
+.field-sites [data-tone='hot'] small {
+  color: #ff9a6a;
+}
+.field-sites [data-tone='good'] small {
+  color: #8fdccf;
+}
+.field-sites [data-tone='done']:not([aria-pressed='true']) :is(strong, small, b) {
+  opacity: 0.7;
+}
+.field-sites button:is(.near, :hover, :focus-visible):not([aria-pressed='true']) strong {
+  color: var(--yellow);
+}
+.field-sites button:is(.near, :hover, :focus-visible)::before {
+  background: rgb(239 232 210 / 0.13);
+}
+.field-sites button:focus-visible::before {
+  background: rgb(239 232 210 / 0.2);
+}
+.field-sites button[aria-pressed='true'],
+.field-sites button[aria-pressed='true'] small {
+  color: rgb(var(--ink));
+}
+.field-sites button[aria-pressed='true'] svg {
+  --site: #ffbf66;
+}
+
+/* What the run has gathered. */
+#gear {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  outline: 0;
+}
+.field-stats {
+  display: flex;
+  flex: none;
+  gap: 14px 58px;
+  padding: 18px 2px 20px;
+  border-block: 1px solid #ebdfbc4d;
+}
+.field-stats div {
+  display: grid;
+  grid-template: auto auto / auto auto;
+  align-items: center;
+  gap: 3px 12px;
+}
+.field-stats svg {
+  grid-row: 1 / 3;
+  width: 32px;
+  height: 32px;
+}
+.field-stats .vitality {
+  color: #f0795c;
+}
+.field-stats .scrap {
+  color: var(--yellow);
+}
+.field-stats .cell {
+  color: var(--teal);
+}
+.field-stats strong {
+  font: 700 28px/1 var(--sans);
+}
+.field-stats i {
+  font-size: 20px;
+  font-style: normal;
+  opacity: 0.7;
+}
+.field-stats small {
+  color: var(--soft);
+  font: 500 16px/1 var(--sans);
+}
+.field-tunes {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 44px;
+}
+.field-tunes section {
+  padding-bottom: 20px;
+}
+.field-tunes ul {
+  display: grid;
+  margin-top: 8px;
+  list-style: none;
+}
+.field-tunes li:not(.tip) {
+  display: grid;
+  grid-template: auto auto / auto minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 2px 16px;
+  min-height: 60px;
+  padding: 8px 6px 9px 4px;
+}
+/* What is held, not what can be pressed: rows with a line between, and no cards. */
+.field-tunes li + li {
+  border-top: 1px solid #ebdfbc29;
+}
+.field-tunes li svg {
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 30px;
+}
+.field-tunes strong {
+  font: 700 19px/1.1 var(--serif);
+}
+.field-tunes em {
+  grid-column: 2;
+  color: var(--soft);
+  font: 500 17px/1.15 var(--sans);
+}
+.field-tunes li b {
+  grid-area: 1 / 3 / 3 / 4;
+  color: var(--yellow);
+  font: 700 22px/1 var(--sans);
+}
+.field-tunes .team :is(svg, strong) {
+  color: var(--yellow);
+}
+.field-tunes .tip {
+  color: var(--soft);
+}
+.field-none {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 32px;
+  max-width: 720px;
+  padding: 14px 0 6px;
+}
+.field-crate {
+  width: 210px;
+}
+.field-none h3 {
+  font-size: 28px;
+  text-wrap: balance;
+}
+.field-none p {
+  max-width: 26em;
+  margin-top: 10px;
+  font-size: 20px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* A smaller window, or one not so tall. */
+@media (max-width: 1100px), (max-height: 800px) {
+  .field {
+    --gap: 16px;
+    padding: max(18px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+      max(26px, env(safe-area-inset-left));
+  }
+  .field-title h2 {
+    font-size: 38px;
+  }
+  .field-sites button {
+    min-height: 56px;
+  }
+  #gear {
+    gap: 18px;
+  }
+  .field-stats {
+    padding: 11px 2px 13px;
+  }
+  .field-tunes section {
+    padding-bottom: 14px;
+  }
+  .field-tunes ul {
+    margin-top: 6px;
+  }
+  .field-tunes li:not(.tip) {
+    min-height: 54px;
+    padding-block: 6px 7px;
+  }
+}
+@media (max-width: 1100px) {
+  /* Two columns: the drones go under the second. */
+  .field-tunes {
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+  }
+  .field-tunes > :first-child:nth-last-child(3) {
+    grid-row: 1 / 3;
+  }
+  #atlas {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    column-gap: 18px;
+  }
+  .field-title {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field-title h2 {
+    font-size: 32px;
+  }
+  .field-title small {
+    font-size: 16px;
+  }
+  .field .tab {
+    padding-inline: 20px;
+    font-size: 20px;
+  }
+  .field-key {
+    flex: none;
+  }
+  .field-key .aside {
+    display: none;
+  }
+  .field-status {
+    text-wrap: balance;
+  }
+  .field-sites button {
+    column-gap: 9px;
+    padding-inline: 8px 12px;
+  }
+  .field-sites svg {
+    width: 34px;
+    height: 34px;
+  }
+  .field-sites strong {
+    font-size: 18px;
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 500px) {
+  .field {
+    --gap: 7px;
+    padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+    font-size: 15px;
+  }
+  .field header {
+    column-gap: 12px;
+  }
+  .field-title {
+    gap: 2px;
+  }
+  .field-title h2 {
+    font-size: 22px;
+  }
+  .field-title small {
+    font-size: 14px;
+  }
+  .field .tab {
+    min-height: 40px;
+    padding-inline: 16px;
+    font-size: 18px;
+  }
+  .field-tally {
+    gap: 12px;
+    font-size: 17px;
+  }
+  .field-tally span {
+    gap: 5px;
+  }
+  .field-tally svg {
+    width: 15px;
+    height: 15px;
+  }
+  .field .field-close {
+    width: 40px;
+    height: 40px;
+    margin-right: -10px;
+  }
+  .field-close svg {
+    width: 19px;
+    height: 19px;
+  }
+  #atlas {
+    grid-template-columns: minmax(0, 1fr) 212px;
+    gap: 2px 10px;
+  }
+  .field-side {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .field-side h3 {
+    display: none;
+  }
+  .field-foot {
+    min-height: 32px;
+  }
+  .field-key {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .field-key span {
+    gap: 5px;
+  }
+  .field-key svg {
+    width: 19px;
+  }
+  .field .field-clear {
+    gap: 6px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .field-clear svg {
+    width: 11px;
+    height: 11px;
+  }
+  .field-sites {
+    gap: 1px;
+  }
+  .field-sites button {
+    column-gap: 7px;
+    min-height: 44px;
+    padding: 4px 9px 6px 6px;
+  }
+  .field-sites svg {
+    width: 27px;
+    height: 27px;
+  }
+  .field-sites strong {
+    font-size: 16px;
+  }
+  .field-sites small {
+    font-size: 14px;
+  }
+  .field-sites b {
+    font-size: 15px;
+  }
+  #gear {
+    gap: 12px;
+  }
+  .field-stats {
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 2px 10px;
+  }
+  .field-tunes {
+    column-gap: 14px;
+  }
+  .field-tunes section {
+    padding-bottom: 12px;
+  }
+  .field-tunes ul {
+    margin-top: 5px;
+  }
+  .field-tunes li:not(.tip) {
+    column-gap: 12px;
+    min-height: 46px;
+    padding: 5px 4px 6px;
+  }
+  .field-none {
+    gap: 20px;
+    padding: 2px 0;
+  }
+  .field-crate {
+    width: 120px;
+  }
+  .field-none h3 {
+    font-size: 21px;
+  }
+  .field-none p {
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  /* The room chart.ts keeps clear on a small map. */
+  .field-zoom {
+    left: 7px;
+    bottom: 7px;
+    padding: 0 2px 2px;
+  }
+  .field-zoom button {
+    width: 35px;
+    height: 41px;
+  }
+  /* With the whole area in view there is nothing to go back to, and the buttons would cover the land. */
+  .field-zoom button[aria-disabled='true']:not(:focus-visible) {
+    display: none;
+  }
+  .field-zoom :is([data-scale='out'], [data-scale='all']) {
+    order: 1;
+  }
+  .field-zoom svg {
+    width: 16px;
+    height: 16px;
+  }
+  .field-stats svg {
+    width: 25px;
+    height: 25px;
+  }
+  .field-stats strong {
+    font-size: 21px;
+  }
+  .field-stats i {
+    font-size: 16px;
+  }
+  .field-stats small {
+    font-size: 14px;
+  }
+  .field-stats div {
+    gap: 2px 8px;
+  }
+  .field-tunes strong {
+    font-size: 17px;
+  }
+  .field-tunes em {
+    font-size: 15px;
+  }
+  .field-tunes li svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* The lit row says as much as the line does, and there is no room for both. */
+@media (max-height: 500px) and (max-width: 740px) {
+  .field-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Upright: the places go under the map. */
+@media (max-aspect-ratio: 1/1) {
+  .field {
+    --gap: 10px;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+  .field header {
+    grid-template: auto auto auto / minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'title tally close'
+      'tabs tabs tabs';
+    gap: 8px 6px;
+  }
+  .field-title {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field-title h2 {
+    font-size: clamp(25px, 8vw, 38px);
+  }
+  .field-title small {
+    font-size: 16px;
+  }
+  .field-tally {
+    gap: 14px;
+    font-size: 18px;
+  }
+  .field-tally span {
+    gap: 6px;
+  }
+  .field-tally svg {
+    width: 16px;
+    height: 16px;
+  }
+  .field .field-close {
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+  }
+  .field .tab {
+    flex: 0 1 240px;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 20px;
+  }
+  #atlas {
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    grid-template-areas:
+      'plot'
+      'foot'
+      'side';
+    gap: 6px;
+  }
+  .field-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .field-key {
+    gap: 8px clamp(8px, 6.5vw, 30px);
+  }
+  .field-key svg {
+    width: 26px;
+  }
+  .field-pin {
+    justify-content: space-between;
+    min-height: 40px;
+    text-align: left;
+  }
+  .field .field-clear {
+    height: 40px;
+  }
+  .field-side {
+    grid-template-rows: minmax(0, 1fr);
+    max-height: 37dvh;
+  }
+  .field-side h3 {
+    display: none;
+  }
+  .field-sites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px 6px;
+  }
+  .field-sites button {
+    grid-template-areas:
+      'seal name name'
+      'seal state far';
+    gap: 2px 7px;
+    min-height: 50px;
+    padding: 4px 8px 6px 6px;
+  }
+  .field-sites svg {
+    width: 29px;
+    height: 29px;
+  }
+  .field-sites strong {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .field-sites small {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .field-sites b {
+    font-size: 15px;
+  }
+  .field-tunes {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .field-tunes > :first-child:nth-last-child(3) {
+    grid-row: auto;
+  }
+  #gear {
+    gap: 16px;
+  }
+  .field-stats {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 2px;
+  }
+  .field-none {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+  }
+  .field-crate {
+    width: 170px;
+  }
+  .field-none h3 {
+    font-size: 24px;
+  }
+  .field-none p {
+    font-size: 18px;
+  }
+}
+@media (max-width: 383px) {
+  .field {
+    font-size: 15px;
+  }
+  .field-tally {
+    gap: 10px;
+    font-size: 16px;
+  }
+  .field-sites {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .field-sites button {
+    grid-template-areas: 'seal name state far';
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    min-height: 44px;
+  }
+  .field-sites svg {
+    align-self: center;
+  }
+  .field-side {
+    max-height: 28dvh;
+  }
+  .field-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .field-stats div {
+    justify-content: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field[open] {
+    animation: none;
+  }
+}

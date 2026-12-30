@@ -1,0 +1,2899 @@
+@font-face {
+  font-family: 'Texturina';
+  src: url('../art/fonts/texturina-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../art/fonts/alegreya-sans-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../art/fonts/alegreya-sans-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+/* Interface for the drone game: ivory marks cut square over mist, pale yellow for the gun,
+   teal for what the swarm gives, rusty vermilion for harm. Modes come from <html data-mode>,
+   the phone layout from <html class="touch"> (set by controls.ts). */
+:root {
+  --ivory: #efe8d2;
+  --yellow: #f4e39c;
+  --teal: #62c2b4;
+  --rust: #d9583a;
+  --ink: 12 20 22;
+  --fog: #b5c1bd;
+  /* One typeface for reading and one for names, both kept with the game, so it looks the same on every device. */
+  --sans: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+  --serif: 'Texturina', 'Alegreya Sans', serif;
+  /* A stroke of the brush the menu is painted with: the main button of every screen, and the line under what is picked. */
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 50' preserveAspectRatio='none'%3E%3Cpath d='M3 9Q1 5 9 5L60 3 140 4 210 1 288 3Q298 4 296 9L299 17 295 24 298 33 293 45Q240 49 180 46L110 49 40 46 6 48Q1 46 4 38L1 28 5 20Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  --t: 26px;
+  --r: 30px;
+  --b: 26px;
+  --l: 30px;
+}
+:root.touch {
+  --t: max(12px, env(safe-area-inset-top));
+  --r: max(14px, env(safe-area-inset-right));
+  --b: max(12px, env(safe-area-inset-bottom));
+  --l: max(14px, env(safe-area-inset-left));
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  touch-action: none;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #16262a;
+}
+html {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+}
+[data-mode='play'] #scene {
+  cursor: crosshair;
+}
+
+.ui {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ivory);
+  font: 500 16px/1.3 var(--sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* Set on everything, since each `font` puts it back. */
+:is(.ui, .shop) * {
+  word-spacing: 0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ui > * {
+  position: absolute;
+}
+.ui p,
+.ui dl,
+.ui dd {
+  margin: 0;
+}
+.ui svg {
+  display: block;
+  fill: currentColor;
+}
+
+/* Full-view washes */
+.edge,
+.veil,
+.shade,
+.hud,
+.pads {
+  inset: 0;
+}
+.edge,
+.veil {
+  opacity: 0;
+  will-change: opacity;
+}
+.sore {
+  background: radial-gradient(ellipse at center, transparent 50%, rgb(204 70 38 / 0.62) 128%);
+}
+.cold {
+  background: radial-gradient(ellipse at center, transparent 44%, rgb(178 232 228 / 0.58) 122%);
+}
+.fall {
+  background: radial-gradient(ellipse at center, rgb(var(--ink) / 0.25), rgb(var(--ink) / 0.94));
+}
+.veil {
+  background: var(--fog);
+}
+.veil.dark {
+  background: rgb(var(--ink));
+}
+
+/* Play */
+.hud {
+  opacity: 0;
+  transition: opacity 0.3s;
+  text-shadow:
+    0 1px 0 rgb(var(--ink) / 0.6),
+    0 0 5px rgb(var(--ink) / 0.4);
+}
+[data-mode='play'] .hud {
+  opacity: 1;
+}
+[data-mode='pause'] .hud {
+  transition: none;
+}
+:root.quiet .hud,
+:root.quiet .pads,
+:root.quiet .halt,
+:root.quiet .bay-pad,
+:root.quiet .order-pad {
+  opacity: 0;
+}
+.hud > * {
+  position: absolute;
+}
+.bar {
+  position: relative;
+  height: 10px;
+  background: rgb(var(--ink) / 0.6);
+}
+.bar i {
+  position: absolute;
+  inset: 1px;
+  background: var(--ivory);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.bar .lag {
+  background: var(--rust);
+}
+
+/* What lies on the sky with no panel behind it keeps an ink edge instead. */
+.way,
+.guard-title,
+.touch .store {
+  --edge: rgb(var(--ink) / 0.9);
+  filter: drop-shadow(1px 0 var(--edge)) drop-shadow(-1px 0 var(--edge)) drop-shadow(0 1px var(--edge))
+    drop-shadow(0 -1px var(--edge));
+  text-shadow: none;
+}
+.way {
+  top: var(--t);
+  left: 50%;
+  width: 112px;
+  height: 15px;
+  margin-left: -56px;
+  transition: opacity 0.3s;
+}
+.way::before {
+  content: '';
+  position: absolute;
+  left: 55px;
+  bottom: -3px;
+  width: 2px;
+  height: 6px;
+  background: var(--ivory);
+}
+/* The guardian is in plain view, so nothing need point at it. The rest of the compass goes too, unless it is still
+   pointing at something else: the place picked on the map, an alarm post or what a Seeker found. */
+.goal {
+  transition: opacity 0.3s;
+}
+.way.seen .goal,
+.way.seen:not(.pinned, :has(> .on)) {
+  opacity: 0;
+}
+.tape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.tape i {
+  position: absolute;
+  left: -56px;
+  right: -56px;
+  bottom: 0;
+  height: 5px;
+  background:
+    linear-gradient(var(--ivory), var(--ivory)) 0 100% / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--ivory) 2px, transparent 2px) 55px 0 / 56px 5px repeat-x;
+  will-change: transform;
+}
+.goal,
+.bell,
+.pin,
+.seek {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  width: 12px;
+  height: 9px;
+  background: var(--ivory);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  will-change: transform;
+}
+.goal.guarded {
+  background: var(--rust);
+}
+.goal.open {
+  background: var(--teal);
+}
+.goal.off,
+.bell.off,
+.pin.off,
+.seek.off {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.bell {
+  background: #ff9a6a;
+  height: 11px;
+  clip-path: polygon(38% 0, 62% 0, 80% 60%, 100% 82%, 60% 82%, 50% 100%, 40% 82%, 0 82%, 20% 60%);
+  visibility: hidden;
+}
+.bell.on {
+  visibility: visible;
+}
+.seek {
+  left: 53px;
+  top: 2px;
+  width: 6px;
+  height: 6px;
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  opacity: 0;
+}
+.seek.on {
+  opacity: 1;
+}
+.way .pin,
+.pin-range {
+  display: none;
+}
+.way.pinned .pin {
+  display: block;
+  top: 15px;
+  background: #ffbf66;
+}
+.pin:not(.off) {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.pinned .pin-range {
+  display: block;
+  position: absolute;
+  left: calc(100% + 9px);
+  top: 6px;
+  color: #ffcd80;
+  white-space: nowrap;
+  font: 700 16px/1 var(--sans);
+}
+
+/* What comes up under the compass, one below the other whatever comes at once: a guardian's bar, an alarm being fought,
+   what a fallen guardian gives and the tutorial's prompt. One that is going keeps no room. */
+.brow {
+  top: calc(var(--t) + 28px);
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.touch .brow {
+  top: var(--guard-y, calc(var(--t) + 26px));
+}
+.brow > :is(.guard, .prize, .lesson) {
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+.brow > :is(.guard, .prize, .lesson).on {
+  position: relative;
+}
+.siege {
+  display: none;
+  align-items: baseline;
+  gap: 0.65em;
+  white-space: nowrap;
+  font: 700 17px/1 var(--sans);
+  background: var(--swipe);
+  padding: 0.5em 1em;
+  text-shadow: none;
+}
+.siege.on {
+  display: flex;
+}
+.siege b {
+  font-family: var(--serif);
+  color: #ffaf80;
+}
+.touch .siege {
+  font-size: 14px;
+}
+
+.guard {
+  width: clamp(220px, calc(100vw - 746px), 560px);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.guard.on {
+  opacity: 1;
+  transition-duration: 0.4s;
+}
+.guard-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  margin: 0 0 5px;
+  white-space: nowrap;
+  font: 700 21px/1 var(--serif);
+}
+.guard-title b {
+  font: 700 0.88em/1 var(--sans);
+  color: #ffb98d;
+}
+.guard.open .guard-title b {
+  color: var(--yellow);
+}
+/* How it stands: raging, its plating torn, or open for a moment. */
+.guard-title em {
+  align-self: center;
+  margin: -4px 0 -2px auto;
+  padding: 4px 10px 5px;
+  background: var(--swipe);
+  color: #ffb98d;
+  font: 700 0.76em/1 var(--sans);
+}
+.guard-title em:empty {
+  display: none;
+}
+.guard.torn .guard-title em {
+  color: #ffd9c2;
+  background: #8c2f1a;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+}
+.guard.open .guard-title em {
+  color: rgb(var(--ink));
+  background: #fff0a6;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+}
+.guard .bar {
+  height: 24px;
+  background: var(--panel);
+}
+.guard .bar i {
+  inset: 4px 5px 5px;
+}
+.touch .guard-title {
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.touch .guard-title em {
+  padding: 3px 8px 4px;
+  font-size: 13px;
+}
+.touch .guard .bar {
+  height: 18px;
+}
+.touch .guard .bar i {
+  inset: 3px 4px 4px;
+}
+.guard.torn .bar {
+  background: var(--panel-hurt);
+}
+/* Where it changes, a third and two thirds of its life (encounters.ts). */
+.guard .bar::after {
+  content: '';
+  position: absolute;
+  inset: 4px 5px 5px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(33.333% - 1px),
+    rgb(var(--ink)) 0 calc(33.333% + 1px),
+    transparent 0 calc(66.667% - 1px),
+    rgb(var(--ink)) 0 calc(66.667% + 1px),
+    transparent 0
+  );
+}
+.guard .fill {
+  background: linear-gradient(#f0825c 0 32%, #d9583a 0 78%, #a93d26 0);
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+}
+.guard .fill {
+  transition: background 0.18s;
+}
+.guard.open .fill {
+  background: #fff0a6;
+}
+.guard .lag {
+  background: var(--ivory);
+  opacity: 0.75;
+}
+.tell {
+  display: block;
+  height: 4px;
+  margin: 3px 0 0;
+  background: var(--yellow);
+  transform: scaleX(0);
+}
+/* The time left while it stands open, on a dark track from the left. */
+.guard.open .tell {
+  background: #fff0a6;
+  transform-origin: 0 50%;
+}
+.guard.open::before {
+  content: '';
+  position: absolute;
+  inset: auto -1px -1px;
+  height: 6px;
+  background: rgb(var(--ink) / 0.85);
+}
+
+.reticle {
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  overflow: visible;
+}
+.ticks path,
+.sample path {
+  scale: var(--cross-size, 1);
+  fill: var(--cross, var(--ivory));
+  stroke: rgb(var(--ink) / 0.6);
+  stroke-width: 0.8;
+  paint-order: stroke;
+}
+.onto .ticks path {
+  fill: var(--yellow);
+}
+.hot .ticks path {
+  fill: var(--rust);
+}
+/* How the last shot landed (feedback.ts), each its own shape: darts, barbs, plates, broken plates. */
+.strike {
+  fill: var(--yellow);
+  stroke: rgb(var(--ink) / 0.75);
+  stroke-width: 1.6;
+  paint-order: stroke;
+  opacity: 0;
+}
+.strike[data-mark='crit'] {
+  fill: #f59a52;
+}
+/* The colour of the armour, on the enemy and over its health bar. */
+.strike[data-mark='block'] {
+  fill: #a9c6d8;
+}
+.strike[data-mark='break'] {
+  fill: #e4f1f7;
+}
+/* The heavy shot charging: a ring closed from the bottom up both sides. */
+.reticle .charge {
+  --charge: 0;
+  fill: none;
+  visibility: hidden;
+}
+.reticle .charge.on {
+  visibility: visible;
+}
+.charge .track {
+  stroke-width: 4;
+}
+.charge .level {
+  stroke: #fff1c4;
+  stroke-dashoffset: calc(100px - 100px * var(--charge));
+}
+/* The gun is dead near a Gun jammer, in the blue of the arcs that hold it. */
+.seized {
+  fill: #8fb4ff;
+  stroke: rgb(var(--ink) / 0.75);
+  stroke-width: 1.6;
+  paint-order: stroke;
+  visibility: hidden;
+}
+.jammed .seized {
+  visibility: visible;
+}
+.reticle.jammed .ticks {
+  opacity: 0.45;
+}
+.reticle .heat,
+.reticle .lift {
+  fill: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.reticle .heat.on,
+.reticle .lift.on {
+  opacity: 1;
+}
+.track {
+  stroke: rgb(var(--ink) / 0.55);
+  stroke-width: 5;
+}
+.level {
+  stroke: var(--yellow);
+  stroke-width: 3;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.reticle .lift .level {
+  stroke: var(--teal);
+}
+.hot .heat .level {
+  stroke: var(--rust);
+  animation: blink 0.36s steps(2, jump-none) infinite;
+}
+@keyframes blink {
+  to {
+    opacity: 0.35;
+  }
+}
+.hud .foe {
+  --edge: rgb(var(--ink));
+  text-shadow:
+    1px 1px 0 var(--edge),
+    -1px 1px 0 var(--edge),
+    1px -1px 0 var(--edge),
+    -1px -1px 0 var(--edge);
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 40px);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 160px;
+  margin-left: -80px;
+  font: 700 15px/1 var(--sans);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.foe.on {
+  opacity: 1;
+}
+.foe .bar {
+  width: 96px;
+  height: 7px;
+}
+.foe i {
+  background: var(--rust);
+}
+/* Armour still on it, laid over its health. */
+.foe .bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #a9c6d8;
+  transform: scaleX(var(--shell, 0));
+  transform-origin: 0 50%;
+}
+.from {
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+}
+.from i {
+  position: absolute;
+  left: -34px;
+  top: -128px;
+  width: 68px;
+  height: 18px;
+  background: var(--rust);
+  clip-path: polygon(50% 0, 100% 100%, 84% 100%, 50% 38%, 16% 100%, 0 100%);
+}
+/* The shield took it: a curved plate held up to that side, in place of the arrow. */
+.from.warded i {
+  background: var(--teal);
+  clip-path: polygon(0 74%, 14% 28%, 33% 6%, 50% 0, 67% 6%, 86% 28%, 100% 74%, 91% 100%, 77% 66%, 62% 50%, 50% 46%, 38% 50%, 23% 66%, 9% 100%);
+}
+
+/* What there is to do here, in the corner. */
+.aim-for {
+  top: var(--t);
+  right: var(--r);
+  display: none;
+  gap: 5px;
+  justify-items: end;
+  padding: 11px 16px 12px 21px;
+  background: var(--swipe);
+  text-align: right;
+  text-shadow: none;
+}
+.aim-for.on {
+  display: grid;
+}
+.where {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 16px/1 var(--sans);
+  color: #9fe1cb;
+}
+.where strong {
+}
+.where svg {
+  width: 16px;
+  height: 16px;
+}
+.hud .where kbd {
+  padding: 2px 5px;
+  border: 1px solid #ddd9b780;
+  color: var(--ivory);
+  background: none;
+  font-size: 13px;
+}
+.aim-for b {
+  font: 700 18px/1.1 var(--serif);
+}
+.aim-for span {
+  font: 500 16px/1.1 var(--sans);
+  white-space: pre;
+  color: rgb(239 232 210 / 0.8);
+}
+.aim-for em {
+  color: #ffcb85;
+  font: 700 16px/1.2 var(--sans);
+}
+.aim-for em::before {
+  content: '◆ ';
+  font-size: 0.75em;
+}
+.aim-for :is(span, b, em):empty {
+  display: none;
+}
+
+/* Health, the biggest thing on the screen after the crosshair, with its number in it. */
+.vital {
+  left: var(--l);
+  bottom: var(--b);
+  display: grid;
+  gap: 4px;
+  width: var(--w, 285px);
+}
+.vital .bar {
+  clip-path: none;
+  background: var(--panel);
+}
+.vital .health {
+  height: 39px;
+}
+.health .fill {
+  background: linear-gradient(100deg, #276150, #398865 60%, #65ad72);
+}
+.health .fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#d3ffb950, transparent 19% 77%, #07302752);
+}
+.health::after {
+  content: '';
+  position: absolute;
+  inset: 5px 6px;
+  background: repeating-linear-gradient(100deg, transparent 0 calc(20% - 2px), #0b25263b calc(20% - 2px) 20%);
+}
+.vital .bar i {
+  inset: 4px 5px 5px;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+}
+.life-value {
+  position: absolute;
+  z-index: 2;
+  inset: 0 14px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font: 700 21px/1 var(--sans);
+  color: #fffaf0;
+  text-shadow:
+    0 0 3px rgb(var(--ink)),
+    0 1px 2px rgb(var(--ink));
+}
+.life-value svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 2px;
+  color: #f2f4d2;
+}
+.life-value small {
+  color: #eaf0d6;
+  font-size: 0.8em;
+}
+.life-value strong {
+  margin-left: auto;
+  color: #c8edff;
+  font-size: 0.78em;
+}
+.low .health .fill,
+.sprint.out .fill {
+  background: var(--rust);
+}
+/* A shield lies along the top of the health it covers. */
+.vital .shield {
+  position: absolute;
+  z-index: 1;
+  inset: -5px 5px auto;
+  display: none;
+  height: 6px;
+  background: #11262bc9;
+}
+.vital .shield i {
+  inset: 0;
+}
+.vital .shield.on {
+  display: block;
+}
+.shield i {
+  background: #8fd6f0;
+}
+/* Sprint shows while there is less than all of it. */
+.vital .sprint {
+  height: 14px;
+  transition: opacity 0.4s;
+}
+.sprint.idle {
+  opacity: 0;
+}
+
+/* The dash and the heavy shot are shown only while they recharge, small, at the end of the health bar. */
+.acts {
+  left: calc(var(--l) + var(--w, 285px) + 12px);
+  bottom: calc(var(--b) + 19px);
+  display: flex;
+  gap: 10px;
+}
+.act {
+  --cd: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  color: #a1ecd6;
+  filter: drop-shadow(0 1px 2px rgb(var(--ink)));
+  transition: opacity 0.3s;
+}
+.act.lance {
+  color: var(--yellow);
+}
+/* Ready: it lights once and goes. */
+.act.idle {
+  opacity: 0;
+  transition: opacity 0.35s 0.45s;
+}
+.act svg {
+  width: 25px;
+  height: 25px;
+  margin-bottom: 7px;
+}
+.act:not(.idle) svg {
+  opacity: 0.55;
+}
+.act::after,
+.act i {
+  content: '';
+  position: absolute;
+  inset: auto 2px 0;
+  height: 4px;
+  background: currentColor;
+  transform: scaleX(calc(1 - var(--cd)));
+  transform-origin: left;
+}
+.act i {
+  background: rgb(var(--ink) / 0.8);
+  transform: none;
+}
+.act em {
+  display: none;
+}
+.held {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  font: 700 15px/1 var(--sans);
+  text-shadow: 0 0 3px rgb(var(--ink));
+}
+.touch .acts {
+  display: none;
+}
+
+/* What the run owns: scrap, cells and the drones that are flying. */
+.side-left {
+  top: var(--t);
+  left: var(--l);
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.store {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  font: 700 21px/1 var(--sans);
+}
+:root:not(.touch) .store {
+  background: var(--swipe);
+  padding: 9px 5px 10px;
+}
+:root:not(.touch) .store span {
+  padding: 0 12px;
+  min-height: 23px;
+}
+:root:not(.touch) .store span + span {
+  border-left: 1px solid rgb(218 226 211 / 27%);
+}
+.store span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.store svg {
+  width: 19px;
+  height: 19px;
+}
+/* The counter a price would come out of. */
+.store .want {
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+.store.short .want {
+  color: #f0795c;
+}
+.store .scrap {
+  color: var(--yellow);
+}
+.store .cell {
+  color: var(--teal);
+}
+.store i {
+  margin-left: -6px;
+  font: 500 18px/1 var(--sans);
+}
+/* There is scrap enough to upgrade a drone. */
+.fleet.raise::after,
+.bay-pad.raise::after {
+  content: '';
+  width: 13px;
+  height: 13px;
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 100% 55%, 68% 55%, 68% 100%, 32% 100%, 32% 55%, 0 55%);
+}
+.bay-pad.raise::after {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.touch .fleet.raise::after {
+  content: none;
+}
+/* No slot is free. */
+.fleet em {
+  display: none;
+  color: var(--yellow);
+  font: 700 16px/1 var(--sans);
+}
+.fleet.full em {
+  display: block;
+}
+/* The drones in the air by their pictures: a tile for every kind there is, with how many of it and what is left of the
+   worst off. The block keeps its width, so more kinds make smaller tiles and never a bigger block (flock.ts). */
+.wing {
+  --across: 6;
+  --tray: 262px;
+  display: grid;
+  grid-template-columns: repeat(var(--across), calc((var(--tray) - (var(--across) - 1) * 3px) / var(--across)));
+  gap: 3px;
+  container-type: normal;
+}
+.wing span {
+  --left: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 43 / 37;
+  background: rgb(var(--ink) / 0.62);
+}
+.wing img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.wing svg {
+  width: 48%;
+  height: 48%;
+}
+.wing i {
+  position: absolute;
+  inset: auto 2px 2px;
+  display: none;
+  height: 4px;
+  background: linear-gradient(90deg, #7fae62 calc(var(--left) * 100%), rgb(var(--ink)) 0);
+}
+.wing .worn i {
+  display: block;
+}
+.wing .faint i {
+  background: linear-gradient(90deg, var(--rust) calc(var(--left) * 100%), rgb(var(--ink)) 0);
+}
+.wing .faint {
+  background: var(--panel-hurt);
+}
+/* How many of the kind there are. */
+.wing [data-n]::before {
+  content: attr(data-n);
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  right: 2px;
+  color: #fffaf0;
+  font: 700 14px/1 var(--sans);
+  text-shadow:
+    0 0 3px rgb(var(--ink)),
+    0 0 3px rgb(var(--ink)),
+    0 1px 2px rgb(var(--ink));
+}
+.fleet.jam {
+  color: var(--rust);
+  animation: blink 0.2s steps(2, jump-none) infinite;
+}
+/* A key, wherever one is named on the screen in play. */
+.hud kbd {
+  padding: 4px 8px 7px;
+  background: var(--cap);
+  color: rgb(var(--ink));
+  font: 700 15px/1 var(--sans);
+  text-shadow: none;
+}
+.store kbd {
+  margin-left: 2px;
+}
+
+/* The name of a place as it is entered, and of a guardian as it wakes, when two dark bars close in a little as well. */
+.herald {
+  inset: 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  padding: max(17vh, 84px) 6vw 0;
+  text-align: center;
+  background: linear-gradient(rgb(var(--ink) / 0.62), transparent 52vh);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.herald.on {
+  opacity: 1;
+}
+.herald::before,
+.herald::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7vh;
+  background: rgb(var(--ink) / 0.92);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.herald::after {
+  inset: auto 0 0;
+  transform-origin: bottom;
+}
+/* The buttons stand at the edges there. */
+.touch .herald::before,
+.touch .herald::after {
+  display: none;
+}
+.herald.boss::before,
+.herald.boss::after {
+  transform: none;
+}
+.herald b {
+  font: 700 clamp(26px, 8vh, 58px) / 1 var(--serif);
+  translate: 0 8px;
+  transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.herald.on b {
+  translate: 0 0;
+}
+.herald.boss b {
+  color: #ffd9b0;
+}
+.herald p {
+  margin: 0;
+  max-width: 34em;
+  font: 500 clamp(15px, 2.3vh, 17px) / 1.35 var(--sans);
+}
+
+/* What a fallen guardian gives: its drone, a slot, scrap and cells, on a card under the compass for a few seconds. */
+.brow > .prize {
+  margin-top: 12px;
+  display: grid;
+  grid-template: auto auto auto auto / auto minmax(0, 1fr);
+  gap: 3px 14px;
+  width: max-content;
+  max-width: min(360px, 88vw);
+  padding: 13px 20px 14px 14px;
+  background: var(--panel);
+  text-shadow: none;
+  opacity: 0;
+  translate: 0 -10px;
+  transition:
+    opacity 0.35s,
+    translate 0.35s;
+}
+/* It waits for the fallen guardian's bar to go. */
+.brow > .prize.on {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.15s;
+}
+.prize-icon {
+  grid-row: 1 / 5;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: rgb(var(--lamp, 120 251 213));
+}
+.prize-icon:has(img) {
+  width: 78px;
+  height: 64px;
+}
+.prize-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.prize-icon svg {
+  width: 26px;
+  height: 26px;
+}
+.prize b {
+  font: 700 21px/1.1 var(--serif);
+}
+.prize p {
+  font: 500 15px/1.3 var(--sans);
+  color: rgb(239 232 210 / 0.85);
+}
+.prize div {
+  display: flex;
+  gap: 14px;
+  margin-top: 5px;
+  font: 700 16px/1 var(--sans);
+}
+.prize div span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.prize div svg {
+  width: 14px;
+  height: 14px;
+}
+.prize i {
+  font-style: normal;
+  color: var(--ivory);
+}
+.prize .slot,
+.prize .cell {
+  color: var(--teal);
+}
+.prize .scrap {
+  color: var(--yellow);
+}
+.touch .brow > .prize {
+  margin-top: 8px;
+}
+
+/* On a short screen it is one slim strip, clear of the crosshair: the fallen guardian's machines may still be fighting. */
+@media (max-height: 520px) and (min-width: 480px) {
+  .brow > .prize,
+  .touch .brow > .prize {
+    grid-template: auto auto / auto auto auto;
+    align-items: center;
+    gap: 2px 14px;
+    margin-top: 0;
+    max-width: 92vw;
+    padding: 6px 18px 8px 10px;
+  }
+  .prize-icon,
+  .prize-icon:has(img) {
+    grid-row: 1 / 3;
+    width: 48px;
+    height: 38px;
+  }
+  .prize b {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .prize p {
+    display: none;
+  }
+  .prize div {
+    grid-area: 1 / 3 / 3 / 4;
+    margin: 0 0 0 8px;
+  }
+}
+/* Wide enough to reach the counters beside it, so it sits below them. */
+@media (max-height: 520px) and (min-width: 800px) {
+  .brow > .prize,
+  .touch .brow > .prize {
+    margin-top: 14px;
+  }
+}
+
+/* The tutorial's prompt: the keys as they are under the hand, and a few words. No panel: it is part of the picture. */
+.brow > .lesson {
+  margin-top: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  width: max-content;
+  max-width: 90vw;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.brow > .lesson.on {
+  opacity: 1;
+}
+.lesson-say {
+  position: relative;
+  display: grid;
+  background: var(--swipe);
+  padding: 9px 26px 13px;
+}
+.lesson b {
+  font: 700 25px/1.1 var(--serif);
+  text-align: center;
+}
+/* How much of it is done, as a stroke filling under the words. */
+.lesson-say i {
+  position: absolute;
+  inset: auto 22px 5px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--yellow) calc(var(--part, 0) * 100%), #ebefdd30 0);
+  opacity: 0;
+}
+.lesson-say i.on {
+  opacity: 1;
+}
+/* A line of the story, low on the screen like a subtitle: it passes by itself. */
+:root:not(.touch) .lesson .lesson-lore {
+  position: fixed;
+  inset: auto 0 max(16vh, calc(var(--b) + 82px));
+}
+.lesson .lesson-lore {
+  font: 700 19px/1.3 var(--serif);
+  color: #f6ecd0;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 4px rgb(var(--ink)),
+    0 1px 3px rgb(var(--ink)),
+    0 0 14px rgb(var(--ink) / 0.8);
+  animation: passing 7.5s both;
+}
+.lesson .lesson-lore:empty {
+  display: none;
+}
+@keyframes passing {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Done: a tick, for a moment, before the next one comes. */
+.lesson.done b {
+  color: var(--teal);
+}
+.lesson.done b::before {
+  content: '✓ ';
+}
+.lesson.done .lesson-say i {
+  background: var(--teal);
+}
+/* The arrow over what it is about, or at the side of the screen to turn to. */
+.guide {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.guide.on {
+  opacity: 1;
+}
+.guide svg {
+  position: absolute;
+  left: -21px;
+  top: -40px;
+  width: 42px;
+  height: 36px;
+  fill: var(--yellow);
+  stroke: rgb(var(--ink));
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  animation: nod 0.9s ease-in-out infinite alternate;
+}
+.guide[data-side='left'] {
+  rotate: none;
+}
+.guide[data-side='left'] svg {
+  top: -18px;
+  rotate: 90deg;
+}
+.guide[data-side='right'] svg {
+  top: -18px;
+  rotate: -90deg;
+}
+@keyframes nod {
+  to {
+    translate: 0 -9px;
+  }
+}
+.guide:is([data-side='left'], [data-side='right']) svg {
+  animation-name: nudge;
+}
+@keyframes nudge {
+  to {
+    translate: var(--nudge, 9px) 0;
+  }
+}
+.guide[data-side='right'] svg {
+  --nudge: -9px;
+}
+.steady-camera .guide svg {
+  animation: none;
+}
+/* The pads it asks for breathe. */
+[data-teach~='jump'] .pad.jump,
+[data-teach~='dash'] .pad.dash,
+[data-teach~='fire'] .pad.fire,
+[data-teach~='heavy'] .pad.heavy,
+[data-teach~='use'] .pad.use,
+[data-teach~='stick'] .stick,
+[data-teach~='swarm'] .bay-pad,
+[data-teach~='hold'] .order-pad {
+  animation: beckon 1.1s ease-in-out infinite;
+}
+@keyframes beckon {
+  50% {
+    filter: brightness(1.5);
+    scale: 1.07;
+  }
+}
+.lesson-keys {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+.lesson-keys:empty {
+  display: none;
+}
+/* The four that walk stand as they do on the keyboard. */
+.lesson-keys[data-set='cross'] {
+  display: grid;
+  grid-template: 'a w b' 's d f' / auto auto auto;
+  gap: 5px;
+}
+[data-set='cross'] [data-do='forward'] {
+  grid-area: w;
+}
+[data-set='cross'] [data-do='left'] {
+  grid-area: s;
+}
+[data-set='cross'] [data-do='back'] {
+  grid-area: d;
+}
+[data-set='cross'] [data-do='right'] {
+  grid-area: f;
+}
+.hud .lesson-keys kbd {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 11px 5px;
+  font: 700 22px/1 var(--sans);
+  filter: drop-shadow(0 4px 0 #8f8a72) drop-shadow(0 6px 5px rgb(var(--ink) / 0.55));
+  transition:
+    translate 0.06s,
+    filter 0.06s;
+}
+.hud .lesson-keys kbd.long {
+  min-width: 96px;
+  font-size: 18px;
+}
+.hud .lesson-keys kbd.down {
+  translate: 0 4px;
+  filter: drop-shadow(0 0 0 #8f8a72) brightness(1.12);
+}
+.lesson-keys .mouse svg {
+  display: block;
+  width: 48px;
+  height: 66px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgb(var(--ink) / 0.55));
+}
+.mouse .body {
+  fill: #ece5cd;
+  stroke: rgb(var(--ink));
+  stroke-width: 2.5;
+}
+.mouse .seam {
+  fill: none;
+  stroke: rgb(var(--ink) / 0.55);
+  stroke-width: 2;
+}
+.mouse .wheel {
+  stroke: rgb(var(--ink));
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+/* The button to press fills and empties until it is pressed. */
+.mouse .press {
+  fill: #f0a630;
+  animation: tap 1s ease-in-out infinite;
+}
+.mouse.down .press {
+  fill: var(--teal);
+  animation: none;
+}
+@keyframes tap {
+  50% {
+    fill: #f7d58f;
+  }
+}
+.lesson-keys .got {
+  opacity: 0.45;
+}
+.touch .lesson-keys svg {
+  width: 30px;
+  height: 30px;
+  color: var(--yellow);
+}
+.touch .brow > .lesson {
+  margin-top: 2px;
+  gap: 5px;
+  max-width: min(340px, var(--guard-w, 52vw));
+}
+.touch .lesson-say {
+  padding: 6px 18px 10px;
+}
+.touch .lesson b {
+  font-size: 18px;
+}
+.touch .lesson .lesson-lore {
+  font-size: 15px;
+}
+
+.calls {
+  left: 50%;
+  bottom: 21%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 92vw;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.states span,
+.note,
+.prompt {
+  background: var(--swipe);
+  text-shadow: none;
+}
+.states span {
+  display: none;
+  margin: 0 3px;
+  padding: 3px 10px 4px;
+  font: 700 15px/1.3 var(--sans);
+  color: #c4ece7;
+}
+.states .on {
+  display: inline-block;
+}
+.states span:nth-child(2),
+.states span:nth-child(4) {
+  color: #f0795c;
+}
+.states span:nth-child(3) {
+  color: var(--yellow);
+}
+.states .gun-jam {
+  color: #a9c6ff;
+}
+/* After a fall: held movement waits until it is let go. Says it in the words of the input in use. */
+.states .steady {
+  color: var(--ivory);
+}
+.steady .t,
+.touch .steady .k {
+  display: none;
+}
+.touch .steady .t {
+  display: inline;
+}
+.steady i {
+  font-style: normal;
+}
+[data-mode='pause'] .steady {
+  display: none;
+}
+.note {
+  padding: 5px 12px 6px;
+  font: 700 18px/1.2 var(--sans);
+  color: var(--yellow);
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+.note.on {
+  opacity: 1;
+  translate: none;
+}
+.note[data-tone='drone'] {
+  color: #8fdccf;
+}
+.note[data-tone='deny'] {
+  color: #f0795c;
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 14px 6px 7px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.prompt .what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 17px/1.15 var(--sans);
+}
+/* How strong a drone is, in one colour everywhere it is shown: on a card, a tile, a prompt and a guardian's gift. */
+[data-rarity='common'] {
+  --tier: 205 198 178;
+}
+[data-rarity='uncommon'] {
+  --tier: 146 214 116;
+}
+[data-rarity='rare'] {
+  --tier: 118 182 255;
+}
+[data-rarity='legendary'] {
+  --tier: 255 184 77;
+}
+.tier {
+  flex: none;
+  font: 700 15px/1 var(--sans);
+  color: rgb(var(--tier, 205 198 178));
+}
+.tier:empty {
+  display: none;
+}
+.prize .tier {
+  font-style: normal;
+}
+/* Why a press would fail, only when it would. */
+.prompt .why {
+  flex: none;
+  font: 700 15px/1 var(--sans);
+  color: #f0795c;
+}
+.prompt .why:empty {
+  display: none;
+}
+/* Not a refusal: where a drone goes when every slot is flying. */
+.prompt .why.stow {
+  color: #8fdccf;
+}
+.prompt.on {
+  opacity: 1;
+}
+.prompt kbd,
+.prompt > svg {
+  width: 22px;
+  height: 22px;
+  color: rgb(var(--ink));
+  background: var(--ivory);
+}
+.prompt kbd {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: auto;
+  min-width: 22px;
+  padding: 0 5px;
+  white-space: nowrap;
+  font: 700 15px/1 var(--sans);
+}
+.prompt > svg {
+  display: none;
+  padding: 4px;
+}
+.cost {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid rgb(239 232 210 / 0.25);
+  font: 700 18px/1 var(--sans);
+}
+.cost svg {
+  display: none;
+  width: 13px;
+  height: 13px;
+}
+.cost.scrap {
+  color: var(--yellow);
+}
+.cost.cell {
+  color: var(--teal);
+}
+.cost.scrap .scrap,
+.cost.cell .cell {
+  display: block;
+}
+.cost.short {
+  color: #f0795c;
+}
+.cost.gone {
+  display: none;
+}
+
+/* Pads. Every box is placed from touchLayout.ts, in pixels, inside the safe area. */
+.pads,
+.halt,
+.bay-pad,
+.order-pad {
+  display: none;
+  transition: opacity 0.3s;
+}
+:root.touch[data-mode='play'] .pads,
+:root.touch[data-mode='play'] .halt,
+:root.touch[data-mode='play'] .bay-pad,
+:root.touch[data-mode='play'] .order-pad.on {
+  display: block;
+}
+.inset {
+  position: absolute;
+  inset: auto;
+  width: 0;
+  height: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  visibility: hidden;
+}
+.zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  height: 74%;
+  pointer-events: auto;
+}
+.rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rim path {
+  fill: rgb(19 40 45 / 0.55);
+  stroke: var(--ivory);
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+}
+.rim path + path {
+  fill: none;
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+.stick {
+  position: absolute;
+  left: 22px;
+  bottom: 38px;
+  width: 116px;
+  height: 116px;
+  opacity: 0.55;
+  transition: opacity 0.12s;
+}
+.stick.down {
+  opacity: 1;
+}
+/* The ring the thumb must pass to sprint: 1.5 times the travel for full speed, drawn only while held. */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.stick.down .ring {
+  opacity: 0.8;
+}
+.ring .rim path {
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 7;
+}
+.stick.run .ring .rim path {
+  stroke: var(--yellow);
+  stroke-dasharray: none;
+}
+.stick.run .rim path {
+  stroke: var(--yellow);
+}
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  background: rgb(239 232 210 / 0.92);
+  clip-path: circle(50%);
+}
+.stick.run .knob {
+  background: var(--yellow);
+}
+.pad {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  clip-path: circle(50%);
+  transition: scale 0.06s;
+}
+.pad > svg:not(.rim) {
+  position: relative;
+  width: 36%;
+  height: 36%;
+}
+.pad.down {
+  scale: 0.94;
+}
+.pad.down .rim path {
+  fill: rgb(239 232 210 / 0.36);
+}
+.pad.fire > svg:not(.rim) {
+  color: var(--yellow);
+}
+.pad.fire.hot .rim path {
+  stroke: var(--rust);
+  fill: rgb(217 88 58 / 0.3);
+}
+.pad.fire.hot > svg:not(.rim) {
+  color: var(--rust);
+}
+.pad.fire .wait {
+  background: rgb(217 88 58 / 0.34);
+}
+.seize {
+  position: absolute;
+  z-index: 1;
+  left: 17%;
+  top: calc(50% - 2.5px);
+  display: none;
+  width: 66%;
+  height: 5px;
+  background: #8fb4ff;
+  outline: 1.5px solid rgb(var(--ink) / 0.75);
+  rotate: -45deg;
+}
+.pad.jammed .seize {
+  display: block;
+}
+.pad.jammed .rim path {
+  stroke: #8fb4ff;
+}
+.pad.jammed > svg:not(.rim) {
+  opacity: 0.4;
+}
+.pad.jump .rim path {
+  opacity: 0.9;
+}
+.pad.jump.winged .rim path {
+  stroke: var(--teal);
+}
+.pad.jump .wait {
+  background: rgb(98 194 180 / 0.32);
+}
+.pad.jump.carried > svg:not(.rim) {
+  color: var(--teal);
+}
+.pad.heavy > svg:not(.rim) {
+  color: #fff1c4;
+}
+/* How many are ready, once there can be more than one. */
+.pad.heavy:not(.cooling)[data-held]:not([data-held=''])::after {
+  content: attr(data-held);
+  position: absolute;
+  right: 22%;
+  bottom: 16%;
+  font: 700 15px/1 var(--sans);
+  color: #fff1c4;
+}
+.pad.heavy.cooling > svg:not(.rim),
+.pad.dash.cooling > svg:not(.rim) {
+  opacity: 0.14;
+}
+.pad.cooling::before {
+  content: attr(data-time);
+  position: absolute;
+  z-index: 1;
+  font: 700 16px/1 var(--sans);
+  text-shadow: 0 1px 3px rgb(var(--ink));
+  pointer-events: none;
+}
+.wait {
+  position: absolute;
+  inset: 0;
+  background: rgb(239 232 210 / 0.22);
+  transform: scaleY(var(--cd, 0));
+  transform-origin: 50% 100%;
+}
+/* Use is there only while something can be used, and says what it will do. */
+.pad.use {
+  display: none;
+  grid-auto-flow: row;
+  align-content: center;
+  gap: 1px;
+  color: var(--yellow);
+}
+.pad.use.ready {
+  display: grid;
+}
+.pad.use .rim path {
+  stroke: var(--yellow);
+  fill: rgb(var(--ink) / 0.5);
+}
+/* The mark rides above the verb. Its height cannot be a share of an automatic row, so it follows its width. */
+.pad.use > svg:not(.rim) {
+  order: -1;
+  justify-self: center;
+  width: 32%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.verb {
+  position: relative;
+  font: 700 14px/1 var(--sans);
+  text-shadow: none;
+}
+.pad.use.short .rim path {
+  stroke: #f0795c;
+}
+.pad.use.short {
+  color: #f0795c;
+}
+.halt {
+  border: 0;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--ivory);
+  pointer-events: auto;
+}
+.halt svg {
+  width: 100%;
+  height: 100%;
+}
+/* What the drones have been sent to do, only while they are away doing it. */
+.orders {
+  font: 700 16px/1 var(--sans);
+  color: var(--yellow);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.orders.on {
+  opacity: 1;
+}
+.touch .orders {
+  display: none;
+}
+.orders span {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 6px 9px;
+  background: var(--swipe);
+}
+.orders svg {
+  width: 17px;
+  height: 17px;
+}
+.orders[data-now='attack'] [data-order='attack'],
+.orders[data-now='hold'] [data-order='hold'] {
+  display: flex;
+}
+/* One button gives all three on a touch screen: it shows what a press would do, and is teal while they are away. */
+.order-pad {
+  position: absolute;
+  border: 0;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--ivory);
+  pointer-events: auto;
+}
+.order-pad.out {
+  color: var(--teal);
+}
+.order-pad svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+.order-pad[data-next='attack'] .fire,
+.order-pad[data-next='hold'] .hold,
+.order-pad[data-next='follow'] .back {
+  display: block;
+}
+/* The drones' look: the swarm's mark, faint for see-through, full for solid, struck through for hidden. */
+.bay-pad {
+  position: absolute;
+  border: 0;
+  padding: 11px;
+  background: var(--panel);
+  color: var(--ivory);
+  pointer-events: auto;
+}
+.bay-pad svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+
+/* Phone layout: health moves to the top, clear of the thumbs, with the counters under it. Rows come from touchLayout.ts. */
+.touch .vital {
+  top: var(--t);
+  bottom: auto;
+  gap: 3px;
+  width: min(calc(var(--w, 170px) * 0.6), var(--vital-max, 34vw));
+}
+.touch .vital .health {
+  height: 30px;
+}
+.touch .vital .shield {
+  top: -3px;
+  height: 5px;
+}
+.touch .life-value {
+  inset-inline: 9px;
+  font-size: 16px;
+  gap: 3px;
+}
+.touch .life-value svg {
+  width: 13px;
+  height: 13px;
+}
+@media (max-width: 360px) {
+  .touch .life-value:has(strong:not(:empty)) small { display: none; }
+}
+.touch .vital .sprint {
+  height: 11px;
+  margin-top: -2px;
+}
+.touch .side-left {
+  top: var(--store-y, calc(var(--t) + 11px));
+  left: var(--store-x, var(--l));
+}
+.touch .store {
+  gap: 13px;
+  font-size: 17px;
+}
+.touch .store svg {
+  width: 15px;
+  height: 15px;
+}
+/* The button beside Pause is the drones' place on a touch screen. */
+.touch .fleet,
+.touch .wing {
+  display: none;
+}
+.touch .aim-for {
+  display: none;
+}
+.touch .way {
+  top: var(--way-y, var(--t));
+}
+.touch .guard {
+  width: var(--guard-w, min(440px, 52vw));
+}
+.touch .calls {
+  bottom: var(--calls-b, calc(var(--b) + 8px));
+  width: max-content;
+  max-width: var(--calls-w, 42vw);
+}
+.touch .prompt kbd {
+  display: none;
+}
+/* A small screen has no room for it all on one line: the name is never what gives way. */
+.touch .prompt {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 5px;
+}
+.touch .prompt .what {
+  flex: 0 0 auto;
+  max-width: calc(100% - 34px);
+}
+@media (orientation: portrait) {
+  .touch .from i {
+    top: -108px;
+  }
+}
+
+/* Entry, pause, death and the end */
+.shade {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+/* The main menu: grey, with a little painted on it (art/paint.ts). */
+.menu-art {
+  inset: 0;
+  visibility: hidden;
+  background: #5c6265 url('../art/menu.webp') 72% 100% / cover;
+}
+:is([data-mode='start'], [data-mode='loading']) .menu-art {
+  visibility: visible;
+}
+[data-mode='start'] .shade {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, #0c1d24cc, #0f232969 32%, transparent 63%),
+    linear-gradient(0deg, #06192063, transparent 28%),
+    radial-gradient(ellipse at 73% 33%, #ffe1a528, transparent 45%);
+}
+.cut {
+  inset: 0;
+  opacity: 0;
+  background: rgb(var(--ink));
+}
+[data-mode='pause'] .shade {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent 32%, #0c1d22ab 62%, #091b20ec 86%);
+  transition: none;
+}
+[data-mode='death'] .shade {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent 20%, rgb(var(--ink) / 0.85) 70%);
+}
+.panel {
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: max-content;
+  max-width: calc(100vw - var(--l) - var(--r));
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+  opacity: 0;
+  text-shadow: 0 1px 0 rgb(var(--ink) / 0.55);
+}
+[data-mode='start'] .panel,
+[data-mode='pause'] .panel,
+[data-mode='death'] .panel,
+[data-mode='end'] .panel {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.6s;
+}
+:is([data-mode='start'], [data-mode='pause'], [data-mode='death']) .panel {
+  left: 62%;
+  top: 50%;
+  justify-items: start;
+  transform: translateY(-50%);
+  max-width: calc(38vw - var(--r));
+}
+[data-mode='start'] .panel {
+  left: max(calc(var(--l) + 12px), 7vw);
+  max-width: max(328px, 44vw);
+  gap: clamp(18px, 5vh, 44px);
+}
+[data-mode='pause'] .panel {
+  transition: none;
+  gap: 16px;
+}
+.pause-route {
+  display: none;
+}
+[data-mode='pause'] .ui:not(.settings, .instructions) .pause-route {
+  width: min(298px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ebdfbc6b;
+  padding: 12px 2px 4px;
+  color: #ace2cf;
+  font: 700 17px/1.2 var(--sans);
+}
+.pause-route span {
+  display: flex;
+  gap: 7px;
+  color: #ecdfc5;
+  letter-spacing: 0.04em;
+  font-size: 16px;
+}
+.pause-route svg {
+  width: 16px;
+  height: 16px;
+}
+[data-mode='death'] .panel {
+  transition-delay: 0.3s;
+}
+[data-mode='end'] .panel {
+  top: 62%;
+  transition: opacity 2.4s 2.6s;
+}
+.title {
+  display: none;
+  margin: 0 0 6px;
+  font: 700 clamp(30px, 5.2vw, 62px) / 0.95 var(--serif);
+  color: var(--ivory);
+  text-shadow: 0 2px 0 rgb(var(--ink) / 0.55);
+}
+[data-mode='start'] .title,
+[data-mode='end'] .title {
+  display: block;
+}
+[data-mode='start'] .title {
+  position: relative;
+  margin: 0;
+  padding-bottom: 0.28em;
+  font-size: clamp(38px, min(8vw, 15vh), 104px);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  text-shadow: 0 3px 0 #08182094, 0 8px 26px #05151d42;
+}
+/* The two ends of the long scarf under the painted title. */
+[data-mode='start'] .title::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 1%;
+  height: 0.19em;
+  background: linear-gradient(90deg, #f2844e, #f05430 34%, #b83421);
+  clip-path: polygon(0 37%, 10% 26%, 15% 36%, 43% 12%, 75% 14%, 83% 2%, 98% 13%, 87% 26%, 100% 34%, 62% 54%, 90% 72%, 75% 80%, 42% 49%, 18% 59%, 4% 85%, 9% 64%, 0 78%);
+}
+[data-mode='start'] .title span {
+  display: block;
+}
+[data-mode='start'] .title span + span {
+  font-size: 1.32em;
+}
+[data-mode='start'] .menu {
+  width: min(328px, 100vw - var(--l) - var(--r));
+}
+[data-mode='start'] .menu button:not(.go) {
+  min-height: 46px;
+  font-size: 21px;
+}
+.state {
+  display: none;
+  font: 700 34px/1 var(--serif);
+}
+.sub {
+  display: none;
+  margin: 0;
+  font: 700 clamp(26px, 3.4vw, 40px) / 1 var(--serif);
+}
+.instructions .sub.keys,
+.settings:not(.instructions) .sub.sets {
+  display: block;
+}
+/* One menu, on the start and pause screens alike: a list of words, the one that plays on a stroke of yellow. */
+.menu {
+  display: grid;
+  justify-items: stretch;
+  gap: 2px;
+  width: min(298px, 100vw - var(--l) - var(--r));
+  max-width: 100%;
+}
+.menu .go {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.menu .go svg {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  flex: none;
+  transition: translate 0.18s;
+}
+.menu .go:is(:hover, :focus-visible) svg {
+  translate: 4px 0;
+}
+.menu .go b {
+  font-weight: inherit;
+}
+.menu .go i {
+  color: rgb(var(--ink) / 0.8);
+}
+.menu .go i:empty {
+  display: none;
+}
+.menu button:not(.go) {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ivory);
+  font: 700 19px/1 var(--serif);
+  text-align: left;
+  text-shadow: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* A slider among the settings. */
+.menu .slide {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  min-height: 42px;
+  padding: 0 12px;
+  font: 700 19px/1 var(--serif);
+  pointer-events: auto;
+}
+.settings .menu .slide {
+  display: flex;
+}
+.slide input {
+  flex: 1;
+  width: 100px;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--yellow);
+  cursor: pointer;
+}
+.slide output {
+  min-width: 2.6em;
+  text-align: right;
+  font: 700 17px/1 var(--sans);
+  color: rgb(239 232 210 / 0.85);
+}
+/* Settings: a sample of the crosshair over its choices. */
+.sample {
+  display: none !important;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 6px 8px;
+  overflow: visible;
+}
+.settings:not(.instructions) .menu .sample {
+  display: block !important;
+}
+.settings .menu :is(.teach, .help) {
+  order: 1;
+}
+.settings .menu .set {
+  order: 2;
+}
+.settings .menu .opt,
+.settings .menu .teach {
+  display: flex;
+}
+:is([data-mode='start'], [data-mode='pause']) .menu :is(.help, .set),
+[data-mode='start'] .menu .teach,
+[data-mode='start'].kept .menu .again,
+[data-mode='pause'] .menu :is(.field-open, .photo-open, .hide-ui, .again, .home),
+:is([data-mode='death'], [data-mode='end']) .menu .home {
+  display: flex;
+}
+.menu button:not(.go):is(:hover, :focus-visible) {
+  color: var(--yellow);
+  background: linear-gradient(96deg, #f8ecc423, #f8ecc409);
+  box-shadow: inset 3px 0 #eabb75;
+}
+.menu button:not(.go) {
+  transition: color 0.15s, box-shadow 0.15s;
+}
+.menu button.teach i {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.menu button.teach i::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--teal);
+  transform: rotate(45deg);
+  box-shadow: 0 0 11px #82ebde69;
+}
+.menu button.teach[aria-pressed="false"] i::before {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  background: transparent;
+}
+.menu i {
+  margin-left: auto;
+  font: 700 17px/1 var(--sans);
+  color: #b6e0d4;
+}
+.menu [aria-pressed='false'] i {
+  color: rgb(239 232 210 / 0.55);
+}
+.menu kbd {
+  margin: 0 0 0 auto;
+}
+.menu .photo-open svg {
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--teal);
+}
+.menu i + kbd {
+  margin-left: 0;
+}
+.menu .again.sure {
+  color: #f0795c;
+}
+.touch .menu kbd {
+  display: none;
+}
+/* A new game comes right under the one that goes on. */
+[data-mode='start'] .menu .go {
+  order: -2;
+}
+[data-mode='start'] .menu .again {
+  order: -1;
+}
+/* Controls or Settings takes the menu's place, with the way back under it. */
+:is(.instructions, .settings) .panel :is(.title, .state, .record),
+.instructions .menu button:not(.help),
+.instructions .menu .slide,
+.settings .menu button:not(.opt, .teach, .set, .help) {
+  display: none !important;
+}
+.instructions .panel .sub {
+  order: -2;
+}
+.instructions .panel dl {
+  order: -1;
+}
+/* On a phone the list stands beside what can be changed. */
+:root.touch .instructions .panel {
+  grid-template-columns: auto auto;
+  align-items: start;
+  gap: 14px 40px;
+  max-width: calc(100vw - var(--l) - var(--r)) !important;
+}
+:root.touch .instructions .panel .sub {
+  grid-column: 1 / 3;
+}
+:root.touch .instructions .aiming {
+  flex-direction: column;
+  align-items: start;
+}
+:root.touch .instructions .menu {
+  grid-column: 2;
+  width: auto;
+}
+:root.touch .instructions .panel dl {
+  grid-row: 2 / 4;
+}
+@media (orientation: portrait) {
+  :root.touch .instructions .panel {
+    grid-template-columns: auto;
+  }
+  :root.touch .instructions .panel > * {
+    grid-area: auto !important;
+  }
+}
+.restore-ui {
+  display: none;
+  background: transparent;
+  border: 0;
+}
+[data-mode='pause'] .clean > * {
+  display: none;
+}
+[data-mode='pause'] .clean .restore-ui {
+  display: block;
+  inset: 0;
+  outline: none;
+  cursor: none;
+  pointer-events: auto;
+}
+.panel kbd {
+  display: inline-block;
+  min-width: 22px;
+  margin-right: 4px;
+  padding: 2px 6px 1px;
+  border: 1px solid rgb(239 232 210 / 0.4);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: rgb(239 232 210 / 0.08);
+  font: 700 15px/1.35 var(--sans);
+  text-align: center;
+}
+[data-mode='pause'] .state,
+[data-mode='death'] .state {
+  display: block;
+  font-size: clamp(30px, 4vw, 46px);
+}
+.record {
+  display: none;
+  justify-items: start;
+  gap: 14px;
+  width: min(340px, 30vw);
+  margin-bottom: 8px;
+  color: rgb(239 232 210 / 0.85);
+}
+:is([data-mode='death'], [data-mode='end']) .record {
+  display: grid;
+}
+/* What the run came to, as a plain list. */
+.panel .record dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin: 0;
+  width: 100%;
+}
+.record dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+.record dl div[hidden],
+[data-mode='end'] .record :is(.r-far, .r-way) {
+  display: none;
+}
+/* The six areas as brush strokes: those behind, the one the run ended in, and those still ahead. */
+.record dl .r-way {
+  gap: 6px;
+  margin: -1px 0 5px;
+}
+.r-way i {
+  flex: 1;
+  height: 7px;
+  background: rgb(239 232 210 / 0.22);
+  clip-path: polygon(1% 22%, 46% 6%, 99% 16%, 97% 84%, 52% 96%, 2% 78%);
+}
+.r-way .past {
+  background: var(--teal);
+}
+.r-way .here {
+  background: var(--yellow);
+}
+.panel .record dt {
+  font: 500 18px/1.2 var(--sans);
+  opacity: 0.85;
+}
+.record dd {
+  margin: 0;
+  font: 700 21px/1.1 var(--serif);
+  text-align: right;
+}
+[data-mode='end'] .record {
+  width: min(320px, 80vw);
+  justify-items: center;
+}
+[data-mode='end'] .menu button {
+  text-align: center;
+  justify-content: center;
+}
+.flew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+.flew:empty,
+.best:empty {
+  display: none;
+}
+.flew img {
+  width: 88px;
+  height: 60px;
+  margin: -2px -20px -2px -24px;
+  object-fit: contain;
+}
+.best {
+  margin: 0;
+  font: 700 16px/1.3 var(--sans);
+  color: var(--yellow);
+}
+@media (orientation: portrait) {
+  [data-mode='death'] .shade {
+    background: linear-gradient(transparent 20%, rgb(var(--ink) / 0.85) 60%);
+  }
+  [data-mode='death'] .panel {
+    justify-items: start;
+  }
+  [data-mode='death'] .record {
+    width: min(340px, 84vw);
+  }
+}
+@media (max-height: 520px) {
+  .record {
+    gap: 8px;
+  }
+  .record dd {
+    font-size: 18px;
+  }
+  .panel .record dl {
+    gap: 4px;
+  }
+  .panel .record dt {
+    font-size: 16px;
+  }
+  .flew {
+    display: none;
+  }
+}
+/* The end says plainly what happened: one line, then the other. */
+.epilogue {
+  display: none;
+  text-align: center;
+  font: 700 clamp(19px, 2.4vw, 28px) / 1.3 var(--serif);
+}
+[data-mode='end'] .epilogue {
+  display: grid;
+  gap: 8px;
+}
+.epilogue span {
+  opacity: 0;
+}
+[data-mode='end'] .epilogue span {
+  opacity: 1;
+  transition: opacity 1.8s 2.8s;
+}
+[data-mode='end'] .epilogue span + span {
+  transition-delay: 5s;
+}
+[data-mode='end'] .epilogue span:nth-child(3) {
+  max-width: 30em;
+  margin: 0 auto;
+  text-wrap: balance;
+  font-size: 0.8em;
+  transition-delay: 8.5s;
+}
+.go {
+  padding: 14px 23px 16px;
+  border: 0;
+  outline: 0;
+  background: var(--yellow);
+  color: rgb(var(--ink));
+  font: 700 22px/1 var(--serif);
+  text-align: left;
+  text-shadow: none;
+  -webkit-mask: var(--stroke);
+  mask: var(--stroke);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background 0.15s,
+    translate 0.1s;
+}
+.go:hover,
+.go:focus-visible {
+  background: #fff6cf;
+}
+.go:active {
+  translate: 0 1px;
+}
+/* Waiting to arm, so a thumb still down from the fight cannot restart the run. */
+.go:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.go {
+  transition:
+    background 0.15s,
+    translate 0.1s,
+    opacity 0.25s;
+}
+.panel dl {
+  display: none;
+  grid-template-columns: auto 1fr;
+  gap: 7px 22px;
+  align-items: center;
+  font: 500 15px/1.45 var(--sans);
+  text-align: left;
+}
+.panel dt {
+  opacity: 0.75;
+}
+.panel dt svg {
+  width: 13px;
+  height: 13px;
+}
+:root.touch .instructions .taps,
+:root.padded .instructions .sticks {
+  display: grid;
+}
+kbd:empty {
+  display: none !important;
+}
+/* A controller moves the focus from button to button, so it is always plain where it is. */
+:root.padded :is(button, input):focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+/* The controls as a list to change, over the whole screen. */
+.binds,
+.aiming {
+  display: none;
+}
+.instructions .menu {
+  order: 3;
+}
+:root:not(.touch, .padded) .instructions .binds {
+  display: block;
+}
+.instructions .aiming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+}
+:root:not(.touch) .lefty {
+  display: none;
+}
+:root:not(.touch) :is([data-mode='start'], [data-mode='pause']) .instructions .panel,
+:root:not(.touch):is([data-mode='start'], [data-mode='pause']) .instructions .panel {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  max-width: calc(100vw - var(--l) - var(--r));
+  transform: translate(-50%, -50%);
+}
+@media (orientation: landscape) {
+  :root.touch :is([data-mode='start'], [data-mode='pause']) .instructions .panel,
+  :root.touch:is([data-mode='start'], [data-mode='pause']) .instructions .panel {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+:is([data-mode='start'], [data-mode='pause']) .instructions .shade {
+  background: rgb(var(--ink) / 0.86);
+}
+.bind-rows {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), 34px);
+  gap: 2px 44px;
+}
+.bind {
+  display: grid;
+  grid-template-columns: 148px 108px 108px;
+  align-items: center;
+  gap: 6px;
+  font: 500 16px/1 var(--sans);
+}
+.bind.fixed {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+.bind.fixed i {
+  font-style: normal;
+  color: #b6e0d4;
+}
+.bind button,
+.aiming button {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  background: rgb(239 232 210 / 0.1);
+  color: var(--ivory);
+  font: 700 15px/1 var(--sans);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.bind button.none {
+  opacity: 0.45;
+}
+:is(.bind, .aiming) button:is(:hover, :focus-visible) {
+  background: rgb(239 232 210 / 0.22);
+  opacity: 1;
+}
+.bind button.asking {
+  background: var(--yellow);
+  color: rgb(var(--ink));
+  text-shadow: none;
+  opacity: 1;
+}
+.aiming label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 16px/1 var(--sans);
+}
+.aiming input {
+  width: 150px;
+  height: 30px;
+  margin: 0;
+  accent-color: var(--yellow);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.aiming output {
+  min-width: 3em;
+  font-weight: 700;
+}
+.aiming button i {
+  margin-left: 10px;
+  font-style: normal;
+  opacity: 0.75;
+}
+.touch .aiming button,
+.touch .aiming input {
+  height: 44px;
+}
+.touch .fleet kbd {
+  display: none;
+}
+/* Keep enough room for both key columns before measuring the panel for zoom. */
+@media (max-width: 940px), (max-height: 580px) {
+  :root:not(.touch):is([data-mode='start'], [data-mode='pause']) .instructions .panel {
+    max-width: none;
+    gap: 10px;
+  }
+  .bind-rows {
+    gap: 1px 20px;
+    grid-template-rows: repeat(var(--rows), 29px);
+  }
+  .bind {
+    grid-template-columns: 123px 90px 90px;
+    gap: 4px;
+    font-size: 15px;
+  }
+  .bind button {
+    height: 26px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  [data-mode='pause'] .ui:not(.instructions) .panel {
+    left: min(62%, 100vw - var(--r) - 298px);
+    max-width: max(298px, 38vw - var(--r));
+  }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  .bind-rows {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-auto-rows: 26px;
+  }
+  :root:not(.touch) .instructions .aiming { max-width: 312px; }
+}
+@media (orientation: portrait) {
+  .menu-art {
+    background: #5c6265 url('../art/menu-tall.webp') 50% 100% / cover;
+  }
+  :is([data-mode='start'], [data-mode='pause']) .shade {
+    background: linear-gradient(transparent 30%, rgb(var(--ink) / 0.82) 72%);
+  }
+  [data-mode='pause'] .ui:not(.settings, .instructions) .shade {
+    background: linear-gradient(transparent, #091b20a6 clamp(8%, 100% - 448px, 44%), #091b20ef);
+  }
+  [data-mode='start'] .shade {
+    background: linear-gradient(transparent 40%, rgb(var(--ink) / 0.5) 70%);
+  }
+  :is([data-mode='pause'], [data-mode='start']) .settings:not(.instructions) .shade {
+    background: linear-gradient(#081a207d, #081a20ed);
+  }
+  :is([data-mode='start'], [data-mode='pause'], [data-mode='death']) .panel {
+    left: 50%;
+    top: auto;
+    bottom: calc(var(--b) + 34px);
+    justify-items: center;
+    transform: translateX(-50%);
+    max-width: calc(100vw - var(--l) - var(--r));
+  }
+  [data-mode='pause'] .ui:not(.instructions) .panel {
+    left: 50%;
+    max-width: calc(100vw - var(--l) - var(--r));
+  }
+  [data-mode='start'] .title {
+    text-align: center;
+    font-size: clamp(38px, 13vw, 92px);
+  }
+}
+
+/* A phone on its side is short: the panel gives up some air before it gives up a line. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .panel {
+    gap: 12px;
+  }
+  .menu button:not(.go) {
+    min-height: 34px;
+  }
+  .title {
+    margin-bottom: 0;
+  }
+  [data-mode='start'] .menu button:not(.go) {
+    min-height: 36px;
+    font-size: 18px;
+  }
+  .aiming {
+    gap: 2px 14px !important;
+  }
+  .panel dl {
+    font-size: 15px;
+    line-height: 1.3;
+    gap: 1px 12px;
+  }
+  .state {
+    font-size: 22px;
+  }
+  /* Wide rather than tall, so the prompt stays clear of the crosshair. */
+  [data-mode='pause'] .ui:not(.settings, .instructions) .pause-route { padding: 4px 0 0; }
+  [data-mode='pause'] .panel { gap: 8px; }
+  :is([data-mode='pause'], [data-mode='start']) .settings:not(.instructions) .shade {
+    background: rgb(var(--ink) / 0.88);
+  }
+  :is([data-mode='pause'], [data-mode='start']) .ui.settings:not(.instructions) .panel {
+    left: 50%;
+    max-width: none;
+    transform: translate(-50%, -50%);
+    gap: 8px;
+  }
+  :is([data-mode='pause'], [data-mode='start']) .settings:not(.instructions) .menu {
+    width: auto;
+    grid-template-columns: repeat(2, min(272px, 50vw - 24px));
+    gap: 3px 12px;
+  }
+  .settings:not(.instructions) .menu .sample {
+    justify-self: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .menu button.opt:not(.go) { padding-inline: 10px; }
+}
+/* Leave a clear channel from the compass to the crosshair even on a laptop. */
+@media (max-width: 1080px) {
+  :root:not(.touch) .guard { width: clamp(204px, 100vw - 656px, 460px); }
+  :root:not(.touch) .wing { --tray: 226px; }
+  :root:not(.touch) .store { font-size: 18px; }
+  :root:not(.touch) .store span { padding-inline: 9px; }
+  :root:not(.touch) .aim-for b { font-size: 16px; }
+}
+@media (max-width: 935px) {
+  :root:not(.touch) .guard { width: clamp(190px, 100vw - 604px, 320px); }
+  :root:not(.touch) .guard-title { font-size: 17px; }
+  :root:not(.touch) .wing { --tray: 190px; }
+  :root:not(.touch) .store span { padding-inline: 6px; gap: 5px; }
+  :root:not(.touch) .store svg { width: 15px; height: 15px; }
+  :root:not(.touch) .aim-for { max-width: 30vw; }
+  :root:not(.touch) .aim-for span { white-space: normal; }
+  :root:not(.touch) .brow > .lesson { margin-top: 24px; max-width: 46vw; }
+  :root:not(.touch) .lesson b { font-size: 21px; }
+}
+@media (max-width: 740px) {
+  :root:not(.touch) .wing,
+  :root:not(.touch) .aim-for,
+  :root:not(.touch) .orders { display: none; }
+  :root:not(.touch) .brow { top: calc(var(--t) + 52px); }
+  :root:not(.touch) .guard { width: min(320px, 74vw); }
+  :root:not(.touch) .brow > .lesson { max-width: 92vw; margin-top: 5px; }
+  :root:not(.touch) .vital { max-width: 46vw; }
+  :root:not(.touch) .acts { left: calc(var(--l) + min(var(--w, 285px), 46vw) + 10px); }
+}
+@media (max-width: 580px) {
+  :root:not(.touch) { --l: 14px; --r: 14px; }
+  :root:not(.touch) .way { top: calc(var(--t) + 48px); }
+  :root:not(.touch) .brow { top: calc(var(--t) + 80px); }
+  :root:not(.touch) .brow > .lesson { margin-top: 0; }
+  :root:not(.touch) .life-value { inset-inline: 9px; font-size: 16px; gap: 3px; }
+}
+.steady-camera :is(.fleet.jam, .hot .heat .level, .pad, .stick, .bay-pad, .order-pad) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleet.jam,
+  .hot .heat .level {
+    animation: none;
+  }
+}
+/* Under an alarm the others close up to it, and one that is going goes at once rather than fading over it. */
+:root .brow > .siege.on ~ :is(.prize, .lesson) {
+  margin-top: 0;
+}
+.brow > .siege.on ~ :is(.prize, .lesson):not(.on) {
+  transition: none;
+}
+@media (max-height: 520px) {
+  .siege.on ~ .prize p {
+    display: none;
+  }
+  /* The keys and the words side by side, clear of the crosshair. */
+  .brow > .lesson {
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .lesson-keys:empty + .lesson-say {
+    grid-column: 1 / 3;
+  }
+  .hud .lesson-keys kbd {
+    min-width: 34px;
+    height: 34px;
+    padding-inline: 8px;
+    font-size: 17px;
+  }
+  .hud .lesson-keys kbd.long {
+    min-width: 66px;
+    font-size: 15px;
+  }
+  .lesson-keys .mouse svg {
+    width: 34px;
+    height: 46px;
+  }
+  .lesson .lesson-lore {
+    display: none;
+  }
+}
+/* So little height that a warning comes up over what is aimed at: the warning is what matters. */
+@media (max-height: 420px) {
+  .hud:has(.states .on) .foe span {
+    visibility: hidden;
+  }
+}

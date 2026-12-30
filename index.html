@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-mode="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="description" content="A free game in the browser: cross a stripped Ireland, repair wrecked drones and take the swarm to the mothership." />
+    <meta property="og:title" content="The Final Swarm" />
+    <meta property="og:description" content="Cross a stripped Ireland, repair wrecked drones and take the swarm to the mothership. Free, in the browser." />
+    <meta property="og:image" content="https://rexmhall.com/the-final-swarm/card.jpg" />
+    <meta property="og:url" content="https://swarm.rexmhall.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://swarm.rexmhall.com/" />
+    <meta name="theme-color" content="#16262a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/svg+xml" href="./src/art/mark.svg" />
+    <title>The Final Swarm</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <dialog id="launch" open data-state="loading" aria-labelledby="launch-title" aria-describedby="launch-detail">
+      <section>
+        <div class="launch-name"><img src="./src/art/mark.svg" width="46" height="46" alt="" />The Final Swarm</div>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <h1 id="launch-title">Loading the game</h1>
+          <p id="launch-detail"></p>
+        </div>
+        <div class="launch-track" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button type="button" disabled>Try again</button>
+        <noscript>
+          <style>#launch :is([role='status'], .launch-track) { display: none }</style>
+          <p>Turn on JavaScript and reload to play.</p>
+        </noscript>
+      </section>
+    </dialog>
+    <script>
+      // A cached page can point at a missing entry script after a deploy. If that
+      // script never wired up the button, leave a way back even without the CSS.
+      document.addEventListener('DOMContentLoaded', () => {
+        const panel = document.getElementById('launch')
+        const retry = panel.querySelector('button')
+        if (!retry.disabled) return
+        panel.dataset.state = 'files'
+        panel.querySelector('h1').textContent = 'Couldn’t load the game'
+        panel.querySelector('p').textContent = 'Check your connection and try again.'
+        retry.disabled = false
+        retry.onclick = () => location.reload()
+        retry.focus()
+      })
+    </script>
+    <script type="module" src="./src/app/launch.ts"></script>
+  </body>
+</html>
