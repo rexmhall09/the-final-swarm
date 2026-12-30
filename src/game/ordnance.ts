@@ -9,7 +9,11 @@ const red = 0xff5c40,
   ember = 0xff6a3d,
   frost = 0x9de8ff
 // How much harder a guardian hits than anything else in its area: more with every area, and more once it rages.
-export const dread = (g: Run) => (1.25 + 0.22 * max(0, g.area - 1)) * (g.boss && enraged(g.boss) ? RAGE : 1)
+export const dread = (g: Run) =>
+  (1.25 + 0.22 * max(0, g.area - 1)) *
+  // The last one hits hardest of all.
+  (g.area === Area.Ship ? 1.4 : 1) *
+  (g.boss && enraged(g.boss) ? RAGE : 1)
 export function begin(
   g: Run,
   e: Enemy,

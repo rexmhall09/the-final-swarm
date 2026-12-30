@@ -119,15 +119,15 @@ test('a guardian rages at two thirds of its life, and in its last third attacks 
   expect(frenzy(c)).toBe(1)
 }, 240000)
 
-test('what keeps a raging guardian beatable: no hit takes more than 35 in 100, and each new stage gives health back', () => {
+test('what keeps a raging guardian beatable: no hit takes more than 45 in 100, and each new stage gives health back', () => {
   const g = new Run(moor(), 4),
     e = g.guardian!
   e.alert = true
   e.life = e.max * 0.6
   g.damage(1e6, e.p)
-  expect(g.hp).toBeCloseTo(g.maxHP * 0.65, 3)
+  expect(g.hp).toBeCloseTo(g.maxHP * 0.55, 3)
   g.damage(1e6, e.p)
-  expect(g.hp).toBeCloseTo(g.maxHP * 0.65, 3)
+  expect(g.hp).toBeCloseTo(g.maxHP * 0.55, 3)
   g.hp = 10
   g.fleet = []
   g.foes = [e]
@@ -135,7 +135,7 @@ test('what keeps a raging guardian beatable: no hit takes more than 35 in 100, a
   g.immune = 9
   tick(g, idle())
   expect(e.phase).toBe(1)
-  expect(g.hp).toBeCloseTo(10 + g.maxHP * 0.4, 0)
+  expect(g.hp).toBeCloseTo(10 + g.maxHP * 0.25, 0)
 })
 
 test('nothing hits a dashing scavenger, from the first step of the dash to just after its last', () => {

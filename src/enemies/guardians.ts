@@ -55,7 +55,7 @@ const frost = 0x9de8ff,
   ember = 0xff6a3d
 
 // The share of full health a guardian gives back as it reaches each new stage.
-const BREATH = 0.4
+const BREATH = 0.25
 // Each guardian rests less between its attacks than the one before: the core three quarters as long as the bog.
 const haste = (g: Run) => 1 - 0.06 * max(0, g.area - 1)
 

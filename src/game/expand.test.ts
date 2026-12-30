@@ -4,7 +4,7 @@ import { halls } from '../world/facility'
 import { island } from '../world/island'
 import type { Landscape } from '../ui/map'
 import { V } from './math'
-import { bodies, Run, SURGE } from './session'
+import { bodies, Run, SURGE, TOUGH } from './session'
 import { ship } from '../world/ship'
 import { moor, village } from './surface'
 
@@ -80,9 +80,9 @@ test('every five minutes the machines get stronger, and guardians do not', () =>
     g.t = t
     return g.spawn('Hunter', g.p).max / g.severity
   }
-  expect(life(SURGE - 1)).toBeCloseTo(bodies.Hunter[0], 4)
-  expect(life(SURGE + 1)).toBeCloseTo(bodies.Hunter[0] * 1.05, 4)
-  expect(life(SURGE * 40)).toBeCloseTo(bodies.Hunter[0] * 1.6, 4)
+  expect(life(SURGE - 1)).toBeCloseTo(bodies.Hunter[0] * TOUGH, 4)
+  expect(life(SURGE + 1)).toBeCloseTo(bodies.Hunter[0] * TOUGH * 1.05, 4)
+  expect(life(SURGE * 40)).toBeCloseTo(bodies.Hunter[0] * TOUGH * 1.6, 4)
   g.t = SURGE * 2
   const usual = g.strength
   g.guardian!.alert = true

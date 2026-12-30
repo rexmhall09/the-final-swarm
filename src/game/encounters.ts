@@ -19,7 +19,7 @@ import {
   smooth,
   TAU,
 } from './math'
-import { type Enemy, enraged, GROUND, bodies, RAGE, Run, TORN } from './session'
+import { type Enemy, enraged, GROUND, bodies, EAGER, RAGE, Run, TORN } from './session'
 import { relic } from './catalog'
 import type { Kind } from '../ui/map'
 import { aimFoot, arrive, arriving, begin, fan, impact, lift, pace, zone } from './ordnance'
@@ -85,9 +85,9 @@ export function director(g: Run, dt: number) {
     extra = min(5, Math.floor(max(0, swarm - 10) / 8))
   // The mast, halls and core already call their own packs. Keep the
   // director from dropping another full wave on top of a phase change. Indoors, where a big fleet's
-  // shields take most of what a pack sends, the next pack comes while five are still fighting, and a pack is up to six.
+  // shields take most of what a pack sends, the next pack comes while seven are still fighting, and a pack is up to eight.
   if (
-    living > (g.boss ? 3 : (g.area > Area.Island ? 5 : 6) + extra) ||
+    living > (g.boss ? 3 : (g.area > Area.Island ? 7 : 8) + extra) ||
     (g.boss && [Area.Island, Area.Halls, Area.Ship].includes(g.area))
   ) {
     g.wave = 4
@@ -96,8 +96,8 @@ export function director(g: Run, dt: number) {
   // Bursts come from the land around the player. Later waves carry mixed packs,
   // with a short recovery after each one so the field is not a constant trickle.
   const pressure = (g.area - 1) * 0.21 + g.t / 2210
-  const waveSize = min(7, 2 + Math.floor(pressure * 1.12 + g.rnd() * 1.56))
-  const count = g.boss ? max(1, waveSize - 2) : (g.area >= Area.Halls ? min(waveSize, 6) : waveSize) + extra
+  const waveSize = min(9, 4 + Math.floor(pressure * 1.12 + g.rnd() * 1.56))
+  const count = g.boss ? max(1, waveSize - 2) : (g.area >= Area.Halls ? min(waveSize, 8) : waveSize) + extra
   const indoor = g.area >= Area.Halls
   // Outdoors a pack is first seen a long way off, through the haze, and closes in; indoors there is no such distance.
   const away = indoor ? 21 : 40
@@ -148,8 +148,8 @@ export function director(g: Run, dt: number) {
   g.pack++
   // Indoors, with nowhere to go round them, packs come closer together. A big swarm, which clears
   // a pack in moments, is found by the next one sooner.
-  const gap = indoor && !g.boss ? 22 : 27
-  g.wave = (max(16, gap - pressure * 4.6) + g.rnd() * 8) * (g.boss ? 1.3 : 1 / (1 + 0.15 * extra))
+  const gap = indoor && !g.boss ? 14 : 17
+  g.wave = (max(10, gap - pressure * 4.6) + g.rnd() * 8) * (g.boss ? 1.3 : 1 / (1 + 0.15 * extra))
   if (spawned) g.cue('target', g.p, 0.63)
 }
 
@@ -358,7 +358,7 @@ const stand: Partial<Record<Kind, number>> = {
   Mast: 97,
   Halls: 109,
   Remnant: 121,
-  Core: 125,
+  Core: 175,
 }
 // How a guardian rages. Down to two thirds of its life it hits, moves and attacks half as hard and fast again
 // (enraged, session.ts). Down to one third it attacks three times as fast as it began, and the core five times.
@@ -452,7 +452,7 @@ export function awake(g: Run, e: Enemy, dt: number) {
   }
   if (e.type === 'Stone' && petrified(g, e)) return false
   e.clock += dt
-  e.cd -= dt * frenzy(e)
+  e.cd -= dt * (e.boss ? frenzy(e) : EAGER)
   e.cool -= dt
   e.move = max(0, e.move - dt * 2.68)
   if (e.action !== 'none') {

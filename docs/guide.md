@@ -29,6 +29,11 @@ straight away. The camera distance, gun heat, charged heavy shots, stamina and t
 save, and dying, finishing or starting over removes it. A game update keeps it; if the update rebuilt the area you were
 in, you go on from that area's start. The rules are in `save.ts`.
 
+**An open page updates itself.** It looks for a newer game every two minutes. When there is one it waits for the fight to
+end, saves the run and loads again, and the main menu says so beside **Continue**. It never does this during a guardian's
+fight, over the results of a run, or when the run can't be saved. Machines saved before they were made tougher come back
+as hurt as they were, with their new health. The rules are in `update.ts`.
+
 **Settings** on the main menu and the pause screen remembers the sound level, crosshair, drone visibility,
 tutorial and camera motion on this device. **Camera motion** cycles through Full, Reduced and Steady.
 Steady takes out impact shake, roll and dash zoom. A device set to reduce motion starts on Steady.
@@ -196,7 +201,8 @@ when you walk off. An order adds no damage: it chooses where the shots go and wh
 ## The route
 
 The village (the start), then the moor, the causeway and the island, the server halls, the main room, and the
-mothership. Each area is a route with one way on, guarded by its guardian. The difficulty rises as you go.
+mothership. Each area is a route with one way on, guarded by its guardian. The difficulty rises as you go. How hard the
+whole run is (`BITE`, `TOUGH` and `EAGER`) is set at the top of `session.ts`.
 
 Every area also has side ways that end somewhere, always with something to find and usually something guarding it: a
 croft over the village, a drover's house and a gully on the moor, the ferrymen's houses, a point and a sand spit on the
@@ -381,11 +387,11 @@ works the first time you meet one.
   you. It rushes down an aisle when it sees you: step round a corner and it runs into the shelves and stands stunned for
   three seconds. Left far behind it leaps over and lands near you.
 - Each guardian is harder than the last: longer to wear down however strong you are, harder hits and less rest between
-  attacks.
+  attacks. The power core is far harder than the rest: about 1.4 times the health and 1.4 times the damage that step would give.
 - Down to two thirds of its life a guardian rages: it hits, moves and attacks 1.5 times as hard and fast. Down to one
   third it attacks three times as fast as it began, and the core five times. Marks on the ground, sweeps and shots keep
   their own pace, and it still stands open after its heaviest move.
-- That is kept beatable: each new stage gives you back 40% of your health, no single hit takes more than 35% of it, the
+- That is kept beatable: each new stage gives you back 25% of your health, no single hit takes more than 45% of it, the
   moment nothing can hurt you after a hit is longer while it rages, and in its last third it takes half as much damage
   again.
 - A guardian that falls leaves a drone of its own. It joins for free, brings its own slot, cannot be damaged

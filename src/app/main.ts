@@ -16,6 +16,7 @@ import { type Landscape, SEA } from '../ui/map'
 import { places } from '../game/market'
 import { sighted } from '../game/orders'
 import { Pace } from './pace'
+import { updated, watchForUpdate } from './update'
 import { Photo } from '../ui/photo'
 import { V, clamp, hypot, max, min, smooth } from '../game/math'
 import { idle, type Intent, Run } from '../game/session'
@@ -392,11 +393,14 @@ function again() {
 // and the ending can go back to; a run left there is kept, and Continue goes on with it. Nothing is drawn while it is
 // open but the one frame under it, so that the first frame of play finds its place built.
 let title = false
+// Whether the page was just loaded again for an update, so the menu can say why the run stopped.
+let fresher = updated()
 function menu() {
   title = true
   const u = view.post.final.uniforms
   u.fade.value = u.washAmount.value = u.grey.value = 0
-  if (kept) ui.setKept(places[g.area] ?? 'Mothership')
+  if (kept) ui.setKept((places[g.area] ?? 'Mothership') + (fresher ? '. The game was updated' : ''))
+  fresher = false
   show('start')
   view.render(g, 0)
 }
@@ -671,8 +675,18 @@ export function prepare() {
   return places[g.area] ?? 'Mothership'
 }
 
+// A newer game is up: whether the page may be loaded again for it now. Never in the middle of a fight, over the
+// results of a run, or when the run could not be saved.
+function ready() {
+  if (suspended || photo.active) return false
+  if (mode === 'start') return !kept || stored
+  if (mode === 'play') return g.active && !g.boss && g.fight <= 0 && store() === true
+  return (mode === 'pause' || mode === 'shop') && store() === true
+}
+
 export function begin() {
   menu()
+  watchForUpdate(ready)
   last = performance.now()
   requestAnimationFrame(frame)
 }

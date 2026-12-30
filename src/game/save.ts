@@ -8,7 +8,7 @@ import { GROWN, type Strain, strains } from './strains'
 import type { Counter } from './market'
 import type { Camp, Kind, Landscape } from '../ui/map'
 import { cos, hypot, sin, TAU, V } from './math'
-import { bodies, type Drone, type Enemy, type Loot, Run } from './session'
+import { bodies, type Drone, type Enemy, type Loot, Run, TOUGH } from './session'
 
 // The run in play, kept in the browser so that closing the tab does not lose it. It holds one run and only while that
 // run lasts: a death, the ending or Start over removes it (main.ts), so nothing carries over from one run to the next.
@@ -93,6 +93,7 @@ export function keep(g: Run, beside: Beside): string | undefined {
     met: [...g.met],
     kills: g.kills,
     clear: g.clear,
+    tough: TOUGH,
     // In the air or on a ladder, the last ground stood on is where the run goes on from.
     p: spot(g.grounded && !g.climbing ? g.p : g.safe),
     yaw: cut(g.yaw),
@@ -277,6 +278,9 @@ function place(g: Run, m: Landscape, s: Data, camps = m.camps.length) {
     )
     return { kind: kind as Loot['kind'], n, p: vector(p), age, uid: ++g.uid, placed: !!placed || undefined }
   })
+  const tough = s.tough ?? 1
+  check(number(tough) && tough > 0)
+  if (tough < TOUGH) g.tell('The machines are tougher now', 5)
   g.foes = []
   g.guardian = undefined
   for (const v of list(s.foes)) {
@@ -323,6 +327,9 @@ function place(g: Run, m: Landscape, s: Data, camps = m.camps.length) {
         return d
       })
     }
+    // Left before an update made the machines tougher: as hurt as they were, with the health they would have now.
+    const more = (TOUGH / tough) * (e.type === 'Core' && s.tough === undefined ? bodies.Core[0] / 48000 : 1)
+    for (const k of ['life', 'max', 'guard'] as const) e[k] *= more
     check(e.life > 0)
     e.aim = e.yaw
     e.from.copy(e.p)

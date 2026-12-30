@@ -11,7 +11,7 @@ import { buy, take, visit } from './market'
 import { V } from './math'
 import { type Beside, keep, restore } from './save'
 import old from './moorOfThree.json'
-import { idle, Run } from './session'
+import { idle, Run, TOUGH } from './session'
 import { ship } from '../world/ship'
 import { moor, village } from './surface'
 import { STARVED } from './blight'
@@ -456,4 +456,25 @@ test('only that one moor is carried over: any other rebuilt place still begins a
   expect(n.p.distanceTo(n.map.start)).toBeLessThan(0.1)
   // A camp that moor never had.
   expect(restore(JSON.stringify({ ...old.partway, camps: [44] }), same)).toBeUndefined()
+})
+
+test('a run left before the machines were made tougher goes on against the tougher ones, as hurt as they were', () => {
+  const g = new Run(moor(), 5)
+  g.spawn('Hunter', new V(g.p.x, g.p.y, g.p.z - 30))
+  play(g, 5)
+  g.guardian!.life *= 0.5
+  const now = JSON.parse(keep(g, plain)!)
+  const { tough: _, ...before } = now
+  const same = restore(JSON.stringify(now), maps)!.g,
+    n = restore(JSON.stringify(before), maps)!.g
+  expect(same.noticeLeft).toBe(0)
+  expect(n.notice).toBe('The machines are tougher now')
+  expect([n.hp, n.scrap, n.area]).toEqual([same.hp, same.scrap, same.area])
+  expect(n.p.toArray()).toEqual(same.p.toArray())
+  for (const [i, e] of n.foes.entries()) {
+    expect(e.max).toBeCloseTo(same.foes[i].max * TOUGH, 2)
+    expect(e.life / e.max).toBeCloseTo(same.foes[i].life / same.foes[i].max, 5)
+  }
+  // Kept again, it is not toughened twice.
+  expect(back(n)!.g.guardian!.max).toBeCloseTo(n.guardian!.max, 2)
 })

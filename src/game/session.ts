@@ -20,8 +20,12 @@ import { V, PI, max, min, cos, sin, distance, clamp, plus, bearing, seeded, head
 // A guardian's ground: it wakes only for a scavenger within this far of its home and is only hurt from there.
 // Once it wakes the ground closes round the fight until it falls (arena.ts).
 export const GROUND = 57
-// Every enemy and guardian hits a fifth harder than the run was first tuned for.
-export const BITE = 1.2
+// How hard the whole run is, set here in one place. How hard every enemy and guardian hits:
+export const BITE = 2.4
+// how much more health they have than `bodies` says:
+export const TOUGH = 1.7
+// and how much sooner an enemy that is no guardian attacks again.
+export const EAGER = 1.5
 // How long a run goes between one strengthening of the machines and the next, in seconds.
 export const SURGE = 300
 
@@ -362,7 +366,7 @@ export const bodies: Record<Kind, [number, number, number, number]> = {
   Mast: [24000, 3.34, 5, 54],
   Halls: [29000, 3.85, 3.45, 54],
   Remnant: [37000, 2.14, 2.58, 48],
-  Core: [48000, 4.58, 5.87, 59],
+  Core: [67000, 4.58, 5.87, 59],
 }
 // What each enemy is called, under the crosshair.
 export const foeNames: Record<Kind, string> = {
@@ -409,7 +413,7 @@ export const enraged = (e: Enemy) => e.boss && e.life < (e.max * 2) / 3
 /** In its last third a guardian's plating is torn: hits count this much more, so its fiercest stretch is its shortest. */
 export const TORN = 1.5
 // The most one hit may take in a guardian's fight, as a share of full health: from full, it always takes three hits to die.
-const WORST = 0.35
+const WORST = 0.45
 export function release(e: Enemy) {
   return e.action !== 'none' && e.elapsed >= e.windup ? clamp((e.elapsed - e.windup) / e.duration) : 0
 }
@@ -792,7 +796,7 @@ export class Run {
   }
   spawn(type: Kind, base: V, boss = false, yaw = PI): Enemy {
     const [health, size, height] = bodies[type]
-    const life = health * (boss ? 1 + this.t / 15500 : this.severity * (1 + 0.05 * this.surge))
+    const life = health * TOUGH * (boss ? 1 + this.t / 15500 : this.severity * (1 + 0.05 * this.surge))
     const p = plus(base, 0, height)
     const e: Enemy = {
       type,
