@@ -83,7 +83,9 @@ test('every five minutes the machines get stronger, and guardians do not', () =>
   expect(life(SURGE - 1)).toBeCloseTo(bodies.Hunter[0] * TOUGH, 4)
   expect(life(SURGE + 1)).toBeCloseTo(bodies.Hunter[0] * TOUGH * 1.05, 4)
   expect(life(SURGE * 40)).toBeCloseTo(bodies.Hunter[0] * TOUGH * 1.6, 4)
+  expect(g.respite).toBeUndefined()
   g.t = SURGE * 2
+  expect(g.respite).toBe(SURGE)
   const usual = g.strength
   g.guardian!.alert = true
   expect(usual / g.strength).toBeCloseTo(1.08, 4)

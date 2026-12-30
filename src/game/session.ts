@@ -28,6 +28,8 @@ export const TOUGH = 1.7
 export const EAGER = 1.5
 // How long a run goes between one strengthening of the machines and the next, in seconds.
 export const SURGE = 300
+// How many times that happens.
+const SURGES = 12
 
 export interface Intent {
   x: number
@@ -648,7 +650,11 @@ export class Run {
   }
   // Every five minutes of the run the company sends stronger machines, up to an hour in.
   get surge() {
-    return min(12, Math.floor(this.t / SURGE))
+    return min(SURGES, Math.floor(this.t / SURGE))
+  }
+  /** Seconds until the next strengthening, or nothing once they are as strong as they get. */
+  get respite() {
+    return this.surge < SURGES ? SURGE * (this.surge + 1) - this.t : undefined
   }
   // How the run hardens: three tenths more for each area past the moor, and a little more with time.
   get pressure() {

@@ -166,6 +166,7 @@ export class Lesson {
     // Past them, neither is left hanging there.
     else if (this.at > HEAVY && was <= HEAVY) for (const e of g.foes) if (e.tame && e.life > 0) e.life = 0
     if (this.at === SEND && !this.foes) this.send(g)
+    if (this.at === GATE && was !== GATE) g.tell('Be quick: the machines get stronger every 5 minutes', 7)
     return this.at !== was
   }
 

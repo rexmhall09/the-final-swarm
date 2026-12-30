@@ -227,7 +227,7 @@ stay where you have been.
 
 **Being slow costs you.** Every five minutes of a run (the shop and the pause screen don't count) the machines get
 stronger, and a line says so: 5% more health for those that come after it and 4% harder hits, up to an hour in.
-Guardians are left out of it.
+Guardians are left out of it. The tutorial warns of it at its last step, and the pause screen counts down to the next time.
 
 **The weather changes as you go.** Dawn over the village gives way to a break in the clouds on the moor,
 a storm over the bog, sea fog at the crossing and a gold evening round the mast. Rain darkens the paths

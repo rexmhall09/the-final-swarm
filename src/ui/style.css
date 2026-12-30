@@ -1482,6 +1482,8 @@ html {
 }
 .note {
   padding: 5px 12px 6px;
+  text-align: center;
+  text-wrap: balance;
   font: 700 18px/1.2 var(--sans);
   color: var(--yellow);
   opacity: 0;
@@ -2075,11 +2077,21 @@ html {
   width: min(298px, 100%);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   justify-content: space-between;
   border-top: 1px solid #ebdfbc6b;
   padding: 12px 2px 4px;
   color: #ace2cf;
   font: 700 17px/1.2 var(--sans);
+}
+.pause-route em {
+  flex-basis: 100%;
+  color: #ecdfc5;
+  font: 500 16px/1.25 var(--sans);
+}
+.pause-route em:empty {
+  display: none;
 }
 .pause-route span {
   display: flex;

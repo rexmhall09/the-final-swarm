@@ -60,6 +60,8 @@ test('the village teaches in order, and what it asks for can be paid with what a
   for (const e of foes) g.hit(e, 9999, g.p)
   note()
   expect(l.target(g)).toBeUndefined()
+  // Before the gate, a warning that time counts.
+  expect(g.notice).toContain('every 5 minutes')
   g.crossing = 0.01
   note()
   expect(l.over).toBe(true)
