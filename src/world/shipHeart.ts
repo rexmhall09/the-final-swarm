@@ -4,22 +4,7 @@ import type { Landscape } from '../ui/map'
 import { PI, TAU, V, abs, clamp, cos, distance, hash, max, min, mix, sin, smooth } from '../game/math'
 import { type Brush, blend } from '../render/paint'
 import type { Attack, Enemy, Run } from '../game/session'
-import {
-  CS,
-  CX,
-  NAVE,
-  OUTER,
-  SPINE,
-  azure,
-  brass,
-  ember,
-  gold,
-  goldHot,
-  navy0,
-  navy1,
-  navy2,
-  navy3,
-} from './shipPlan'
+import { CS, CX, NAVE, OUTER, SPINE, azure, brass, ember, gold, goldHot, navy0, navy1, navy2, navy3 } from './shipPlan'
 
 // Everything that moves inside the mothership: the power core, the streams of
 // data that feed it, and the first two seconds of its death.
@@ -61,20 +46,7 @@ function petal(
 ) {
   const r = r0 + 0.5 * h * sin(open),
     y = y0 + side * 0.5 * h * cos(open)
-  b.part(
-    'horn',
-    colour,
-    r * sin(angle),
-    y,
-    -r * cos(angle),
-    w,
-    h,
-    d,
-    angle + PI,
-    side < 0 ? PI : 0,
-    side * open,
-    lit,
-  )
+  b.part('horn', colour, r * sin(angle), y, -r * cos(angle), w, h, d, angle + PI, side < 0 ? PI : 0, side * open, lit)
 }
 // A point along a bent pipe, `u` from 0 to 1 over its joints.
 function along(out: V, p: number[][], u: number) {
@@ -176,20 +148,7 @@ export function core(b: Brush, e: Enemy, pose: Motion) {
           shot = coil > 0 ? 0 : fract(act * n - j * 0.37)
         const y = rise + 3.4 + 2.6 * ease + (coil > 0 ? 0 : 3 + 15 * shot),
           size = coil > 0 ? 0.5 + ease : 1.5 * (1 - shot)
-        b.part(
-          'spike',
-          azure,
-          1.5 * sin(angle),
-          y,
-          1.5 * cos(angle),
-          size * 0.8,
-          size * 2.2,
-          size * 0.8,
-          0,
-          0,
-          0,
-          true,
-        )
+        b.part('spike', azure, 1.5 * sin(angle), y, 1.5 * cos(angle), size * 0.8, size * 2.2, size * 0.8, 0, 0, 0, true)
       }
       break
     }
@@ -221,28 +180,13 @@ export function core(b: Brush, e: Enemy, pose: Motion) {
         length = 30 * smooth(0.08 + 0.05 * j, 0.5 + 0.05 * j, d) * (0.8 + 0.2 * sin(t * 30 + j))
       if (length < 0.2) continue
       const r = cos(pitch) * length
-      b.rod(
-        white,
-        0,
-        rise,
-        0,
-        r * sin(yaw),
-        rise + sin(pitch) * length,
-        r * cos(yaw),
-        0.35 + 1.1 * d,
-        true,
-        'spike',
-      )
+      b.rod(white, 0, rise, 0, r * sin(yaw), rise + sin(pitch) * length, r * cos(yaw), 0.35 + 1.1 * d, true, 'spike')
     }
   }
   const hot = busy ? max(ease, burst) : 0
   const fire = dead
     ? blend(amber, white, clamp(fall * 1.6))
-    : blend(
-        [gold, amber, ember][i],
-        busy ? tint : white,
-        busy ? 0.25 + 0.6 * hot : 0.12 * (beat - 0.92) * 6,
-      )
+    : blend([gold, amber, ember][i], busy ? tint : white, busy ? 0.25 + 0.6 * hot : 0.12 * (beat - 0.92) * 6)
   // Thrown open for a nova the heart is bare, so it burns a deeper rose: as pale as the rest it would be one white blob.
   const bare = action === 'nova' ? burst : 0
   const shell = action === 'nova' && coil > 0 ? blend(navy1, navy0, ease) : navy1
@@ -269,44 +213,46 @@ export function core(b: Brush, e: Enemy, pose: Motion) {
     if (!lost) {
       petal(b, j % 2 ? shell : navy2, angle, 2.5 * k, rise + 0.3 * k, 3.1 * k, 5.7 * k, 4.4 * k, up, 1)
       // a lit seam down the back of each petal
-      petal(b, blend(navy0, vein, 0.35 + 0.65 * max(pump * 0.6, hot)), angle, 2.5 * k + 0.12, rise + 0.3 * k, 0.32 * k, 5.5 * k, 4.62 * k, up, 1, true)
-    }
-    else b.part('dome', navy0, 2.7 * k * x, rise + 0.75 * k, 2.7 * k * z, 1.5 * k, 1.1 * k, 1.5 * k)
+      petal(
+        b,
+        blend(navy0, vein, 0.35 + 0.65 * max(pump * 0.6, hot)),
+        angle,
+        2.5 * k + 0.12,
+        rise + 0.3 * k,
+        0.32 * k,
+        5.5 * k,
+        4.62 * k,
+        up,
+        1,
+        true,
+      )
+    } else b.part('dome', navy0, 2.7 * k * x, rise + 0.75 * k, 2.7 * k * z, 1.5 * k, 1.1 * k, 1.5 * k)
     b.part('orb', lost ? ember : tint, 3.25 * k * x, rise, 3.25 * k * z, 0.62, 0.62, 0.62, 0, 0, 0, true)
     // The skirt of six shorter petals below hangs between them.
     const under = angle + turn,
       drop = rise - 0.3 * k - (dead ? 11 * fall * fall * (0.6 + 0.4 * hash(j, 5)) : 0)
     petal(b, navy3, under, 2.2 * k + (dead ? 5 * fall : 0), drop, 2.5 * k, 4.1 * k, 3.5 * k, low, -1)
     if (action === 'rake')
-      b.part(
-        'orb',
-        ember,
-        4.4 * sin(under) * hot,
-        rise - 1.1,
-        -4.4 * cos(under) * hot,
-        0.7,
-        0.7,
-        0.7,
-        0,
-        0,
-        0,
-        true,
-      )
+      b.part('orb', ember, 4.4 * sin(under) * hot, rise - 1.1, -4.4 * cos(under) * hot, 0.7, 0.7, 0.7, 0, 0, 0, true)
   }
   // Three rings. They tumble at rest, lie flat for a hammer or a beacon and stand up for a turret.
   for (let j = 0; j < 3; j++) {
     const size = (7.3 + j * 1.05) * reach * k
-    const tumble =
-      0.5 + 0.52 * j + 0.3 * sin(t * (0.5 + 0.13 * j) + j * 2) + (dead ? fall * sin(t * 7 + j * 2) : 0)
+    const tumble = 0.5 + 0.52 * j + 0.3 * sin(t * (0.5 + 0.13 * j) + j * 2) + (dead ? fall * sin(t * 7 + j * 2) : 0)
     const pitch = flat >= 0 ? mix(tumble, PI / 2, flat) : mix(tumble, 0, -flat)
-    const yaw =
-      flat < 0
-        ? mix(t * whirl + j * 2.1, (j * PI) / 3 + turn, -flat)
-        : t * whirl * (0.7 + 0.25 * j) + j * 2.1
+    const yaw = flat < 0 ? mix(t * whirl + j * 2.1, (j * PI) / 3 + turn, -flat) : t * whirl * (0.7 + 0.25 * j) + j * 2.1
     const y = rise + lift * (flat < 0 ? 0 : 1 - 0.24 * j) * (action === 'pulse' ? 0.5 + 0.5 * j : 1)
     // Only the middle ring burns at rest. All three light up in the colour of an attack, until a nova opens.
     const lit = dead || j === 1 || (hot > 0.12 && bare < 0.1)
-    const colour = !lit ? brass : busy ? blend(blend(gold, tint, hot), wine, 0.6 * bare) : dead ? white : i > 0 ? amber : gold
+    const colour = !lit
+      ? brass
+      : busy
+        ? blend(blend(gold, tint, hot), wine, 0.6 * bare)
+        : dead
+          ? white
+          : i > 0
+            ? amber
+            : gold
     b.part('ring', colour, 0, y, 0, size, size, size * 0.3, yaw, e.hurt * 0.5 * (j - 1), pitch, lit)
   }
   // The sting and its lens, which stays where the rays start: 1.22 m over the floor.
@@ -346,7 +292,8 @@ export function core(b: Brush, e: Enemy, pose: Motion) {
     spin = t * 0.25 + (action === 'rake' ? (coil > 0 ? ease * ease * 3 : 3 + 9 * act) : 0),
     cage = 5.2 * k * tight
   if (fall < 0.7) {
-    for (let j = 0; j < 6; j++) b.part('arc', j % 2 ? brass : navy0, 0, rise, 0, cage, cage, 2.4, spin + (j * PI) / 3, PI / 2)
+    for (let j = 0; j < 6; j++)
+      b.part('arc', j % 2 ? brass : navy0, 0, rise, 0, cage, cage, 2.4, spin + (j * PI) / 3, PI / 2)
     for (const s of [1, -1]) {
       b.part('cylinder', brass, 0, rise + s * 2.2 * k * tight, 0, 1.9, 0.5, 1.9)
       b.part('cylinder', vein, 0, rise + s * 2.2 * k * tight + s * 0.3, 0, 1.2, 0.12, 1.2, 0, 0, 0, true)
@@ -368,7 +315,8 @@ export function core(b: Brush, e: Enemy, pose: Motion) {
   // them with each beat; before a nova it drains back up, before a flood it races down blue, and a hammer makes
   // them swell.
   const H = roof - rise,
-    flow = action === 'nova' ? -0.4 - ease : action === 'flood' ? 1.4 + 1.6 * ease : action === 'call' ? 1 + ease : 0.55,
+    flow =
+      action === 'nova' ? -0.4 - ease : action === 'flood' ? 1.4 + 1.6 * ease : action === 'call' ? 1 + ease : 0.55,
     swell = action === 'pulse' ? (coil > 0 ? ease : 1) * (0.25 + 0.35 * pump) : 0.12 * pump
   const pipe = [
     [3.45 * k, rise + 0.2],
@@ -389,7 +337,8 @@ export function core(b: Brush, e: Enemy, pose: Motion) {
       p[1] = [(p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2, (p[0][2] + p[2][2]) / 2]
     }
     const w = (j % 2 ? 0.62 : 0.78) * (1 + swell)
-    for (let q = 0; q < 3; q++) b.rod(j % 2 ? navy1 : navy0, p[q][0], p[q][1], p[q][2], p[q + 1][0], p[q + 1][1], p[q + 1][2], w)
+    for (let q = 0; q < 3; q++)
+      b.rod(j % 2 ? navy1 : navy0, p[q][0], p[q][1], p[q][2], p[q + 1][0], p[q + 1][1], p[q + 1][2], w)
     for (let q = 1; q < 3; q++) b.part('orb', brass, p[q][0], p[q][1], p[q][2], w * 1.35)
     b.part('cylinder', brass, p[0][0], p[0][1], p[0][2], w * 1.6, 0.5, w * 1.6)
     // the pulse of light along it
@@ -503,8 +452,7 @@ export function shipMotion(g: Run, b: Brush, fx: Effects, t: number) {
         girth = 4.6 + 1.84 * ((y - 15.2) / 40.8)
       b.part('cylinder', tints[boss.action] ?? goldHot, CX, y, -CS, girth, 0.4, girth, 0, 0, 0, true)
     }
-    if (near < 70)
-      fx.halo(boss.p, tints[boss.action] ?? gold, 15 + 5 * charge + sin(t * 2.6), 0.26 + 0.2 * charge)
+    if (near < 70) fx.halo(boss.p, tints[boss.action] ?? gold, 15 + 5 * charge + sin(t * 2.6), 0.26 + 0.2 * charge)
   }
   if (!ending) return
   // The first two seconds of the end: the chamber shakes, arcs jump to the claws,
@@ -541,11 +489,7 @@ export function shipMotion(g: Run, b: Brush, fx: Effects, t: number) {
 // Lights for the view to add each frame: the heart, its lens while it aims, and the lamps of
 // the arks and gates near the scavenger. `lamp` takes a position, colour, radius and power.
 const fixed = new WeakMap<Landscape, { p: V; c: number; r: number }[]>()
-export function shipLamps(
-  g: Run,
-  t: number,
-  lamp: (p: V, c: number, radius: number, power: number) => void,
-) {
+export function shipLamps(g: Run, t: number, lamp: (p: V, c: number, radius: number, power: number) => void) {
   let list = fixed.get(g.map)
   if (!list) {
     list = []

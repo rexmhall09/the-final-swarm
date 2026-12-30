@@ -143,13 +143,7 @@ test('taking one is free: it flies if a slot is free and waits in the hold if no
   // Never one that was not on offer.
   const k = run(3)
   const x = visit(k, seeded(5))
-  expect(
-    take(
-      k,
-      x,
-      exclusives.find((n) => !x.choice.includes(n))!,
-    ),
-  ).toBeUndefined()
+  expect(take(k, x, exclusives.find((n) => !x.choice.includes(n))!)).toBeUndefined()
   expect(take(k, x, 0)).toBeUndefined()
 })
 

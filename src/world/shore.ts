@@ -9,8 +9,7 @@ import { footprint } from './crags'
 // The water whose margin a point belongs to: a bog pool's level near one, else the sea.
 export function waterline(m: Landscape, x: number, z: number): [level: number, sea: number] {
   const s = -z
-  for (const [px, ps, rx, rz, y] of m.pools)
-    if (((x - px) / rx) ** 2 + ((s - ps) / rz) ** 2 < 1.7) return [y, 0]
+  for (const [px, ps, rx, rz, y] of m.pools) if (((x - px) / rx) ** 2 + ((s - ps) / rz) ** 2 < 1.7) return [y, 0]
   return [SEA, 1]
 }
 
@@ -62,8 +61,7 @@ export class Ribbons {
 export function shoreline(m: Landscape, left: number, back: number, cells: number, out: Ribbons) {
   const n = cells + 1,
     hs: number[] = []
-  for (let b = 0; b < n; b++)
-    for (let a = 0; a < n; a++) hs.push(m.sample(left + a * GRID, back + b * GRID))
+  for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) hs.push(m.sample(left + a * GRID, back + b * GRID))
   const offshore = (x: number, z: number) => {
     const gx = m.ground(x + 0.6, z) - m.ground(x - 0.6, z),
       gz = m.ground(x, z + 0.6) - m.ground(x, z - 0.6),
@@ -101,8 +99,7 @@ export function shoreline(m: Landscape, left: number, back: number, cells: numbe
         out.strip(p, q, level + 0.12, 7, sea)
         // Spray where the swell meets a steep face turned towards it.
         const face = (p[2] + q[2]) * 0.5 * into[0] + (p[3] + q[3]) * 0.5 * into[1]
-        if (face > 0.15 && (p[4] + q[4]) * 0.5 > 0.9 && hash(x * 0.7, z * 1.3) < 0.7)
-          out.spray(p, q, SEA)
+        if (face > 0.15 && (p[4] + q[4]) * 0.5 > 0.9 && hash(x * 0.7, z * 1.3) < 0.7) out.spray(p, q, SEA)
       }
     }
 }
@@ -146,12 +143,7 @@ function ring(px: number, pz: number, rx: number, rz: number, yaw: number, seed:
     const nx = cos(t) / rx,
       nz = sin(t) / rz,
       l = hypot(nx, nz)
-    pts.push([
-      px + lx * c - lz * s,
-      pz + lx * s + lz * c,
-      (nx * c - nz * s) / l,
-      (nx * s + nz * c) / l,
-    ])
+    pts.push([px + lx * c - lz * s, pz + lx * s + lz * c, (nx * c - nz * s) / l, (nx * s + nz * c) / l])
   }
   rim(pts, seed, out)
 }

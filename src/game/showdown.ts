@@ -38,7 +38,8 @@ export function waking(g: Run, e: Enemy, dt: number) {
 
 // How each comes down, no two alike: how far through its fall it was and now is, 0 to 1.
 type Fall = (g: Run, e: Enemy, at: (k: number) => boolean, is: number) => void
-const round = (e: Enemy, i: number, r: number, y = 0) => plus(e.p, cos(i * 2.4 + e.seed) * r, y, sin(i * 2.4 + e.seed) * r)
+const round = (e: Enemy, i: number, r: number, y = 0) =>
+  plus(e.p, cos(i * 2.4 + e.seed) * r, y, sin(i * 2.4 + e.seed) * r)
 const foot = (g: Run, p: V) => ((p.y = g.map.ground(p.x, p.z) + 0.2), p)
 const jolt = (g: Run, n: number) => (g.shake = max(g.shake, n))
 
@@ -76,7 +77,11 @@ const falls: Partial<Record<Enemy['type'], Fall>> = {
         const top = plus(e.p, cos(i * 2) * 1.2, 7, sin(i * 2) * 1.2),
           sky = plus(top, 5 - 5 * i, 26, 3 * i - 3),
           mid = plus(sky.clone().lerp(top, 0.55), 2.4 - 2 * i, 0, 1.6 * i - 1.5)
-        for (const [a, b] of [[sky, mid], [mid, top], [top, round(e, i, 2.4, -1)]]) {
+        for (const [a, b] of [
+          [sky, mid],
+          [mid, top],
+          [top, round(e, i, 2.4, -1)],
+        ]) {
           g.beam(a, b, 0xbfe6ff, 0.13, 0.26)
           g.beam(a, b, 0xffffff, 0.05, 0.34)
         }

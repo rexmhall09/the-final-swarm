@@ -1,6 +1,32 @@
 import { expect, test } from 'bun:test'
-import { bots, exclusive, exclusives, family, guardianDrone, kinds, rarity, relic, relics, SLOTS, standing } from './catalog'
-import { balance, card, drawn, equip, keptLook, LOOKS, MEND, mend, nextLook, ranked, stow, stowAll, swap } from './loadout'
+import {
+  bots,
+  exclusive,
+  exclusives,
+  family,
+  guardianDrone,
+  kinds,
+  rarity,
+  relic,
+  relics,
+  SLOTS,
+  standing,
+} from './catalog'
+import {
+  balance,
+  card,
+  drawn,
+  equip,
+  keptLook,
+  LOOKS,
+  MEND,
+  mend,
+  nextLook,
+  ranked,
+  stow,
+  stowAll,
+  swap,
+} from './loadout'
 import { type Drone, Run } from './session'
 import { moor } from './surface'
 

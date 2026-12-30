@@ -90,6 +90,8 @@ export const LOOKS: readonly Look[] = ['sheer', 'solid', 'hidden']
 /** The look after this one, in the order the G key and the button step through them. */
 export const nextLook = (l: Look): Look => LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]
 /** A look kept from an earlier visit, or see-through if there is none or it is not a look. */
-export const keptLook = (s: string | null): Look => (LOOKS as readonly string[]).includes(s ?? '') ? (s as Look) : 'sheer'
+export const keptLook = (s: string | null): Look =>
+  (LOOKS as readonly string[]).includes(s ?? '') ? (s as Look) : 'sheer'
 /** Whether a drone is drawn: always, unless drones are hidden; then only a Lift drone that has the scavenger. */
-export const drawn = (l: Look, d: Pick<Drone, 'holding'>, carry: number) => l !== 'hidden' || (!!d.holding && carry > 0.02)
+export const drawn = (l: Look, d: Pick<Drone, 'holding'>, carry: number) =>
+  l !== 'hidden' || (!!d.holding && carry > 0.02)

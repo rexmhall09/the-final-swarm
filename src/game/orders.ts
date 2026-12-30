@@ -17,7 +17,12 @@ const SEEN = 48
 /** Whether a drone goes where it is sent: every one that attacks, the shop's own among them, the Harpoon and the Anchor. */
 export const sent = (d: Drone) =>
   d.hp > 0 &&
-  (d.type <= 2 || d.type === 11 || d.type === 12 || (d.type >= 15 && d.type <= 21) || d.type === 25 || (d.type >= 27 && d.type <= 31))
+  (d.type <= 2 ||
+    d.type === 11 ||
+    d.type === 12 ||
+    (d.type >= 15 && d.type <= 21) ||
+    d.type === 25 ||
+    (d.type >= 27 && d.type <= 31))
 
 /** What the drones that have been sent fight round: the enemy they were sent at, or the spot they hold. */
 export const hub = (g: Run) => (g.order === 'attack' ? g.prey?.p : g.order === 'hold' ? g.post : undefined)
@@ -107,7 +112,12 @@ export function unleash(g: Run, e: Enemy) {
 
 /** Once a step: an order ends when its enemy is down or out of reach, or when the scavenger walks off. */
 export function keep(g: Run) {
-  if (g.order === 'attack' && !hunter(g.prey) && (!g.prey || g.prey.life <= 0 || g.prey.hidden || distance(g.prey.p, g.p) > SEEN + 6)) release(g)
+  if (
+    g.order === 'attack' &&
+    !hunter(g.prey) &&
+    (!g.prey || g.prey.life <= 0 || g.prey.hidden || distance(g.prey.p, g.p) > SEEN + 6)
+  )
+    release(g)
   if (g.order === 'hold' && (!g.post || distance(g.post, g.p) > SLACK)) release(g)
   if (g.order !== 'follow' && !g.fleet.some(sent)) release(g)
 }

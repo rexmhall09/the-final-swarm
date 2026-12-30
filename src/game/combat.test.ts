@@ -384,7 +384,13 @@ test('the target under the crosshair takes the shot before a near miss, with or 
     const i = sight(g, far.p, { touch })
     // A crawler just off the line of fire, much nearer.
     const t = (g.eye.z + 8) / (g.eye.z - far.p.z)
-    const near = g.spawn('Crawler', g.eye.clone().lerp(far.p, t).add(new V(1, -0.71, 0)))
+    const near = g.spawn(
+      'Crawler',
+      g.eye
+        .clone()
+        .lerp(far.p, t)
+        .add(new V(1, -0.71, 0)),
+    )
     weapon(g, i, 1 / 60)
     expect(far.life).toBeLessThan(far.max)
     expect(near.life).toBe(near.max)

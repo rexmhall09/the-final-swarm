@@ -149,11 +149,7 @@ export function cyborg(b: Rig, e: Enemy, m: Motion) {
     hipZ,
     pelvis,
     lean - flinch * 0.05 + pitchDead - (stunned ? sin(t * 9) * 0.03 : 0),
-    -side * 0.1 +
-      sin(ph) * 0.025 * mv +
-      flinch * back * 0.08 +
-      (stunned ? sin(t * 4.1) * 0.1 : 0) -
-      shift * 0.04,
+    -side * 0.1 + sin(ph) * 0.025 * mv + flinch * back * 0.08 + (stunned ? sin(t * 4.1) * 0.1 : 0) - shift * 0.04,
   )
   b.part('ico', lead, 0, 0.02, 0.06, guard ? 0.82 : 0.56, 0.36, 0.5)
   b.part('cylinder', black, 0, 0.1, 0.03, guard ? 0.84 : 0.58, 0.1, 0.54)
@@ -173,7 +169,8 @@ export function cyborg(b: Rig, e: Enemy, m: Motion) {
     back * flinch * 0.18 +
     side * 0.06 +
     sin(t * 0.5 + 1 + e.seed) * 0.1 * idle
-  const bow = m.gaze * 0.3 - aim * 0.1 + flinch * 0.32 + kick * 0.1 - fall * 0.1 + (stunned ? 0.45 + sin(t * 6.1) * 0.05 : 0)
+  const bow =
+    m.gaze * 0.3 - aim * 0.1 + flinch * 0.32 + kick * 0.1 - fall * 0.1 + (stunned ? 0.45 + sin(t * 6.1) * 0.05 : 0)
   b.push(0, 0.3, 0, twist, bow, back * flinch * 0.06 - side * 0.05)
   const y = 0
   b.part('ico', black, 0, y, 0.1, guard ? 1.22 : 0.91, 1.22, 0.74)
@@ -202,11 +199,7 @@ export function cyborg(b: Rig, e: Enemy, m: Motion) {
     0.05,
     y + 0.79,
     -0.085,
-    clamp(m.turn * 0.05, -0.4, 0.4) +
-      scan -
-      twist * 0.5 +
-      back * flinch * 0.3 +
-      (stunned ? sin(t * 5) * 0.2 : 0),
+    clamp(m.turn * 0.05, -0.4, 0.4) + scan - twist * 0.5 + back * flinch * 0.3 + (stunned ? sin(t * 5) * 0.2 : 0),
     m.gaze * 0.6 + 0.12 - aim * 0.1 - flinch * 0.35 + kick * 0.14 + (stunned ? -0.35 : 0) - lean * 0.6 + fall * 0.2,
     sin(t * 1.1) * 0.02 + side * 0.08 + (stunned ? 0.18 : 0),
   )
@@ -283,7 +276,18 @@ export function cyborg(b: Rig, e: Enemy, m: Motion) {
     b.part('orb', lead, elbow.x, elbow.y, elbow.z, guard ? 0.24 : 0.2)
     b.rod(iron, elbow.x, elbow.y, elbow.z, hand.x, hand.y, hand.z, guard ? 0.26 : 0.22, false, 'taper')
     // a bracer on the forearm
-    b.rod(k > 0 ? lacquer : tin, mix(elbow.x, hand.x, 0.3), mix(elbow.y, hand.y, 0.3), mix(elbow.z, hand.z, 0.3), mix(elbow.x, hand.x, 0.75), mix(elbow.y, hand.y, 0.75), mix(elbow.z, hand.z, 0.75), guard ? 0.3 : 0.26, false, 'hex')
+    b.rod(
+      k > 0 ? lacquer : tin,
+      mix(elbow.x, hand.x, 0.3),
+      mix(elbow.y, hand.y, 0.3),
+      mix(elbow.z, hand.z, 0.3),
+      mix(elbow.x, hand.x, 0.75),
+      mix(elbow.y, hand.y, 0.75),
+      mix(elbow.z, hand.z, 0.75),
+      guard ? 0.3 : 0.26,
+      false,
+      'hex',
+    )
     b.part('block', black, hand.x, hand.y, hand.z, 0.18, 0.2, 0.22)
   }
 
@@ -341,7 +345,18 @@ export function cyborg(b: Rig, e: Enemy, m: Motion) {
     b.part('orb', lead, kn.x, kn.y, kn.z, guard ? 0.3 : 0.23)
     b.rod(steel, kn.x, kn.y, kn.z, fx * 1.0, fy, fz, 0.17, false, 'taper')
     // a shin guard down the front of the shin
-    b.rod(black, mix(kn.x, fx, 0.2), mix(kn.y, fy, 0.2), mix(kn.z, fz, 0.2) - 0.08, mix(kn.x, fx, 0.8), mix(kn.y, fy, 0.8), mix(kn.z, fz, 0.8) - 0.08, guard ? 0.22 : 0.17, false, 'hex')
+    b.rod(
+      black,
+      mix(kn.x, fx, 0.2),
+      mix(kn.y, fy, 0.2),
+      mix(kn.z, fz, 0.2) - 0.08,
+      mix(kn.x, fx, 0.8),
+      mix(kn.y, fy, 0.8),
+      mix(kn.z, fz, 0.8) - 0.08,
+      guard ? 0.22 : 0.17,
+      false,
+      'hex',
+    )
     // the knee plate follows the knee's own bend
     b.part('wedge', k > 0 ? lacquer : iron, kn.x, kn.y, kn.z - 0.12, 0.33, 0.39, 0.31, 0, 0, -0.5)
     // the foot: heel down, toe up on the swing's end, toe down at the start of the lift
@@ -349,7 +364,22 @@ export function cyborg(b: Rig, e: Enemy, m: Motion) {
       toe = swing ? (p.y > 0.02 ? -0.12 : 0) : 0
     const toeY = fy - 0.09 - toe * 0.3
     ank.set(fx * 1.06, fy, fz)
-    b.aim('boot', black, fx * 1.04, fy - 0.06, fz - 0.1, 0, 1, -(fy - toeY - 0.09) * 2, 0, 0, -1, guard ? 0.3 : 0.26, 0.22, 0.46)
+    b.aim(
+      'boot',
+      black,
+      fx * 1.04,
+      fy - 0.06,
+      fz - 0.1,
+      0,
+      1,
+      -(fy - toeY - 0.09) * 2,
+      0,
+      0,
+      -1,
+      guard ? 0.3 : 0.26,
+      0.22,
+      0.46,
+    )
     if (guard) b.rod(bone, ank.x, fy - 0.03, fz + 0.12, ank.x, fy - 0.05, fz + 0.2, 0.1)
   }
 }

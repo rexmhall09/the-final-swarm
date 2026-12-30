@@ -464,7 +464,8 @@ function double(g: Run, e: Enemy, dt: number) {
   }
   if ((e.special ?? 0) > 0) {
     e.special -= dt
-    if (e.special <= 0 && sees) fan(g, e, 1, 0, 9, 5, 'heat', g.chest, plus(e.p, sin(e.yaw) * 0.8, 0.3, -cos(e.yaw) * 0.8))
+    if (e.special <= 0 && sees)
+      fan(g, e, 1, 0, 9, 5, 'heat', g.chest, plus(e.p, sin(e.yaw) * 0.8, 0.3, -cos(e.yaw) * 0.8))
   }
 }
 /** Nothing touches it while it dashes, any more than it would them. */
@@ -561,4 +562,10 @@ function traitor(g: Run, e: Enemy, dt: number) {
 }
 /** How red its light is: a blink now and then while it passes for a friend, full while it means harm. */
 export const malice = (e: Enemy, t: number) =>
-  !e.alert ? 0 : !e.hidden ? 1 : e.action === 'volley' ? clamp((e.elapsed / e.windup) * 1.6) : max(0, 1 - abs(((t * 0.42 + e.seed) % 1) - 0.08) / 0.07)
+  !e.alert
+    ? 0
+    : !e.hidden
+      ? 1
+      : e.action === 'volley'
+        ? clamp((e.elapsed / e.windup) * 1.6)
+        : max(0, 1 - abs(((t * 0.42 + e.seed) % 1) - 0.08) / 0.07)

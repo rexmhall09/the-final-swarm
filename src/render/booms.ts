@@ -164,7 +164,8 @@ export class Booms {
         of,
       })
     }
-    if ((of === 'fire' || of === 'arc') && this.glows.length < 16) this.glows.push({ p: p.clone(), r, age: 0, c: of === 'arc' ? 0xa8e4ff : 0xffb060 })
+    if ((of === 'fire' || of === 'arc') && this.glows.length < 16)
+      this.glows.push({ p: p.clone(), r, age: 0, c: of === 'arc' ? 0xa8e4ff : 0xffb060 })
   }
   /** How much a lump of this size stands between the lens and the scavenger, 0 to 1. */
   private veil(p: V, size: number, body: V, eye: V) {
@@ -215,7 +216,12 @@ export class Booms {
       if (u >= 1) continue
       this.glows[keep++] = l
       const near = smooth(l.r, l.r * 2 + 3, this.away.copy(l.p).distanceTo(eye))
-      fx.halo(l.p, l.c, l.r * (3 + 3 * u), 0.75 * (1 - u) * (1 - u) * near * (1 - 0.6 * this.veil(l.p, l.r * 2, g.chest, eye)))
+      fx.halo(
+        l.p,
+        l.c,
+        l.r * (3 + 3 * u),
+        0.75 * (1 - u) * (1 - u) * near * (1 - 0.6 * this.veil(l.p, l.r * 2, g.chest, eye)),
+      )
     }
     this.glows.length = keep
   }

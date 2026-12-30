@@ -70,7 +70,9 @@ export function apart(a: Piece, b: Piece, gap: number) {
   for (let i = 0; i < 60; i++) {
     const len = v.length()
     if (len < gap) return 0
-    const s = support(a, v, -1).clone().sub(support(b, v, 1))
+    const s = support(a, v, -1)
+      .clone()
+      .sub(support(b, v, 1))
     if (len * len - s.dot(v) < 1e-4 * len + 1e-9) return len
     q.push(s)
     w.push(0)
@@ -101,7 +103,8 @@ export function loose(all: Piece[], held: (p: Piece) => boolean = () => false, g
   const root = all.map((_, i) => i),
     find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])))
   for (let i = 0; i < all.length; i++)
-    for (let j = i + 1; j < all.length; j++) if (find(i) !== find(j) && apart(all[i], all[j], gap) === 0) root[find(i)] = find(j)
+    for (let j = i + 1; j < all.length; j++)
+      if (find(i) !== find(j) && apart(all[i], all[j], gap) === 0) root[find(i)] = find(j)
   const groups = new Map<number, Piece[]>()
   all.forEach((p, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), p]))
   const list = [...groups.values()].sort((a, b) => b.length - a.length),

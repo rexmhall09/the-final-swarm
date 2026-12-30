@@ -221,8 +221,7 @@ export class Post {
     this.quad.frustumCulled = false
     this.stage.add(this.quad)
     const float =
-      renderer.extensions.has('EXT_color_buffer_float') ||
-      renderer.extensions.has('EXT_color_buffer_half_float')
+      renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')
     const type = float && !touch ? T.HalfFloatType : T.UnsignedByteType
     // The scene is drawn multisampled, so silhouettes, thin branches and grass blades come out
     // smooth instead of stepped; the depth the ink reads is resolved from it as well.

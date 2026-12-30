@@ -32,7 +32,8 @@ export function clock(seconds: number) {
 export function keptBest(text: string | null): Best | undefined {
   try {
     const b = JSON.parse(text ?? '')
-    if ([b.area, b.kills, b.time].every((n) => Number.isFinite(n) && n >= 0) && b.area < route.length) return { ...b, won: !!b.won }
+    if ([b.area, b.kills, b.time].every((n) => Number.isFinite(n) && n >= 0) && b.area < route.length)
+      return { ...b, won: !!b.won }
   } catch {
     // Nothing kept, or nothing readable.
   }
@@ -63,8 +64,12 @@ export function reckon(g: Run, won: boolean, old?: Best): { results: Results; be
         ? ''
         : top
           ? won
-            ? old.won ? 'Your fastest win yet' : 'Your first win'
-            : mine.area > old.area ? 'The furthest you have got' : 'Your best run yet'
+            ? old.won
+              ? 'Your fastest win yet'
+              : 'Your first win'
+            : mine.area > old.area
+              ? 'The furthest you have got'
+              : 'Your best run yet'
           : old.won
             ? `Best: won in ${clock(old.time)}`
             : `Best: ${route[old.area]}, ${max(0, old.kills)} destroyed`,

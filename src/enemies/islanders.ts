@@ -38,7 +38,14 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
     limp = clamp((dead - 0.2) / 0.24) ** 1.8,
     sink = limp * 1.6 + smooth(0.55, 1, dead) * 12
   const open = clamp(max(w, haul * (0.7 + 0.2 * tug), hurt * 0.4, cry, limp * 0.35) + 0.1 + 0.06 * sin(t * 1.3))
-  b.push(cry * 0.8 * sin(dead * 30), w * 1.3 + cry * 2.4 - sink - hurt * 0.2, w * 0.8 + haul * (1 + 0.5 * tug), 0, 0, limp * 1.15 + cry * 0.1 * sin(dead * 30))
+  b.push(
+    cry * 0.8 * sin(dead * 30),
+    w * 1.3 + cry * 2.4 - sink - hurt * 0.2,
+    w * 0.8 + haul * (1 + 0.5 * tug),
+    0,
+    0,
+    limp * 1.15 + cry * 0.1 * sin(dead * 30),
+  )
   let px = 0,
     py = sea - 2.5,
     pz = 3
@@ -55,8 +62,7 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
     pz = z
   }
   b.part('ring', iron, 0, -2.7, 0.7, 6.3, 6.3, 5, 0, 0, PI / 2)
-  for (let j = -1; j <= 1; j++)
-    b.part('orb', lamp, j * 1.9, -2.7, -2.3 + abs(j) * 0.7, 0.6, 0.6, 0.6, 0, 0, 0, true)
+  for (let j = -1; j <= 1; j++) b.part('orb', lamp, j * 1.9, -2.7, -2.3 + abs(j) * 0.7, 0.6, 0.6, 0.6, 0, 0, 0, true)
   b.push(
     0,
     0,
@@ -83,15 +89,43 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
   // barnacles crusted on one side of the crown, and on the other an iron plate bolted into the hide, a lens
   // in it and two cables running down into the neck
   for (let j = 0; j < 4; j++)
-    b.aim('cone', j % 2 ? enamel : stoneA, 1.5 + j * 0.35, 1.45 - j * 0.23, -0.1 + j * 0.6, 0.4, 1, 0.1, 0, 0, -1, 0.5 - j * 0.06, 0.55, 0.5 - j * 0.06)
+    b.aim(
+      'cone',
+      j % 2 ? enamel : stoneA,
+      1.5 + j * 0.35,
+      1.45 - j * 0.23,
+      -0.1 + j * 0.6,
+      0.4,
+      1,
+      0.1,
+      0,
+      0,
+      -1,
+      0.5 - j * 0.06,
+      0.55,
+      0.5 - j * 0.06,
+    )
   b.part('dome', iron, -2.3, 0.95, 1.2, 2.3, 0.6, 2.5, 0.1, 0.8)
-  for (let j = 0; j < 3; j++) b.part('cylinder', steel, -2.9 + j * 0.45, 0.7 + j * 0.42, 0.7 + j * 0.45, 0.22, 0.24, 0.22, 0, 0.8)
+  for (let j = 0; j < 3; j++)
+    b.part('cylinder', steel, -2.9 + j * 0.45, 0.7 + j * 0.42, 0.7 + j * 0.45, 0.22, 0.24, 0.22, 0, 0.8)
   b.part('cylinder', lamp, -2.5, 1.2, 1.3, 0.6, 0.2, 0.6, 0, 0.8, 0, true)
   b.rod(ink, -2.7, 0.7, 2.1, -2.7, -1.6, 2.6, 0.3)
   b.rod(ink, -2.4, 0.9, 2.2, -1.9, -2.2, 2.8, 0.24)
   for (const k of sides) {
     // the brows, lowering into a scowl for the grab
-    b.part('dome', shell, k * 1.6, 0.6 - w * 0.2, -2.45, 2.7, 1.0, 1.6, k * 0.35, -k * (0.3 + w * 0.3 + hurt * 0.2), 0.25)
+    b.part(
+      'dome',
+      shell,
+      k * 1.6,
+      0.6 - w * 0.2,
+      -2.45,
+      2.7,
+      1.0,
+      1.6,
+      k * 0.35,
+      -k * (0.3 + w * 0.3 + hurt * 0.2),
+      0.25,
+    )
     // two eyes a side, each in a dark socket; they close now and then
     for (let j = 0; j < 2; j++) {
       const r = j ? 0.46 : 0.64,
@@ -103,7 +137,23 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
     }
     // three gill slits behind the eyes, glowing as it breathes and flaring before a grab
     for (let j = 0; j < 3; j++)
-      b.aim('box', lamp, k * 3.12, -0.5, 0.2 + j * 0.8, 0, 1, 0.18, k, 0, 0, 0.14 + flare * 0.1, 1.5 + flare * 0.3, 0.2, true)
+      b.aim(
+        'box',
+        lamp,
+        k * 3.12,
+        -0.5,
+        0.2 + j * 0.8,
+        0,
+        1,
+        0.18,
+        k,
+        0,
+        0,
+        0.14 + flare * 0.1,
+        1.5 + flare * 0.3,
+        0.2,
+        true,
+      )
     // The hood lies back along the head and stands out square before a grab: a membrane on three ribs.
     b.push(k * 2.7, 0.4, 0.8, k * (1.05 - w * 0.95 - hurt * 0.3))
     const span = 4.6 * (0.55 + 0.45 * w)
@@ -119,21 +169,7 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
       cy = sin(a),
       o = -0.12 + open * 1.15
     b.part('orb', flesh, cx * 1.3, cy * 1.3 - 0.4, -2.7, 2, 2, 1.6)
-    b.claw(
-      i % 2 ? shell : wine,
-      cx * 1.5,
-      cy * 1.5 - 0.4,
-      -2.8,
-      cx * o,
-      cy * o,
-      -1,
-      -cx,
-      -cy,
-      -0.3,
-      3.5,
-      1.5,
-      1.2,
-    )
+    b.claw(i % 2 ? shell : wine, cx * 1.5, cy * 1.5 - 0.4, -2.8, cx * o, cy * o, -1, -cx, -cy, -0.3, 3.5, 1.5, 1.2)
   }
   b.part('ring', bone, 0, -0.4, -3.1, 2.7, 2.7, 2.4)
   // a ring of teeth inside the beak, pointing in at the throat
@@ -174,7 +210,16 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
         b.rod(l % 2 ? skin : shell, x, y, z, qx, qy, qz, width * 1.15, false, 'limb')
         // suckers along the inside of the curl, pale against the dark skin
         if (l > 1 && l < 6)
-          b.part('orb', flesh, mix(x, qx, 0.5) - bx * 0.06, mix(y, qy, 0.5) - width * 0.4, mix(z, qz, 0.5) - bz * 0.06, width * 0.36, width * 0.22, width * 0.36)
+          b.part(
+            'orb',
+            flesh,
+            mix(x, qx, 0.5) - bx * 0.06,
+            mix(y, qy, 0.5) - width * 0.4,
+            mix(z, qz, 0.5) - bz * 0.06,
+            width * 0.36,
+            width * 0.22,
+            width * 0.36,
+          )
         // the machine's bands, clamped on and lit
         if (l % 3 === 0) {
           b.aim('cylinder', iron, x, y, z, qx - x, qy - y, qz - z, 0, 1, 0, width * 1.12, 0.5, width * 1.12)
@@ -206,20 +251,7 @@ function leviathan(b: Rig, e: Enemy, m: Motion) {
     q.z += sin(j * 0.69 + t * 8) * 0.25 * sin(f * PI)
     b.beam(previous, q, j % 4 ? ink : rust, width, false, 'cylinder')
     if (j % 2 === 0)
-      b.part(
-        'orb',
-        j % 4 ? skin : lamp,
-        q.x,
-        q.y,
-        q.z,
-        width * 1.3,
-        width * 1.3,
-        width * 1.3,
-        0,
-        0,
-        0,
-        j % 4 === 0,
-      )
+      b.part('orb', j % 4 ? skin : lamp, q.x, q.y, q.z, width * 1.3, width * 1.3, width * 1.3, 0, 0, 0, j % 4 === 0)
     previous = q
   }
   for (let j = 0; j < 3; j++) {
@@ -261,13 +293,21 @@ function dweller(b: Rig, e: Enemy, m: Motion) {
   // a pale, starved body slung under the hut: ribs showing along its flanks, a sunken belly
   b.aim('limb', pale, 0, -0.18, 0.1, 0, 0.15, 1, 0, -1, 0, 1.1, 1.5, 0.78)
   b.part('orb', shroud, 0, -0.3, 0.2, 0.86, 0.34, 1)
-  for (const k of sides) for (let j = 0; j < 3; j++) b.part('arc', bone, k * 0.47, -0.2, -0.25 + j * 0.27, 0.12, 0.5, 0.5, PI / 2, k * 0.3)
+  for (const k of sides)
+    for (let j = 0; j < 3; j++) b.part('arc', bone, k * 0.47, -0.2, -0.25 + j * 0.27, 0.12, 0.5, 0.5, PI / 2, k * 0.3)
   // The head comes out of the doorway on a long neck, gaunt and grey, with lamps for eyes in deep sockets
   // under a heavy brow, a jaw of needle teeth that hangs open on a lit throat, and dry grass for hair.
   const hy = 0.02 - crouch * 0.1 + rear * 0.15,
     hz = -0.95 - chomp * 0.55 - fly * 0.35 + w * 0.15
   b.limb(pale, 0, 0.0, -0.45, 0, hy, hz, 0.3, bone)
-  b.push(0, hy, hz, clamp(m.turn * 0.1, -0.5, 0.5) + sin(t * 0.6) * 0.2 * (1 - w), m.gaze * 0.7 - rear * 0.25 + chomp * 0.3 + sin(t * 1.9) * 0.05 + hurt * 0.3, sin(t * 0.9) * 0.08)
+  b.push(
+    0,
+    hy,
+    hz,
+    clamp(m.turn * 0.1, -0.5, 0.5) + sin(t * 0.6) * 0.2 * (1 - w),
+    m.gaze * 0.7 - rear * 0.25 + chomp * 0.3 + sin(t * 1.9) * 0.05 + hurt * 0.3,
+    sin(t * 0.9) * 0.08,
+  )
   b.part('orb', pale, 0, 0.04, 0, 0.6, 0.66, 0.66)
   b.part('dome', stoneB, 0, 0.2, -0.12, 0.62, 0.22, 0.52, 0, 0, -0.35)
   b.part('orb', 0x3a3e4a, 0, 0.0, -0.26, 0.52, 0.3, 0.2)
@@ -280,9 +320,11 @@ function dweller(b: Rig, e: Enemy, m: Motion) {
   b.push(0, -0.2, -0.1, 0, -open * 0.75)
   b.part('dome', 0x8f8a7d, 0, -0.05, -0.12, 0.46, 0.16, 0.46, 0, PI)
   if (open > 0.15) b.part('orb', lamp, 0, 0.04, -0.16, 0.3, 0.06 + open * 0.08, 0.3, 0, 0, 0, true)
-  for (let j = -2; j <= 2; j++) b.aim('spike', bone, j * 0.07, 0.04, -0.3 + abs(j) * 0.05, 0, 1, 0, 0, 0, -1, 0.05, 0.16, 0.05)
+  for (let j = -2; j <= 2; j++)
+    b.aim('spike', bone, j * 0.07, 0.04, -0.3 + abs(j) * 0.05, 0, 1, 0, 0, 0, -1, 0.05, 0.16, 0.05)
   b.pop()
-  for (let j = -2; j <= 2; j++) b.aim('spike', bone, j * 0.07, -0.14, -0.32 + abs(j) * 0.05, 0, -1, 0, 0, 0, -1, 0.05, 0.14, 0.05)
+  for (let j = -2; j <= 2; j++)
+    b.aim('spike', bone, j * 0.07, -0.14, -0.32 + abs(j) * 0.05, 0, -1, 0, 0, 0, -1, 0.05, 0.14, 0.05)
   b.pop()
   const shoulders = [b.out(-0.6, -0.1, -0.4), b.out(0.6, -0.1, -0.4)],
     hips = [b.out(-0.55, -0.15, 0.6), b.out(0.55, -0.15, 0.6)]
@@ -290,7 +332,14 @@ function dweller(b: Rig, e: Enemy, m: Motion) {
   // door, stones standing proud of the face, turf and a capstone on top. It rocks behind the body, and
   // comes apart course by course when it dies.
   if (dead > 0.2) b.scatter(smooth(0.2, 1, dead), 1.8, 0.9, 7, e.p.y + ground + 0.15, gone * 0.85)
-  b.push(0, 0.1, 0.25, 0, -0.1 + clamp(m.lagZ * 0.25, -0.3, 0.3) - w * 0.1, clamp(m.lagX * 0.3, -0.35, 0.35) + hurt * 0.1)
+  b.push(
+    0,
+    0.1,
+    0.25,
+    0,
+    -0.1 + clamp(m.lagZ * 0.25, -0.3, 0.3) - w * 0.1,
+    clamp(m.lagX * 0.3, -0.35, 0.35) + hurt * 0.1,
+  )
   for (let j = 0; j < 5; j++)
     b.part('hex', j % 2 ? stoneB : stoneA, 0, j * 0.3, 0.05, 2.3 - j * 0.38, 0.32, 2.2 - j * 0.38, j * 0.52)
   for (let j = 0; j < 6; j++) {
@@ -351,9 +400,7 @@ function signal(b: Rig, e: Enemy, m: Motion) {
   const tick = floor(t * 11),
     id = e.uid * 7
   const tear = (j: number) =>
-    hash(tick, j + id) > 0.86 - hurt * 0.4 - dead * 0.6
-      ? (hash(tick + 3, j + id) - 0.5) * (0.9 + dead * 3)
-      : 0
+    hash(tick, j + id) > 0.86 - hurt * 0.4 - dead * 0.6 ? (hash(tick + 3, j + id) - 0.5) * (0.9 + dead * 3) : 0
   const jam = clamp((e.cool - 2.1) / 0.57),
     cast = e.action === 'volley' ? (coil > 0 ? smooth(0, 1, coil) : 1 - smooth(0, 0.6, act)) : 0,
     gone = smooth(0.5, 1, dead),
@@ -407,7 +454,18 @@ function signal(b: Rig, e: Enemy, m: Motion) {
     const a = (j / 5) * PI * 2 + 0.3,
       x = cos(a) * 0.3,
       z = sin(a) * 0.25 - 0.08
-    b.box(j % 2 ? shroud : veil, x + tear(50 + j) * 0.3 + m.lagX * 0.5, -1.6 + sin(t * 3 + j) * 0.05, z + 0.2 + m.lagZ * 0.5, 0.2, 0.9, 0.04, -a + PI / 2, sin(t * 2.6 + j) * 0.15, 0.3 + m.lagZ * 0.2)
+    b.box(
+      j % 2 ? shroud : veil,
+      x + tear(50 + j) * 0.3 + m.lagX * 0.5,
+      -1.6 + sin(t * 3 + j) * 0.05,
+      z + 0.2 + m.lagZ * 0.5,
+      0.2,
+      0.9,
+      0.04,
+      -a + PI / 2,
+      sin(t * 2.6 + j) * 0.15,
+      0.3 + m.lagZ * 0.2,
+    )
   }
   for (let j = -1; j <= 1; j++) {
     const x = j * 0.13,
@@ -493,14 +551,7 @@ function mast(b: Rig, e: Enemy, m: Motion) {
     // Roots between the legs heave before each ground pulse.
     const rx = sin(g + PI / 3),
       rz = cos(g + PI / 3)
-    b.wire(
-      wine,
-      new V(rx * 1.4, -3.6, rz * 1.4),
-      new V(rx * 8.5, -5.3, rz * 8.5),
-      -0.3 - heave * 1.6,
-      0.95,
-      5,
-    )
+    b.wire(wine, new V(rx * 1.4, -3.6, rz * 1.4), new V(rx * 8.5, -5.3, rz * 8.5), -0.3 - heave * 1.6, 0.95, 5)
   }
   // The cap the top aerial stands on.
   b.part('cylinder', iron, 0, 10.35, 0, 3, 0.36, 3)
@@ -512,20 +563,10 @@ function mast(b: Rig, e: Enemy, m: Motion) {
   // The growth swallows upward, faster with each phase.
   for (let j = 0; j < 8; j++) {
     const r = 2.5 - j * 0.14 + (0.3 + heave * 0.3) * sin(t * (2 + phase * 1.6) - j * 0.9) + hurt * 0.2
-    b.part(
-      'orb',
-      j % 2 ? wine : flesh,
-      sin(j * 2.1) * 0.25,
-      -4.6 + j * 1.75,
-      cos(j * 1.7) * 0.25,
-      r,
-      2.3,
-      r,
-    )
+    b.part('orb', j % 2 ? wine : flesh, sin(j * 2.1) * 0.25, -4.6 + j * 1.75, cos(j * 1.7) * 0.25, r, 2.3, r)
     const lit = phase === 2 ? j % 2 === 1 : phase === 1 ? j % 3 === 1 : false
     const flow = rake ? j === 7 - (floor(t * 9) % 8) : false
-    if (lit || flow)
-      b.part('cylinder', glow, 0, -3.7 + j * 1.75, 0, r * 0.82, 0.16, r * 0.82, 0, 0, 0, !dull)
+    if (lit || flow) b.part('cylinder', glow, 0, -3.7 + j * 1.75, 0, r * 0.82, 0.16, r * 0.82, 0, 0, 0, !dull)
   }
   // The lantern at the foot turns with the sweeping ray.
   let sweep = t * 0.4
@@ -617,7 +658,13 @@ function mast(b: Rig, e: Enemy, m: Motion) {
       ay = 0.1 - sag * 0.3 + up * 2.2 - low * 1.1 + wide * 0.6,
       az = -1.2 - aimGuns * 0.8 + up * 0.6
     b.limb(ink, k * 2.6, -0.3, 0, ax, ay, az, 0.85, rust)
-    b.push(ax, ay + 0.1, az - 0.4, k * (aimGuns * 0.12 - wide * 0.3), -sag * 0.6 - smooth(0, 0.4, dead) * 0.5 + up * 0.9 - low * 0.4)
+    b.push(
+      ax,
+      ay + 0.1,
+      az - 0.4,
+      k * (aimGuns * 0.12 - wide * 0.3),
+      -sag * 0.6 - smooth(0, 0.4, dead) * 0.5 + up * 0.9 - low * 0.4,
+    )
     b.part('cylinder', rust, 0, 0, 0, 1.9, 3, 1.9, 0, 0, PI / 2)
     const kick = pop * 0.6
     for (let j = 0; j < 3; j++) {

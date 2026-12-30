@@ -105,7 +105,11 @@ class Chamber {
     core.y += 1.5
     if (!this.start || e < this.last - 0.05) {
       this.hand = 0
-      const aim = new V(-Math.sin(-g.viewYaw) * Math.cos(g.viewPitch), Math.sin(g.viewPitch), -Math.cos(-g.viewYaw) * Math.cos(g.viewPitch))
+      const aim = new V(
+        -Math.sin(-g.viewYaw) * Math.cos(g.viewPitch),
+        Math.sin(g.viewPitch),
+        -Math.cos(-g.viewYaw) * Math.cos(g.viewPitch),
+      )
       this.start = {
         lens: g.lens.clone(),
         aim: g.lens.clone().addScaledVector(aim, 10),
@@ -207,7 +211,17 @@ class Chamber {
         z = g.p.z + (hash(i, 4) - 0.5) * 14 - fz * 2,
         y = g.p.y + 9 - 9 * a * a - 0.5 * hash(i, 5)
       const s = 0.05 + 0.25 * hash(i, 6)
-      this.dust.put(x, y, z, s, s, blend(0x6a6470, 0xe8c890, build * 0.7), (0.25 + 0.4 * build) * smooth(0, 0.15, a) * (1 - a) * smooth(0, 0.3, e), i + 0.3, a * 3)
+      this.dust.put(
+        x,
+        y,
+        z,
+        s,
+        s,
+        blend(0x6a6470, 0xe8c890, build * 0.7),
+        (0.25 + 0.4 * build) * smooth(0, 0.15, a) * (1 - a) * smooth(0, 0.3, e),
+        i + 0.3,
+        a * 3,
+      )
     }
     for (let i = 0; i < 26; i++) {
       const cut = Math.floor(e * 3 + hash(i, 9) * 3),
@@ -219,11 +233,29 @@ class Chamber {
       this.glow.put(x, y, z, 0.05, 0.5, i % 3 ? goldHot : wash, 0.9 * (1 - a), 3)
     }
     // The heart's glare in the air, swelling with each beat.
-    this.glow.put(core.x, core.y, core.z, 14 + 40 * build + 8 * beat, 14 + 40 * build + 8 * beat, goldHot, 0.35 + 0.4 * build, 2)
+    this.glow.put(
+      core.x,
+      core.y,
+      core.z,
+      14 + 40 * build + 8 * beat,
+      14 + 40 * build + 8 * beat,
+      goldHot,
+      0.35 + 0.4 * build,
+      2,
+    )
     // And the glare that takes the picture, opening from it.
     this.glare.clear()
     const open = smooth(0.9, BREACH, e) ** 2
-    this.glare.put(core.x, core.y, core.z, 10 + 260 * open + 6 * beat, 10 + 260 * open + 6 * beat, blend(goldHot, wash, open), 0.25 + 0.5 * open, 2)
+    this.glare.put(
+      core.x,
+      core.y,
+      core.z,
+      10 + 260 * open + 6 * beat,
+      10 + 260 * open + 6 * beat,
+      blend(goldHot, wash, open),
+      0.25 + 0.5 * open,
+      2,
+    )
     this.glare.flush(cam, t)
     this.glow.flush(cam, t)
     this.dust.flush(cam, t)
@@ -237,7 +269,19 @@ class Chamber {
         z = -3 - 9 * hash(i, 32),
         y = max(0.1, 16 - 4.9 * a * a)
       if (a <= 0) continue
-      b.part('box', [0x1b2648, 0x121935, 0x2a3862][i % 3], x, y, z, 0.9 + hash(i, 33), 0.12, 1.4 + hash(i, 34), i, y > 0.2 ? a * 3 : 0.2, y > 0.2 ? a * 2 : 0)
+      b.part(
+        'box',
+        [0x1b2648, 0x121935, 0x2a3862][i % 3],
+        x,
+        y,
+        z,
+        0.9 + hash(i, 33),
+        0.12,
+        1.4 + hash(i, 34),
+        i,
+        y > 0.2 ? a * 3 : 0.2,
+        y > 0.2 ? a * 2 : 0,
+      )
     }
     this.bits.flush()
   }
@@ -345,7 +389,8 @@ class Stage {
     this.scene.traverse((o) => {
       if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh)) {
         o.geometry.dispose()
-        if (!(o.material as T.Material & { uniforms?: unknown }).uniforms || o.material !== L.field) (o.material as T.Material).dispose()
+        if (!(o.material as T.Material & { uniforms?: unknown }).uniforms || o.material !== L.field)
+          (o.material as T.Material).dispose()
       }
     })
     L.shadowTex.depthTexture?.dispose()
@@ -367,7 +412,17 @@ class Stage {
         z = -4 - 40 * hash(i, 2),
         s = 0.3 + 0.9 * hash(i, 3) ** 2
       if (Math.abs(x - TREE.x) < 1.5 && Math.abs(z - TREE.z) < 1.5) continue
-      b.part('ico', blend(0x5a5d61, 0x7b7a70, hash(i, 4)), x, height(x, z) + s * 0.15, z, s * 1.3, s * 0.7, s, hash(i, 5) * 3)
+      b.part(
+        'ico',
+        blend(0x5a5d61, 0x7b7a70, hash(i, 4)),
+        x,
+        height(x, z) + s * 0.15,
+        z,
+        s * 1.3,
+        s * 0.7,
+        s,
+        hash(i, 5) * 3,
+      )
     }
     // A standing stone further down the slope, older than the wall.
     const sx = -32,
@@ -404,7 +459,7 @@ class Stage {
         rows,
         2,
         (i, j) => new V(tip.p.x + (j - 0.5) * w, tip.p.y - 0.04 - (i / (rows - 1)) * len, tip.p.z),
-        (i) => blend(rags[r], 0x6b665c, 0.2 + 0.1 * i / rows),
+        (i) => blend(rags[r], 0x6b665c, 0.2 + (0.1 * i) / rows),
       )
       c.hold(c.strips[id].start)
       c.hold(c.strips[id].start + 1)
@@ -493,7 +548,11 @@ class Stage {
   private air = (out: V, x: number, y: number, z: number) => {
     const t = this.clock,
       g = this.gusts(t + x * 0.15)
-    return out.set(WIND.x * g + 0.5 * sin(t * 3.1 + y * 2), 0.35 * sin(t * 2.3 + x) - 0.1, WIND.z * g + 0.5 * cos(t * 2.7 + z * 2))
+    return out.set(
+      WIND.x * g + 0.5 * sin(t * 3.1 + y * 2),
+      0.35 * sin(t * 2.3 + x) - 0.1,
+      WIND.z * g + 0.5 * cos(t * 2.7 + z * 2),
+    )
   }
   private simulate(e: number) {
     const from = DAWN - 0.6,
@@ -539,7 +598,8 @@ class Stage {
       cam.fov = mix(33, 30.5, k) + 6 * back
       // Light comes before the shock: a small jolt a moment after each big one.
       let jolt = 0
-      for (const b of ship.bursts) if (b.big) jolt += Math.exp(-max(0, e - b.t - 0.35) * 6) * smooth(b.t + 0.3, b.t + 0.36, e) * 0.025
+      for (const b of ship.bursts)
+        if (b.big) jolt += Math.exp(-max(0, e - b.t - 0.35) * 6) * smooth(b.t + 0.3, b.t + 0.36, e) * 0.025
       if (e > HUSH) jolt += 0.04 * Math.exp(-(e - HUSH - 0.45) * 4) * smooth(HUSH + 0.4, HUSH + 0.46, e)
       eye.x += jolt * sin(t * 37)
       eye.y += jolt * sin(t * 43)
@@ -563,7 +623,8 @@ class Stage {
         sun,
       )
       // Only the ship and the cloud are close enough to the fire for it to light them from nearby.
-      for (let i = 0; i < min(8, lights.length); i++) L.lamp(lights[i].p, lights[i].c, lights[i].reach * 0.8, lights[i].power * 0.7)
+      for (let i = 0; i < min(8, lights.length); i++)
+        L.lamp(lights[i].p, lights[i].c, lights[i].reach * 0.8, lights[i].power * 0.7)
       // The sky catches the same fire.
       this.sky.paint(
         blend(0x05080f, 0x263457, dawn),
@@ -575,7 +636,8 @@ class Stage {
         dawn * 0.85,
       )
       this.sky.u.dawnDir.value.copy(DAWN_DIR)
-      for (let i = 0; i < min(4, lights.length); i++) this.sky.glow(eye, lights[i].p, lights[i].c, lights[i].power * 0.07, 14)
+      for (let i = 0; i < min(4, lights.length); i++)
+        this.sky.glow(eye, lights[i].p, lights[i].c, lights[i].power * 0.07, 14)
       this.clouds_(f, night, dawn)
       this.ash(e, t, 1 - smooth(DAWN - 0.8, DAWN, e), smooth(HUSH + 0.3, HUSH + 1.5, e))
       floorY = 0
@@ -606,7 +668,13 @@ class Stage {
     this.smoke.flush(cam, t)
     this.sky.u.clock.value = t
     L.settle(eye)
-    const target = this.p.copy(aim).sub(eye).setY(0).normalize().multiplyScalar(e < DAWN ? 14 : 2).add(eye)
+    const target = this.p
+      .copy(aim)
+      .sub(eye)
+      .setY(0)
+      .normalize()
+      .multiplyScalar(e < DAWN ? 14 : 2)
+      .add(eye)
     target.y = height(target.x, target.z)
     L.paint(v.renderer, target, t, floorY)
     v.post.render(this.scene, cam)
@@ -635,7 +703,19 @@ class Stage {
       base.g += col.g * 0.14
       base.b += col.b * 0.08
       const tint = blend(hex(base), this.light.params.fogColor.value.getHex(), this.haze(p) * 0.6)
-      this.smoke.put(p.x, p.y, p.z, c.s * 1.5, c.s, tint, a * (night ? 1 : 1 - 0.4 * dawn), i + 0.13, 0, 0xffa060, min(0.3, col.r * 0.1))
+      this.smoke.put(
+        p.x,
+        p.y,
+        p.z,
+        c.s * 1.5,
+        c.s,
+        tint,
+        a * (night ? 1 : 1 - 0.4 * dawn),
+        i + 0.13,
+        0,
+        0xffa060,
+        min(0.3, col.r * 0.1),
+      )
     }
   }
   // Ash coming down past the camera, and a few sparks still alight.
@@ -654,7 +734,18 @@ class Stage {
         this.glow.put(x, y, z, 0.04, 0.04, i % 2 ? goldHot : ember, alpha * (0.5 + 0.5 * sin(t * 6 + i)) * 0.9)
         continue
       }
-      b.part('box', blend(0x2b2b33, 0x8f8f96, hash(i, 6) * 0.6), x, y, z, 0.035, 0.006, 0.028, t * (1 + hash(i, 7)) + i, t * 1.3 + i)
+      b.part(
+        'box',
+        blend(0x2b2b33, 0x8f8f96, hash(i, 6) * 0.6),
+        x,
+        y,
+        z,
+        0.035,
+        0.006,
+        0.028,
+        t * (1 + hash(i, 7)) + i,
+        t * 1.3 + i,
+      )
     }
   }
 }

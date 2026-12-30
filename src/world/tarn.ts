@@ -78,7 +78,13 @@ export function tarn(m: Landscape, [x, s, w, d, y]: number[]): Tarn {
 type Put = (x: number, y: number, z: number, nx: number, ny: number, nz: number, color: number) => void
 
 /** The bank: from under the water over a low lip of wet peat and turf and down into the ground. */
-export function bank(m: Landscape, pool: number[], t: Tarn, turf: (x: number, z: number, y: number) => number, put: Put) {
+export function bank(
+  m: Landscape,
+  pool: number[],
+  t: Tarn,
+  turf: (x: number, z: number, y: number) => number,
+  put: Put,
+) {
   const y = pool[4],
     n = t.rim.length
   // Out from the water's edge, height over the water, how far it leans out, and how much of it is bare peat.
@@ -103,7 +109,15 @@ export function bank(m: Landscape, pool: number[], t: Tarn, turf: (x: number, z:
       const nx = -p.ox * lean,
         nz = -p.oz * lean,
         l = hypot(nx, 1, nz)
-      return { x, y: h, z, nx: nx / l, ny: 1 / l, nz: nz / l, c: blend(turf(x, z, h), 0x2c3426, peat * smooth(1.2, 0.2, h - y)) }
+      return {
+        x,
+        y: h,
+        z,
+        nx: nx / l,
+        ny: 1 / l,
+        nz: nz / l,
+        c: blend(turf(x, z, h), 0x2c3426, peat * smooth(1.2, 0.2, h - y)),
+      }
     }),
   )
   for (let i = 0; i + 1 < rows.length; i++)

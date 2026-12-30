@@ -593,8 +593,7 @@ test('a key still held after the game let go of it carries on; a repeat never pr
 test('free look returns at rest, and shooting takes up the visible bearing without a snap', async () => {
   const c = await boot(1280, 800, false)
   send(window, 'keydown', { code: 'KeyC' })
-  for (let i = 0; i < 3; i++)
-    send(window, 'mousemove', { movementX: 400, movementY: -30, buttons: 0, clientX: 640 })
+  for (let i = 0; i < 3; i++) send(window, 'mousemove', { movementX: 400, movementY: -30, buttons: 0, clientX: 640 })
   const held = c.sample()
   expect(held.yaw).toBe(0)
   expect(held.orbit).toBeCloseTo(2.76)
@@ -615,7 +614,14 @@ test('free look returns at rest, and shooting takes up the visible bearing witho
 test('a frame between two ticks can see a new mouse bearing without stealing a tap', async () => {
   const c = await boot(1280, 800, false)
   const calls: number[] = []
-  const g = { active: true, yaw: 0, pitch: -0.13, orbit: 0, rise: 0, camera: (dt: number) => calls.push(dt) } as unknown as Run
+  const g = {
+    active: true,
+    yaw: 0,
+    pitch: -0.13,
+    orbit: 0,
+    rise: 0,
+    camera: (dt: number) => calls.push(dt),
+  } as unknown as Run
   send(window, 'mousemove', { movementX: 80, movementY: 0, clientX: 150 })
   send(window, 'mousedown', { button: 0, target: target(), buttons: 1 })
   send(window, 'mouseup', { button: 0 })
@@ -664,7 +670,8 @@ test('touching beside the bezel is neutral until the thumb moves', async () => {
 test('a fast parallel swipe is an orbit in either pointer order, even if the first sample spans a pinch', async () => {
   for (const order of [1, -1]) {
     const c = await boot(844, 390, true)
-    const left = finger(1, 400, 180), right = finger(2, 540, 180)
+    const left = finger(1, 400, 180),
+      right = finger(2, 540, 180)
     press(left)
     press(right)
     for (let dx = 36; dx <= 144; dx += 36) {
@@ -684,7 +691,8 @@ test('a fast parallel swipe is an orbit in either pointer order, even if the fir
 
 test('a short two-finger pinch between ticks is still a zoom and never a swing', async () => {
   const c = await boot(844, 390, true)
-  const left = finger(1, 360, 170), right = finger(2, 450, 170)
+  const left = finger(1, 360, 170),
+    right = finger(2, 450, 170)
   press(left)
   press(right)
   slide(left, 330, 170)
@@ -698,7 +706,8 @@ test('a short two-finger pinch between ticks is still a zoom and never a swing',
 
 test('a drag returning to its start cannot double tap and a pinch releasing one thumb never turns the shot', async () => {
   const c = await boot(844, 390, true)
-  const a = finger(1, 400, 190), b = finger(2, 460, 190)
+  const a = finger(1, 400, 190),
+    b = finger(2, 460, 190)
   press(a)
   slide(a, 440, 190)
   slide(a, 400, 190)
@@ -730,7 +739,11 @@ test('Shift held through a pause sprints again with the next key, and is let go 
 
 test('the number keys order the drones, once a press', async () => {
   const c = await boot(1280, 800, false)
-  for (const [code, order] of [['Digit1', 'attack'], ['Digit2', 'hold'], ['Digit3', 'follow']]) {
+  for (const [code, order] of [
+    ['Digit1', 'attack'],
+    ['Digit2', 'hold'],
+    ['Digit3', 'follow'],
+  ]) {
     send(window, 'keydown', { code })
     expect(c.sample().order as string).toBe(order)
     expect(c.sample().order).toBeUndefined()
@@ -768,7 +781,11 @@ test('a held Escape does not pause again, and the menu keys are told on once', a
   expect(paused).toBe(0)
   const { Controls } = await import('./controls')
   const told: string[] = [],
-    c = new Controls({} as HTMLCanvasElement, () => {}, (a) => told.push(a))
+    c = new Controls(
+      {} as HTMLCanvasElement,
+      () => {},
+      (a) => told.push(a),
+    )
   c.begin({ yaw: 0, pitch: 0 } as Run)
   send(window, 'keydown', { code: 'Tab', shiftKey: false })
   send(window, 'keydown', { code: 'Tab', shiftKey: false, repeat: true })
@@ -875,10 +892,15 @@ test('the D-pad press that opens the field map is not also an arrow until releas
   const c = await boot(1280, 720, false)
   const p = controller()
   const keys: string[] = []
-  define('KeyboardEvent', class {
-    code: string
-    constructor(_: string, e: { code: string }) { this.code = e.code }
-  })
+  define(
+    'KeyboardEvent',
+    class {
+      code: string
+      constructor(_: string, e: { code: string }) {
+        this.code = e.code
+      }
+    },
+  )
   Object.assign(doc, { body: { dispatchEvent: (e: KeyboardEvent) => keys.push(e.code) } })
   p.press(14)
   c.poll()

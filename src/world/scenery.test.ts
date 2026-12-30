@@ -19,7 +19,8 @@ test('scenery bounds enclose every transformed vertex, including a roof that rea
     const pos = geometry[form].getAttribute('position')
     for (let i = 0; i < at.length; i += 16) {
       const m = new T.Matrix4().fromArray(at, i)
-      for (let j = 0; j < pos.count; j++) expect(box.containsPoint(new V().fromBufferAttribute(pos, j).applyMatrix4(m))).toBe(true)
+      for (let j = 0; j < pos.count; j++)
+        expect(box.containsPoint(new V().fromBufferAttribute(pos, j).applyMatrix4(m))).toBe(true)
     }
   }
   const scene = batch()

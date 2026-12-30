@@ -34,7 +34,11 @@ const arrows = ['D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →']
 export const padName = (make: Make, button: number) => names[make][button] ?? arrows[button - UP] ?? '?'
 /** Whose pad it is, from what it calls itself. */
 export const makeOf = (id: string): Make =>
-  /054c|sony|dualsense|dualshock|playstation/i.test(id) ? 'sony' : /057e|nintendo|joy-con/i.test(id) ? 'nintendo' : 'xbox'
+  /054c|sony|dualsense|dualshock|playstation/i.test(id)
+    ? 'sony'
+    : /057e|nintendo|joy-con/i.test(id)
+      ? 'nintendo'
+      : 'xbox'
 /** The button for an action, by name. The sticks do the moving. */
 export const padKey = (make: Make, a: Action) => {
   if (a === 'forward' || a === 'left' || a === 'back' || a === 'right') return 'Left stick'
@@ -71,10 +75,14 @@ export class Pad {
   /** Reads the pads. True while one is plugged in and something on it is held or pushed. */
   read(all: readonly (Gamepad | null)[]) {
     this.fresh = []
-    const busy = (p: Gamepad) => p.buttons.some((b) => b.pressed || b.value > 0.4) || p.axes.slice(0, 4).some((a) => Math.abs(a) > 0.5)
+    const busy = (p: Gamepad) =>
+      p.buttons.some((b) => b.pressed || b.value > 0.4) || p.axes.slice(0, 4).some((a) => Math.abs(a) > 0.5)
     const known = all.filter((p): p is Gamepad => !!p && p.connected && p.mapping === 'standard')
     // Whichever pad is picked up is the one listened to.
-    const now = known.find((p) => p.index === this.index && busy(p)) ?? known.find(busy) ?? known.find((p) => p.index === this.index)
+    const now =
+      known.find((p) => p.index === this.index && busy(p)) ??
+      known.find(busy) ??
+      known.find((p) => p.index === this.index)
     if (!now) {
       const lost = this.index >= 0 && !!this.make
       this.index = -1
@@ -100,7 +108,11 @@ export class Pad {
   }
   /** A short shake, where the pad and the browser can. */
   shake(all: readonly (Gamepad | null)[], strong: number, weak: number, ms: number) {
-    const p = all.find((p) => p?.index === this.index) as (Gamepad & { vibrationActuator?: { playEffect?: (k: string, o: object) => Promise<unknown> } }) | undefined
-    p?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch(() => {})
+    const p = all.find((p) => p?.index === this.index) as
+      | (Gamepad & { vibrationActuator?: { playEffect?: (k: string, o: object) => Promise<unknown> } })
+      | undefined
+    p?.vibrationActuator
+      ?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })
+      ?.catch(() => {})
   }
 }

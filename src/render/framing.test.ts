@@ -41,7 +41,8 @@ test('every other view keeps the shoulder it had', () => {
   for (const [name, w, h] of screens) {
     const aspect = w / h
     // Usual and far zooms, and first person, never change.
-    for (const reach of [0, 3.4, 4, 5.07, 6.5, 9]) expect(shoulder(aspect, reach), `${name} ${reach}`).toBe(before(aspect, reach))
+    for (const reach of [0, 3.4, 4, 5.07, 6.5, 9])
+      expect(shoulder(aspect, reach), `${name} ${reach}`).toBe(before(aspect, reach))
     // Closer in it changes only where the arm would have left the picture, and then only to bring it back in.
     for (let reach = 1.3; reach < 3.4; reach += 0.05) {
       const old = before(aspect, reach),

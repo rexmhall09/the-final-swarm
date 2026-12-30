@@ -17,7 +17,12 @@ function walk(m: Landscape, high = 1.5, shut = false) {
   const queue: [number, number, number][] = [[Math.round(m.start.x), Math.round(m.start.z), m.start.y]]
   for (let i = 0; i < queue.length; i++) {
     const [x, z, y] = queue[i]
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
       const u = x + dx,
         w = z + dz
       if (m.ground(u, w) < -4.7 || Math.abs(u) > 220 || w < m.goal.z - 120) continue
@@ -35,7 +40,8 @@ function walk(m: Landscape, high = 1.5, shut = false) {
     }
   }
   return (x: number, s: number) => {
-    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (spots.has(`${Math.round(x) + a},${Math.round(-s) + b}`)) return true
+    for (let a = -2; a <= 2; a++)
+      for (let b = -2; b <= 2; b++) if (spots.has(`${Math.round(x) + a},${Math.round(-s) + b}`)) return true
     return false
   }
 }
@@ -60,7 +66,8 @@ for (const [build, before] of [
     expect(got(m.goal.x, -m.goal.z - 5)).toBe(true)
     expect(missing.filter((l) => build !== island || !/ (-46, 160|-78, 224|-110, 284)$/.test(l))).toEqual([])
     // Nothing of the new ground lies on what was already there.
-    for (const l of m.stock) for (const k of m.stock) if (l !== k) expect(Math.hypot(l[0] - k[0], l[1] - k[1])).toBeGreaterThan(5)
+    for (const l of m.stock)
+      for (const k of m.stock) if (l !== k) expect(Math.hypot(l[0] - k[0], l[1] - k[1])).toBeGreaterThan(5)
   })
 
 test('the hills behind the first two ways in are too steep to walk over', () => {

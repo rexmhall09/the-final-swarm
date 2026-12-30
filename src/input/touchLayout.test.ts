@@ -22,7 +22,17 @@ const phones: [string, number, number, Insets][] = [
 ]
 
 const named = (L: ReturnType<typeof layout>) =>
-  ({ fire: L.fire, jump: L.jump, dash: L.dash, heavy: L.heavy, use: L.use, pause: L.halt, drones: L.drones, order: L.order, stick: L.stick }) as Record<string, Box>
+  ({
+    fire: L.fire,
+    jump: L.jump,
+    dash: L.dash,
+    heavy: L.heavy,
+    use: L.use,
+    pause: L.halt,
+    drones: L.drones,
+    order: L.order,
+    stick: L.stick,
+  }) as Record<string, Box>
 
 for (const [name, w, h, ins] of phones) {
   const L = layout(w, h, ins)
@@ -31,7 +41,10 @@ for (const [name, w, h, ins] of phones) {
 
   test(`${name}: every target is thumb-sized, inside the safe area and apart from the rest`, () => {
     for (const [what, b] of Object.entries(pads)) {
-      if (what !== 'stick') expect(Math.min(b.w, b.h)).toBeGreaterThanOrEqual(what === 'pause' || what === 'drones' || what === 'order' ? 44 : least)
+      if (what !== 'stick')
+        expect(Math.min(b.w, b.h)).toBeGreaterThanOrEqual(
+          what === 'pause' || what === 'drones' || what === 'order' ? 44 : least,
+        )
       expect(b.x).toBeGreaterThanOrEqual(Math.max(ins.l, 0))
       expect(right(b)).toBeLessThanOrEqual(w - ins.r + 0.001)
       expect(b.y).toBeGreaterThanOrEqual(ins.t)
@@ -40,8 +53,7 @@ for (const [name, w, h, ins] of phones) {
     expect(L.fire.w).toBeGreaterThan(L.jump.w) // the thumb's home is the biggest
     const names = Object.keys(pads)
     for (let i = 0; i < names.length; i++)
-      for (let j = i + 1; j < names.length; j++)
-        expect(apart(pads[names[i]], pads[names[j]])).toBeGreaterThanOrEqual(8)
+      for (let j = i + 1; j < names.length; j++) expect(apart(pads[names[i]], pads[names[j]])).toBeGreaterThanOrEqual(8)
   })
 
   test(`${name}: the middle of the screen, where the aim is, is left clear`, () => {
@@ -55,7 +67,14 @@ for (const [name, w, h, ins] of phones) {
   })
 
   test(`${name}: the top bars keep to their own rows and clear of the thumbs`, () => {
-    const rows = { vital: L.hud.vital, store: L.hud.store, way: L.hud.way, pause: L.halt, drones: L.drones, order: L.order }
+    const rows = {
+      vital: L.hud.vital,
+      store: L.hud.store,
+      way: L.hud.way,
+      pause: L.halt,
+      drones: L.drones,
+      order: L.order,
+    }
     const keys = Object.keys(rows) as (keyof typeof rows)[]
     for (let i = 0; i < keys.length; i++)
       for (let j = i + 1; j < keys.length; j++)

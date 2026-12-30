@@ -108,7 +108,10 @@ export class Shop {
   private leave: HTMLButtonElement
   private was = { scrap: -1, cells: -1 }
   private showcase = new Showcase()
-  private hangar = new Hangar((text, ok) => this.tell(text, ok), () => this.visit && fit(this.at('.shop-sheet')))
+  private hangar = new Hangar(
+    (text, ok) => this.tell(text, ok),
+    () => this.visit && fit(this.at('.shop-sheet')),
+  )
   private step: Step = 'story'
   // The card that is lit, taken when the button is pressed.
   private want = -1
@@ -138,7 +141,8 @@ export class Shop {
       this.showcase.refresh()
     }
     addEventListener('resize', again)
-    if (typeof matchMedia === 'function') matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', again)
+    if (typeof matchMedia === 'function')
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', again)
   }
 
   /** The crossings this run has already shopped at. */
@@ -190,7 +194,13 @@ export class Shop {
     clearTimeout(this.armTimer)
     this.root.dataset.step = step
     this.at('.shop-title').textContent =
-      step === 'story' ? places[v.at] + (v.at ? ' cleared' : ' left behind') : step === 'drone' ? 'Pick a drone' : step === 'wares' ? 'Upgrades' : 'Your drones'
+      step === 'story'
+        ? places[v.at] + (v.at ? ' cleared' : ' left behind')
+        : step === 'drone'
+          ? 'Pick a drone'
+          : step === 'wares'
+            ? 'Upgrades'
+            : 'Your drones'
     if (step === 'bay' && this.g) this.hangar.show(this.g)
     this.refresh()
     this.showcase.refresh()
@@ -198,7 +208,8 @@ export class Shop {
     this.armTimer = window.setTimeout(() => {
       this.leave.disabled = step === 'drone' && this.want < 0
       if (document.documentElement.classList.contains('touch')) return
-      const first = step === 'drone' ? this.picks[this.want] ?? this.picks[0] : this.buttons().find((b) => b !== this.at('.back'))
+      const first =
+        step === 'drone' ? (this.picks[this.want] ?? this.picks[0]) : this.buttons().find((b) => b !== this.at('.back'))
       ;(first ?? this.leave).focus({ preventScroll: true })
     }, ARM)
   }
@@ -213,7 +224,9 @@ export class Shop {
       g.cue('online', g.p, 1.2)
       this.show('wares')
       // Said once the page has turned.
-      this.at('.shop-said').textContent = g.hold.some((d) => d.type === n) ? `${bots[n]} is with your spares.` : `${bots[n]} joined.`
+      this.at('.shop-said').textContent = g.hold.some((d) => d.type === n)
+        ? `${bots[n]} is with your spares.`
+        : `${bots[n]} joined.`
       return
     }
     if (this.step === 'wares') return this.show('bay')
@@ -296,7 +309,15 @@ export class Shop {
       this.showcase.look(i, i === this.want ? 'taken' : 'ready')
     })
     this.leave.textContent =
-      step === 'story' ? 'Next' : step === 'drone' ? (this.want < 0 ? 'Tap one' : `Take ${bots[v.choice[this.want]]}`) : step === 'wares' ? 'Next' : `Go to the ${next[v.at]}`
+      step === 'story'
+        ? 'Next'
+        : step === 'drone'
+          ? this.want < 0
+            ? 'Tap one'
+            : `Take ${bots[v.choice[this.want]]}`
+          : step === 'wares'
+            ? 'Next'
+            : `Go to the ${next[v.at]}`
     if (this.gate.armed(performance.now()) && !this.leaving) this.leave.disabled = step === 'drone' && this.want < 0
     v.shelf.forEach((t, i) => {
       const el = this.tunes[i],
@@ -321,9 +342,7 @@ export class Shop {
       el.setAttribute('aria-disabled', '' + !can[way])
       el.setAttribute(
         'aria-label',
-        way === 'cell'
-          ? `Trade ${SCRAP_PER_CELL} scrap for a cell`
-          : `Trade a cell for ${SCRAP_FOR_CELL} scrap`,
+        way === 'cell' ? `Trade ${SCRAP_PER_CELL} scrap for a cell` : `Trade a cell for ${SCRAP_FOR_CELL} scrap`,
       )
     }
     this.count('.shop-scrap', g.scrap, 'scrap')
@@ -342,7 +361,9 @@ export class Shop {
   private click = (e: MouseEvent) => {
     const t = e.target as Element,
       now = performance.now()
-    const el = t.closest<HTMLElement>('.pick, .tune, .swap, .leave, .back, .dock, .dock-out, .dock-fly, .dock-clear, .dock-raise')
+    const el = t.closest<HTMLElement>(
+      '.pick, .tune, .swap, .leave, .back, .dock, .dock-out, .dock-fly, .dock-clear, .dock-raise',
+    )
     if (!el || !this.visit || !this.g) return
     if (!this.gate.armed(now) || this.leaving) {
       e.preventDefault()
@@ -406,7 +427,12 @@ export class Shop {
   }
 
   private buttons() {
-    const page = { story: [], drone: this.picks, wares: [...this.tunes, this.swaps[0]], bay: [...this.hangar.buttons, this.swaps[1]] }[this.step],
+    const page = {
+        story: [],
+        drone: this.picks,
+        wares: [...this.tunes, this.swaps[0]],
+        bay: [...this.hangar.buttons, this.swaps[1]],
+      }[this.step],
       back = this.step === 'bay' ? [this.at<HTMLButtonElement>('.back')] : []
     return [...page, ...back, this.leave].filter((el) => !el.disabled)
   }
@@ -449,17 +475,14 @@ function answer(el: HTMLElement) {
 // One that did not: a shake and the refusal sound.
 function refuse(el: HTMLElement, g: Run) {
   g.cue('deny', g.p)
-  el.animate?.(
-    [{ translate: '-5px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }],
-    { duration: 240, easing: 'ease-out' },
-  )
+  el.animate?.([{ translate: '-5px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], {
+    duration: 240,
+    easing: 'ease-out',
+  })
 }
 function flash(el: HTMLElement, loss: boolean) {
-  el.animate?.(
-    [{ opacity: 0.3, color: loss ? '#f0795c' : '#fffbe6', translate: '0 -2px' }, { opacity: 1 }],
-    {
-      duration: 280,
-      easing: 'ease-out',
-    },
-  )
+  el.animate?.([{ opacity: 0.3, color: loss ? '#f0795c' : '#fffbe6', translate: '0 -2px' }, { opacity: 1 }], {
+    duration: 280,
+    easing: 'ease-out',
+  })
 }

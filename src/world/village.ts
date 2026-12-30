@@ -178,9 +178,15 @@ export function village() {
   m.prop('skerry', 50, 69, 4.7, 11.2, 6.3, -0.32)
   m.prop('skerry', 45, 73, 3.2, 8.4, 4.26, 0.3)
   m.prop('gate', 1, 94, 10, 6, 3, 0.06)
-  m.cache([0.86, 11.4, 'Repair', 0], [-2.4, 21.5, 'Build', 3], [3.8, 35.9, 'Upgrade', 8], [-6.9, 68.7, 'Upgrade', 1],
+  m.cache(
+    [0.86, 11.4, 'Repair', 0],
+    [-2.4, 21.5, 'Build', 3],
+    [3.8, 35.9, 'Upgrade', 8],
+    [-6.9, 68.7, 'Upgrade', 1],
     // On the floors of the two houses that lost their roofs.
-    [10.8, 54.8, 'Upgrade', 5, 3], [-21.2, 41.9, 'Cell', 0, 3])
+    [10.8, 54.8, 'Upgrade', 5, 3],
+    [-21.2, 41.9, 'Cell', 0, 3],
+  )
   // The croft above the village: its house, its wall and the cart it never took down.
   m.prop('gutted', -50, 45, 9, 3.5, 6, 1.2, true)
   m.prop('cart', -40, 37.4, 1.78, 1.22, 3.74, 0.9, true)

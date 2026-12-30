@@ -42,7 +42,9 @@ test('what was kept comes back, and anything else is as it comes', () => {
 })
 test('prompts name the key that does it now', () => {
   const s = bind(plainSetup(), 'dash', 0, 'ArrowUp')
-  expect(spell((a) => keyFor(s, a), '{dash} dashes, {heavy} is heavy, {nothing}')).toBe('↑ dashes, Right button is heavy, {nothing}')
+  expect(spell((a) => keyFor(s, a), '{dash} dashes, {heavy} is heavy, {nothing}')).toBe(
+    '↑ dashes, Right button is heavy, {nothing}',
+  )
   expect(keyFor(bind(s, 'dash', 0), 'dash')).toBe('?')
   expect(Object.keys(actions)).toEqual(every)
 })

@@ -78,8 +78,7 @@ test('an upgrade is named by itself; a free crate costs nothing and needs no cou
   expect(slot.text).toBe('Drone slots')
   expect(slot.currency).toBe('scrap')
   // One short line, always.
-  for (let n = 0; n < upgrades.length; n++)
-    expect(offer({ kind: 'Upgrade', n }, g, 0).text.length).toBeLessThan(30)
+  for (let n = 0; n < upgrades.length; n++) expect(offer({ kind: 'Upgrade', n }, g, 0).text.length).toBeLessThan(30)
 })
 
 test('a full Aim assist or Cheaper hacks find gives its neighbour, under the neighbour’s name', () => {

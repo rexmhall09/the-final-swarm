@@ -75,13 +75,57 @@ function wind(A: string, sign: number): [Part, Part] {
   switch (A) {
     case 'volley':
       return [
-        { ty: -0.25, tp: -0.2, abL: 0.3, abR: 0.3, fwL: 1.3, fwR: 1.3, ebL: -0.1, ebR: -0.1, back: 1.05, fin: -0.25, lid: 1, iris: 0.7, guns: 1, ribs: 0, nod: -0.12 },
+        {
+          ty: -0.25,
+          tp: -0.2,
+          abL: 0.3,
+          abR: 0.3,
+          fwL: 1.3,
+          fwR: 1.3,
+          ebL: -0.1,
+          ebR: -0.1,
+          back: 1.05,
+          fin: -0.25,
+          lid: 1,
+          iris: 0.7,
+          guns: 1,
+          ribs: 0,
+          nod: -0.12,
+        },
         { tp: -0.06, fwL: 1.55, fwR: 1.55, ebL: 0.18, ebR: 0.18, ty: -0.12, iris: 0.45, guns: 0.75, lid: 1 },
       ]
     case 'close':
       return [
-        { ty: 0.35, tp: 0.22, abL: 1.85, abR: 1.85, fwL: -0.2, fwR: -0.2, ebL: 0.4, ebR: 0.4, fin: 1.05, back: 0.1, lid: 0.85, iris: 0.5, ribs: 0.45, nod: 0.15 },
-        { ty: -0.15, tp: -0.15, abL: 0.55, abR: 0.55, fwL: 1.15, fwR: 1.15, ebL: 0.5, ebR: 0.5, fin: 0.3, ribs: 0.15, lid: 1, nod: -0.1 },
+        {
+          ty: 0.35,
+          tp: 0.22,
+          abL: 1.85,
+          abR: 1.85,
+          fwL: -0.2,
+          fwR: -0.2,
+          ebL: 0.4,
+          ebR: 0.4,
+          fin: 1.05,
+          back: 0.1,
+          lid: 0.85,
+          iris: 0.5,
+          ribs: 0.45,
+          nod: 0.15,
+        },
+        {
+          ty: -0.15,
+          tp: -0.15,
+          abL: 0.55,
+          abR: 0.55,
+          fwL: 1.15,
+          fwR: 1.15,
+          ebL: 0.5,
+          ebR: 0.5,
+          fin: 0.3,
+          ribs: 0.15,
+          lid: 1,
+          nod: -0.1,
+        },
       ]
     case 'rake': {
       const [front, rear] = sign > 0 ? (['R', 'L'] as const) : (['L', 'R'] as const)
@@ -116,12 +160,57 @@ function wind(A: string, sign: number): [Part, Part] {
     }
     case 'flood':
       return [
-        { ty: 1.0, tp: 0.2, abL: 0.3, abR: 0.3, fwL: 2.3, fwR: 2.3, ebL: 0.3, ebR: 0.3, fin: -0.1, back: 0.55, lid: 0.95, iris: 0.8, ribs: 0.3, nod: 0.2 },
-        { ty: -0.35, tp: -0.35, abL: 0.42, abR: 0.42, fwL: 0.9, fwR: 0.9, ebL: 0.75, ebR: 0.75, fin: 0.2, back: 0.6, lid: 1, iris: 0.3, nod: -0.25 },
+        {
+          ty: 1.0,
+          tp: 0.2,
+          abL: 0.3,
+          abR: 0.3,
+          fwL: 2.3,
+          fwR: 2.3,
+          ebL: 0.3,
+          ebR: 0.3,
+          fin: -0.1,
+          back: 0.55,
+          lid: 0.95,
+          iris: 0.8,
+          ribs: 0.3,
+          nod: 0.2,
+        },
+        {
+          ty: -0.35,
+          tp: -0.35,
+          abL: 0.42,
+          abR: 0.42,
+          fwL: 0.9,
+          fwR: 0.9,
+          ebL: 0.75,
+          ebR: 0.75,
+          fin: 0.2,
+          back: 0.6,
+          lid: 1,
+          iris: 0.3,
+          nod: -0.25,
+        },
       ]
     case 'call':
       return [
-        { ty: 0.3, tp: 0.38, abL: 0.95, abR: 0.95, fwL: -0.45, fwR: -0.45, ebL: 0.2, ebR: 0.2, fin: 0.9, back: -0.15, lid: 1, iris: 1, ribs: 1, nod: 0.15, guns: 0 },
+        {
+          ty: 0.3,
+          tp: 0.38,
+          abL: 0.95,
+          abR: 0.95,
+          fwL: -0.45,
+          fwR: -0.45,
+          ebL: 0.2,
+          ebR: 0.2,
+          fin: 0.9,
+          back: -0.15,
+          lid: 1,
+          iris: 1,
+          ribs: 1,
+          nod: 0.15,
+          guns: 0,
+        },
         { ty: 0.1, tp: 0.12, abL: 0.85, abR: 0.85, fwL: -0.3, fwR: -0.3, fin: 1, ribs: 1, lid: 1, iris: 1.2 },
       ]
   }
@@ -195,7 +284,25 @@ function pose(e: Enemy, m: Motion): Pose {
   const fall = smooth(0, 0.35, dead)
   toward(
     p,
-    { ty: -1.7, tp: -0.3, tr: -0.5, tw: 0.12, abL: 0.1, abR: 0.36, fwL: -0.1, fwR: 0.05, ebL: 0.05, ebR: 0.1, fin: 1.2, back: 1.2, lid: 0, iris: -0.6, ribs: 0.6, guns: 0, nod: -0.4 },
+    {
+      ty: -1.7,
+      tp: -0.3,
+      tr: -0.5,
+      tw: 0.12,
+      abL: 0.1,
+      abR: 0.36,
+      fwL: -0.1,
+      fwR: 0.05,
+      ebL: 0.05,
+      ebR: 0.1,
+      fin: 1.2,
+      back: 1.2,
+      lid: 0,
+      iris: -0.6,
+      ribs: 0.6,
+      guns: 0,
+      nod: -0.4,
+    },
     fall,
   )
   // struck, it jolts back and flinches its arms out
@@ -313,7 +420,21 @@ export function hallsHeart(b: Rig, e: Enemy, m: Motion) {
       const swing = 0.6 * sin(t * 2.4) * (1 - dead)
       const end = new V(k * 6.2 + swing, 4.0, 1.0)
       b.wire(black, from, end, 0.15, 0.32, 4)
-      if (dead < 0.5) b.part('oct', yellow, end.x, end.y - 0.1, end.z, 0.35 * (1 - dead * 2) * (0.6 + 0.4 * sin(t * 50)), 0.35, 0.35, t * 9, 0, 0, true)
+      if (dead < 0.5)
+        b.part(
+          'oct',
+          yellow,
+          end.x,
+          end.y - 0.1,
+          end.z,
+          0.35 * (1 - dead * 2) * (0.6 + 0.4 * sin(t * 50)),
+          0.35,
+          0.35,
+          t * 9,
+          0,
+          0,
+          true,
+        )
     } else {
       b.wire(black, from, to, 0.55, 0.34, 6)
       b.wire(cord, new V(k * 7.3, 8.7, 0.2), new V(to.x - k * 0.6, to.y + 0.1, to.z + 0.3), 0.8, 0.17, 4)
@@ -340,7 +461,8 @@ export function hallsHeart(b: Rig, e: Enemy, m: Motion) {
   b.part('ring', lit, 0, -2.05, 0.45, 2.7, 2.7, 1.4, 0, 0, axis, glow)
   b.rod(lacquer, 0, -2.3, 0.45, 0, -2.75, 0.45, 1.5, false, 'cone')
   for (const k of sides) {
-    for (let j = 0; j < 3; j++) b.light(j === 1 ? lit : led, k * 1.92, 0.3 - j * 0.42, 0.95, 0.06, 0.16, 1.1, 0, k * 0.2)
+    for (let j = 0; j < 3; j++)
+      b.light(j === 1 ? lit : led, k * 1.92, 0.3 - j * 0.42, 0.95, 0.06, 0.16, 1.1, 0, k * 0.2)
     b.wire(black, new V(k * 0.9, -1.1, 1.5), new V(k * 2.4, -1.4, 6.0), 0.9, 0.42, 5)
   }
 
@@ -354,7 +476,16 @@ export function hallsHeart(b: Rig, e: Enemy, m: Motion) {
   b.part('ring', eyeLit, 0, 0, -0.7, 2.3, 2.3, 1, 0, t * 0.8, 0, glow)
   b.part('oct', eyeLit, 0, 0, -0.62, 1.0 + 0.3 * iris, 1.65 + 0.3 * iris, 0.6, 0, 0, 0, glow)
   const look = stun ? 0.35 + 0.1 * sin(t * 3) : 0.12 * sin(t * 0.9 + e.seed)
-  b.part('oct', black, 0.18 * sin(t * 0.6) * (1 - clamp(iris)), look, -0.92, 0.3 - 0.12 * clamp(iris), 1.2 * (1 - 0.3 * clamp(-iris)), 0.2)
+  b.part(
+    'oct',
+    black,
+    0.18 * sin(t * 0.6) * (1 - clamp(iris)),
+    look,
+    -0.92,
+    0.3 - 0.12 * clamp(iris),
+    1.2 * (1 - 0.3 * clamp(-iris)),
+    0.2,
+  )
   b.part('orb', 0xffe2c4, 0.35, 0.45, -0.95, 0.2, 0.2, 0.1, 0, 0, 0, glow)
   for (const k of sides) {
     // the lids: heavy plates that meet over the eye
@@ -415,7 +546,18 @@ export function hallsHeart(b: Rig, e: Enemy, m: Motion) {
       b.rod(steel, x * 0.42, y0, -0.25, x * 0.42, y0 - 0.25 - g * 0.85, -0.25, 0.36)
       b.part('cylinder', lit, x * 0.42, y0 - 0.28 - g * 0.85, -0.25, 0.3, 0.08, 0.3, 0, 0, 0, glow)
       const spread = 0.35 + g * 0.6
-      b.rod(cord, x * 0.6, y0, -0.55, x * (0.6 + spread * 0.7), y0 - claw, -0.55 - 0.35 - spread * 0.2, 0.42, false, 'spike')
+      b.rod(
+        cord,
+        x * 0.6,
+        y0,
+        -0.55,
+        x * (0.6 + spread * 0.7),
+        y0 - claw,
+        -0.55 - 0.35 - spread * 0.2,
+        0.42,
+        false,
+        'spike',
+      )
     }
     b.rod(cord, 0, y0, 0.6, 0, y0 - claw * 0.85, 0.95 + g * 0.4, 0.42, false, 'spike')
     r.pop()
@@ -444,7 +586,20 @@ export function hallsHeart(b: Rig, e: Enemy, m: Motion) {
     for (let j = 0; j < 4; j++) {
       const f = (t * 3 + j * 0.37) % 1,
         k = j % 2 ? 1 : -1
-      b.part('oct', j % 2 ? yellow : 0xffb37a, k * (2.6 + f * 1.2), 3.4 + f * 1.5 - f * f * 3, -0.6 - j * 0.2, 0.22 * (1 - f), 0.22 * (1 - f), 0.22 * (1 - f), t * 7 + j, 0, 0, true)
+      b.part(
+        'oct',
+        j % 2 ? yellow : 0xffb37a,
+        k * (2.6 + f * 1.2),
+        3.4 + f * 1.5 - f * f * 3,
+        -0.6 - j * 0.2,
+        0.22 * (1 - f),
+        0.22 * (1 - f),
+        0.22 * (1 - f),
+        t * 7 + j,
+        0,
+        0,
+        true,
+      )
     }
   r.pop()
   r.pop()

@@ -9,7 +9,14 @@ import { LEAP, STINT, fleet, move } from './scavenger'
 const dt = 1 / 60
 const run = { forward: 1, sprint: true }
 function course() {
-  const m = new Landscape(3, [[0, 0, 0, 12], [0, 82, 0, 12]], [0, 68])
+  const m = new Landscape(
+    3,
+    [
+      [0, 0, 0, 12],
+      [0, 82, 0, 12],
+    ],
+    [0, 68],
+  )
   m.room(0, 31, 60, 96)
   const g = new Run(m.finish(), 194)
   g.foes.length = 0

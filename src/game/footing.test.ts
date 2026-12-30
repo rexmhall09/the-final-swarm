@@ -30,7 +30,14 @@ function walk(g: Run, secs: number, input: (t: number) => Partial<Intent>) {
 }
 // A deck 20 wide and 60 long hanging over a drop, like the ship's.
 function deck() {
-  const m = new Landscape(5, [[0, 0, 0, 9], [0, 60, 0, 9]], [0, 30])
+  const m = new Landscape(
+    5,
+    [
+      [0, 0, 0, 9],
+      [0, 60, 0, 9],
+    ],
+    [0, 30],
+  )
   m.room(0, 30, 20, 60)
   return m.finish()
 }
@@ -172,11 +179,22 @@ test('the ship lane that looped: stepping off its west lip holding forward is on
     walk(g, 6, () => {
       const r = m.route(g.p.x, g.p.z),
         tgt = m.along(r.along + 5)
-      if (g.p.z < -403 && g.p.x > -75) return { yaw: -east, forward: style === 'strafe' ? 0 : 1, x: style === 'strafe' ? -1 : 0, sprint: style === 'sprint' }
+      if (g.p.z < -403 && g.p.x > -75)
+        return {
+          yaw: -east,
+          forward: style === 'strafe' ? 0 : 1,
+          x: style === 'strafe' ? -1 : 0,
+          sprint: style === 'sprint',
+        }
       return { yaw: Math.atan2(tgt.x - g.p.x, -(tgt.z - g.p.z)), forward: 1 }
     })
     const hp = g.hp
-    const falls = walk(g, 10, () => ({ yaw: -east, forward: style === 'strafe' ? 0 : 1, x: style === 'strafe' ? -1 : 0, sprint: style === 'sprint' }))
+    const falls = walk(g, 10, () => ({
+      yaw: -east,
+      forward: style === 'strafe' ? 0 : 1,
+      x: style === 'strafe' ? -1 : 0,
+      sprint: style === 'sprint',
+    }))
     expect(falls.length).toBeLessThanOrEqual(1)
     expect(hp - g.hp).toBeLessThanOrEqual(27 * g.pressure + 1)
     if (falls.length) {
@@ -235,7 +253,15 @@ for (const [name, build, every] of [
 // Cover. A wall chest-high on the scavenger stops a shot in both directions, and one waist-high lets it over.
 test('a wall that hides the scavenger from a soldier also stops the scavenger shooting at its middle, and a shot at what shows over it lands', () => {
   function shoot(h: number, back: number, beyond: number, up: number) {
-    const m = new Landscape(3, [[0, 0, 0, 21], [0, 70, 0, 33], [0, 126, 0, 24]], [0, 98])
+    const m = new Landscape(
+      3,
+      [
+        [0, 0, 0, 21],
+        [0, 70, 0, 33],
+        [0, 126, 0, 24],
+      ],
+      [0, 98],
+    )
     m.room(0, 55, 100, 177)
     m.block(0, 3, 10, h, 1.41, 0, 0)
     const g = new Run(m.finish(), 36)

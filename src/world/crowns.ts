@@ -124,11 +124,28 @@ function crownOf(lobes: Shelf[]): Shelf {
     z0 = min(z0, l.z - l.rz)
     z1 = max(z1, l.z + l.rz)
   }
-  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, rx: (x1 - x0) / 2, ry: (y1 - y0) / 2, rz: (z1 - z0) / 2 }
+  return {
+    x: (x0 + x1) / 2,
+    y: (y0 + y1) / 2,
+    z: (z0 + z1) / 2,
+    rx: (x1 - x0) / 2,
+    ry: (y1 - y0) / 2,
+    rz: (z1 - z0) / 2,
+  }
 }
 
 // One leaf: a pointed blade from its stalk to its tip.
-function leaf(out: Painter, b: number[], dir: number[], side: number[], len: number, n: number[], c: number, tip: number, sway: number) {
+function leaf(
+  out: Painter,
+  b: number[],
+  dir: number[],
+  side: number[],
+  len: number,
+  n: number[],
+  c: number,
+  tip: number,
+  sway: number,
+) {
   const m = [b[0] + dir[0] * len * 0.45, b[1] + dir[1] * len * 0.45, b[2] + dir[2] * len * 0.45],
     t = [b[0] + dir[0] * len, b[1] + dir[1] * len, b[2] + dir[2] * len],
     w = len * 0.3
@@ -147,7 +164,16 @@ function leaf(out: Painter, b: number[], dir: number[], side: number[], len: num
 }
 // The leaf itself, laid over a mass in sprays of three: set out along a spiral from the crown of the mass down
 // past its rim, every spray standing out from the surface and combed downwind, lighter towards the top of the tree.
-function sprays(out: Painter, l: Shelf, mid: Shelf, colors: number[], turn: number, sway: number, count: number, size: number) {
+function sprays(
+  out: Painter,
+  l: Shelf,
+  mid: Shelf,
+  colors: number[],
+  turn: number,
+  sway: number,
+  count: number,
+  size: number,
+) {
   const top = mid.y + mid.ry,
     bottom = mid.y - mid.ry
   for (let k = 0; k < count; k++) {
@@ -211,6 +237,15 @@ export function crown(m: Landscape, p: Prop, out: Painter, fine: boolean) {
     shelf(out, { ...l, rx: l.rx * 0.8, ry: l.ry * 0.8, rz: l.rz * 0.8 }, whole, heart, turn, 0.2, fine ? 14 : 10)
     // More sprays on a bigger mass, so the leaf is the same size all over the tree.
     const count = Math.round(((fine ? 80 : 30) * (l.rx * l.rz + l.rx * l.ry)) / 2.2)
-    sprays(out, l, whole, colors, turn, 0.3, max(fine ? 26 : 14, count), clamp(p.h * 0.055, 0.27, 0.4) * (fine ? 1 : 1.5))
+    sprays(
+      out,
+      l,
+      whole,
+      colors,
+      turn,
+      0.3,
+      max(fine ? 26 : 14, count),
+      clamp(p.h * 0.055, 0.27, 0.4) * (fine ? 1 : 1.5),
+    )
   }
 }

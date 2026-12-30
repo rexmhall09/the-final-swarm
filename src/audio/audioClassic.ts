@@ -45,10 +45,21 @@ function tone(k: Kit, n: number, wave: Wave, f: Pts | number, a: Pts): Buf {
     out = new Float32Array(n)
   // The saw and the square have their corners rounded by the forge (its saw starts at the bottom, so half a
   // turn in); the triangle and the sine need none.
-  const smooth = wave === 'saw' || wave === 'square' ? k.osc((n - start + 1) / k.sr, wave, from, wave === 'saw' ? 0.5 : 0) : undefined
+  const smooth =
+    wave === 'saw' || wave === 'square'
+      ? k.osc((n - start + 1) / k.sr, wave, from, wave === 'saw' ? 0.5 : 0)
+      : undefined
   let p = 0
   for (let i = start; i < n; i++) {
-    const x = smooth ? (smooth[i - start] ?? 0) : wave === 'sine' ? sin(2 * PI * p) : p < 0.25 ? 4 * p : p < 0.75 ? 2 - 4 * p : 4 * p - 4
+    const x = smooth
+      ? (smooth[i - start] ?? 0)
+      : wave === 'sine'
+        ? sin(2 * PI * p)
+        : p < 0.25
+          ? 4 * p
+          : p < 0.75
+            ? 2 - 4 * p
+            : 4 * p - 4
     out[i] = x * env[i]
     p += hz[i - start] / k.sr
     p -= floor(p)
@@ -83,7 +94,8 @@ export function classicFire(k: Kit, heat: number, barrel: number): Buf {
   k.add(through, tone(k, n, 'tri', [0, 760 * p, 0.035, 320 * p, 0.12, 210 * p], [0, 0, 0.002, 1, 0.13, 0]))
   k.add(through, tone(k, n, 'sine', [0, 1480 * p, 0.06, 500 * p], [0, 0, 0.002, 0.32 * (1 - 0.5 * heat), 0.08, 0]))
   k.add(through, k.lp(k.hp(hiss(k, n, 'white', [0, 0, 0.001, 0.12, 0.015, 0]), 2800, Q07), 4600 - 1500 * heat, Q07))
-  if (heat > 0.55) k.add(through, tone(k, n, 'saw', [0, 210 * p, 0.1, 150], [0, 0, 0.004, 0.55 * (heat - 0.55), 0.11, 0]))
+  if (heat > 0.55)
+    k.add(through, tone(k, n, 'saw', [0, 210 * p, 0.1, 150], [0, 0, 0.004, 0.55 * (heat - 0.55), 0.11, 0]))
   const out = k.lp(through, 4600 - 1500 * heat, Q07)
   // The thump goes round the filter.
   return k.add(out, tone(k, n, 'sine', [0, 124, 0.06, 62], [0, 0, 0.003, 0.36, 0.075, 0]))

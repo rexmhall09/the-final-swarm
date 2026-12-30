@@ -54,7 +54,8 @@ export function golem(b: Rig, e: Enemy, m: Motion) {
     b.rod(bone, kn.x + k * 0.3, kn.y - 0.1, kn.z, fx + k * 0.3, fy + 0.5, fz, 0.12)
     b.part('block', ink, fx, fy + 0.2, fz - 0.14, 1.05, 0.4, 1.55)
     b.box(steel, fx, fy + 0.06, fz - 0.14, 1.12, 0.12, 1.4)
-    for (let j = -1; j <= 1; j++) b.aim('wedge', iron, fx + j * 0.32, fy + 0.14, fz - 0.95, 0, 1, 0, 0, 0, -1, 0.26, 0.28, 0.3)
+    for (let j = -1; j <= 1; j++)
+      b.aim('wedge', iron, fx + j * 0.32, fy + 0.14, fz - 0.95, 0, 1, 0, 0, 0, -1, 0.26, 0.28, 0.3)
   }
   // the pelvis: a gearbox
   b.part('hex', iron, 0, -0.72 + low, 0.05, 1.5, 0.66, 1.2)
@@ -85,16 +86,54 @@ export function golem(b: Rig, e: Enemy, m: Motion) {
   // the core in its cage of bent girders, swelling with each breath and flaring for the blow
   const glow = 0.95 + raise * 0.3 + kneel * 0.35 + 0.05 * breath - buckle * 0.3
   b.part('ico', core, 0, 0.42, -0.52, glow, glow, glow * 0.85, t * 0.6, 0, 0, true)
-  b.part('orb', blend(core, 0xfff3c0, 0.5 + raise * 0.4), 0, 0.42, -0.72, glow * 0.4, glow * 0.4, glow * 0.3, 0, 0, 0, true)
+  b.part(
+    'orb',
+    blend(core, 0xfff3c0, 0.5 + raise * 0.4),
+    0,
+    0.42,
+    -0.72,
+    glow * 0.4,
+    glow * 0.4,
+    glow * 0.3,
+    0,
+    0,
+    0,
+    true,
+  )
   for (let j = -1; j <= 1; j++) b.part('arc', steel, 0, 0.42 + j * 0.42, -0.42, 1.9, 1.3, 2.3, 0, 0, -PI / 2)
   // a spine of stacked wreck down the back, two exhaust stacks and a cable loop
   for (let j = 0; j < 4; j++)
-    b.part(j % 2 ? 'hex' : 'block', j % 2 ? iron : oxide, 0, 1.15 - j * 0.45, 1.05 + j * 0.06, 0.95 - j * 0.1, 0.42, 0.55, j * 0.4, (j - 1.5) * 0.1, -0.3)
+    b.part(
+      j % 2 ? 'hex' : 'block',
+      j % 2 ? iron : oxide,
+      0,
+      1.15 - j * 0.45,
+      1.05 + j * 0.06,
+      0.95 - j * 0.1,
+      0.42,
+      0.55,
+      j * 0.4,
+      (j - 1.5) * 0.1,
+      -0.3,
+    )
   for (const k of sides) {
     const puff = max(0, sin(t * 2.2 + k)) * 0.1 + raise * 0.15
     b.part('cylinder', ink, k * 0.42, 1.55, 0.95, 0.3, 1.1, 0.3, 0, k * 0.15, -0.35)
     b.part('ring', steel, k * 0.48, 2.08 + puff * 0.2, 0.75, 0.34, 0.34, 0.6, 0, k * 0.15, PI / 2 - 0.35)
-    b.part('orb', blend(0x4a1d18, hot, 0.4 + raise * 0.6), k * 0.48, 2.06 + puff * 0.3, 0.76, 0.2, 0.1 + puff, 0.2, 0, 0, 0, true)
+    b.part(
+      'orb',
+      blend(0x4a1d18, hot, 0.4 + raise * 0.6),
+      k * 0.48,
+      2.06 + puff * 0.3,
+      0.76,
+      0.2,
+      0.1 + puff,
+      0.2,
+      0,
+      0,
+      0,
+      true,
+    )
   }
   b.rod(cord(), -0.9, 0.9, 0.9, 0.2, -0.2, 1.1, 0.12)
   // the left shoulder: a dead drone's hull, its lens dark but for a spark, its rotor ring bent
@@ -109,7 +148,8 @@ export function golem(b: Rig, e: Enemy, m: Motion) {
   b.part('block', rust, sr, 1.3, 0.05, 1.35, 1.5, 1.6, 0, -0.18)
   b.part('cylinder', ink, sr + 0.1, 1.35, -0.82, 1.05, 0.14, 1.05, 0, -0.18, PI / 2)
   b.part('cylinder', steel, sr + 0.1, 1.35, -0.84, 0.18, 0.2, 0.18, 0, 0, PI / 2)
-  for (let j = 0; j < 3; j++) b.box(steel, sr + 0.1, 1.35, -0.88, 0.9, 0.05, 0.12, 0, t * 3 * (e.alert ? 2 : 0.5) + (j * PI) / 3, PI / 2)
+  for (let j = 0; j < 3; j++)
+    b.box(steel, sr + 0.1, 1.35, -0.88, 0.9, 0.05, 0.12, 0, t * 3 * (e.alert ? 2 : 0.5) + (j * PI) / 3, PI / 2)
   for (const k of sides) b.part('cylinder', ink, sr + k * 0.38, 2.1, 0.4, 0.24, 0.8, 0.24, 0, -0.2, 0.3)
   // moss and grass in the seams: it has stood out on the island a long time
   b.part('dome', moss, sl + 0.2, 1.85, 0.4, 0.9, 0.22, 0.7, 0.4, 0.2)
@@ -190,7 +230,20 @@ export function golem(b: Rig, e: Enemy, m: Motion) {
       b.part('cylinder', ink, hx, hy, hz, 0.8, 0.4, 0.8)
       const spread = 0.35 + raise * 0.6 - slam * 0.3
       for (let j = -1; j <= 1; j++)
-        b.claw(steel, hx + j * 0.28, hy - 0.15, hz - 0.15, j * spread, -0.45, -1 + abs(j) * 0.3, -j * 0.4, -1, 0.3, 0.9, 0.26)
+        b.claw(
+          steel,
+          hx + j * 0.28,
+          hy - 0.15,
+          hz - 0.15,
+          j * spread,
+          -0.45,
+          -1 + abs(j) * 0.3,
+          -j * 0.4,
+          -1,
+          0.3,
+          0.9,
+          0.26,
+        )
     }
   }
   b.scatter(0)
@@ -200,7 +253,17 @@ export function golem(b: Rig, e: Enemy, m: Motion) {
     b.part('ring', 0x8a7f73, 0, ground + 0.08, -2.5, r, r, 0.7 * impact, 0, 0, PI / 2)
     for (let j = 0; j < 5; j++) {
       const a = j * 1.26 + 0.4
-      b.part('wedge', 0x6b6358, cos(a) * r * 0.6, ground + 0.15 + impact * 0.25, -2.5 + sin(a) * r * 0.6, 0.4, 0.3 * impact, 0.5, a)
+      b.part(
+        'wedge',
+        0x6b6358,
+        cos(a) * r * 0.6,
+        ground + 0.15 + impact * 0.25,
+        -2.5 + sin(a) * r * 0.6,
+        0.4,
+        0.3 * impact,
+        0.5,
+        a,
+      )
     }
   }
 }

@@ -108,11 +108,31 @@ function window(c: Ctx, o: Hole, mode: number, tone0: number) {
         b.box(0x0b1219, gx, gy, z - 0.05, W / 2 - 0.05, H / 2 - 0.05, 0.05)
         b.box(blend(0x8c5a4a, 0x6a4a3c, rnd()), gx - 0.1, gy + 0.05, z - 0.01, W / 2 - 0.2, H / 2 - 0.12, 0.03, 0, 0.08)
         for (let s = 0; s < 3; s++)
-          b.part('wedge', 0x7e97a4, gx + (rnd() - 0.5) * (W / 2 - 0.1), gy + (s % 2 ? 1 : -1) * (H / 4 - 0.06), z + 0.03, 0.09, 0.13, 0.03, rnd() * 3, 0, rnd() * 3)
+          b.part(
+            'wedge',
+            0x7e97a4,
+            gx + (rnd() - 0.5) * (W / 2 - 0.1),
+            gy + (s % 2 ? 1 : -1) * (H / 4 - 0.06),
+            z + 0.03,
+            0.09,
+            0.13,
+            0.03,
+            rnd() * 3,
+            0,
+            rnd() * 3,
+          )
         continue
       }
       const sky = i < 2 ? 0.38 : 0.08
-      b.box(blend(glass[(i + tone) % 4], 0x6d8a9c, sky + (mode === 2 ? 0.1 : 0)), gx, gy, z, W / 2 - 0.05, H / 2 - 0.05, 0.05)
+      b.box(
+        blend(glass[(i + tone) % 4], 0x6d8a9c, sky + (mode === 2 ? 0.1 : 0)),
+        gx,
+        gy,
+        z,
+        W / 2 - 0.05,
+        H / 2 - 0.05,
+        0.05,
+      )
     }
     // A streak of the day across the glass.
     if (near) b.box(0x7f9aa8, u - 0.12, y + 0.12, z + 0.03, 0.06, H * 0.55, 0.02, 0, 0.5)
@@ -135,7 +155,18 @@ function window(c: Ctx, o: Hole, mode: number, tone0: number) {
     if (!ruin && mode === 0 && tone % 2) {
       b.part('cylinder', 0x874e40, u + W * 0.25, o.y0 + 0.1, z + 0.18, 0.2, 0.2, 0.2)
       for (let s = 0; s < 4; s++)
-        b.rod(0x6f6444, u + W * 0.25, o.y0 + 0.2, z + 0.18, u + W * 0.25 + (s - 1.5) * 0.07, o.y0 + 0.5 + 0.1 * (s % 2), z + 0.2, 0.025, false, 'cone')
+        b.rod(
+          0x6f6444,
+          u + W * 0.25,
+          o.y0 + 0.2,
+          z + 0.18,
+          u + W * 0.25 + (s - 1.5) * 0.07,
+          o.y0 + 0.5 + 0.1 * (s % 2),
+          z + 0.2,
+          0.025,
+          false,
+          'cone',
+        )
     }
   }
   // Sill: a slab proud of the wall, worn at its lip. Lintel: one long stone over the opening.
@@ -146,7 +177,15 @@ function window(c: Ctx, o: Hole, mode: number, tone0: number) {
     // Stones standing either side of the opening, long and short.
     for (let i = 0; i < 3; i++)
       for (const s of sides)
-        b.box(stones[(i * 2 + (s > 0 ? 1 : 0) + tone) % 7], u + s * (W / 2 + 0.1), o.y0 + 0.3 + i * (H / 3), 0.05, i % 2 ? 0.28 : 0.4, H / 3 - 0.04, 0.18)
+        b.box(
+          stones[(i * 2 + (s > 0 ? 1 : 0) + tone) % 7],
+          u + s * (W / 2 + 0.1),
+          o.y0 + 0.3 + i * (H / 3),
+          0.05,
+          i % 2 ? 0.28 : 0.4,
+          H / 3 - 0.04,
+          0.18,
+        )
   }
   // Shutters.
   if (ruin || mode === 3) return
@@ -155,7 +194,18 @@ function window(c: Ctx, o: Hole, mode: number, tone0: number) {
   const leaf = (cx: number, yaw: number, roll: number, pitch: number, zz: number) => {
     b.box(col, cx, y, zz, sw, H + 0.06, 0.07, yaw, roll, pitch)
     for (let s = 0; s < 3; s++)
-      b.box(blend(col, 0x2a211f, 0.15 + 0.1 * s), cx + (s - 1) * (sw / 3), y, zz + 0.01, sw / 3 - 0.03, H + 0.04, 0.075, yaw, roll, pitch)
+      b.box(
+        blend(col, 0x2a211f, 0.15 + 0.1 * s),
+        cx + (s - 1) * (sw / 3),
+        y,
+        zz + 0.01,
+        sw / 3 - 0.03,
+        H + 0.04,
+        0.075,
+        yaw,
+        roll,
+        pitch,
+      )
     b.box(blend(col, 0x1a1514, 0.5), cx, y + H * 0.3, zz + 0.05, sw, 0.07, 0.04, yaw, roll, pitch)
     b.box(blend(col, 0x1a1514, 0.5), cx, y - H * 0.3, zz + 0.05, sw, 0.07, 0.04, yaw, roll, pitch)
   }
@@ -170,7 +220,17 @@ function window(c: Ctx, o: Hole, mode: number, tone0: number) {
   } else {
     // Boarded over, planks nailed on at slants.
     for (let i = 0; i < 4; i++)
-      b.box(blend(board, 0x4a3a30, rnd() * 0.5), u + (rnd() - 0.5) * 0.15, y - H * 0.38 + i * (H * 0.26), 0.12 + 0.015 * i, W + 0.5, 0.2, 0.06, 0, (rnd() - 0.5) * 0.2)
+      b.box(
+        blend(board, 0x4a3a30, rnd() * 0.5),
+        u + (rnd() - 0.5) * 0.15,
+        y - H * 0.38 + i * (H * 0.26),
+        0.12 + 0.015 * i,
+        W + 0.5,
+        0.2,
+        0.06,
+        0,
+        (rnd() - 0.5) * 0.2,
+      )
   }
 }
 
@@ -185,7 +245,15 @@ function door(c: Ctx, o: Hole, mode: number) {
     const n = near ? 5 : 1
     for (let i = 0; i < n; i++) {
       const hh = H / n
-      b.box(stones[(i + (s > 0 ? 3 : 0)) % 7], s * (W / 2 + 0.17), hh * (i + 0.5), 0.06, i % 2 ? 0.44 : 0.62, hh - 0.04, 0.2)
+      b.box(
+        stones[(i + (s > 0 ? 3 : 0)) % 7],
+        s * (W / 2 + 0.17),
+        hh * (i + 0.5),
+        0.06,
+        i % 2 ? 0.44 : 0.62,
+        hh - 0.04,
+        0.2,
+      )
     }
   }
   b.box(blend(rock, darkStone, 0.2), 0, H + 0.2, 0.06, W + 1.3, 0.4, 0.28)
@@ -258,7 +326,17 @@ function quoins(c: Ctx) {
           long = i % 2 === 0,
           c0 = blend(stones[(i * 3 + (k + 1) + (j + 1) * 2 + p.seed) % 7], c.wash, 0.5)
         if (rnd() < 0.08) continue
-        b.box(blend(c0, 0x2c3036, 0.04 + 0.08 * rnd()), k * (r - (long ? 0.3 : 0.15)), hh * (i + 0.5), j * (f - (long ? 0.15 : 0.3)), long ? 0.7 : 0.4, hh - 0.03, long ? 0.4 : 0.7, (rnd() - 0.5) * 0.03, (rnd() - 0.5) * 0.02)
+        b.box(
+          blend(c0, 0x2c3036, 0.04 + 0.08 * rnd()),
+          k * (r - (long ? 0.3 : 0.15)),
+          hh * (i + 0.5),
+          j * (f - (long ? 0.15 : 0.3)),
+          long ? 0.7 : 0.4,
+          hh - 0.03,
+          long ? 0.4 : 0.7,
+          (rnd() - 0.5) * 0.03,
+          (rnd() - 0.5) * 0.02,
+        )
       }
     }
 }
@@ -294,7 +372,8 @@ function roof(c: Ctx) {
     b.box(wood, k * r * 1.04, h - 0.09, 0, 0.21, 0.3, d + 0.87)
     if (near) {
       // Rafter tails under the eave, and a barge board along each gable end.
-      for (let z = -f + 0.1; z < f; z += 0.72) b.box(wood, k * (r * 1.04 + 0.04), h - 0.3, z, 0.2, 0.18, 0.2, 0, -k * lean * 0.3)
+      for (let z = -f + 0.1; z < f; z += 0.72)
+        b.box(wood, k * (r * 1.04 + 0.04), h - 0.3, z, 0.2, 0.18, 0.2, 0, -k * lean * 0.3)
       for (const j of sides) {
         const a = slope(c, k, 0.02, j * (f + 0.44), 0.26),
           e = slope(c, k, 1.0, j * (f + 0.44), 0.26)
@@ -308,8 +387,18 @@ function roof(c: Ctx) {
       }
       // A gutter along the eave, rusted at its joins, and a downpipe at the corner.
       const g = slope(c, k, 1, 0, -0.12)
-      b.rod(blend(iron, rust, 0.35), g[0] + k * 0.12, g[1] - 0.12, -f - 0.4, g[0] + k * 0.12, g[1] - 0.12, f + 0.4, 0.15)
-      for (let z = -f; z <= f + 0.1; z += f * 0.8) b.part('cylinder', rust, g[0] + k * 0.12, g[1] - 0.12, z, 0.2, 0.18, 0.2, 0, 0, PI / 2)
+      b.rod(
+        blend(iron, rust, 0.35),
+        g[0] + k * 0.12,
+        g[1] - 0.12,
+        -f - 0.4,
+        g[0] + k * 0.12,
+        g[1] - 0.12,
+        f + 0.4,
+        0.15,
+      )
+      for (let z = -f; z <= f + 0.1; z += f * 0.8)
+        b.part('cylinder', rust, g[0] + k * 0.12, g[1] - 0.12, z, 0.2, 0.18, 0.2, 0, 0, PI / 2)
       // The downpipe: a head at the gutter's end, a swan-neck in under the eave, then straight down the wall
       // on clips, ending in a shoe over the grass. It hangs from the gutter, so it does not read as a post.
       const pipe = blend(iron, rust, 0.25),
@@ -330,7 +419,18 @@ function roof(c: Ctx) {
     const z = -(d + 0.88) / 2 + (i + 0.5) * ((d + 0.88) / n)
     if (near && (i === 3 || i === n - 2) && p.seed % 2) continue
     const top = slope(c, 1, 0, z, 0.2)
-    b.box(blend(0x4a5460, 0x2c333c, rnd() * 0.4), 0, top[1] + 0.02, z, 0.46, 0.24, near ? 0.62 : 1.3, rnd() * 0.04, 0, near && i === 1 ? 0.12 : 0)
+    b.box(
+      blend(0x4a5460, 0x2c333c, rnd() * 0.4),
+      0,
+      top[1] + 0.02,
+      z,
+      0.46,
+      0.24,
+      near ? 0.62 : 1.3,
+      rnd() * 0.04,
+      0,
+      near && i === 1 ? 0.12 : 0,
+    )
   }
   // A patch of roof come in: the dark, the rafters across it, ragged slates round the rim, and the
   // slates themselves lying in the grass below.
@@ -342,7 +442,17 @@ function roof(c: Ctx) {
     for (const s of [-0.55, 0, 0.55]) {
       const q = slope(c, k, 0.46, z0 + s, 0.25),
         broke = s === 0
-      b.box(blend(wood, 0x2c2420, 0.2), q[0], q[1] - (broke ? 0.05 : 0), q[2], 2.3, 0.17, 0.2, 0, -k * lean + (broke ? k * 0.25 : 0))
+      b.box(
+        blend(wood, 0x2c2420, 0.2),
+        q[0],
+        q[1] - (broke ? 0.05 : 0),
+        q[2],
+        2.3,
+        0.17,
+        0.2,
+        0,
+        -k * lean + (broke ? k * 0.25 : 0),
+      )
     }
     for (const u of [0.38, 0.54]) {
       const q = slope(c, k, u, z0, 0.3)
@@ -353,12 +463,34 @@ function roof(c: Ctx) {
         u = 0.46 + cos(a) * 0.1,
         v = z0 + sin(a) * 1.05
       const q = slope(c, k, u, v, 0.3)
-      b.box(blend(slate, 0x56606b, rnd() * 0.4), q[0], q[1], q[2], 0.5, 0.06, 0.36, rnd() * 0.6, -k * lean + (rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.5)
+      b.box(
+        blend(slate, 0x56606b, rnd() * 0.4),
+        q[0],
+        q[1],
+        q[2],
+        0.5,
+        0.06,
+        0.36,
+        rnd() * 0.6,
+        -k * lean + (rnd() - 0.5) * 0.5,
+        (rnd() - 0.5) * 0.5,
+      )
     }
     for (let i = 0; i < 9; i++) {
       const x = k * (r + 0.7 + rnd() * 2.2),
         z = z0 + (rnd() - 0.5) * 3.2
-      b.box(blend(slate, 0x56606b, rnd() * 0.5), x, gnd(x, z) + 0.05, z, 0.48, 0.05, 0.34, rnd() * 3, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3)
+      b.box(
+        blend(slate, 0x56606b, rnd() * 0.5),
+        x,
+        gnd(x, z) + 0.05,
+        z,
+        0.48,
+        0.05,
+        0.34,
+        rnd() * 3,
+        (rnd() - 0.5) * 0.3,
+        (rnd() - 0.5) * 0.3,
+      )
     }
   }
 }
@@ -413,12 +545,27 @@ export function cottage(m: Landscape, b: Brush, p: Prop, near: boolean) {
     ww = 1.2
   const sheet = (face: number) => {
     const holes: Hole[] = []
-    const wins: Hole[] = [-1, 1].map((k) => ({ x0: k * r * 0.59 - ww / 2, x1: k * r * 0.59 + ww / 2, y0: wy0, y1: wy1 }))
+    const wins: Hole[] = [-1, 1].map((k) => ({
+      x0: k * r * 0.59 - ww / 2,
+      x1: k * r * 0.59 + ww / 2,
+      y0: wy0,
+      y1: wy1,
+    }))
     holes.push(...wins)
     const dr: Hole | null = face > 0 ? { x0: -HOUSE.door, x1: HOUSE.door, y0: 0, y1: HOUSE.lintel } : null
     if (dr) holes.push(dr)
     frame(c, 0, face * f, face > 0 ? 0 : PI, () => {
-      for (const q of pieces(w - 2 * T + 0.04, h, holes)) b.part(q.y0 < 0.01 ? 'plaster' : 'render', wash, (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, -T / 2, q.x1 - q.x0 + 0.01, q.y1 - q.y0 + 0.01, T)
+      for (const q of pieces(w - 2 * T + 0.04, h, holes))
+        b.part(
+          q.y0 < 0.01 ? 'plaster' : 'render',
+          wash,
+          (q.x0 + q.x1) / 2,
+          (q.y0 + q.y1) / 2,
+          -T / 2,
+          q.x1 - q.x0 + 0.01,
+          q.y1 - q.y0 + 0.01,
+          T,
+        )
       for (const [i, o] of wins.entries()) window(c, o, (seed + i + (face > 0 ? 0 : 2)) % 4, seed + i)
       if (dr) door(c, dr, ruin ? 3 : seed % 3)
     })
@@ -429,7 +576,17 @@ export function cottage(m: Landscape, b: Brush, p: Prop, near: boolean) {
   for (const k of sides) {
     const o: Hole = { x0: (k > 0 ? 0.5 : -0.5) - 0.75, x1: (k > 0 ? 0.5 : -0.5) + 0.75, y0: 1.0, y1: 2.62 }
     frame(c, k * r, 0, -k * (PI / 2), () => {
-      for (const q of pieces(d, h, [o])) b.part(q.y0 < 0.01 ? 'plaster' : 'render', wash, (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, -T / 2, q.x1 - q.x0 + 0.01, q.y1 - q.y0 + 0.01, T)
+      for (const q of pieces(d, h, [o]))
+        b.part(
+          q.y0 < 0.01 ? 'plaster' : 'render',
+          wash,
+          (q.x0 + q.x1) / 2,
+          (q.y0 + q.y1) / 2,
+          -T / 2,
+          q.x1 - q.x0 + 0.01,
+          q.y1 - q.y0 + 0.01,
+          T,
+        )
       window(c, o, (seed + (k > 0 ? 1 : 3)) % 4, seed + k)
     })
   }
@@ -451,7 +608,17 @@ function ruined(c: Ctx) {
   for (const k of sides) {
     for (let i = -3; i <= 3; i++) {
       const len = (r + 0.44) * (0.5 + rnd() * 0.53)
-      b.box(blend(wood, 0x2c2420, 0.15 * rnd()), k * (r + 0.22 - len * 0.43), h + len * 0.23 - 0.15, i * d * 0.145, len, 0.22, 0.2, 0, -k * 0.55)
+      b.box(
+        blend(wood, 0x2c2420, 0.15 * rnd()),
+        k * (r + 0.22 - len * 0.43),
+        h + len * 0.23 - 0.15,
+        i * d * 0.145,
+        len,
+        0.22,
+        0.2,
+        0,
+        -k * 0.55,
+      )
     }
     // The wall plate, rotted through in one place.
     b.box(wood, k * (r - 0.25), h + 0.08, -f * 0.2, 0.3, 0.22, d * 0.55)
@@ -471,8 +638,18 @@ function ruined(c: Ctx) {
           // Every other course is set a little along, so the joints do not line up.
           x = (i - (n - 1) / 2 + (k % 2 ? 0.2 : 0)) * run,
           c0 = blend(stones[(i * 2 + k * 3 + p.seed) % 7], c.wash, 0.3)
-        b.box(c0, x, h + rise * (k + 0.5), j * (f - T / 2), run * (top ? 0.86 : 0.97), rise - 0.02, T * (top ? 0.86 : 0.98), top ? (rnd() - 0.5) * 0.12 : 0)
-        if (top && i % 4 === 1) b.part('dome', 0x56653c, x, h + rise * (k + 1) - 0.03, j * (f - T / 2), run * 0.7, 0.09, T * 0.7)
+        b.box(
+          c0,
+          x,
+          h + rise * (k + 0.5),
+          j * (f - T / 2),
+          run * (top ? 0.86 : 0.97),
+          rise - 0.02,
+          T * (top ? 0.86 : 0.98),
+          top ? (rnd() - 0.5) * 0.12 : 0,
+        )
+        if (top && i % 4 === 1)
+          b.part('dome', 0x56653c, x, h + rise * (k + 1) - 0.03, j * (f - T / 2), run * 0.7, 0.09, T * 0.7)
       }
   }
 }

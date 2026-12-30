@@ -143,7 +143,22 @@ test('older saves without the additional fields and drones without a rescue cloc
   play(g, 10)
   const data = JSON.parse(keep(g, plain)!)
   data.fleet[0].length = 6
-  for (const k of ['spare', 'stamina', 'heat', 'dodgeCd', 'shieldDelay', 'chill', 'jam', 'reach', 'pitch', 'tired', 'hot', 'trod', 'met']) delete data[k]
+  for (const k of [
+    'spare',
+    'stamina',
+    'heat',
+    'dodgeCd',
+    'shieldDelay',
+    'chill',
+    'jam',
+    'reach',
+    'pitch',
+    'tired',
+    'hot',
+    'trod',
+    'met',
+  ])
+    delete data[k]
   const n = restore(JSON.stringify(data), maps)!.g
   expect([n.fleet[0].type, n.stamina, n.reach, n.spare]).toEqual([4, 1, 5.07, 0])
   play(n, 10)
@@ -180,8 +195,19 @@ test('a save that is broken, altered or from another version is passed over', ()
   for (const bad of [null, '', '{', 'null', '[]', '7', text.slice(0, -9)]) expect(restore(bad, maps)).toBeUndefined()
   const data = JSON.parse(text)
   const ruin: Record<string, unknown> = {
-    version: 0, area: 9, hp: 0, t: 'x', scrap: null, u: [1.5], fleet: [[bots.length, 1, 0, 0, 0]], hold: 4,
-    p: [1, 2], foes: [{ type: 'toString' }], camps: [1e6], stock: [['Gold', 1, [0, 0, 0], 0, 0]], beside: null,
+    version: 0,
+    area: 9,
+    hp: 0,
+    t: 'x',
+    scrap: null,
+    u: [1.5],
+    fleet: [[bots.length, 1, 0, 0, 0]],
+    hold: 4,
+    p: [1, 2],
+    foes: [{ type: 'toString' }],
+    camps: [1e6],
+    stock: [['Gold', 1, [0, 0, 0], 0, 0]],
+    beside: null,
   }
   for (const [k, v] of Object.entries(ruin)) expect(restore(JSON.stringify({ ...data, [k]: v }), maps)).toBeUndefined()
   // Without its guardian an area could never be left.
@@ -220,11 +246,32 @@ test('Continue keeps ready heavy shots, weapon heat, camera and the ground alrea
   const g = new Run(moor(), 3)
   play(g, 5)
   g.u[33] = 2
-  Object.assign(g, { spare: 2, lanceCd: 1.5, heat: 0.91, hot: true, stamina: 0.2, tired: true,
-    shieldDelay: 2, dodgeCd: 0.71, reach: 0, pitch: 0.36 })
+  Object.assign(g, {
+    spare: 2,
+    lanceCd: 1.5,
+    heat: 0.91,
+    hot: true,
+    stamina: 0.2,
+    tired: true,
+    shieldDelay: 2,
+    dodgeCd: 0.71,
+    reach: 0,
+    pitch: 0.36,
+  })
   g.met.add('armoured').add('Stone')
   const n = back(g)!.g
-  for (const key of ['spare', 'lanceCd', 'heat', 'hot', 'stamina', 'tired', 'shieldDelay', 'dodgeCd', 'reach', 'pitch'] as const)
+  for (const key of [
+    'spare',
+    'lanceCd',
+    'heat',
+    'hot',
+    'stamina',
+    'tired',
+    'shieldDelay',
+    'dodgeCd',
+    'reach',
+    'pitch',
+  ] as const)
     expect([key, n[key]]).toEqual([key, g[key]])
   expect(n.met).toEqual(g.met)
   expect(n.trod).toEqual(g.trod)
@@ -250,14 +297,17 @@ test('a swallowed drone stays with its snapper across a save, and a Fixer really
   play(g, 1)
   const dead = g.companion(0, g.p)
   g.damageBot(dead, 999)
-  const d = g.companion(3, g.p), fixer = g.companion(4, g.p)
+  const d = g.companion(3, g.p),
+    fixer = g.companion(4, g.p)
   fixer.level = 3
   d.snared = true
   d.hp = 1
   const e = g.spawn('Snapper', g.p.clone().setZ(g.p.z - 10))
   e.alert = true
   e.belly = [d]
-  const n = back(g)!.g, caught = n.fleet[0], beast = n.foes[0]
+  const n = back(g)!.g,
+    caught = n.fleet[0],
+    beast = n.foes[0]
   expect(beast.belly?.[0]).toBe(caught)
   expect(caught.snared).toBe(true)
   play(n, 2)
@@ -286,7 +336,8 @@ type Old = typeof old.partway
 // One moor for all of these: it takes a while to lay out, and a run does not change it.
 const land = moor(),
   same = maps.map((make) => (make === moor ? () => land : make))
-const carried = (s: Old, change: Partial<Record<keyof Old, unknown>> = {}) => restore(JSON.stringify({ ...s, ...change }), same)!.g
+const carried = (s: Old, change: Partial<Record<keyof Old, unknown>> = {}) =>
+  restore(JSON.stringify({ ...s, ...change }), same)!.g
 const rigCamps = (g: Run) => g.camps.filter((c) => c[2] === 'Harvester').length
 
 test('a run on the moor of three harvesters goes on where it was, with the three new ones still to come', () => {
@@ -297,7 +348,9 @@ test('a run on the moor of three harvesters goes on where it was, with the three
   expect(n.p.toArray()).toEqual(s.p)
   expect([n.scrap, n.cells, n.u[0], n.t]).toEqual([77, s.cells, 3, s.t])
   expect(n.fleet.map((d) => d.type)).toEqual([0, 3, 8])
-  expect(n.stock.map((l) => [l.kind, l.n, ...l.p.toArray()])).toEqual(s.stock.map(([kind, n, p]) => [kind, n, ...(p as number[])]) as never)
+  expect(n.stock.map((l) => [l.kind, l.n, ...l.p.toArray()])).toEqual(
+    s.stock.map(([kind, n, p]) => [kind, n, ...(p as number[])]) as never,
+  )
   expect(n.foes.map((e) => [e.type, ...e.p.toArray()])).toEqual(s.foes.map((e) => [e.type, ...e.p]) as never)
   expect(n.foes.map((e) => e.alert)).toEqual(s.foes.map((e) => e.alert))
   expect([...n.trod]).toEqual(s.trod)
@@ -354,7 +407,12 @@ test('nobody left where a new stack or harvester now stands comes back inside it
     rigs = m.camps.slice(44)
   expect(rigs.map((c) => c[2])).toEqual(['Harvester', 'Harvester', 'Harvester'])
   for (const s of [old.partway, old.freed]) {
-    const spots = [...stacks.map((p) => [p.p.x, p.p.z]), ...stacks.map((p) => [p.p.x + 0.8, p.p.z - 0.5]), ...rigs.map(([x, n]) => [x, -n]), ...rigs.map(([x, n]) => [x + 3, -n])]
+    const spots = [
+      ...stacks.map((p) => [p.p.x, p.p.z]),
+      ...stacks.map((p) => [p.p.x + 0.8, p.p.z - 0.5]),
+      ...rigs.map(([x, n]) => [x, -n]),
+      ...rigs.map(([x, n]) => [x + 3, -n]),
+    ]
     for (const [x, z] of spots) {
       const at = [x, m.ground(x, z), z],
         n = carried(s, { p: at, stock: [['Upgrade', 0, [x, at[1] + 0.58, z], 1, 0]] }),
@@ -371,7 +429,11 @@ test('nobody left where a new stack or harvester now stands comes back inside it
     }
   }
   // A few steps clear of everything new, nothing is moved: not even in a jump's reach of a stack.
-  for (const [x, s] of [[60, 214], [-8, -10], [-103, 309]]) {
+  for (const [x, s] of [
+    [60, 214],
+    [-8, -10],
+    [-103, 309],
+  ]) {
     const at = [x, m.ground(x, -s), -s]
     expect(carried(old.partway, { p: at }).p.toArray()).toEqual(at as never)
   }

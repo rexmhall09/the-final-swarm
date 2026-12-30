@@ -1,5 +1,24 @@
 import { PI, glow, mix, model, part, pop, push, rod, shift, smooth, turn } from './crewParts'
-import { COPPER, INNARD, IVORY, K, METAL, RUBBER, STEEL, STEEL_LT, TAU, body, cable, eye, flare, muzzle, pylon, rotor, strand, visor } from './crewKit'
+import {
+  COPPER,
+  INNARD,
+  IVORY,
+  K,
+  METAL,
+  RUBBER,
+  STEEL,
+  STEEL_LT,
+  TAU,
+  body,
+  cable,
+  eye,
+  flare,
+  muzzle,
+  pylon,
+  rotor,
+  strand,
+  visor,
+} from './crewKit'
 
 // Friendly drones 14 to 26 (crew.ts draws the first fourteen): the Booster, the five later gunners, the four the
 // guardians leave behind, and the three that fill gaps. Their bodies and tools are modelled in crewBodies.ts. Each reads
@@ -117,7 +136,8 @@ function scatter() {
   shift(0, -0.005, -0.13 + kick)
   model('barrels', METAL)
   const s = 0.05 + 0.05 * p
-  for (let i = -2; i <= 2; i++) glow('cylinder', mix(INNARD, K.L, 0.35 + 0.65 * p), i * 0.098, 0, -0.303, 0.048, 0.01, 0.048, PI / 2)
+  for (let i = -2; i <= 2; i++)
+    glow('cylinder', mix(INNARD, K.L, 0.35 + 0.65 * p), i * 0.098, 0, -0.303, 0.048, 0.01, 0.048, PI / 2)
   if (p > 0.04) for (let i = -2; i <= 2; i++) flare(i * 0.098, 0, -0.33, s * (i % 2 ? 2 : 2.8))
   pop()
   for (let k = -1; k <= 1; k += 2) {
@@ -171,7 +191,18 @@ function arc() {
     for (let i = 0; i < 3; i++) {
       if (sin(t * 83 + i * 2.1) < -0.2) continue
       const a = i * 2.094 + (Math.floor(t * 19) & 1)
-      glow('box', mix(K.L, 0xffffff, 0.6), cos(a) * 0.07, sin(a) * 0.07, -0.44 - 0.06 * i, 0.014, 0.014, 0.2, sin(t * 59 + i), cos(t * 47 + i * 2))
+      glow(
+        'box',
+        mix(K.L, 0xffffff, 0.6),
+        cos(a) * 0.07,
+        sin(a) * 0.07,
+        -0.44 - 0.06 * i,
+        0.014,
+        0.014,
+        0.2,
+        sin(t * 59 + i),
+        cos(t * 47 + i * 2),
+      )
     }
   for (let k = -1; k <= 1; k += 2) {
     cable(COPPER, k * 0.06, 0.17, 0.1, k * 0.05, 0.06, -0.06, 0.0, 0.016, 2)
@@ -298,7 +329,18 @@ function warden() {
     body('petal')
     glow('box', L, 0.066, 0.02, 0, 0.008, 0.12, 0.02)
     pop()
-    part('box', METAL, cos(PI / 10 + (i * TAU) / 5) * (0.21 + 0.06 * p), -0.045, -sin(PI / 10 + (i * TAU) / 5) * (0.21 + 0.06 * p), 0.16 + 0.12 * p, 0.03, 0.04, 0, PI / 10 + (i * TAU) / 5)
+    part(
+      'box',
+      METAL,
+      cos(PI / 10 + (i * TAU) / 5) * (0.21 + 0.06 * p),
+      -0.045,
+      -sin(PI / 10 + (i * TAU) / 5) * (0.21 + 0.06 * p),
+      0.16 + 0.12 * p,
+      0.03,
+      0.04,
+      0,
+      PI / 10 + (i * TAU) / 5,
+    )
   }
   pop()
   // the shards, standing in their racks
@@ -328,7 +370,8 @@ function echo() {
   rotor(0, 0.12, 0.56, 0.22, 0, 1, 0.12)
   rod('box', METAL, 0, 0.07, 0.48, 0, 0.12, 0.56, 0.03, 0.05)
   // two short tatters of old cloth tied round its tail
-  for (let k = -1; k <= 1; k += 2) strand(k * 0.05, 0.03, 0.42, 2, 0.09, 0.05, 0.014, VERMILION, SAFFRON, t, 0.35 * live, k)
+  for (let k = -1; k <= 1; k += 2)
+    strand(k * 0.05, 0.03, 0.42, 2, 0.09, 0.05, 0.014, VERMILION, SAFFRON, t, 0.35 * live, k)
   push()
   shift(0, -0.18, -0.12 + kick)
   model('gunRelic', METAL)
@@ -387,7 +430,11 @@ function thresher() {
     const x = ((i % 3) - 1) * 0.14 + (i > 2 ? 0.0 : 0)
     push()
     shift(x, 0, 0)
-    turn((i > 2 ? PI * whirl : 0) + roll + (1 - whirl) * ((i > 2 ? 0.28 : -0.28) + 0.16 * sin(t * 2.1 + i * 1.3) * live), 0, (1 - whirl) * 0.08 * cos(t * 1.7 + i) * live)
+    turn(
+      (i > 2 ? PI * whirl : 0) + roll + (1 - whirl) * ((i > 2 ? 0.28 : -0.28) + 0.16 * sin(t * 2.1 + i * 1.3) * live),
+      0,
+      (1 - whirl) * 0.08 * cos(t * 1.7 + i) * live,
+    )
     shift(0, -0.05 - 0.02 * whirl, 0)
     body('chain')
     if (whirl > 0.1) glow('box', mix(INNARD, K.L, whirl), 0, -0.275, 0, 0.05, 0.014, 0.05)
@@ -413,7 +460,8 @@ function picket() {
   body('picket')
   for (let i = 0; i < 10; i++) {
     const a = PI / 10 + (i * TAU) / 10
-    if (i & 1) glow('cylinder', mix(INNARD, K.L, 0.45 + 0.55 * p), cos(a) * 0.278, 0.035, -sin(a) * 0.278, 0.045, 0.012, 0.045)
+    if (i & 1)
+      glow('cylinder', mix(INNARD, K.L, 0.45 + 0.55 * p), cos(a) * 0.278, 0.035, -sin(a) * 0.278, 0.045, 0.012, 0.045)
   }
   pop()
   part('cylinder', METAL, 0, 0.1, 0.04, 0.17, 0.1, 0.17)

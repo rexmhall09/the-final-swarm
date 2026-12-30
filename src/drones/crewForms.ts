@@ -66,7 +66,16 @@ const shared = {
   },
   // A thin flat hoop one metre across, for a ring of light.
   halo: (s: Shell) => {
-    s.turn([[0.478, -0.01, BASE], [0.5, -0.01, BASE], [0.5, 0.01, BASE], [0.478, 0.01, BASE], [0.478, -0.01]], 32)
+    s.turn(
+      [
+        [0.478, -0.01, BASE],
+        [0.5, -0.01, BASE],
+        [0.5, 0.01, BASE],
+        [0.478, 0.01, BASE],
+        [0.478, -0.01],
+      ],
+      32,
+    )
   },
   // The motor under a rotor and the vanes that hold it in its duct.
   stator: (s: Shell) => {
@@ -92,7 +101,11 @@ const shared = {
   // A muzzle flash one long down -Z from its root: a long tongue and five short ones thrown out round it.
   flare: (s: Shell) => {
     const tongue = (a: number, lean: number, len: number, w: number) => {
-      const tip: [number, number, number] = [Math.sin(lean) * cos(a) * len, Math.sin(lean) * sin(a) * len, -Math.cos(lean) * len]
+      const tip: [number, number, number] = [
+        Math.sin(lean) * cos(a) * len,
+        Math.sin(lean) * sin(a) * len,
+        -Math.cos(lean) * len,
+      ]
       const ring = Array.from({ length: 4 }, (_, i): [number, number, number] => {
         const b = (i / 4) * TAU
         return [tip[0] * 0.3 + w * cos(b), tip[1] * 0.3 + w * sin(b), tip[2] * 0.3]
@@ -144,17 +157,20 @@ const shared = {
       [0.8, 0.62, METAL],
       [0, 0.62],
     ])
-    for (let i = 0; i < 6; i++) s.block(0.93 * cos((i * TAU) / 6 + 0.5), 0.93 * sin((i * TAU) / 6 + 0.5), -0.86, 0.12, 0.12, 0.08, DARK, 0.02)
+    for (let i = 0; i < 6; i++)
+      s.block(0.93 * cos((i * TAU) / 6 + 0.5), 0.93 * sin((i * TAU) / 6 + 0.5), -0.86, 0.12, 0.12, 0.08, DARK, 0.02)
   },
   // A sensor band across a nose, in a unit box: a dark faceted window in a thin frame.
   band: (s: Shell) => {
     const row = (y: number, r: number) =>
       Array.from({ length: 7 }, (_, i): [number, number, number] => {
-        const a = PI + ((i / 6) * PI)
+        const a = PI + (i / 6) * PI
         return [0.5 * r * cos(a), y, 0.42 + 0.92 * r * sin(a)]
       })
     const lines = [row(-0.5, 0.94), row(-0.4, 1), row(-0.3, 0.96), row(0.3, 0.96), row(0.4, 1), row(0.5, 0.94)]
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) s.quad(lines[i][j], lines[i + 1][j], lines[i + 1][j + 1], lines[i][j + 1], i === 2 ? GLASS : STEEL)
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 6; j++)
+        s.quad(lines[i][j], lines[i + 1][j], lines[i + 1][j + 1], lines[i][j + 1], i === 2 ? GLASS : STEEL)
   },
   // A tail fin in a unit box: swept back, with a rudder cut into it and a bare tip.
   fin: (s: Shell) => {
@@ -180,7 +196,8 @@ const shared = {
         const c = i === 2 ? DARK : ink
         s.quad(at(y0, a[i], u[i]), at(y1, b[i], v[i]), at(y1, b[i + 1], v[i + 1]), at(y0, a[i + 1], u[i + 1]), c)
         s.quad(at(y0, a[i + 1], -u[i + 1]), at(y1, b[i + 1], -v[i + 1]), at(y1, b[i], -v[i]), at(y0, a[i], -u[i]), c)
-        if (y1 === 0.5) s.quad(at(y1, b[i], v[i]), at(y1, b[i], -v[i]), at(y1, b[i + 1], -v[i + 1]), at(y1, b[i + 1], v[i + 1]), ink)
+        if (y1 === 0.5)
+          s.quad(at(y1, b[i], v[i]), at(y1, b[i], -v[i]), at(y1, b[i + 1], -v[i + 1]), at(y1, b[i + 1], v[i + 1]), ink)
       }
       s.quad(at(y0, a[0], -u[0]), at(y1, b[0], -v[0]), at(y1, b[0], v[0]), at(y0, a[0], u[0]), ink)
       s.quad(at(y0, a[4], u[4]), at(y1, b[4], v[4]), at(y1, b[4], -v[4]), at(y0, a[4], -u[4]), ink)

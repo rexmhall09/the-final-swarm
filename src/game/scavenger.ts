@@ -110,7 +110,9 @@ export function move(g: Run, input: Intent, dt: number) {
   if (g.grounded) g.runningLeap = sprint
   const leap = !g.grounded && !g.flying && g.runningLeap
   // Sprint is spent running and only comes back with a foot on the ground: a jump is no rest.
-  g.stamina = clamp(g.stamina + dt * (sprint ? (-0.112 * (mastered(g, 14) ? 0.5 : 1)) / (1 + 0.4 * g.u[24]) : g.grounded ? 0.19 : 0))
+  g.stamina = clamp(
+    g.stamina + dt * (sprint ? (-0.112 * (mastered(g, 14) ? 0.5 : 1)) / (1 + 0.4 * g.u[24]) : g.grounded ? 0.19 : 0),
+  )
   g.run = mix(g.run, Number(sprint || (leap && amount > 0.28)), min(1, dt * 8))
   g.strafe = input.x
   g.backwards = input.forward < -0.24
@@ -142,7 +144,8 @@ export function move(g: Run, input: Intent, dt: number) {
   g.unhand = max(0, g.unhand - dt)
   const rungs = g.unhand > 0 || g.dash || g.flying ? undefined : m.rungs(p),
     toward = rungs ? -(wish.x * rungs.nx + wish.z * rungs.nz) : 0
-  const climbing = !!rungs && (g.climbing || toward > 0.3 || (!g.grounded && g.velocity.y <= 0)) && !(g.grounded && toward <= 0.3)
+  const climbing =
+    !!rungs && (g.climbing || toward > 0.3 || (!g.grounded && g.velocity.y <= 0)) && !(g.grounded && toward <= 0.3)
   if (climbing) g.coyote = 0.12
   const launch = g.buffered > 0 && (g.coyote > 0 || g.jumps < g.u[20])
   if (launch) {
@@ -175,9 +178,7 @@ export function move(g: Run, input: Intent, dt: number) {
     (g.wet ? 0.79 : 1)
   // Commit the takeoff direction immediately. In the air let the player
   // correct a landing quickly, or coast through a briefly released stick.
-  const follow = launch && amount > 0.08
-    ? 0.74
-    : 1 - Math.exp(-dt * (g.grounded ? 22 : amount > 0.08 ? 13 : 2.65))
+  const follow = launch && amount > 0.08 ? 0.74 : 1 - Math.exp(-dt * (g.grounded ? 22 : amount > 0.08 ? 13 : 2.65))
   g.velocity.x = mix(g.velocity.x, wish.x * speed, follow)
   g.velocity.z = mix(g.velocity.z, wish.z * speed, follow)
   const before = p.clone()
@@ -204,8 +205,7 @@ export function move(g: Run, input: Intent, dt: number) {
   const step = g.grounded ? 0.33 : 0.001
   let support = m.resolve(p, 0.43, 1.92, step)
   for (const e of g.foes) {
-    if (e.life <= 0 || e.hidden || e.flying || e.type === 'Swarm' || e.type === 'Sea' || e.type === 'Core')
-      continue
+    if (e.life <= 0 || e.hidden || e.flying || e.type === 'Swarm' || e.type === 'Sea' || e.type === 'Core') continue
     const d = distance(p, e.p),
       r = 0.44 + e.size * 0.68
     if (d > r || d < 0.002 || abs(p.y + 1 - e.p.y) > e.size + 1) continue
@@ -216,20 +216,13 @@ export function move(g: Run, input: Intent, dt: number) {
   // Lift drones take turns, in fleet order, a stint each in a flight. One shot down or snared in the middle of its
   // stint leaves what is left of it to the next, which takes the scavenger with a dip; one already spent is not
   // missed when it is lost.
-  let lift: Drone | undefined,
-    held: Drone | undefined
+  let lift: Drone | undefined, held: Drone | undefined
   for (const d of g.fleet) {
     if (d.type !== 13) continue
     if (d.holding) held = d
     if (!lift && d.hp > 0 && !d.snared && !d.spent) lift = d
   }
-  const flying = !!(
-    g.jumpHeld >= 0.09 &&
-    lift &&
-    !g.grounded &&
-    g.velocity.y < 2.2 &&
-    p.y < g.flightBase + 7.4
-  )
+  const flying = !!(g.jumpHeld >= 0.09 && lift && !g.grounded && g.velocity.y < 2.2 && p.y < g.flightBase + 7.4)
   g.grip = min(1, g.grip + dt / 0.3)
   if (flying && lift) {
     if (!g.flying) g.cue('hover')
@@ -344,7 +337,8 @@ function rested(g: Run) {
 export function carrying(g: Run) {
   let left = 0
   for (const d of g.fleet)
-    if (d.type === 13 && d.hp > 0 && !d.snared && !d.spent) left += stintOf(d) - (d.holding && g.hoverTime > 0 ? g.stint : 0)
+    if (d.type === 13 && d.hp > 0 && !d.snared && !d.spent)
+      left += stintOf(d) - (d.holding && g.hoverTime > 0 ? g.stint : 0)
   return max(0, left)
 }
 /** And how long all of them can carry from fresh. */
@@ -426,7 +420,8 @@ const heavyStack = 31,
   skyStack = 34,
   burnStack = 35
 /** Seconds the lance takes to recharge, with this many Heavy shot stacks. */
-export const lanceWait = (u: readonly number[]) => LANCE.wait / (1 + 0.12 * (u[heavyStack] ?? 0) + 0.25 * (u[spareStack] ?? 0))
+export const lanceWait = (u: readonly number[]) =>
+  LANCE.wait / (1 + 0.12 * (u[heavyStack] ?? 0) + 0.25 * (u[spareStack] ?? 0))
 /** What one lance does to each foe on its line. */
 export const lancePower = (u: readonly number[]) =>
   GUN * (1 + GROWTH * u[1]) * LANCE.power * (1 + 0.3 * (u[heavyStack] ?? 0))
@@ -691,7 +686,10 @@ function utility(g: Run, d: Drone, dt: number) {
   if (n === 25) thresher(g, d, dt)
   if (n === 26 && d.cd <= 0) picket(g, d)
   if (n === 3 && g.hp < g.maxHP) {
-    g.hp = min(g.maxHP, g.hp + dt * 1.21 * bonus(g, 'care', 1.5) * better(d) * (master(d) && g.hp < g.maxHP / 2 ? 2 : 1))
+    g.hp = min(
+      g.maxHP,
+      g.hp + dt * 1.21 * bonus(g, 'care', 1.5) * better(d) * (master(d) && g.hp < g.maxHP / 2 ? 2 : 1),
+    )
     if (d.cd <= 0) {
       g.beam(d.p, g.chest, mint, 0.026, 0.39)
       d.pulse = 1
@@ -873,12 +871,12 @@ function incoming(g: Run, skip?: Round) {
   }
   return best
 }
-const might = (g: Run, d: Drone) => bonus(g, 'gun', 1.25) * (1 + g.u[9] * GROWTH) * better(d) * (d.hacked ? 1 + g.u[15] * 0.31 : 1)
+const might = (g: Run, d: Drone) =>
+  bonus(g, 'gun', 1.25) * (1 + g.u[9] * GROWTH) * better(d) * (d.hacked ? 1 + g.u[15] * 0.31 : 1)
 // Everything alive within `r` of a point, nearest first.
 function around(g: Run, at: V, r: number, skip?: Enemy) {
   const found: Enemy[] = []
-  for (const e of g.foes)
-    if (e !== skip && e.life > 0 && !e.hidden && distance(e.p, at) < r + e.size) found.push(e)
+  for (const e of g.foes) if (e !== skip && e.life > 0 && !e.hidden && distance(e.p, at) < r + e.size) found.push(e)
   return found.sort((a, b) => a.p.distanceToSquared(at) - b.p.distanceToSquared(at))
 }
 const reachOf: Record<number, number> = { 1: 39, 9: 17, 16: 13, 17: 52, 18: 24, 19: 36, 21: 40 }
@@ -990,8 +988,7 @@ function special(g: Run, d: Drone, e: Enemy) {
 }
 function fireDrone(g: Run, d: Drone) {
   const n = d.type
-  const held =
-    n === 21 && d.target && d.target.life > 0 && distance(d.target.p, d.p) < 42 ? d.target : undefined
+  const held = n === 21 && d.target && d.target.life > 0 && distance(d.target.p, d.p) < 42 ? d.target : undefined
   const range = reachOf[n] ?? 30,
     clear = (x?: Enemy) => (x && x.life > 0 && g.map.trace(d.p, x.p) > 0.985 ? x : undefined)
   // The enemy it was sent at comes before the nearest one.
@@ -1154,7 +1151,13 @@ function close(g: Run, center: V, goal: V, out: number) {
   const to = foe.p.clone().sub(center)
   const reach = clamp(best - foe.size - 2.6, 0, out)
   if (reach < 1.5) return false
-  goal.lerp(center.clone().addScaledVector(to, reach / best).setY(max(center.y, foe.p.y) + 0.5), 0.85)
+  goal.lerp(
+    center
+      .clone()
+      .addScaledVector(to, reach / best)
+      .setY(max(center.y, foe.p.y) + 0.5),
+    0.85,
+  )
   return true
 }
 export function fleet(g: Run, dt: number) {
@@ -1207,7 +1210,12 @@ export function fleet(g: Run, dt: number) {
     // The long guns hang high and behind the rest.
     const goal =
       way === 'back'
-        ? plus(center, front.x * (depth + 1.7) - front.z * x * 1.25, high + 1.5, front.z * (depth + 1.7) + front.x * x * 1.25)
+        ? plus(
+            center,
+            front.x * (depth + 1.7) - front.z * x * 1.25,
+            high + 1.5,
+            front.z * (depth + 1.7) + front.x * x * 1.25,
+          )
         : plus(center, front.x * depth - front.z * x, high, front.z * depth + front.x * x)
     let roving = false
     const away = station(g, d, i, center)
@@ -1238,7 +1246,10 @@ export function fleet(g: Run, dt: number) {
     goal.y = max(goal.y, g.map.ground(goal.x, goal.z) + 0.74)
     // Lean into the move across the swarm's own line, whichever way it faces.
     d.bank = clamp(((goal.x - d.p.x) * -front.z + (goal.z - d.p.z) * front.x) * 0.15, -0.48, 0.48)
-    const step = goal.clone().sub(d.p).multiplyScalar(1 - Math.exp(-dt * (roving ? 9 : 4.47 + 1.8 * sin(i))))
+    const step = goal
+      .clone()
+      .sub(d.p)
+      .multiplyScalar(1 - Math.exp(-dt * (roving ? 9 : 4.47 + 1.8 * sin(i))))
     // One that has gone out flies there and back; it does not snap across the gap.
     if (roving || d.p.distanceTo(center) > 5) step.clampLength(0, dt * 17)
     d.p.add(step)

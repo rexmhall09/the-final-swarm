@@ -21,7 +21,8 @@ export function noise(c: BaseAudioContext, colour: Colour, seconds: number) {
   const k = new Kit(c.sampleRate),
     n = k.n(seconds),
     buffer = c.createBuffer(2, n, c.sampleRate)
-  for (let ch = 0; ch < 2; ch++) buffer.getChannelData(ch).set(k.norm(k.seamless(k.noise(seconds + 0.1, colour), 0.1), 0.98).subarray(0, n))
+  for (let ch = 0; ch < 2; ch++)
+    buffer.getChannelData(ch).set(k.norm(k.seamless(k.noise(seconds + 0.1, colour), 0.1), 0.98).subarray(0, n))
   return buffer
 }
 

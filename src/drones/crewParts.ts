@@ -16,11 +16,7 @@ export function mix(a: number, b: number, k: number) {
   const r = a >> 16
   const g = (a >> 8) & 255
   const u = a & 255
-  return (
-    ((r + ((b >> 16) - r) * k) << 16) |
-    ((g + (((b >> 8) & 255) - g) * k) << 8) |
-    ((u + ((b & 255) - u) * k) & 255)
-  )
+  return ((r + ((b >> 16) - r) * k) << 16) | ((g + (((b >> 8) & 255) - g) * k) << 8) | ((u + ((b & 255) - u) * k) & 255)
 }
 
 const stack = Array.from({ length: 24 }, () => new Matrix4())
@@ -228,15 +224,7 @@ export function knob(shape: Form, color: number, v: Vector3, s: number, unlit = 
 
 // Two-bone reach from `from` towards `goal`, bending towards `pole`. Fills `mid` and `end`;
 // `end` stops short of the goal when the goal is out of reach.
-export function reach(
-  from: Vector3,
-  goal: Vector3,
-  l1: number,
-  l2: number,
-  pole: Vector3,
-  mid: Vector3,
-  end: Vector3,
-) {
+export function reach(from: Vector3, goal: Vector3, l1: number, l2: number, pole: Vector3, mid: Vector3, end: Vector3) {
   Y.subVectors(goal, from)
   let d = Y.length()
   if (d < 1e-5) {

@@ -20,7 +20,19 @@ const FACE = 2.3
 /** Draws shop drone `type`'s card at `t` seconds, turning; with `still` it is held three-quarters on. */
 export function stage(solid: Draw, _fx: Draw, type: number, t: number, still = false, level = 1) {
   const yaw = still ? FACE : FACE + (t / TURN) * TAU
-  companion(solid, { at: HOME, type, level, yaw, pitch: 0, bank: 0, t: still ? 0 : t, pulse: 0, hurt: 0, offline: false, death: 0 })
+  companion(solid, {
+    at: HOME,
+    type,
+    level,
+    yaw,
+    pitch: 0,
+    bank: 0,
+    t: still ? 0 : t,
+    pulse: 0,
+    hurt: 0,
+    offline: false,
+    death: 0,
+  })
 }
 
 // The points a picture must hold, seen from any side.
@@ -39,7 +51,8 @@ export function reach(type: number): Cloud {
     })
   cloud = []
   for (const [y, r] of wide)
-    for (let a = 0; a < 16; a++) cloud.push(new Vector3(HOME.x + r * Math.cos((a * TAU) / 16), y * 0.04, HOME.z + r * Math.sin((a * TAU) / 16)))
+    for (let a = 0; a < 16; a++)
+      cloud.push(new Vector3(HOME.x + r * Math.cos((a * TAU) / 16), y * 0.04, HOME.z + r * Math.sin((a * TAU) / 16)))
   clouds.set(type, cloud)
   return cloud
 }

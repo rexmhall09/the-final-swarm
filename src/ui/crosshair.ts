@@ -27,7 +27,8 @@ export function keptCrosshair(text: string | null): Crosshair {
   const out = { ...plainCrosshair }
   try {
     const kept = JSON.parse(text ?? '{}') as Partial<Crosshair> | null
-    for (const part of Object.keys(sets) as Part[]) if (sets[part].includes(kept?.[part] ?? '')) out[part] = kept![part]!
+    for (const part of Object.keys(sets) as Part[])
+      if (sets[part].includes(kept?.[part] ?? '')) out[part] = kept![part]!
   } catch {
     // Not something this game wrote.
   }

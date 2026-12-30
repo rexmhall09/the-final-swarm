@@ -57,7 +57,13 @@ test('nothing on foot is dragged out over the water', () => {
 })
 
 test('a scavenger who keeps strafing is missed by the mast’s flak and the Remnant’s volley, one who stands still is not', () => {
-  for (const [make, action, phase] of [[island, 'turret', 0], [island, 'turret', 1], [island, 'volley', 0], [island, 'volley', 1], [island, 'volley', 2]] as const) {
+  for (const [make, action, phase] of [
+    [island, 'turret', 0],
+    [island, 'turret', 1],
+    [island, 'volley', 0],
+    [island, 'volley', 1],
+    [island, 'volley', 2],
+  ] as const) {
     const hits = (speed: number) => {
       const g = at(make, 10),
         e = g.guardian!,

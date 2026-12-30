@@ -16,8 +16,7 @@ test('all six claw ledges and all five outer fin tops are reachable by flying fr
     const a = (PI * i) / 3
     return new V(CX + 9.24 * sin(a), 5.32, -CS - 9.24 * cos(a))
   })
-  for (const p of m.props)
-    if (p.kind === 'blade' && p.p.distanceTo(m.boss) < 30) targets.push(plus(p.p, 0, p.h))
+  for (const p of m.props) if (p.kind === 'blade' && p.p.distanceTo(m.boss) < 30) targets.push(plus(p.p, 0, p.h))
   expect(targets.length).toBe(11)
   for (const goal of targets) {
     const g = new Run(m, 44)
@@ -45,8 +44,7 @@ test('all six claw ledges and all five outer fin tops are reachable by flying fr
     expect(g.p.distanceTo(goal)).toBeLessThan(0.13)
     expect(g.flightBase).toBeCloseTo(goal.y, 2)
     // Reverse direction and clear the support.
-    for (let i = 0; i < 120; i++)
-      move(g, { ...idle(), yaw: yaw + PI, forward: i < 32 ? 1 : 0, jump: i === 0 }, step)
+    for (let i = 0; i < 120; i++) move(g, { ...idle(), yaw: yaw + PI, forward: i < 32 ? 1 : 0, jump: i === 0 }, step)
     expect(g.grounded).toBe(true)
     expect(g.p.y).toBeLessThan(0.6)
   }
@@ -96,8 +94,7 @@ test('footing and shots follow both sloping sides and the ridge on every rotated
       const beam = above.y - m.trace(above, plus(above, 0, -9)) * 9
       // Slates are tilted by 0.54 radians. The half thickness, normal
       // to the face, projects a little further on a vertical ray.
-      const surface =
-        p.p.y + p.h + 0.296 * r + (0.51 - Math.abs(offset)) * r * Math.tan(0.54) + 0.17 / cos(0.54)
+      const surface = p.p.y + p.h + 0.296 * r + (0.51 - Math.abs(offset)) * r * Math.tan(0.54) + 0.17 / cos(0.54)
       expect(beam).toBeCloseTo(surface, 4)
       expect(Math.abs(floor - surface)).toBeLessThan(0.05)
     }

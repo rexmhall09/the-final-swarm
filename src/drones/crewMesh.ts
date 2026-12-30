@@ -118,12 +118,23 @@ export class Shell {
     if (sub > 1) {
       line = []
       for (let i = 0; i + 1 < stations.length; i++) {
-        const [a, b, c, d] = [stations[max(0, i - 1)], stations[i], stations[i + 1], stations[min(stations.length - 1, i + 2)]]
+        const [a, b, c, d] = [
+          stations[max(0, i - 1)],
+          stations[i],
+          stations[i + 1],
+          stations[min(stations.length - 1, i + 2)],
+        ]
         for (let j = 0; j < sub; j++) {
           const t = j / sub
           line.push(
             b.map((v, k) =>
-              k ? 0.5 * (2 * v + (c[k] - a[k]) * t + (2 * a[k] - 5 * v + 4 * c[k] - d[k]) * t * t + (3 * v - a[k] - 3 * c[k] + d[k]) * t * t * t) : v + (c[0] - v) * t,
+              k
+                ? 0.5 *
+                  (2 * v +
+                    (c[k] - a[k]) * t +
+                    (2 * a[k] - 5 * v + 4 * c[k] - d[k]) * t * t +
+                    (3 * v - a[k] - 3 * c[k] + d[k]) * t * t * t)
+                : v + (c[0] - v) * t,
             ),
           )
         }
@@ -140,7 +151,9 @@ export class Shell {
         }
       return line[line.length - 1]
     }
-    const zs = [...line.map((s) => s[0]), ...marks, ...cuts.flatMap((z) => [z - 0.0035, z + 0.0035])].sort((a, b) => a - b).filter((z, i, all) => !i || z - all[i - 1] > 1e-5)
+    const zs = [...line.map((s) => s[0]), ...marks, ...cuts.flatMap((z) => [z - 0.0035, z + 0.0035])]
+      .sort((a, b) => a - b)
+      .filter((z, i, all) => !i || z - all[i - 1] > 1e-5)
     let zones: Zone[] = []
     const rows = zs.map((z) => {
       const [, w, yt, yb] = when(z)
@@ -161,12 +174,19 @@ export class Shell {
       edge(shoulder[0], (yt - mid) * shoulder[1], yt, 1, 'shoulder')
       right[right.length - 1][2] = 'deck'
       void n
-      zones = [...right.map((p) => p[2]), ...right.map((_, i) => (i === right.length - 1 ? 'keel' : right[right.length - 2 - i][2]) as Zone)]
-      return [...right.map((p): P => [p[0], p[1], z]), ...right.map((_, i): P => [-right[right.length - 1 - i][0], right[right.length - 1 - i][1], z])]
+      zones = [
+        ...right.map((p) => p[2]),
+        ...right.map((_, i) => (i === right.length - 1 ? 'keel' : right[right.length - 2 - i][2]) as Zone),
+      ]
+      return [
+        ...right.map((p): P => [p[0], p[1], z]),
+        ...right.map((_, i): P => [-right[right.length - 1 - i][0], right[right.length - 1 - i][1], z]),
+      ]
     })
     const half = zones.length / 2
     const paint = (zone: Zone, z: number, k: number) =>
-      o.ink?.(zone, z, k) ?? (zone === 'seam' ? SEAM : zone === 'keel' || zone === 'bilge' || zone === 'low' ? 0x4f5d66 : BASE)
+      o.ink?.(zone, z, k) ??
+      (zone === 'seam' ? SEAM : zone === 'keel' || zone === 'bilge' || zone === 'low' ? 0x4f5d66 : BASE)
     this.rings(rows, (i, j) => {
       const z = (zs[i] + zs[i + 1]) / 2
       if (cuts.some((c) => abs(c - z) < 0.003)) return SEAM
@@ -191,7 +211,14 @@ export class Shell {
     return this
   }
   /** The same, lying along Z with the last point at the back. */
-  bore(x: number, y: number, z: number, profile: [number, number, Ink?][], sides = 16, ink?: (i: number, j: number) => Ink | undefined) {
+  bore(
+    x: number,
+    y: number,
+    z: number,
+    profile: [number, number, Ink?][],
+    sides = 16,
+    ink?: (i: number, j: number) => Ink | undefined,
+  ) {
     return this.at(x, y, z, PI / 2, 0, 0, () => this.turn(profile, sides, ink))
   }
   /** A tube between two points. */
@@ -199,7 +226,15 @@ export class Shell {
     const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
       len = d.length()
     this.space.push(
-      this.here.clone().multiply(new T.Matrix4().compose(new T.Vector3(...a), new T.Quaternion().setFromUnitVectors(UP, d.divideScalar(len)), ONE)),
+      this.here
+        .clone()
+        .multiply(
+          new T.Matrix4().compose(
+            new T.Vector3(...a),
+            new T.Quaternion().setFromUnitVectors(UP, d.divideScalar(len)),
+            ONE,
+          ),
+        ),
     )
     this.turn(
       [
@@ -214,7 +249,19 @@ export class Shell {
     return this
   }
   /** A block with its edges cut off. `ink` may paint its six faces: right, left, top, bottom, back, front. */
-  block(x: number, y: number, z: number, w: number, h: number, d: number, ink: Ink | Ink[] = BASE, c = min(w, h, d) * 0.18, rx = 0, ry = 0, rz = 0) {
+  block(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    ink: Ink | Ink[] = BASE,
+    c = min(w, h, d) * 0.18,
+    rx = 0,
+    ry = 0,
+    rz = 0,
+  ) {
     return this.at(x, y, z, rx, ry, rz, () => {
       const s = [w / 2, h / 2, d / 2]
       const of = (f: number) => (Array.isArray(ink) ? ink[f] : ink)
@@ -302,7 +349,8 @@ export class Shell {
   vent(x: number, y: number, z: number, w: number, d: number, n: number, ink: Ink, rx = 0, ry = 0, rz = 0) {
     return this.at(x, y, z, rx, ry, rz, () => {
       this.block(0, 0, 0, w, 0.012, d, SEAM, 0.002)
-      for (let i = 0; i < n; i++) this.block(0, 0.007, -d / 2 + (d * (i + 0.5)) / n, w * 0.88, 0.006, (d / n) * 0.42, ink, 0, 0.35)
+      for (let i = 0; i < n; i++)
+        this.block(0, 0.007, -d / 2 + (d * (i + 0.5)) / n, w * 0.88, 0.006, (d / n) * 0.42, ink, 0, 0.35)
     })
   }
 
@@ -314,12 +362,19 @@ export class Shell {
     const faces = new Float32Array(n * 3),
       flat = new Float32Array(n * 3)
     const meet = new Map<string, number[]>()
-    const key = (i: number) => `${Math.round(p[i] * 5000)},${Math.round(p[i + 1] * 5000)},${Math.round(p[i + 2] * 5000)}`
+    const key = (i: number) =>
+      `${Math.round(p[i] * 5000)},${Math.round(p[i + 1] * 5000)},${Math.round(p[i + 2] * 5000)}`
     for (let f = 0; f < n; f++) {
       const o = f * 9
-      const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2]
-      const bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2]
-      const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx
+      const ax = p[o + 3] - p[o],
+        ay = p[o + 4] - p[o + 1],
+        az = p[o + 5] - p[o + 2]
+      const bx = p[o + 6] - p[o],
+        by = p[o + 7] - p[o + 1],
+        bz = p[o + 8] - p[o + 2]
+      const x = ay * bz - az * by,
+        y = az * bx - ax * bz,
+        z = ax * by - ay * bx
       const l = sqrt(x * x + y * y + z * z) || 1
       faces.set([x, y, z], f * 3)
       flat.set([x / l, y / l, z / l], f * 3)
@@ -349,9 +404,15 @@ export class Shell {
       which.forEach((f, w) => {
         for (let v = 0; v < 3; v++) {
           const o = f * 9 + v * 3
-          let x = 0, y = 0, z = 0
+          let x = 0,
+            y = 0,
+            z = 0
           for (const g of meet.get(key(o))!) {
-            if (flat[f * 3] * flat[g * 3] + flat[f * 3 + 1] * flat[g * 3 + 1] + flat[f * 3 + 2] * flat[g * 3 + 2] < limit) continue
+            if (
+              flat[f * 3] * flat[g * 3] + flat[f * 3 + 1] * flat[g * 3 + 1] + flat[f * 3 + 2] * flat[g * 3 + 2] <
+              limit
+            )
+              continue
             x += faces[g * 3]
             y += faces[g * 3 + 1]
             z += faces[g * 3 + 2]

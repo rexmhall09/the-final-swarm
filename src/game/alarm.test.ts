@@ -72,7 +72,11 @@ test('a fight walked away from waits, and brings nothing', () => {
   g.acquire(l)
   l.age = 9
   g.p.add(new V(90, 0, 0))
-  expect(siege(g, () => { throw new Error('called') })).toBe(false)
+  expect(
+    siege(g, () => {
+      throw new Error('called')
+    }),
+  ).toBe(false)
   expect(l.n).toBe(PACKS)
 })
 
@@ -120,7 +124,11 @@ test('a fight half won is still half won after a saved run is picked up', () => 
 test('what a post says before it is rung, and what a pick gives', () => {
   const { g } = at(moor)
   expect(offer({ kind: 'Alarm', n: 0 }, g, 0)).toMatchObject({ text: 'Ring the alarm', currency: 'none', short: false })
-  expect(offer({ kind: 'Pick', n: 0 }, g, 0)).toMatchObject({ text: 'Faster fire', gain: 'Fire rate 0% → +35%', free: true })
+  expect(offer({ kind: 'Pick', n: 0 }, g, 0)).toMatchObject({
+    text: 'Faster fire',
+    gain: 'Fire rate 0% → +35%',
+    free: true,
+  })
   // A slot is worth two of anything else.
   expect(handful(11)).toBe(1)
   expect(new Set(pools.flat()).size).toBe(pools.flat().length)

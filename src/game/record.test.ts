@@ -25,7 +25,8 @@ test('the best run is the furthest, then the most destroyed, and a win beats the
 test('what is kept is read back, and anything else is ignored', () => {
   const b: Best = { area: 4, kills: 7, time: 80, won: false }
   expect(keptBest(JSON.stringify(b))).toEqual(b)
-  for (const text of [null, '', '{', '{"area":9,"kills":1,"time":1}', '{"area":-1,"kills":1,"time":1}', '7']) expect(keptBest(text)).toBeUndefined()
+  for (const text of [null, '', '{', '{"area":9,"kills":1,"time":1}', '{"area":-1,"kills":1,"time":1}', '7'])
+    expect(keptBest(text)).toBeUndefined()
   expect(route.length).toBe(6)
 })
 

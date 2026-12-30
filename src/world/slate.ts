@@ -46,7 +46,14 @@ const flags = [
   [1.74, -0.34, 0.52, 0.46, -0.03],
 ]
 
-const cut = [[-0.51, 0.27], [-0.42, -0.46], [0.27, -0.48], [0.51, -0.15], [0.47, 0.43], [-0.26, 0.5]]
+const cut = [
+  [-0.51, 0.27],
+  [-0.42, -0.46],
+  [0.27, -0.48],
+  [0.51, -0.15],
+  [0.47, 0.43],
+  [-0.26, 0.5],
+]
 type Point = [x: number, y: number, z: number, colour: number]
 
 export function paving(m: Landscape, out: Painter, left: number, back: number, size: number) {
@@ -55,15 +62,19 @@ export function paving(m: Landscape, out: Painter, left: number, back: number, s
   for (const [i, [x, north, w, d, turn]] of flags.entries()) {
     const z = -north
     if (x < left || x >= left + size || z < back || z >= back + size) continue
-    const c = cos(turn), s = sin(turn)
+    const c = cos(turn),
+      s = sin(turn)
     const base = blend(0x605757, 0x9a9180, hash(i, 21))
     const lip = min(0.05, d * 0.15)
-    const top: Point[] = [], foot: Point[] = []
+    const top: Point[] = [],
+      foot: Point[] = []
     for (const [j, [a, b]] of cut.entries()) {
       const u = w * (a + 0.15 * (hash(i, j) - 0.5))
       const v = d * (b + 0.16 * (hash(j + 8, i) - 0.5))
-      const dx = c * u - s * v, dz = s * u + c * v
-      const tx = x + dx * 0.82, tz = z + dz * 0.82
+      const dx = c * u - s * v,
+        dz = s * u + c * v
+      const tx = x + dx * 0.82,
+        tz = z + dz * 0.82
       top.push([tx, m.ground(tx, tz) + lip * (0.52 + 0.46 * hash(j, i)), tz, base])
       foot.push([x + dx, m.ground(x + dx, z + dz) - 0.025, z + dz, 0x38353a])
     }

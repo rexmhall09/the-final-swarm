@@ -61,10 +61,24 @@ export function jammer(b: Rig, e: Enemy, m: Motion) {
   if (hotness > 0)
     for (let i = 0; i < 4; i++) {
       const u = (t * 0.8 + i / 4) % 1
-      b.part('orb', blend(0xd9dcd8, casing, u * 0.6), (i % 2 ? 0.24 : -0.24) + sin(i * 4 + t) * 0.08, 0.6 + u * 1.1, 0.8 + u * 0.2, (0.12 + 0.22 * u) * (1 - u * 0.6))
+      b.part(
+        'orb',
+        blend(0xd9dcd8, casing, u * 0.6),
+        (i % 2 ? 0.24 : -0.24) + sin(i * 4 + t) * 0.08,
+        0.6 + u * 1.1,
+        0.8 + u * 0.2,
+        (0.12 + 0.22 * u) * (1 - u * 0.6),
+      )
     }
   // The magnet, on a trunnion over the body: it leans at what it has hold of, rears for the blow and hangs while it cools.
-  const tilt = m.gaze * 0.8 - hotness * 0.62 + w * (slam ? 0.85 : 0.2) - blow * 1.35 - fall * 0.8 + drag * 0.1 * sin(t * 40) + stun * -0.4,
+  const tilt =
+      m.gaze * 0.8 -
+      hotness * 0.62 +
+      w * (slam ? 0.85 : 0.2) -
+      blow * 1.35 -
+      fall * 0.8 +
+      drag * 0.1 * sin(t * 40) +
+      stun * -0.4,
     hum = on ? sin(t * 46) * 0.008 : 0
   for (const k of sides) b.rod(iron, k * 0.3, 0.3, 0.05, k * 0.22, 0.78, -0.1, 0.2)
   b.push(hum, 0.78, -0.12, clamp(m.turn * 0.05, -0.2, 0.2), tilt, 0)
@@ -76,7 +90,22 @@ export function jammer(b: Rig, e: Enemy, m: Motion) {
     const a = PI - (i / 6) * PI,
       x = cos(a) * 0.62,
       z = -0.35 + sin(a) * 0.62
-    b.aim('box', i % 2 ? enamel : blend(enamel, enamelDark, 0.35), (px + x) / 2, 0, (pz + z) / 2, x - px, 0, z - pz, 0, 1, 0, 0.4, 0.44, 0.42)
+    b.aim(
+      'box',
+      i % 2 ? enamel : blend(enamel, enamelDark, 0.35),
+      (px + x) / 2,
+      0,
+      (pz + z) / 2,
+      x - px,
+      0,
+      z - pz,
+      0,
+      1,
+      0,
+      0.4,
+      0.44,
+      0.42,
+    )
     px = x
     pz = z
   }
@@ -86,7 +115,16 @@ export function jammer(b: Rig, e: Enemy, m: Motion) {
     b.box(bone, k * 0.62, 0, -0.96, 0.45, 0.43, 0.1)
     b.box(0xb7c0c4, k * 0.62, 0, -1.16, 0.4, 0.38, 0.34)
     // Windings, copper going to white as it is worked.
-    for (let j = 0; j < 4; j++) b.box(blend(copper, hotness ? 0xff8a3c : field, hotness ? hotness * 0.9 : on ? 0.12 + 0.1 * sin(t * 9 - j) : 0), k * 0.62, 0, -0.4 - j * 0.13, 0.5, 0.48, 0.075)
+    for (let j = 0; j < 4; j++)
+      b.box(
+        blend(copper, hotness ? 0xff8a3c : field, hotness ? hotness * 0.9 : on ? 0.12 + 0.1 * sin(t * 9 - j) : 0),
+        k * 0.62,
+        0,
+        -0.4 - j * 0.13,
+        0.5,
+        0.48,
+        0.075,
+      )
     b.light(on ? field : hotness ? amber : 0x59656c, k * 0.62, 0, -1.34, 0.26, 0.24, 0.03)
   }
   if (on) {
@@ -151,12 +189,21 @@ export function crate(b: Rig, e: Enemy, m: Motion) {
     open = awake * clamp(chatter + w * 0.5 + fly * 1.05 + hurt * 0.25 + (e.stun > 0 ? 0.5 : 0) + dead * 0.9),
     rise = awake * (0.24 + hop + fly * 0.1 - w * 0.14)
   if (dead > 0.08) b.scatter(smooth(0.08, 1, dead), 3, 2.2, 8, e.p.y + ground + 0.1, smooth(0.75, 1, dead) * 0.85)
-  b.push(0, rise, 0, 0, awake * (-w * 0.22 + fly * 0.3 + sin(ph * 2) * 0.07 * e.move) + hurt * 0.1, awake * sin(ph) * 0.13 * e.move + (e.stun > 0 ? 0.12 * sin(t * 7) : 0))
+  b.push(
+    0,
+    rise,
+    0,
+    0,
+    awake * (-w * 0.22 + fly * 0.3 + sin(ph * 2) * 0.07 * e.move) + hurt * 0.1,
+    awake * sin(ph) * 0.13 * e.move + (e.stun > 0 ? 0.12 * sin(t * 7) : 0),
+  )
   // The box, to the height of the lid.
   const low = ground,
     seam = low + s * 0.68
   b.box(orange, 0, (low + seam) / 2, 0, s - 0.1, seam - low, s - 0.1)
-  for (let i = -1; i <= 1; i++) for (const k of sides) b.box(blend(orange, ink, 0.18), i * 0.33, (low + seam) / 2, k * (s / 2 - 0.045), 0.025, seam - low - 0.12, 0.02)
+  for (let i = -1; i <= 1; i++)
+    for (const k of sides)
+      b.box(blend(orange, ink, 0.18), i * 0.33, (low + seam) / 2, k * (s / 2 - 0.045), 0.025, seam - low - 0.12, 0.02)
   for (const k of sides)
     for (const j of sides) {
       b.box(iron, k * (s / 2 - 0.05), (low + seam) / 2, j * (s / 2 - 0.05), 0.13, seam - low, 0.13)
@@ -178,13 +225,47 @@ export function crate(b: Rig, e: Enemy, m: Motion) {
       const x = -0.42 + i * 0.168
       b.aim('spike', bone, x, seam + 0.07, -s / 2 + 0.12, 0, 1, -0.12, 0, 0, -1, 0.13, 0.2 + 0.07 * (i % 2), 0.1)
     }
-    for (const k of sides) for (let i = 0; i < 4; i++) b.aim('spike', bone, k * (s / 2 - 0.12), seam + 0.06, -0.3 + i * 0.2, k * 0.12, 1, 0, 0, 0, -1, 0.1, 0.18, 0.1)
+    for (const k of sides)
+      for (let i = 0; i < 4; i++)
+        b.aim('spike', bone, k * (s / 2 - 0.12), seam + 0.06, -0.3 + i * 0.2, k * 0.12, 1, 0, 0, 0, -1, 0.1, 0.18, 0.1)
     // The tongue, or what it has just bitten off you.
     const lick = open * 0.5 + fly * 0.35
-    b.limb(tongue, 0, seam + 0.04, 0.2, sin(t * 5) * 0.05, seam + 0.12 + 0.05 * sin(t * 7), -0.42 - lick * 0.4, 0.3, tongue)
-    b.limb(tongue, sin(t * 5) * 0.05, seam + 0.12 + 0.05 * sin(t * 7), -0.42 - lick * 0.4, sin(t * 5 - 1) * 0.12, seam - 0.05 - lick * 0.12, -0.6 - lick * 0.75, 0.21, tongue)
+    b.limb(
+      tongue,
+      0,
+      seam + 0.04,
+      0.2,
+      sin(t * 5) * 0.05,
+      seam + 0.12 + 0.05 * sin(t * 7),
+      -0.42 - lick * 0.4,
+      0.3,
+      tongue,
+    )
+    b.limb(
+      tongue,
+      sin(t * 5) * 0.05,
+      seam + 0.12 + 0.05 * sin(t * 7),
+      -0.42 - lick * 0.4,
+      sin(t * 5 - 1) * 0.12,
+      seam - 0.05 - lick * 0.12,
+      -0.6 - lick * 0.75,
+      0.21,
+      tongue,
+    )
     if (loot)
-      for (let i = 0; i < 5; i++) b.part('hex', i % 2 ? 0xffd27a : 0xd9a24a, -0.26 + i * 0.13, seam + 0.12 + (i % 3) * 0.05, -0.1 - (i % 2) * 0.16, 0.2, 0.08, 0.2, i, 0.4 * i)
+      for (let i = 0; i < 5; i++)
+        b.part(
+          'hex',
+          i % 2 ? 0xffd27a : 0xd9a24a,
+          -0.26 + i * 0.13,
+          seam + 0.12 + (i % 3) * 0.05,
+          -0.1 - (i % 2) * 0.16,
+          0.2,
+          0.08,
+          0.2,
+          i,
+          0.4 * i,
+        )
   }
   // The lid is hinged at the back.
   b.push(0, seam, s / 2 - 0.06, 0, open * 0.95)
@@ -198,16 +279,56 @@ export function crate(b: Rig, e: Enemy, m: Motion) {
   }
   if (awake) {
     b.box(gums, 0, 0.0, -s / 2 + 0.06, s - 0.2, 0.05, s - 0.2)
-    for (let i = 0; i < 5; i++) b.aim('spike', bone, -0.336 + i * 0.168, -0.08, -s + 0.2, 0, -1, -0.12, 0, 0, -1, 0.13, 0.24 - 0.05 * (i % 2), 0.1)
+    for (let i = 0; i < 5; i++)
+      b.aim(
+        'spike',
+        bone,
+        -0.336 + i * 0.168,
+        -0.08,
+        -s + 0.2,
+        0,
+        -1,
+        -0.12,
+        0,
+        0,
+        -1,
+        0.13,
+        0.24 - 0.05 * (i % 2),
+        0.1,
+      )
     // Two eyes far back under the lid, and a third that is slower than the others.
     for (const [i, x] of [-0.24, 0.24, 0.02].entries()) {
       const blink = smooth(0.96, 1, sin(t * (0.9 + i * 0.3) + i * 2))
-      b.part('orb', 0xffe58a, x, i === 2 ? 0.2 : 0.09, -s + 0.13, 0.17 - i * 0.02, (0.17 - i * 0.02) * (1 - blink * 0.9), 0.1, 0, 0, 0, true)
-      b.part('orb', ink, x + clamp(m.turn * 0.02, -0.04, 0.04), i === 2 ? 0.2 : 0.09, -s + 0.075, 0.06, 0.1 * (1 - blink), 0.04)
+      b.part(
+        'orb',
+        0xffe58a,
+        x,
+        i === 2 ? 0.2 : 0.09,
+        -s + 0.13,
+        0.17 - i * 0.02,
+        (0.17 - i * 0.02) * (1 - blink * 0.9),
+        0.1,
+        0,
+        0,
+        0,
+        true,
+      )
+      b.part(
+        'orb',
+        ink,
+        x + clamp(m.turn * 0.02, -0.04, 0.04),
+        i === 2 ? 0.2 : 0.09,
+        -s + 0.075,
+        0.06,
+        0.1 * (1 - blink),
+        0.04,
+      )
     }
   }
   b.pop()
-  if (!awake && peep > 0) for (const k of sides) b.light(blend(ink, 0xffe58a, peep), k * 0.2, seam + 0.01, -s / 2 + 0.035, 0.12, 0.03 * peep, 0.02)
+  if (!awake && peep > 0)
+    for (const k of sides)
+      b.light(blend(ink, 0xffe58a, peep), k * 0.2, seam + 0.01, -s / 2 + 0.035, 0.12, 0.03 * peep, 0.02)
   const hips = sides.flatMap((k) => sides.map((j) => b.out(k * 0.4, low + 0.05, j * 0.38)))
   b.pop()
   if (!awake) return
@@ -219,8 +340,25 @@ export function crate(b: Rig, e: Enemy, m: Motion) {
       x = mix(k * 0.62, k * 0.5, fly),
       y = ground + f.y + hop * 0.5 + fly * 0.25,
       z = j * 0.52 + f.z - fly * 0.3 * j
-    leg(b, blend(tongue, ink, 0.35), blend(tongue, ink, 0.5), gums, h, x, y + 0.07, z, 0.26, 0.28, k, 0.6, j * 0.4, 0.17, 0.13)
-    for (let q = -1; q <= 1; q++) b.claw(bone, x + q * 0.06, y + 0.05, z - 0.04, q * 0.4 + k * 0.2, -0.1, -1, 0, -1, 0, 0.24, 0.06)
+    leg(
+      b,
+      blend(tongue, ink, 0.35),
+      blend(tongue, ink, 0.5),
+      gums,
+      h,
+      x,
+      y + 0.07,
+      z,
+      0.26,
+      0.28,
+      k,
+      0.6,
+      j * 0.4,
+      0.17,
+      0.13,
+    )
+    for (let q = -1; q <= 1; q++)
+      b.claw(bone, x + q * 0.06, y + 0.05, z - 0.04, q * 0.4 + k * 0.2, -0.1, -1, 0, -1, 0, 0.24, 0.06)
   })
   b.scatter(0)
 }
@@ -263,18 +401,37 @@ export function double(b: Rig, e: Enemy, m: Motion) {
   b.box(0xd3a24a, 0, -0.06, -0.27, 0.14, 0.13, 0.04)
   b.part('orb', teal, 0, 0.24, 0, 0.82, 0.52, 0.58)
   b.box(blend(teal, bone, 0.3), 0.19, 0.0, -0.305, 0.2, 0.2, 0.02, 0, 0.15)
-  for (let i = 0; i < 4; i++) b.rod(bone, 0.12 + i * 0.045, 0.12 - (i % 2) * 0.24, -0.32, 0.12 + i * 0.045, 0.06 - (i % 2) * 0.2, -0.32, 0.014)
+  for (let i = 0; i < 4; i++)
+    b.rod(bone, 0.12 + i * 0.045, 0.12 - (i % 2) * 0.24, -0.32, 0.12 + i * 0.045, 0.06 - (i % 2) * 0.2, -0.32, 0.014)
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU,
       l = 0.2 + 0.07 * sin(i * 5.3)
-    b.rod(i % 3 ? straw : blend(straw, wood, 0.3), cos(a) * 0.4, -0.6, sin(a) * 0.3, cos(a) * 0.5 + m.lagX * 0.1, -0.6 - l, sin(a) * 0.4 + m.lagZ * 0.1, 0.045, false, 'taper')
+    b.rod(
+      i % 3 ? straw : blend(straw, wood, 0.3),
+      cos(a) * 0.4,
+      -0.6,
+      sin(a) * 0.3,
+      cos(a) * 0.5 + m.lagX * 0.1,
+      -0.6 - l,
+      sin(a) * 0.4 + m.lagZ * 0.1,
+      0.045,
+      false,
+      'taper',
+    )
   }
   // The pack is a biscuit tin, with a disc painted where the lamp would be.
   b.box(0x8b8468, 0, 0.18, 0.4, 0.46, 0.5, 0.26)
   b.box(iron, 0, 0.18, 0.4, 0.48, 0.06, 0.28)
   b.part('cylinder', 0x7fcfc0, 0, 0.24, 0.54, 0.2, 0.03, 0.2, 0, 0, PI / 2)
   // The head: sacking, tied at the neck, two goggles painted on and one of them running.
-  b.push(sin(ph) * 0.03 * run, 0.72, -0.04, sin(t * 0.9) * 0.12 + stun * sin(t * 6) * 0.5, m.gaze * 0.7, sin(t * 2.3) * 0.05 + 0.1 + stun * 0.3)
+  b.push(
+    sin(ph) * 0.03 * run,
+    0.72,
+    -0.04,
+    sin(t * 0.9) * 0.12 + stun * sin(t * 6) * 0.5,
+    m.gaze * 0.7,
+    sin(t * 2.3) * 0.05 + 0.1 + stun * 0.3,
+  )
   b.part('orb', sack, 0, 0, 0, 0.5, 0.54, 0.48)
   b.part('dome', teal, 0, 0.13, 0.05, 0.62, 0.44, 0.62, 0, 0, 0.18)
   b.part('orb', tealDark, 0, 0.0, 0.15, 0.6, 0.6, 0.46)
@@ -282,13 +439,27 @@ export function double(b: Rig, e: Enemy, m: Motion) {
   for (const k of sides) {
     const wide = 1 + ready * 0.25
     b.part('cylinder', ink, k * 0.115, 0.03, -0.225, 0.19 * wide, 0.04, 0.19 * wide, 0, 0, PI / 2)
-    b.part('cylinder', blend(0xffb35c, 0xfff0c0, ready), k * 0.115, 0.03, -0.24, 0.12 * wide, 0.04, 0.12 * wide, 0, 0, PI / 2, true)
+    b.part(
+      'cylinder',
+      blend(0xffb35c, 0xfff0c0, ready),
+      k * 0.115,
+      0.03,
+      -0.24,
+      0.12 * wide,
+      0.04,
+      0.12 * wide,
+      0,
+      0,
+      PI / 2,
+      true,
+    )
   }
   b.rod(ink, 0.14, -0.05, -0.235, 0.15, -0.17, -0.2, 0.022)
   // A mouth sewn shut.
   b.rod(ink, -0.12, -0.13, -0.215, 0.1, -0.15, -0.215, 0.02)
   for (let i = 0; i < 4; i++) b.rod(ink, -0.1 + i * 0.06, -0.1, -0.22, -0.1 + i * 0.06, -0.18, -0.21, 0.014)
-  for (let i = 0; i < 6; i++) b.rod(straw, (i - 2.5) * 0.06, -0.24, -0.08, (i - 2.5) * 0.11, -0.38 - (i % 2) * 0.05, -0.16, 0.03, false, 'taper')
+  for (let i = 0; i < 6; i++)
+    b.rod(straw, (i - 2.5) * 0.06, -0.24, -0.08, (i - 2.5) * 0.11, -0.38 - (i % 2) * 0.05, -0.16, 0.03, false, 'taper')
   b.pop()
   // The scarf, and its two tails dragging behind the way they move.
   b.part('ring', scarf, 0, 0.45, -0.01, 0.6, 0.6, 1.9, 0, 0, PI / 2)
@@ -300,7 +471,22 @@ export function double(b: Rig, e: Enemy, m: Motion) {
       const X = x + m.lagX * 0.24 + k * 0.05 + sin(t * 3 + j + k) * 0.04,
         Y = y - 0.17 + clamp(abs(m.speed) * 0.02, 0, 0.13) + sin(t * 4 - j) * 0.03,
         Z = z + 0.15 + m.lagZ * 0.18
-      b.aim('box', j % 2 ? scarf : scarfDark, (x + X) / 2, (y + Y) / 2, (z + Z) / 2, X - x, Y - y, Z - z, 0, 0, 1, 0.2 - j * 0.01, 0.27, 0.045)
+      b.aim(
+        'box',
+        j % 2 ? scarf : scarfDark,
+        (x + X) / 2,
+        (y + Y) / 2,
+        (z + Z) / 2,
+        X - x,
+        Y - y,
+        Z - z,
+        0,
+        0,
+        1,
+        0.2 - j * 0.01,
+        0.27,
+        0.045,
+      )
       x = X
       y = Y
       z = Z
@@ -320,13 +506,38 @@ export function double(b: Rig, e: Enemy, m: Motion) {
     lz = -0.12 - sin(ph) * 0.4 * run
   b.limb(teal, -0.4, 0.32, 0, -0.56, 0.08, 0.04 + lz * 0.4, 0.26, teal)
   b.limb(teal, -0.56, 0.08, 0.04 + lz * 0.4, lx, ly, lz, 0.2, teal)
-  for (let i = 0; i < 5; i++) b.rod(straw, lx, ly, lz, lx - 0.05 + (i - 2) * 0.05, ly - 0.2 - (i % 2) * 0.05, lz - 0.05 + (i % 3) * 0.04, 0.035, false, 'taper')
+  for (let i = 0; i < 5; i++)
+    b.rod(
+      straw,
+      lx,
+      ly,
+      lz,
+      lx - 0.05 + (i - 2) * 0.05,
+      ly - 0.2 - (i % 2) * 0.05,
+      lz - 0.05 + (i % 3) * 0.04,
+      0.035,
+      false,
+      'taper',
+    )
   b.push(gx, gy, gz, 0, m.gaze * 0.9 + kick * 0.6)
   b.part('cylinder', 0x6f7a80, 0, 0.02, -0.22, 0.14, 0.86, 0.14, 0, 0, PI / 2)
   b.part('cylinder', rust, 0, 0.02, -0.36, 0.17, 0.1, 0.17, 0, 0, PI / 2)
   b.part('cylinder', rust, 0, 0.02, 0.02, 0.17, 0.08, 0.17, 0, 0, PI / 2)
   b.box(wood, 0, -0.08, 0.1, 0.09, 0.2, 0.16, 0, 0, 0.3)
-  b.part('orb', blend(0x6b3a20, 0xffe0a0, max(ready, pop)), 0, 0.02, -0.67, 0.13 + 0.1 * pop, 0.13 + 0.1 * pop, 0.08, 0, 0, 0, true)
+  b.part(
+    'orb',
+    blend(0x6b3a20, 0xffe0a0, max(ready, pop)),
+    0,
+    0.02,
+    -0.67,
+    0.13 + 0.1 * pop,
+    0.13 + 0.1 * pop,
+    0.08,
+    0,
+    0,
+    0,
+    true,
+  )
   b.pop()
   const hips = sides.map((k) => b.out(k * 0.18, -0.55, 0))
   b.pop()

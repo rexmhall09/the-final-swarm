@@ -49,7 +49,9 @@ export function ring(g: Run, l: Loot) {
 }
 /** What is still fighting round the post. */
 const fighting = (g: Run, l: Loot) =>
-  g.foes.filter((e) => e.life > 0 && !e.boss && e.alert && e.type !== 'Harvester' && e.type !== 'Sea' && distance(e.p, l.p) < FIELD).length
+  g.foes.filter(
+    (e) => e.life > 0 && !e.boss && e.alert && e.type !== 'Harvester' && e.type !== 'Sea' && distance(e.p, l.p) < FIELD,
+  ).length
 
 type Place = (g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcement?: boolean) => void
 
@@ -87,7 +89,9 @@ function call(g: Run, l: Loot, place: Place) {
     first = g.foes.length
   let sent = 0
   for (let k = 0; k < 42 && sent < groups; k++) {
-    const at = l.p.clone().addScaledVector(heading(from + (sent * TAU) / groups + k * 0.7), (g.area > 2 ? 11 - (k % 7) : 19 + (k % 4)))
+    const at = l.p
+      .clone()
+      .addScaledVector(heading(from + (sent * TAU) / groups + k * 0.7), g.area > 2 ? 11 - (k % 7) : 19 + (k % 4))
     at.y = g.map.ground(at.x, at.z)
     if (at.y < -4 || Math.abs(at.y - l.p.y) > 5 || g.map.resolve(at, 0.8, 2, 0.24) > at.y + 0.33) continue
     if (distance(at, g.p) < 4.5) continue

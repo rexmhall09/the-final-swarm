@@ -11,7 +11,8 @@ const m = village(),
 /** A spot in the fort's own axes, on the map. */
 const at = (u: number, v: number, y = 0) => new V(fort.p.x + u * c - v * sn, base + y, fort.p.z + u * sn + v * c)
 /** A spot so far round (0 is the gate) and so far out, from the middle of the yard or of the round room. */
-const round = (a: number, r: number, y = 0, [u, v] = [0, 0]) => at(u + Math.sin((a * Math.PI) / 180) * r, v + Math.cos((a * Math.PI) / 180) * r, y)
+const round = (a: number, r: number, y = 0, [u, v] = [0, 0]) =>
+  at(u + Math.sin((a * Math.PI) / 180) * r, v + Math.cos((a * Math.PI) / 180) * r, y)
 
 /** Everywhere that can be got to from a spot in half-metre steps, rising no more than `jump` in one. */
 function roam(first: V, jump: number, keep: (p: V) => boolean = () => true) {
@@ -20,7 +21,12 @@ function roam(first: V, jump: number, keep: (p: V) => boolean = () => true) {
     queue = [first]
   got.set(key(first), first)
   for (const p of queue)
-    for (const [dx, dz] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
+    for (const [dx, dz] of [
+      [0.5, 0],
+      [-0.5, 0],
+      [0, 0.5],
+      [0, -0.5],
+    ]) {
       const q = new V(p.x + dx, p.y, p.z + dz)
       if (Math.hypot(q.x - fort.p.x, q.z - fort.p.z) > 32 || !keep(q)) continue
       // Slides along what it brushes, as a scavenger does.
@@ -33,7 +39,8 @@ function roam(first: V, jump: number, keep: (p: V) => boolean = () => true) {
       got.set(key(q), q)
       queue.push(q)
     }
-  return (to: V, by = 0.7) => [...got.values()].some((p) => Math.hypot(p.x - to.x, p.z - to.z) < by && Math.abs(p.y - to.y) < 0.35)
+  return (to: V, by = 0.7) =>
+    [...got.values()].some((p) => Math.hypot(p.x - to.x, p.z - to.z) < by && Math.abs(p.y - to.y) < 0.35)
 }
 const gate = round(0, 16)
 gate.y = m.ground(gate.x, gate.z)
@@ -59,7 +66,14 @@ test('the covered way goes from the yard, through the round room, to the heather
   expect(got(out)).toBe(true)
   // And that is by way of the room: with it stopped up, what is beyond it is out of reach from the leg.
   const mouth = round(WAY.at, 5)
-  const leg = roam(mouth, 0.36, (p) => under(p) && Math.hypot(p.x - at(u, v).x, p.z - at(u, v).z) < 11 && Math.hypot(p.x - at(u, v).x, p.z - at(u, v).z) > 2)
+  const leg = roam(
+    mouth,
+    0.36,
+    (p) =>
+      under(p) &&
+      Math.hypot(p.x - at(u, v).x, p.z - at(u, v).z) < 11 &&
+      Math.hypot(p.x - at(u, v).x, p.z - at(u, v).z) > 2,
+  )
   expect(leg(round(45, 6, 0, [u, v]))).toBe(false)
 })
 
@@ -74,7 +88,8 @@ test('its walls and roofs hold', () => {
   }
   expect(m.trace(mid, at(u, v, 9))).toBeLessThan(0.4)
   // The parapet cannot be jumped from outside; the broken places can be got over.
-  for (const a of [30, 45, -40, -120, 150, 180]) expect(m.trace(round(a, 15, 1.2), round(a, 9.5, 1.2))).toBeLessThan(0.6)
+  for (const a of [30, 45, -40, -120, 150, 180])
+    expect(m.trace(round(a, 15, 1.2), round(a, 9.5, 1.2))).toBeLessThan(0.6)
   const yard = (p: V) => Math.hypot(p.x - gate.x, p.z - gate.z) > 4.5
   const from = round(78.75, 16)
   expect(roam(from, 1.4, yard)(at(0, 0))).toBe(true)
@@ -83,7 +98,9 @@ test('its walls and roofs hold', () => {
 })
 
 test('what was left there can be reached', () => {
-  const finds = m.stock.filter(([x, s]) => Math.hypot(x - fort.p.x, s + fort.p.z) < 28 && Math.hypot(x + 49, s - 42) > 9)
+  const finds = m.stock.filter(
+    ([x, s]) => Math.hypot(x - fort.p.x, s + fort.p.z) < 28 && Math.hypot(x + 49, s - 42) > 9,
+  )
   expect(finds.map((l) => l[2]).sort()).toEqual(['Cell', 'Scrap', 'Upgrade'])
   const got = roam(gate, 0.36)
   for (const [x, s, , , up] of finds) {

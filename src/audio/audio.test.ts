@@ -28,7 +28,8 @@ function sower(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-const nameSeed = (name: string) => [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261 ^ SEED)
+const nameSeed = (name: string) =>
+  [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261 ^ SEED)
 /** Run `fn` with chance fixed to `seed`, and give the real thing back after, whatever happens. */
 function sown<T>(seed: number, fn: () => T): T {
   const real = Math.random
@@ -282,7 +283,8 @@ class FBufferSource extends FSource {
     super.start(when)
     this.offset = offset
     // A buffer that does not loop ends by itself, heard or not, as it does in a browser.
-    if (this.buffer && !this.loop) this.t1 = min(this.t1, when + (this.buffer.duration - offset) / max(0.01, this.playbackRate.value))
+    if (this.buffer && !this.loop)
+      this.t1 = min(this.t1, when + (this.buffer.duration - offset) / max(0.01, this.playbackRate.value))
   }
   stop(when = 0) {
     this.t1 = min(this.t1, finite(when, 'when'))
@@ -511,13 +513,56 @@ class FContext {
  * them is clearer still; and the rare, large things are the loudest.
  */
 const TARGET: Record<Sound, number> = {
-  step: -33, metal: -33, splash: -31, leap: -31, land: -28, dash: -28, ready: -36, hover: -30,
-  fire: -25, hit: -28, crit: -23, armor: -26, hot: -26, cool: -29, hurt: -20, break: -25, fall: -29,
-  pickup: -29, open: -25, online: -26, deny: -30, target: -26, explode: -21, blast: -19, burst: -25,
-  alarm: -22, screech: -24, snarl: -24, swing: -26, shock: -21, grind: -25, freeze: -27, suck: -26,
-  latch: -27, warp: -27, block: -25, heal: -37, lift: -30, lightShot: -35, heavyShot: -30, zap: -35,
+  step: -33,
+  metal: -33,
+  splash: -31,
+  leap: -31,
+  land: -28,
+  dash: -28,
+  ready: -36,
+  hover: -30,
+  fire: -25,
+  hit: -28,
+  crit: -23,
+  armor: -26,
+  hot: -26,
+  cool: -29,
+  hurt: -20,
+  break: -25,
+  fall: -29,
+  pickup: -29,
+  open: -25,
+  online: -26,
+  deny: -30,
+  target: -26,
+  explode: -21,
+  blast: -19,
+  burst: -25,
+  alarm: -22,
+  screech: -24,
+  snarl: -24,
+  swing: -26,
+  shock: -21,
+  grind: -25,
+  freeze: -27,
+  suck: -26,
+  latch: -27,
+  warp: -27,
+  block: -25,
+  heal: -37,
+  lift: -30,
+  lightShot: -35,
+  heavyShot: -30,
+  zap: -35,
   lance: -21.5,
-  droneLost: -27, hack: -28, door: -22, shift: -19, collapse: -15.5, death: -21, breach: -16, silence: -39,
+  droneLost: -27,
+  hack: -28,
+  door: -22,
+  shift: -19,
+  collapse: -15.5,
+  death: -21,
+  breach: -16,
+  silence: -39,
 }
 /** The volume the game gives each cue, where it is not 1. */
 const VOLUME: Partial<Record<Sound, number>> = { step: 0.61, metal: 0.61, splash: 0.61 }
@@ -730,14 +775,22 @@ function scene(mood: Mood = calm(), volume = 1) {
 /** One cue on its own, a few metres away, at full master volume. */
 function solo(kind: Sound, distance = 3, volume = 1, mood?: Mood, seconds = 1.2) {
   const { ctx, mix } = scene(mood)
-  const take = run(mix, ctx, seconds, () => mood ?? calm(), [{ t: 0.2, cue: cue(kind, at(0, distance), volume) }], false)
+  const take = run(
+    mix,
+    ctx,
+    seconds,
+    () => mood ?? calm(),
+    [{ t: 0.2, cue: cue(kind, at(0, distance), volume) }],
+    false,
+  )
   return { take, ...gauge(take, 0.1) }
 }
 
 const SOUNDS = Object.keys(TARGET) as Sound[]
 const f1 = (x: number) => x.toFixed(1).padStart(6)
 
-const measure = (kind: Sound, distance = 3) => solo(kind, distance, VOLUME[kind] ?? 1, undefined, LONG.includes(kind) ? 7 : 2)
+const measure = (kind: Sound, distance = 3) =>
+  solo(kind, distance, VOLUME[kind] ?? 1, undefined, LONG.includes(kind) ? 7 : 2)
 
 test('every cue renders, finite, under the ceiling and at its place in the mix', () => {
   if (REPORT) console.log('cue            peak   loud   target   mean   end')
@@ -878,7 +931,11 @@ const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length
 test('the gun is the old one, kept: a soft falling note with a thump under it, lower as it heats', () => {
   const cold = Array.from({ length: 5 }, () => shape(mono(solo('fire', 0, 1, calm(), 0.8).take), start)),
     hot = Array.from({ length: 5 }, () => shape(mono(solo('fire', 0, 1, calm({ heat: 0.95 }), 0.8).take), start))
-  if (REPORT) console.log('gun', cold.map((x) => `low ${x.low.toFixed(2)} top ${x.top.toFixed(2)} note ${x.note.toFixed(2)}`).join(' | '))
+  if (REPORT)
+    console.log(
+      'gun',
+      cold.map((x) => `low ${x.low.toFixed(2)} top ${x.top.toFixed(2)} note ${x.note.toFixed(2)}`).join(' | '),
+    )
   // A thump in the chest under every shot, and little hiss over it.
   expect(mean(cold.map((x) => x.low))).toBeGreaterThan(0.05)
   expect(mean(cold.map((x) => x.top))).toBeLessThan(0.2)
@@ -888,7 +945,10 @@ test('the gun is the old one, kept: a soft falling note with a thump under it, l
 
 test('a shot that lands is heard landing a moment after the gun, as struck metal and never twice the same', () => {
   const { ctx, mix } = scene(calm({ area: 0 })),
-    one = gauge(run(mix, ctx, 1, () => calm(), [{ t: 0.2, cue: cue('hit', at(0, 1)) }], false), 0.2)
+    one = gauge(
+      run(mix, ctx, 1, () => calm(), [{ t: 0.2, cue: cue('hit', at(0, 1)) }], false),
+      0.2,
+    )
   // The gun starts 6 ms after its cue; the hit some 34 ms after that.
   expect(one.onset).toBeGreaterThan(0.03)
   expect(one.onset).toBeLessThan(0.06)
@@ -916,7 +976,13 @@ test('good news is high and bright; danger is low and dark', () => {
     list.map((k) => spectrum(mono(solo(k, 3, VOLUME[k] ?? 1, undefined, 0.8).take), start).centroid)
   const a = bright(success),
     d = bright(danger)
-  if (REPORT) console.log('centroid success', a.map((x) => x.toFixed(0)).join(' '), 'danger', d.map((x) => x.toFixed(0)).join(' '))
+  if (REPORT)
+    console.log(
+      'centroid success',
+      a.map((x) => x.toFixed(0)).join(' '),
+      'danger',
+      d.map((x) => x.toFixed(0)).join(' '),
+    )
   expect(mean(a)).toBeGreaterThan(mean(d) * 1.35)
   // And every blow that lands on the scavenger is louder than everything they do well.
   expect(TARGET.hurt).toBeGreaterThan(TARGET.crit)
@@ -924,7 +990,8 @@ test('good news is high and bright; danger is low and dark', () => {
 
 test('the gun strains as it heats, and does not get louder', () => {
   // The pitch of each shot is a little chance. Shot i is the same chance, hot or cool, so the two sets differ only in the heat.
-  const shots = (heat: number) => Array.from({ length: 4 }, (_, i) => sown(7000 + i + SEED, () => solo('fire', 3, 1, calm({ heat }))))
+  const shots = (heat: number) =>
+    Array.from({ length: 4 }, (_, i) => sown(7000 + i + SEED, () => solo('fire', 3, 1, calm({ heat }))))
   const cool = shots(0),
     hot = shots(0.95),
     c = mean(cool.map((g) => spectrum(mono(g.take), start).centroid)),
@@ -996,7 +1063,11 @@ test('the sea comes across the field, wider and brighter the nearer you are', ()
       hi += top[i] ** 2
       all += x[i] ** 2
     }
-    return { sd: sqrt(pans.reduce((a, b) => a + (b - m) ** 2, 0) / pans.length), air: hi / all, loud: gauge(take, 6).mean }
+    return {
+      sd: sqrt(pans.reduce((a, b) => a + (b - m) ** 2, 0) / pans.length),
+      air: hi / all,
+      loud: gauge(take, 6).mean,
+    }
   }
   const far = heard(0.15),
     near = heard(1)
@@ -1021,7 +1092,10 @@ test('the water, wind, rain and machines each have their own place in the mix', 
     n.musicOut.disconnect()
     // The gusts and the waves are chance; a fixed start gives every place the same weather.
     ;(mix as unknown as { clock: number }).clock = 40
-    const g = gauge(run(mix, ctx, FULL ? 20 : 11, () => m), 4)
+    const g = gauge(
+      run(mix, ctx, FULL ? 20 : 11, () => m),
+      4,
+    )
     if (REPORT) console.log('bed', name.padEnd(9), f1(db(g.peak)), f1(g.mean), f1(g.loud))
     // A bed is a bed: it never nears the ceiling, and nothing in it is louder than a hit.
     expect(g.peak).toBeLessThan(0.35)
@@ -1050,7 +1124,8 @@ test('indoors the machines have a place: turn round, and they cross to the other
   // The furnace is ahead and a little right, the line of rollers hard left; facing the other way, they swap.
   const ahead = side(0),
     behind = side(PI)
-  if (REPORT) console.log('assembly room, right minus left: facing in', ahead.toFixed(3), 'facing out', behind.toFixed(3))
+  if (REPORT)
+    console.log('assembly room, right minus left: facing in', ahead.toFixed(3), 'facing out', behind.toFixed(3))
   expect(abs(ahead - behind)).toBeGreaterThan(0.04)
   expect(ahead * behind).toBeLessThan(0)
 })
@@ -1073,7 +1148,8 @@ test('what a place needs is made ahead of time: once it is ready, a fight forges
   for (const heat of [0, 1]) {
     mix.ambience(calm({ area: 1, heat, fight: 1 }), 1 / 60)
     // (The end of the game is only made in the place it happens.)
-    for (const kind of SOUNDS) if (kind !== 'breach') for (const volume of [0.61, 1]) mix.play([cue(kind, at(0, 3), volume)], ear, 0)
+    for (const kind of SOUNDS)
+      if (kind !== 'breach') for (const volume of [0.61, 1]) mix.play([cue(kind, at(0, 3), volume)], ear, 0)
   }
   if (REPORT) console.log('made ahead in', turns, 'turns; forged in the fight:', forged)
   expect(forged).toBe(0)
@@ -1087,16 +1163,17 @@ test('the music is quiet, and a fight or a guardian lifts it only a little', () 
     const t = run(mix, ctx, s, () => m)
     return { ...gauge(t, 6), take: t }
   }
-  const out = (FULL
-    ? [
-        [0, false],
-        [1, false],
-        [2, false],
-        [3, true],
-        [4, true],
-        [5, true],
-      ]
-    : [[0, false]]
+  const out = (
+    FULL
+      ? [
+          [0, false],
+          [1, false],
+          [2, false],
+          [3, true],
+          [4, true],
+          [5, true],
+        ]
+      : [[0, false]]
   ).map(([area, indoors]) => {
     const m = calm({ area: area as number, indoors: indoors as boolean }),
       quiet = take(m),
@@ -1128,10 +1205,18 @@ test('a lull between two hits does not drop the music, and a fight does not star
   n.beds.disconnect()
   const log: [number, number][] = []
   const take = (t: number) => (t < 14 ? calm({ fight: 1 }) : calm())
-  run(mix, ctx, 28, (t) => {
-    log.push([t, state.lift])
-    return take(t)
-  }, [], true, false)
+  run(
+    mix,
+    ctx,
+    28,
+    (t) => {
+      log.push([t, state.lift])
+      return take(t)
+    },
+    [],
+    true,
+    false,
+  )
   const at = (t: number) => log.find(([x]) => x >= t)![1]
   if (REPORT) console.log('lift', [1, 3, 6, 13, 15, 18, 22, 27].map((t) => at(t).toFixed(2)).join(' '))
   expect(at(1)).toBeLessThan(0.6)
@@ -1153,7 +1238,9 @@ test('the music has chords: it moves from one to the next, and stays in its key'
       found = new Set<string>()
     for (let t = 6; t < 48; t += 4) {
       const hz = spectrum(m, t, 4096, 90, 520).peak,
-        cents = Math.min(...scale.flatMap((f) => [-2, -1, 0, 1, 2].map((o) => abs(1200 * Math.log2(hz / (f * 2 ** o))))))
+        cents = Math.min(
+          ...scale.flatMap((f) => [-2, -1, 0, 1, 2].map((o) => abs(1200 * Math.log2(hz / (f * 2 ** o))))),
+        )
       expect(cents).toBeLessThan(60)
       found.add(hz.toFixed(0))
     }
@@ -1221,7 +1308,10 @@ test('death takes the world away and the pause only lowers it', () => {
   const level = (m: Mood) => {
     const { ctx, mix, n } = fresh()
     n.musicOut.disconnect()
-    return gauge(run(mix, ctx, 7, () => m), 4).mean
+    return gauge(
+      run(mix, ctx, 7, () => m),
+      4,
+    ).mean
   }
   const play = level(calm({ area: 1, rain: 1, swarm: 12 })),
     paused = level(calm({ area: 1, rain: 1, swarm: 12, menu: true })),
@@ -1253,9 +1343,22 @@ test('the worst fight the game can make stays under the ceiling and is still pla
   const { ctx, mix } = fresh()
   const mood = calm({ area: 2, rain: 1, sea: 1, fight: 1, boss: true, swarm: 40, heat: 0.9, speed: 1 })
   const cues: Timed[] = []
-  const kinds: Sound[] = ['lightShot', 'heavyShot', 'zap', 'burst', 'explode', 'blast', 'hurt', 'shock', 'screech', 'droneLost']
-  for (let t = 0.5; t < 7; t += 1 / 6) cues.push({ t, cue: cue('fire', at(0, 0)) }, { t, cue: cue(t % 1 < 0.2 ? 'crit' : 'hit', at(0, 0)) })
-  for (let t = 0.5; t < 7; t += 0.04) cues.push({ t, cue: cue(kinds[floor(random() * kinds.length)], at(rnd(-25, 25), rnd(-25, 25))) })
+  const kinds: Sound[] = [
+    'lightShot',
+    'heavyShot',
+    'zap',
+    'burst',
+    'explode',
+    'blast',
+    'hurt',
+    'shock',
+    'screech',
+    'droneLost',
+  ]
+  for (let t = 0.5; t < 7; t += 1 / 6)
+    cues.push({ t, cue: cue('fire', at(0, 0)) }, { t, cue: cue(t % 1 < 0.2 ? 'crit' : 'hit', at(0, 0)) })
+  for (let t = 0.5; t < 7; t += 0.04)
+    cues.push({ t, cue: cue(kinds[floor(random() * kinds.length)], at(rnd(-25, 25), rnd(-25, 25))) })
   const take = run(mix, ctx, 8, () => mood, cues)
   const g = gauge(take, 3)
   if (REPORT) console.log('worst fight', f1(db(g.peak)), f1(g.loud), f1(g.mean), mix.load)
@@ -1292,7 +1395,11 @@ function reach(ctx: FContext) {
 
 test('a long run does not grow the graph, however busy or quiet it gets', () => {
   const { ctx, mix } = fresh()
-  const moods = [calm({ area: 0 }), calm({ area: 2, rain: 1, sea: 1, fight: 1, swarm: 30 }), calm({ area: 4, indoors: true, fight: 1, boss: true })]
+  const moods = [
+    calm({ area: 0 }),
+    calm({ area: 2, rain: 1, sea: 1, fight: 1, swarm: 30 }),
+    calm({ area: 4, indoors: true, fight: 1, boss: true }),
+  ]
   // Twelve minutes of fighting and wandering, a frame at a time, without rendering a sample.
   const sizes: number[] = []
   let frame = 0
@@ -1301,7 +1408,12 @@ test('a long run does not grow the graph, however busy or quiet it gets', () => 
     const m = moods[floor(t / 100) % 3]
     mix.ambience(m, 1 / 60)
     if (frame % 3 === 0) {
-      const burst: Cue[] = [cue('fire', at(0, 0)), cue(frame % 9 ? 'hit' : 'crit', at(0, 0)), cue('lightShot', at(rnd(-9, 9), rnd(-9, 9))), cue('step', at(0, 0), 0.8)]
+      const burst: Cue[] = [
+        cue('fire', at(0, 0)),
+        cue(frame % 9 ? 'hit' : 'crit', at(0, 0)),
+        cue('lightShot', at(rnd(-9, 9), rnd(-9, 9))),
+        cue('step', at(0, 0), 0.8),
+      ]
       mix.play(burst, ear, 0)
     }
     if (frame % 600 === 0) {
@@ -1326,25 +1438,46 @@ test('a long run does not grow the graph, however busy or quiet it gets', () => 
 // installed; each cue made from them has to sit where the forged cue sits in the mix.
 const ffmpeg = Bun.which('ffmpeg')
 function decode(name: string) {
-  const out = Bun.spawnSync([ffmpeg!, '-loglevel', 'error', '-i', `${import.meta.dir}/../../public/sfx/${name}.mp3`, '-f', 'f32le', '-ac', '1', '-ar', '44100', '-'])
-  return { data: new Float32Array(out.stdout.buffer.slice(out.stdout.byteOffset, out.stdout.byteOffset + out.stdout.byteLength)), sr: 44100 }
-}
-;(ffmpeg ? test : bunTest.skip)('every recorded cue sits at the place in the mix of the forged one it stands in for', () => {
-  for (const family of Object.keys(FAMILIES) as Family[]) setRecordings(family, FAMILIES[family].map(decode))
-  try {
-    const heard = (['step', 'land', 'hit', 'armor', 'explode', 'blast'] as Sound[]).map((kind) => {
-      const g = measure(kind)
-      if (REPORT) console.log(`recorded ${kind.padEnd(10)} ${f1(db(g.peak))} ${f1(g.loud)} ${f1(TARGET[kind])}`)
-      return { kind, g }
-    })
-    for (const { kind, g } of heard) {
-      expect(g.peak).toBeLessThan(0.99)
-      expect(abs(g.loud - TARGET[kind])).toBeLessThan(kind === 'step' ? 4.5 : 3)
-    }
-  } finally {
-    clearRecordings()
+  const out = Bun.spawnSync([
+    ffmpeg!,
+    '-loglevel',
+    'error',
+    '-i',
+    `${import.meta.dir}/../../public/sfx/${name}.mp3`,
+    '-f',
+    'f32le',
+    '-ac',
+    '1',
+    '-ar',
+    '44100',
+    '-',
+  ])
+  return {
+    data: new Float32Array(
+      out.stdout.buffer.slice(out.stdout.byteOffset, out.stdout.byteOffset + out.stdout.byteLength),
+    ),
+    sr: 44100,
   }
-})
+}
+;(ffmpeg ? test : bunTest.skip)(
+  'every recorded cue sits at the place in the mix of the forged one it stands in for',
+  () => {
+    for (const family of Object.keys(FAMILIES) as Family[]) setRecordings(family, FAMILIES[family].map(decode))
+    try {
+      const heard = (['step', 'land', 'hit', 'armor', 'explode', 'blast'] as Sound[]).map((kind) => {
+        const g = measure(kind)
+        if (REPORT) console.log(`recorded ${kind.padEnd(10)} ${f1(db(g.peak))} ${f1(g.loud)} ${f1(TARGET[kind])}`)
+        return { kind, g }
+      })
+      for (const { kind, g } of heard) {
+        expect(g.peak).toBeLessThan(0.99)
+        expect(abs(g.loud - TARGET[kind])).toBeLessThan(kind === 'step' ? 4.5 : 3)
+      }
+    } finally {
+      clearRecordings()
+    }
+  },
+)
 
 test('thunder rolls densely, and enough of it lies where a phone or a laptop can play it', () => {
   const k = new Kit(24000),

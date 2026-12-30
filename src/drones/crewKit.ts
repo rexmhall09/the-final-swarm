@@ -80,7 +80,11 @@ export function rotor(
     K.broke = true
     turn(0.3, 0, x ? -Math.sign(x) * 0.62 : 0.5)
   }
-  turn(tilt + K.lean + 0.05 * K.live * sin(K.t * 1.9 + own), 0, roll + K.roll + 0.05 * K.live * sin(K.t * 1.5 + own * 1.7))
+  turn(
+    tilt + K.lean + 0.05 * K.live * sin(K.t * 1.9 + own),
+    0,
+    roll + K.roll + 0.05 * K.live * sin(K.t * 1.5 + own * 1.7),
+  )
   if (shroud === IVORY || (K.type > 26 && shroud === IVORY2)) shroud = K.C
   const reach = kind === 0 ? 0.41 * d : 0.46 * d
   if (kind === 0) model('duct', shroud, 0, 0, 0, d)
@@ -94,7 +98,16 @@ export function rotor(
   if (kind === 0 && (x || z)) {
     const ax = Math.abs(x) >= Math.abs(z)
     const o = 0.488 * d
-    glow('box', K.L, ax ? Math.sign(x) * o : 0, 0.02 * d, ax ? 0 : Math.sign(z) * o, ax ? 0.035 * d : 0.13 * d, 0.035 * d, ax ? 0.13 * d : 0.035 * d)
+    glow(
+      'box',
+      K.L,
+      ax ? Math.sign(x) * o : 0,
+      0.02 * d,
+      ax ? 0 : Math.sign(z) * o,
+      ax ? 0.035 * d : 0.13 * d,
+      0.035 * d,
+      ax ? 0.13 * d : 0.035 * d,
+    )
   }
   pop()
 }
@@ -120,7 +133,17 @@ export function eye(x: number, y: number, z: number, r: number, rim = METAL) {
   model('lens', rim, 0, 0, 0, r)
   glow('cylinder', K.L, 0, 0, -r * 0.74, r * 1.02, r * 0.1, r * 1.02 * (1 - 0.9 * K.shut), PI / 2)
   part('cylinder', INNARD, 0, 0, -r * 0.78, r * 0.62, r * 0.1, r * 0.62 * (1 - 0.9 * K.shut), PI / 2)
-  glow('cylinder', mix(K.L, 0xffffff, 0.7), -r * 0.2, r * 0.2, -r * 0.84, r * 0.2, r * 0.04, r * 0.2 * (1 - 0.9 * K.shut), PI / 2)
+  glow(
+    'cylinder',
+    mix(K.L, 0xffffff, 0.7),
+    -r * 0.2,
+    r * 0.2,
+    -r * 0.84,
+    r * 0.2,
+    r * 0.04,
+    r * 0.2 * (1 - 0.9 * K.shut),
+    PI / 2,
+  )
   pop()
 }
 
@@ -204,7 +227,18 @@ export function flare(x: number, y: number, z: number, len: number) {
 }
 
 // A bolted plate laid over a hull, a touch proud of it; salvaged ones sit a little askew.
-export function plate(c: number, x: number, y: number, z: number, w: number, h: number, d: number, rx = 0, ry = 0, rz = 0) {
+export function plate(
+  c: number,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+) {
   part('box', c, x, y, z, w, h, d, rx, ry, rz)
 }
 

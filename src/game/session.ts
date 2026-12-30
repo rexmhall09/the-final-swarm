@@ -156,7 +156,12 @@ export type Sound =
   | 'breach'
   | 'silence'
 export type Cue = { kind: Sound; p: V; volume: number }
-export type Loot = { p: V; kind: Stock; n: number; age: number; uid: number   /** Put there by the place itself, not dropped: it never fades. */
+export type Loot = {
+  p: V
+  kind: Stock
+  n: number
+  age: number
+  uid: number /** Put there by the place itself, not dropped: it never fades. */
   placed?: boolean
 }
 export type Beam = { a: V; b: V; via?: V; c: number; width: number; duration: number; life: number }
@@ -669,13 +674,7 @@ export class Run {
     // Health rises more slowly past the crossing. Damage and wave pressure
     // keep rising, but a long detour shouldn't make the aisles impassable.
     const t = this.t / 1580
-    return (
-      1 +
-      min(max(this.area - 1, 0), 1) * 0.7 +
-      max(0, this.area - 2) * 0.6 +
-      min(t, 1) +
-      max(0, t - 1) * 0.55
-    )
+    return 1 + min(max(this.area - 1, 0), 1) * 0.7 + max(0, this.area - 2) * 0.6 + min(t, 1) + max(0, t - 1) * 0.55
   }
   get recover() {
     return 1.66 / (1 + 0.2 * this.u[21]) / bonus(this, 'move', 1.3)
@@ -945,8 +944,7 @@ export class Run {
     else if (kind === 'Pick') {
       this.grant(n, l.p, false, handful(n))
       close(this, l)
-    }
-    else {
+    } else {
       const power = kind === 'Hack' || kind === 'Repair' || kind === 'Tune',
         gear = kind === 'Tune' || kind === 'Slot',
         price = cost(kind, this.u, this.area, n)
@@ -965,7 +963,12 @@ export class Run {
         this.ring(l.p, 0x72ffcf, 3)
       }
     }
-    this.sparks(l.p, kind === 'Upgrade' || kind === 'Pick' || kind === 'Tune' || kind === 'Slot' ? 0xffda77 : 0x6bffcb, 24, 6)
+    this.sparks(
+      l.p,
+      kind === 'Upgrade' || kind === 'Pick' || kind === 'Tune' || kind === 'Slot' ? 0xffda77 : 0x6bffcb,
+      24,
+      6,
+    )
     this.stock.splice(this.stock.indexOf(l), 1)
     this.near = undefined
     return true
@@ -1341,7 +1344,14 @@ export class Run {
   nearest(p: V, r: number, except?: Enemy, visible = true) {
     let found: Enemy | undefined
     for (const e of this.foes) {
-      if (e === except || e.life <= 0 || e.hidden || (!e.alert && e.type === 'Harvester') || (e.type === 'Listener' && !e.roused)) continue
+      if (
+        e === except ||
+        e.life <= 0 ||
+        e.hidden ||
+        (!e.alert && e.type === 'Harvester') ||
+        (e.type === 'Listener' && !e.roused)
+      )
+        continue
       const d = p.distanceTo(e.p)
       if (d < r && (!visible || this.map.trace(p, e.p) > 0.985)) {
         found = e

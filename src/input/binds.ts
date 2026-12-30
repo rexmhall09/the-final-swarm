@@ -49,7 +49,10 @@ export const plainSetup = (): Setup => ({
 export const codeOf = (code: string) => (code.startsWith('Shift') ? 'Shift' : code)
 /** Keys the browser or the system would act on as well, or that must keep pausing. */
 export const allowed = (code: string) =>
-  /^\w+$/.test(code) && !/^(Escape|Meta|OS|Control|Alt|ContextMenu|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Unidentified|F\d|Mouse[5-9])/.test(code)
+  /^\w+$/.test(code) &&
+  !/^(Escape|Meta|OS|Control|Alt|ContextMenu|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Unidentified|F\d|Mouse[5-9])/.test(
+    code,
+  )
 
 /** What a key does, if anything. */
 export const actionOf = (s: Setup, code: string) => every.find((a) => s.keys[a].includes(code))
@@ -57,7 +60,9 @@ export const actionOf = (s: Setup, code: string) => every.find((a) => s.keys[a].
 /** Gives an action a key in one of its two places, taking it from whatever had it. No code empties the place. */
 export function bind(s: Setup, a: Action, place: number, code?: string): Setup {
   if (code && !allowed(code)) return s
-  const keys = Object.fromEntries(every.map((b) => [b, s.keys[b].map((c) => (code && c === code ? undefined : c))])) as Binds
+  const keys = Object.fromEntries(
+    every.map((b) => [b, s.keys[b].map((c) => (code && c === code ? undefined : c))]),
+  ) as Binds
   keys[a][place] = code
   return { ...s, keys }
 }
@@ -86,14 +91,19 @@ const names: Record<string, string> = {
 }
 /** What a key is called on the screen. */
 export const nameOf = (code: string) =>
-  names[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ').replace(/([a-z])([A-Z])/g, '$1 $2')
+  names[code] ??
+  code
+    .replace(/^(Key|Digit)/, '')
+    .replace(/^Numpad/, 'Num ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
 /** The first key of an action, by name, for prompts. */
 export function keyFor(s: Setup, a: Action) {
   const code = s.keys[a].find(Boolean)
   return code ? nameOf(code) : '?'
 }
 /** Fills `{dash}` and the like in a prompt with the key that does it. */
-export const spell = (named: (a: Action) => string, text: string) => text.replace(/\{(\w+)\}/g, (all, a) => (a in actions ? named(a as Action) : all))
+export const spell = (named: (a: Action) => string, text: string) =>
+  text.replace(/\{(\w+)\}/g, (all, a) => (a in actions ? named(a as Action) : all))
 
 /** What was kept, with anything missing or unknown as it comes. A key is only ever kept for one action. */
 export function keptSetup(text: string | null): Setup {

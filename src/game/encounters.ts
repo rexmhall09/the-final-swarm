@@ -41,7 +41,8 @@ function place(g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcemen
     q.y = g.map.ground(q.x, q.z)
     if (kind === 'Sea') q.y = -1.8
     if (q.y < -5) continue
-    if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind)) g.map.resolve(q, 0.86, 2, 0.2)
+    if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind))
+      g.map.resolve(q, 0.86, 2, 0.2)
     q.y = kind === 'Sea' ? q.y : g.map.ground(q.x, q.z)
     if (q.y < -5) continue
     const e = g.spawn(kind, q, false, yaw)
@@ -145,8 +146,7 @@ export function director(g: Run, dt: number) {
 function avoid(g: Run, e: Enemy) {
   let pushed = false
   for (const other of g.foes) {
-    if (e === other || other.life <= 0 || other.hidden || abs(e.p.y - other.p.y) > e.size + other.size)
-      continue
+    if (e === other || other.life <= 0 || other.hidden || abs(e.p.y - other.p.y) > e.size + other.size) continue
     const dx = e.p.x - other.p.x,
       dz = e.p.z - other.p.z
     if (abs(dx) > 5 || abs(dz) > 5) continue
@@ -191,14 +191,7 @@ export function haul(g: Run, e: Enemy, to: V, share: number) {
 }
 // Try a tangent when cover blocks the pursuit vector. Stay on the same side
 // until sight is recovered so walkers do not oscillate at a corner.
-export function pursue(
-  g: Run,
-  e: Enemy,
-  dt: number,
-  speed: number,
-  angle = bearing(e.p, g.p),
-  lift = e.height,
-) {
+export function pursue(g: Run, e: Enemy, dt: number, speed: number, angle = bearing(e.p, g.p), lift = e.height) {
   if (e.pin > 0 || !e.mobile) return
   const m = g.map,
     at = e.p,
@@ -277,8 +270,7 @@ export function sight(g: Run, e: Enemy) {
 }
 // Whether anything stands between them: body to body, or over low cover and the brow of a rise head to head. What
 // shows its head to the scavenger sees them too.
-const spots = (g: Run, e: Enemy) =>
-  clear(g, e.p, g.chest, 0.976, 1) || clear(g, crest(e), plus(g.p, 0, 1.6), 0.976, 1)
+const spots = (g: Run, e: Enemy) => clear(g, e.p, g.chest, 0.976, 1) || clear(g, crest(e), plus(g.p, 0, 1.6), 0.976, 1)
 const crest = (e: Enemy) => plus(e.p, 0, e.size * 0.7)
 // Whether the way from one to the other is open. The share of it that may be shut is only for what brushes the near end:
 // over a long way it would let a whole wall in front of the scavenger through, so it is never more than `slack` metres.
@@ -328,7 +320,13 @@ function wake(g: Run, e: Enemy) {
     e.hidden = false
     if (e.type === 'Wall') {
       // Out through the stones: they fly all along the stretch it was lying in.
-      for (let j = 0; j < 5; j++) g.sparks(plus(e.p, 0, 0.3).addScaledVector(heading(e.yaw), -1.1 * j), j % 2 ? 0x8d8a80 : 0x6b685f, 14, 7 - j * 0.7)
+      for (let j = 0; j < 5; j++)
+        g.sparks(
+          plus(e.p, 0, 0.3).addScaledVector(heading(e.yaw), -1.1 * j),
+          j % 2 ? 0x8d8a80 : 0x6b685f,
+          14,
+          7 - j * 0.7,
+        )
       g.cue('blast', e.p, 0.7)
       g.shake = max(g.shake, 0.06)
     } else g.sparks(e.p, e.type === 'Mimic' ? 0xff573c : 0x957960, 24, 6)
@@ -425,7 +423,10 @@ export function awake(g: Run, e: Enemy, dt: number) {
   e.pin -= dt
   e.slow -= dt
   if (e.boss)
-    e.guard = min(e.max * 0.05, e.guard + ((dt * e.max) / (stand[e.type] ?? 60)) * (e.stun > 0 ? 2.5 : 1) * (e.life < e.max / 3 ? TORN : 1))
+    e.guard = min(
+      e.max * 0.05,
+      e.guard + ((dt * e.max) / (stand[e.type] ?? 60)) * (e.stun > 0 ? 2.5 : 1) * (e.life < e.max / 3 ? TORN : 1),
+    )
   e.flash = max(0, e.flash - dt * 5.32)
   e.hurt = max(0, e.hurt - dt * 6.55)
   if (e.type === 'Wall') {
@@ -471,7 +472,8 @@ function vault(g: Run, e: Enemy, windup: number, duration: number) {
   e.special = max(1.5, g.chest.y - g.map.ground(mid.x, mid.z) - e.height)
 }
 // Where to throw at a scavenger on the move, for something that flies this fast.
-const lead = (g: Run, e: Enemy, speed: number) => g.chest.clone().addScaledVector(g.velocity, (0.8 * e.p.distanceTo(g.chest)) / pace(g, speed))
+const lead = (g: Run, e: Enemy, speed: number) =>
+  g.chest.clone().addScaledVector(g.velocity, (0.8 * e.p.distanceTo(g.chest)) / pace(g, speed))
 function action(g: Run, e: Enemy, dt: number) {
   const id = e.type,
     f = (e.elapsed - e.windup) / e.duration
@@ -592,11 +594,17 @@ export function regular(g: Run, e: Enemy, dt: number) {
       // Over a grid they keep above it and close, to shoot down into the aisles.
       const grid = g.boss && g.map.nets.length > 0
       const orbit = d > (grid ? 7 : 20) ? 0 : d < (grid ? 3 : 9) ? 2.46 : 1.46
-      pursue(g, e, dt, id === 'Hunter' ? 6.76 : 4.51, a + k * (orbit + 0.23 * sin(e.clock * 1.47)), grid ? level + 4.2 : level)
+      pursue(
+        g,
+        e,
+        dt,
+        id === 'Hunter' ? 6.76 : 4.51,
+        a + k * (orbit + 0.23 * sin(e.clock * 1.47)),
+        grid ? level + 4.2 : level,
+      )
       if (ready && d < 32 && g.map.trace(e.p, g.chest) > 0.96) {
         const intercept = g.chest.clone().addScaledVector(g.velocity, g.area > 1 ? 0.45 : 0.14)
-        const target =
-          g.area > 1 && e.uid % 3 === 0 && g.fleet.length ? g.fleet[e.uid % g.fleet.length].p : intercept
+        const target = g.area > 1 && e.uid % 3 === 0 && g.fleet.length ? g.fleet[e.uid % g.fleet.length].p : intercept
         begin(g, e, 'volley', 0.57, 0.16, target, 'target')
       }
       break
@@ -627,8 +635,7 @@ export function regular(g: Run, e: Enemy, dt: number) {
     case 'Soldier':
     case 'Guard': {
       const sight = g.map.trace(e.p, g.chest) > 0.98
-      if (ready && d < 34 && sight)
-        begin(g, e, 'volley', id === 'Guard' ? 0.99 : 0.72, 0.46, g.chest, 'target')
+      if (ready && d < 34 && sight) begin(g, e, 'volley', id === 'Guard' ? 0.99 : 0.72, 0.46, g.chest, 'target')
       else
         pursue(
           g,
@@ -676,8 +683,7 @@ export function regular(g: Run, e: Enemy, dt: number) {
       if (high && id === 'Crawler' && d < 24) begin(g, e, 'volley', 0.6, 0.31, g.chest, 'snarl')
       else if (high && id !== 'Crawler' && d < 15) vault(g, e, 0.6, 0.7)
       else if (ready && d < 2.31) begin(g, e, 'bite', 0.48, 0.32, g.chest, 'snarl')
-      else if (ready && d < 12 && d > 4 && id !== 'Crawler')
-        begin(g, e, 'lunge', 0.72, 0.63, g.chest, 'snarl')
+      else if (ready && d < 12 && d > 4 && id !== 'Crawler') begin(g, e, 'lunge', 0.72, 0.63, g.chest, 'snarl')
       else if (ready && id === 'Crawler' && e.cycle % 3 === 0 && d < 18 && d > 7 && e.uid % 2 === 0)
         begin(g, e, 'volley', 0.79, 0.31, g.chest, 'snarl')
       else if (id === 'Wall' && e.cd > 0.15 && d < 9 && g.map.trace(e.p, g.chest) > 0.95)

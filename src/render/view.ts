@@ -277,7 +277,9 @@ export class View {
       })
     })
     // The lens thins these away when they stand before it (light.ts reads the mark).
-    if (p.kind === 'vein') for (const [form, { tint }] of stage.reels) if (form !== 'ico') for (let i = 1; i < tint.length; i += 3) tint[i] += 4
+    if (p.kind === 'vein')
+      for (const [form, { tint }] of stage.reels)
+        if (form !== 'ico') for (let i = 1; i < tint.length; i += 3) tint[i] += 4
     return (both[Number(near)] = { stage, roof })
   }
   // How far along the place the sky has got: it follows the scavenger, and never jumps.
@@ -334,7 +336,12 @@ export class View {
       c.position.copy(this.spy.from)
       c.lookAt(this.spy.at)
     }
-    this.light.params.body.value.set(g.chest.x, g.chest.y, g.chest.z, Number(!this.spy && !g.first && !g.death && !g.ending))
+    this.light.params.body.value.set(
+      g.chest.x,
+      g.chest.y,
+      g.chest.z,
+      Number(!this.spy && !g.first && !g.death && !g.ending),
+    )
     c.updateMatrixWorld()
   }
   private seen = new V()
@@ -499,8 +506,7 @@ export class View {
       if (d.pulse > 0) fx.halo(d.p, d.type <= 2 ? yellow : mint, 1.13, d.pulse * 0.46 * keep)
       if (d.shield > 0) fx.flare.put(d.p, this.camera.quaternion, 1.34, 1.34, ice, 0.17 * keep, 1)
       if (g.jam > 0) fx.halo(d.p, 0xff76ce, 1.8, 0.33 + 0.31 * sin(t * 27 + d.uid))
-      if (d.hp < g.botHealth * 0.34 && d.hp > 0)
-        fx.halo(plus(d.p, 0, 0.47), hot, 0.52, 0.64 + 0.32 * sin(t * 6))
+      if (d.hp < g.botHealth * 0.34 && d.hp > 0) fx.halo(plus(d.p, 0, 0.47), hot, 0.52, 0.64 + 0.32 * sin(t * 6))
     }
   }
   // A traitor is drawn as the drone it passes for, wreck and all; only its light gives it away.
@@ -522,7 +528,13 @@ export class View {
       malice: red,
       death: e.died,
     })
-    if (red > 0.02 && !e.died) this.effects.halo(plus(e.p, 0.3 * Math.sin(e.yaw), 0, -0.3 * Math.cos(e.yaw)), 0xff3020, 1.1 + 0.5 * red, 0.62 * red)
+    if (red > 0.02 && !e.died)
+      this.effects.halo(
+        plus(e.p, 0.3 * Math.sin(e.yaw), 0, -0.3 * Math.cos(e.yaw)),
+        0xff3020,
+        1.1 + 0.5 * red,
+        0.62 * red,
+      )
   }
   private gate(g: Run, t: number) {
     if (g.area === 5 || distance(g.p, g.map.goal) > 110) return
@@ -592,16 +604,20 @@ export class View {
       if (l.kind === 'Upgrade') L.lamp(plus(l.p, 0, 1.3), 0xffd468, 6.5, 0.85)
       else if (l.kind === 'Scrap' || l.kind === 'Cell') {
         if (d < 14 * 14) L.lamp(l.p, l.kind === 'Cell' ? mint : amber, 2.6, 0.6)
-      } else if (l.kind === 'Alarm' || l.kind === 'Siege') L.lamp(plus(l.p, 0, 2.6), 0xff6a3a, l.kind === 'Siege' ? 12 : 6, l.kind === 'Siege' ? 0.7 + 0.5 * sin(g.t * 9) : 0.6)
+      } else if (l.kind === 'Alarm' || l.kind === 'Siege')
+        L.lamp(
+          plus(l.p, 0, 2.6),
+          0xff6a3a,
+          l.kind === 'Siege' ? 12 : 6,
+          l.kind === 'Siege' ? 0.7 + 0.5 * sin(g.t * 9) : 0.6,
+        )
       else L.lamp(plus(l.p, 0, 0.8), l.kind === 'Hack' ? 0x8bdcff : mint, 5.5, 0.7)
     }
-    for (const s of g.projectiles)
-      L.lamp(s.p, s.style === 'ice' ? ice : s.style === 'shard' ? 0xff84a6 : hot, 4.6, 0.9)
+    for (const s of g.projectiles) L.lamp(s.p, s.style === 'ice' ? ice : s.style === 'shard' ? 0xff84a6 : hot, 4.6, 0.9)
     for (const h of g.hazards) {
       if (h.kind === 'wall') continue
       const live = h.age > h.warn
-      if (h.kind === 'blast')
-        L.lamp(plus(h.from, 0, 1.2), hot, h.radius * (live ? 3.4 : 1.8), live ? 1.7 : 0.5)
+      if (h.kind === 'blast') L.lamp(plus(h.from, 0, 1.2), hot, h.radius * (live ? 3.4 : 1.8), live ? 1.7 : 0.5)
       else if (live) L.lamp(plus(h.from, 0, 1), hot, 7, 1)
     }
     for (const e of g.foes) {
@@ -609,15 +625,11 @@ export class View {
       const charge = e.action !== 'none' && e.elapsed < e.windup ? e.elapsed / e.windup : 0
       const glow = max(charge, e.flash, e.boss ? 0.45 : 0)
       if (glow > 0.05)
-        L.lamp(
-          e.p,
-          e.type === 'Pipe' ? ice : blend(0xff4f37, 0xffb855, charge),
-          3 + e.size * 2.6,
-          glow * 1.1,
-        )
+        L.lamp(e.p, e.type === 'Pipe' ? ice : blend(0xff4f37, 0xffb855, charge), 3 + e.size * 2.6, glow * 1.1)
     }
     for (const r of g.rings)
-      if (r.p.distanceToSquared(g.muzzle) > 1) L.lamp(plus(r.p, 0, 0.6), r.c, r.radius * 1.5, (r.life / r.duration) * 0.9)
+      if (r.p.distanceToSquared(g.muzzle) > 1)
+        L.lamp(plus(r.p, 0, 0.6), r.c, r.radius * 1.5, (r.life / r.duration) * 0.9)
     for (const s of g.beams) L.lamp(s.b, s.c, 3.4 + s.width * 22, (s.life / s.duration) * 0.75)
     for (const b of g.bursts)
       if (b.n >= 12 && this.flashes.length < 12)
@@ -634,7 +646,8 @@ export class View {
     if (g.clear && g.area && g.area < 5) L.lamp(plus(g.map.goal, 0, 3), mint, 15, 0.8)
     // The lamp left alight in the round room of the ring fort.
     const lit = flame(g.map)
-    if (lit && lit.distanceToSquared(eye) < 20 * 20) L.lamp(lit, 0xffc070, 6, 0.95 + 0.06 * sin(this.clock * 9) * sin(this.clock * 5.3))
+    if (lit && lit.distanceToSquared(eye) < 20 * 20)
+      L.lamp(lit, 0xffc070, 6, 0.95 + 0.06 * sin(this.clock * 9) * sin(this.clock * 5.3))
     if (g.area === 5) shipLamps(g, this.clock, (p, c, r, k) => L.lamp(p, c, r, k))
     if (g.area === 1) caveLamps(g.map, eye, (p, c, r, k) => L.lamp(p, c, r, k))
     L.settle(eye)
@@ -677,7 +690,8 @@ export class View {
       if (e.boss && g.area === 4) finalists(brush, e, pose)
       if (e.boss && g.area === 5) core(brush, e, pose)
       dress(brush, e, pose)
-      if (e.died && e.type === 'Bog') fx.mire(g, e.p, 7.4 * smooth(0.62, 0.86, e.died), 0.85 * (1 - smooth(0.93, 1, e.died)))
+      if (e.died && e.type === 'Bog')
+        fx.mire(g, e.p, 7.4 * smooth(0.62, 0.86, e.died), 0.85 * (1 - smooth(0.93, 1, e.died)))
       if (!e.died) {
         aura(g, e, b, fx, t)
         fx.shade(g, e.p, e.size * 1.22)

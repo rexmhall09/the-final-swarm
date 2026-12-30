@@ -116,7 +116,9 @@ test('the frame loop opens the shop at the crossing and stops the controls first
   // The camera can orbit in pause. Resizing and composing a photo both redraw at zero elapsed time.
   const pause = loop.slice(loop.indexOf("if (mode === 'pause' || mode === 'bay')"), loop.indexOf('if (pace &&'))
   expect(pause).toContain('sound(dt)')
-  expect(pause).toMatch(/if \(photo\.active\) photo\.frame\(dt, controls\.cameraStick\)\s+else if \(redraw\) view\.render\(g, 0\)/)
+  expect(pause).toMatch(
+    /if \(photo\.active\) photo\.frame\(dt, controls\.cameraStick\)\s+else if \(redraw\) view\.render\(g, 0\)/,
+  )
   expect(pause).toMatch(/redraw = false\s+return/)
   expect(pause).not.toMatch(/tick\(|view\.render\(g, dt\)/)
   expect(read('./photo.ts')).toContain('view.render(g, 0)')
@@ -137,14 +139,7 @@ test('the shop fits a phone either way up, scrolls only itself, and shows the ke
   expect(css).toMatch(/\.leave:focus-visible/)
   expect(css).toMatch(/prefers-reduced-motion/)
   // Selectors a scripted playthrough uses to take, buy, trade and leave.
-  for (const s of [
-    'class="pick"',
-    'data-pick=',
-    'class="tune"',
-    'data-tune=',
-    'data-way=',
-    'class="leave"',
-  ])
+  for (const s of ['class="pick"', 'data-pick=', 'class="tune"', 'data-tune=', 'data-way=', 'class="leave"'])
     expect(shopSource).toContain(s)
   expect(shopSource).toContain('el.dataset.state = s')
   // Nothing small to read: no hint line, no picks, no giving back.

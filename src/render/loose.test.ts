@@ -29,7 +29,16 @@ test('every drone is in one piece', () => {
     const all: Piece[] = []
     const at = new V(5, 3, -2)
     companion((form, m, color) => all.push(piece(form, m, color)), {
-      at, type, yaw: 0, pitch: 0, bank: 0, t: 3.2, pulse: 0, hurt: 0, offline: false, death: 0,
+      at,
+      type,
+      yaw: 0,
+      pitch: 0,
+      bank: 0,
+      t: 3.2,
+      pulse: 0,
+      hurt: 0,
+      offline: false,
+      death: 0,
     } as Parameters<typeof companion>[1])
     expect(`${bots[type]} ${gap(all) < 0.12}`).toBe(`${bots[type]} true`)
   }

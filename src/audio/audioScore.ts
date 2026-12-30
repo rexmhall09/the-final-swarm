@@ -49,17 +49,115 @@ export interface Key {
 /** A key and a colour for each area: warmer and older outside, colder inside, unsettled at the core. */
 export const KEYS: Key[] = [
   // The village, in D: hardly any chords at all, and the call alone.
-  { root: 293.66, mode: DORIAN, cold: false, gap: 15, voicing: [0, 4, 8], plans: [[0, 0, 3, 0], [0, -1, 0, 0]], pad: 'warm', lead: 'harp', register: 1, order: [0, 0, 1], slow: 1.15 },
+  {
+    root: 293.66,
+    mode: DORIAN,
+    cold: false,
+    gap: 15,
+    voicing: [0, 4, 8],
+    plans: [
+      [0, 0, 3, 0],
+      [0, -1, 0, 0],
+    ],
+    pad: 'warm',
+    lead: 'harp',
+    register: 1,
+    order: [0, 0, 1],
+    slow: 1.15,
+  },
   // Bog, cliffs and hills: the whistle finishes what the harp began.
-  { root: 293.66, mode: AEOLIAN, cold: false, gap: 12, voicing: [0, 4, 8], plans: [[0, -2, -1, 0], [0, 2, -2, -1], [0, -2, 2, -1]], pad: 'warm', lead: 'whistle', echo: 'harp', register: 1, order: [0, 1, 0, 1, 2], slow: 1 },
+  {
+    root: 293.66,
+    mode: AEOLIAN,
+    cold: false,
+    gap: 12,
+    voicing: [0, 4, 8],
+    plans: [
+      [0, -2, -1, 0],
+      [0, 2, -2, -1],
+      [0, -2, 2, -1],
+    ],
+    pad: 'warm',
+    lead: 'whistle',
+    echo: 'harp',
+    register: 1,
+    order: [0, 1, 0, 1, 2],
+    slow: 1,
+  },
   // The causeway and island, in A: the second strain, and the fullest it gets.
-  { root: 220, mode: DORIAN, cold: false, gap: 10, voicing: [0, 4, 9], plans: [[0, 3, -1, 0], [0, -1, 3, 4], [0, 2, 3, 0]], pad: 'warm', lead: 'whistle', echo: 'harp', register: 2, order: [2, 3, 0, 1, 2, 1], slow: 1 },
+  {
+    root: 220,
+    mode: DORIAN,
+    cold: false,
+    gap: 10,
+    voicing: [0, 4, 9],
+    plans: [
+      [0, 3, -1, 0],
+      [0, -1, 3, 4],
+      [0, 2, 3, 0],
+    ],
+    pad: 'warm',
+    lead: 'whistle',
+    echo: 'harp',
+    register: 2,
+    order: [2, 3, 0, 1, 2, 1],
+    slow: 1,
+  },
   // Server halls, in C sharp: the call on glass.
-  { root: 277.18, mode: PHRYGIAN, cold: true, gap: 13, voicing: [0, 3, 7], plans: [[0, 1, 0, -1], [0, -1, 1, 0], [0, 1, 3, 0]], pad: 'cold', lead: 'glass', register: 2, order: [0, 0, 1], slow: 1.3 },
+  {
+    root: 277.18,
+    mode: PHRYGIAN,
+    cold: true,
+    gap: 13,
+    voicing: [0, 3, 7],
+    plans: [
+      [0, 1, 0, -1],
+      [0, -1, 1, 0],
+      [0, 1, 3, 0],
+    ],
+    pad: 'cold',
+    lead: 'glass',
+    register: 2,
+    order: [0, 0, 1],
+    slow: 1.3,
+  },
   // The assembly room, in C: two notes of it, turned over.
-  { root: 261.63, mode: PHRYGIAN, cold: true, gap: 9, voicing: [0, 4, 8], plans: [[0, 1, 0, -2], [0, -2, 1, 0], [0, 1, -1, 0]], pad: 'cold', lead: 'glass', echo: 'hollow', register: 2, order: [4, 5, 4, 6], slow: 1.2 },
+  {
+    root: 261.63,
+    mode: PHRYGIAN,
+    cold: true,
+    gap: 9,
+    voicing: [0, 4, 8],
+    plans: [
+      [0, 1, 0, -2],
+      [0, -2, 1, 0],
+      [0, 1, -1, 0],
+    ],
+    pad: 'cold',
+    lead: 'glass',
+    echo: 'hollow',
+    register: 2,
+    order: [4, 5, 4, 6],
+    slow: 1.2,
+  },
   // The mothership, in B, with no true fifth: the whole theme, bent, and then home.
-  { root: 246.94, mode: LOCRIAN, cold: true, gap: 8, voicing: [0, 1, 4], plans: [[0, 1, 0, -2], [0, 1, -1, 0]], pad: 'hollow', lead: 'hollow', echo: 'glass', register: 1, order: [0, 1, 2, 3], slow: 1.35 },
+  {
+    root: 246.94,
+    mode: LOCRIAN,
+    cold: true,
+    gap: 8,
+    voicing: [0, 1, 4],
+    plans: [
+      [0, 1, 0, -2],
+      [0, 1, -1, 0],
+    ],
+    pad: 'hollow',
+    lead: 'hollow',
+    echo: 'glass',
+    register: 1,
+    order: [0, 1, 2, 3],
+    slow: 1.35,
+  },
 ]
 
 /**
@@ -67,13 +165,45 @@ export const KEYS: Key[] = [
  * the second strain and its close; 4 to 6 are what is left of the call in the assembly room.
  */
 const THEME: Note[][] = [
-  [[4, 3], [7, 1], [6, 2], [4, 4]],
-  [[3, 1], [4, 1], [2, 2], [0, 5]],
-  [[4, 2], [5, 1], [7, 1], [8, 3], [7, 1], [4, 4]],
-  [[2, 2], [3, 1], [1, 1], [0, 6]],
-  [[4, 3], [7, 5]],
-  [[7, 3], [4, 5]],
-  [[4, 2], [7, 2], [6, 6]],
+  [
+    [4, 3],
+    [7, 1],
+    [6, 2],
+    [4, 4],
+  ],
+  [
+    [3, 1],
+    [4, 1],
+    [2, 2],
+    [0, 5],
+  ],
+  [
+    [4, 2],
+    [5, 1],
+    [7, 1],
+    [8, 3],
+    [7, 1],
+    [4, 4],
+  ],
+  [
+    [2, 2],
+    [3, 1],
+    [1, 1],
+    [0, 6],
+  ],
+  [
+    [4, 3],
+    [7, 5],
+  ],
+  [
+    [7, 3],
+    [4, 5],
+  ],
+  [
+    [4, 2],
+    [7, 2],
+    [6, 6],
+  ],
 ]
 
 export const degree = (k: Key, d: number) => k.root * 2 ** ((k.mode[((d % 7) + 7) % 7] + 12 * floor(d / 7)) / 12)
@@ -104,7 +234,13 @@ const INSTRUMENTS: Record<string, (k: Kit, hz: number) => Shot> = {
       f = (cycles(k, n, hz) * k.sr) / n,
       // Ten whole turns of the vibrato in the loop.
       vib = (2 * PI * 10) / n
-    for (const [h, level] of [[1, 1], [2, 0.42], [3, 0.13], [4, 0.05], [5, 0.02]]) {
+    for (const [h, level] of [
+      [1, 1],
+      [2, 0.42],
+      [3, 0.13],
+      [4, 0.05],
+      [5, 0.02],
+    ]) {
       const w = (2 * PI * f * h) / k.sr,
         depth = (0.0035 * f * h) / 4.8
       for (let i = 0; i < n; i++) x[i] += level * sin(w * i + depth * sin(vib * i))
@@ -120,7 +256,13 @@ const INSTRUMENTS: Record<string, (k: Kit, hz: number) => Shot> = {
   },
   // Glass, struck softly: two of each partial a hair apart, so that it shimmers as it dies.
   glass(k, hz) {
-    const one = (f: number) => k.modes(4.6, [[f, 1, 1.3], [f * 2.003, 0.3, 0.8], [f * 3.011, 0.13, 0.4], [f * 4.21, 0.05, 0.2]] as Mode[]),
+    const one = (f: number) =>
+        k.modes(4.6, [
+          [f, 1, 1.3],
+          [f * 2.003, 0.3, 0.8],
+          [f * 3.011, 0.13, 0.4],
+          [f * 4.21, 0.05, 0.2],
+        ] as Mode[]),
       x = k.add(one(hz), one(hz * 1.0026), 0, 0.7)
     return k.norm(k.hit(x, 6, 0.01), 0.9)
   },
@@ -129,14 +271,21 @@ const INSTRUMENTS: Record<string, (k: Kit, hz: number) => Shot> = {
     const n = k.n(3),
       x = new Float32Array(n)
     for (let h = 1; h <= 9; h++)
-      for (const cents of [-6, 0, 5]) k.tone(x, cycles(k, n, hz * h * 2 ** (cents / 1200)), (h & 1 ? 1 : 0.55) / h ** 1.55)
+      for (const cents of [-6, 0, 5])
+        k.tone(x, cycles(k, n, hz * h * 2 ** (cents / 1200)), (h & 1 ? 1 : 0.55) / h ** 1.55)
     return k.norm(x, 0.9)
   },
   // The chords inside: nearly a sine, with one partial that belongs to no chord.
   cold(k, hz) {
     const n = k.n(3),
       x = new Float32Array(n)
-    for (const [h, level] of [[1, 1], [2, 0.26], [3, 0.08], [2.76, 0.05], [0.5, 0.2]])
+    for (const [h, level] of [
+      [1, 1],
+      [2, 0.26],
+      [3, 0.08],
+      [2.76, 0.05],
+      [0.5, 0.2],
+    ])
       for (const cents of [-4, 3]) k.tone(x, cycles(k, n, hz * h * 2 ** (cents / 1200)), level)
     return k.norm(x, 0.9)
   },
@@ -144,7 +293,8 @@ const INSTRUMENTS: Record<string, (k: Kit, hz: number) => Shot> = {
   hollow(k, hz) {
     const n = k.n(3),
       x = new Float32Array(n)
-    for (const h of [1, 3, 5, 7, 9]) for (const cents of [-11, 0, 9]) k.tone(x, cycles(k, n, hz * h * 2 ** (cents / 1200)), 1 / h ** 1.25)
+    for (const h of [1, 3, 5, 7, 9])
+      for (const cents of [-11, 0, 9]) k.tone(x, cycles(k, n, hz * h * 2 ** (cents / 1200)), 1 / h ** 1.25)
     for (const cents of [-5, 5]) k.tone(x, cycles(k, n, hz * 0.5 * 2 ** (cents / 1200)), 0.4)
     return k.norm(x, 0.9)
   },
@@ -157,7 +307,20 @@ const DRUMS: Record<string, (k: Kit) => Shot> = {
       k.sum(
         0.7,
         [thud(k, f * 1.25, f * 0.7, 0.11, 1.3, 0.004), 0, 1],
-        [struck(k, 0.5, [[f * 1.59, 0.3, 0.08], [f * 2.14, 0.2, 0.06], [f * 2.65, 0.1, 0.04]] as Mode[], 0.003), 0, 0.5],
+        [
+          struck(
+            k,
+            0.5,
+            [
+              [f * 1.59, 0.3, 0.08],
+              [f * 2.14, 0.2, 0.06],
+              [f * 2.65, 0.1, 0.04],
+            ] as Mode[],
+            0.003,
+          ),
+          0,
+          0.5,
+        ],
         [k.hit(k.bp(k.noise(0.08, 'pink'), 520, 1.2), 0.014, 0.002), 0, 0.5],
       ),
       0.9,
@@ -166,23 +329,65 @@ const DRUMS: Record<string, (k: Kit) => Shot> = {
   // And with the fingertips at its edge.
   tek(k) {
     const f = rnd(196, 220)
-    return k.norm(k.sum(0.3, [thud(k, f, f * 0.8, 0.03, 1.1, 0.002), 0, 0.6], [crack(k, rnd(1500, 2100), 0.007, 1.4, 'pink'), 0, 0.8]), 0.9)
+    return k.norm(
+      k.sum(
+        0.3,
+        [thud(k, f, f * 0.8, 0.03, 1.1, 0.002), 0, 0.6],
+        [crack(k, rnd(1500, 2100), 0.007, 1.4, 'pink'), 0, 0.8],
+      ),
+      0.9,
+    )
   },
   // Indoors there is no drum: something strikes the hull, a long way down.
   hull(k) {
     const f = rnd(54, 62)
     return k.norm(
-      k.sum(1.6, [thud(k, 72, 40, 0.12, 1.6, 0.004), 0, 1], [struck(k, 1.5, [[f, 0.5, 0.3], [f * 2.41, 0.3, 0.26], [f * 4.02, 0.2, 0.18], [f * 7.2, 0.07, 0.09]] as Mode[], 0.004), 0, 0.8]),
+      k.sum(
+        1.6,
+        [thud(k, 72, 40, 0.12, 1.6, 0.004), 0, 1],
+        [
+          struck(
+            k,
+            1.5,
+            [
+              [f, 0.5, 0.3],
+              [f * 2.41, 0.3, 0.26],
+              [f * 4.02, 0.2, 0.18],
+              [f * 7.2, 0.07, 0.09],
+            ] as Mode[],
+            0.004,
+          ),
+          0,
+          0.8,
+        ],
+      ),
       0.9,
     )
   },
   // A rivet, ticking.
   rivet(k) {
-    return k.norm(k.sum(0.3, [struck(k, 0.25, [[rnd(900, 1300), 0.4, 0.04], [rnd(2100, 2900), 0.2, 0.02]] as Mode[]), 0, 1], [crack(k, 1600, 0.004, 2, 'pink'), 0, 0.5]), 0.9)
+    return k.norm(
+      k.sum(
+        0.3,
+        [
+          struck(k, 0.25, [
+            [rnd(900, 1300), 0.4, 0.04],
+            [rnd(2100, 2900), 0.2, 0.02],
+          ] as Mode[]),
+          0,
+          1,
+        ],
+        [crack(k, 1600, 0.004, 2, 'pink'), 0, 0.5],
+      ),
+      0.9,
+    )
   },
   // A guardian's weight under all of it.
   deep(k) {
-    return k.norm(k.sum(0.9, [thud(k, 76, 34, 0.16, 2, 0.005), 0, 1], [k.hit(k.lp(k.noise(0.3, 'brown'), 220), 0.05, 0.004), 0, 2]), 0.9)
+    return k.norm(
+      k.sum(0.9, [thud(k, 76, 34, 0.16, 2, 0.005), 0, 1], [k.hit(k.lp(k.noise(0.3, 'brown'), 220), 0.05, 0.004), 0, 2]),
+      0.9,
+    )
   },
 }
 /** How far apart the kept pitches of each instrument are, in semitones: a note is the nearest one, retuned. */
@@ -223,7 +428,10 @@ export class Score {
     const span = SPAN[name],
       steps = 12 * Math.log2(hz / 110),
       base = 110 * 2 ** ((Math.round(steps / span) * span) / 12)
-    return [this.bank.take('music.' + name, base.toFixed(1), 1, () => INSTRUMENTS[name](this.bank.kit(true), base), true), hz / base]
+    return [
+      this.bank.take('music.' + name, base.toFixed(1), 1, () => INSTRUMENTS[name](this.bank.kit(true), base), true),
+      hz / base,
+    ]
   }
   private drum(name: string) {
     return this.bank.take('drum.' + name, '', 3, () => DRUMS[name](this.bank.kit(true)), true)
@@ -243,7 +451,8 @@ export class Score {
         reg = key.register * (voice === 'hollow' ? 0.5 : voice === 'glass' ? 1 : 1)
       for (const phrase of key.order) for (const [step] of THEME[phrase]) want(name, degree(key, step) * reg)
     }
-    for (const d of key.cold ? ['hull', 'rivet', 'deep'] : ['doum', 'tek', 'deep']) this.bank.want('drum.' + d, '', 3, () => DRUMS[d](this.bank.kit(true)), true)
+    for (const d of key.cold ? ['hull', 'rivet', 'deep'] : ['doum', 'tek', 'deep'])
+      this.bank.want('drum.' + d, '', 3, () => DRUMS[d](this.bank.kit(true)), true)
   }
 
   /**
@@ -302,8 +511,10 @@ export class Score {
           hold = beats * length * 2
         this.sing(key.lead, at, hz, hold, 0.8, this.queue.length === 0 ? 0.1 : -0.1)
         // The answering voice: the end of a phrase, said again an octave down, or its keynote laid under it.
-        if (key.echo && !this.queue.length) this.sing(key.echo, at + length * 2, degree(key, step) * key.register * 0.5, hold, 0.42, 0.3)
-        else if (key.echo && beats >= 3 && random() < 0.5) this.sing(key.echo, at + length, degree(key, root) * key.register * 0.5, hold, 0.3, -0.3)
+        if (key.echo && !this.queue.length)
+          this.sing(key.echo, at + length * 2, degree(key, step) * key.register * 0.5, hold, 0.42, 0.3)
+        else if (key.echo && beats >= 3 && random() < 0.5)
+          this.sing(key.echo, at + length, degree(key, root) * key.register * 0.5, hold, 0.3, -0.3)
         this.rest = beats + (this.queue.length ? 0 : floor(rnd(0.8, 1.3) * key.gap))
       } else this.rest = 4
     }
@@ -316,7 +527,8 @@ export class Score {
         high = key.cold ? 'rivet' : 'tek'
       if (bar === 0) this.strike(low, at, 0.3 * push, 0)
       else if (bar === 5 && lift > 0.3) this.strike(low, at, 0.24 * push, 0.1)
-      else if ((bar === 3 || bar === 6 || bar === 7) && lift > 0.5) this.strike(high, at, 0.2 * smooth(0.5, 0.9, lift) * (bar === 7 ? 0.7 : 1), bar === 3 ? -0.25 : 0.25)
+      else if ((bar === 3 || bar === 6 || bar === 7) && lift > 0.5)
+        this.strike(high, at, 0.2 * smooth(0.5, 0.9, lift) * (bar === 7 ? 0.7 : 1), bar === 3 ? -0.25 : 0.25)
       if (boss && (bar === 0 || bar === 4)) this.strike('deep', at, 0.25, 0)
     }
     // A long voice over it, coming in from nothing on a note of the chord.
@@ -332,7 +544,12 @@ export class Score {
   /** The notes of a chord on this root, low to high. Outside, the chord has its third as well. */
   private notes(key: Key, root: number) {
     const [a, b, c] = key.voicing,
-      list = [degree(key, root + a) / 4, degree(key, root + a) / 2, degree(key, root + b) / 2, degree(key, root + c) / 2]
+      list = [
+        degree(key, root + a) / 4,
+        degree(key, root + a) / 2,
+        degree(key, root + b) / 2,
+        degree(key, root + c) / 2,
+      ]
     if (!key.cold) list.push(degree(key, root + 2))
     return list
   }
@@ -383,7 +600,15 @@ export class Score {
   private sing(voice: Voice, at: number, hz: number, hold: number, level: number, pan: number) {
     if (voice === 'harp') this.strum(at, hz, level, pan)
     else if (voice === 'glass') this.struck(at, hz, level, pan)
-    else this.blown(at, voice === 'hollow' ? hz / 2 : hz, hold, level * (voice === 'hollow' ? 1.1 : 1), pan, voice === 'hollow')
+    else
+      this.blown(
+        at,
+        voice === 'hollow' ? hz / 2 : hz,
+        hold,
+        level * (voice === 'hollow' ? 1.1 : 1),
+        pan,
+        voice === 'hollow',
+      )
   }
   private once(buffer: AudioBuffer, at: number, rate: number, level: number, pan: number) {
     const c = this.rig.ctx,

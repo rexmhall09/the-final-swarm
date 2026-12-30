@@ -196,7 +196,8 @@ function hearth() {
     turn(PI + bloom)
     body('shutter', -0.07, 0, 0)
     body('shutter', 0.07, 0, 0)
-    for (let k = -1; k <= 1; k += 2) glow('box', mix(INNARD, K.L, 0.55 + 0.45 * p), k * 0.07, -0.1, -0.04, 0.02, 0.08, 0.008)
+    for (let k = -1; k <= 1; k += 2)
+      glow('box', mix(INNARD, K.L, 0.55 + 0.45 * p), k * 0.07, -0.1, -0.04, 0.02, 0.08, 0.008)
     pop()
   }
   for (let k = -1; k <= 1; k += 2) {
@@ -287,7 +288,8 @@ function rime() {
     turn(0, 0, (k < 0 ? -1 : 1) * 0.0 - 0.2 - 0.1 * open)
     grow(0.84)
     body('radiator')
-    for (let i = 0; i < 3; i++) glow('cylinder', mix(INNARD, K.L, 0.45 + 0.55 * p), 0.045, (i - 1) * 0.1, 0, 0.016, 0.42, 0.016, PI / 2)
+    for (let i = 0; i < 3; i++)
+      glow('cylinder', mix(INNARD, K.L, 0.45 + 0.55 * p), 0.045, (i - 1) * 0.1, 0, 0.016, 0.42, 0.016, PI / 2)
     pop()
     // breath coming off the fins
     if (p > 0.04)

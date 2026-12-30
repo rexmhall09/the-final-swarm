@@ -53,17 +53,7 @@ export function crawler(b: Rig, e: Enemy, m: Motion) {
   const undulate = sin(ph) * mv
   const side = e.uid % 2 ? 1 : -1
   // ----- the whole animal: thrown up and over onto its back when it dies, then flattened into the ground
-  b.push(
-    0,
-    bump(dead, 0, 0.45) * 0.6 - flip * 0.1 - gone * 0.3,
-    0,
-    0,
-    0,
-    flip * PI * side,
-    1,
-    1 - gone * 0.7,
-    1,
-  )
+  b.push(0, bump(dead, 0, 0.45) * 0.6 - flip * 0.1 - gone * 0.3, 0, 0, 0, flip * PI * side, 1, 1 - gone * 0.7, 1)
   // ----- body: crouches and leans back for the bite, rears for the spit, flinches from a hit, sags when stunned
   b.push(
     stun * sin(t * 3.1) * 0.06,
@@ -131,7 +121,14 @@ export function crawler(b: Rig, e: Enemy, m: Motion) {
     ny,
     nz,
     clamp(m.turn * 0.07, -0.45, 0.45) - undulate * 0.14 + look + hurt * 0.3 * side + stun * sin(t * 1.7) * 0.3,
-    -gather * 0.22 + lunge * 0.24 - rear * 0.15 + thrust * 0.2 + sin(t * 1.7) * 0.04 - hurt * 0.25 - stun * 0.35 + (m.gaze - m.pitch) * 0.75,
+    -gather * 0.22 +
+      lunge * 0.24 -
+      rear * 0.15 +
+      thrust * 0.2 +
+      sin(t * 1.7) * 0.04 -
+      hurt * 0.25 -
+      stun * 0.35 +
+      (m.gaze - m.pitch) * 0.75,
     stun * 0.3 * side,
   )
   // skull: a wedge, broad behind the eyes, a brow over them, a snout that narrows
@@ -203,7 +200,17 @@ export function crawler(b: Rig, e: Enemy, m: Motion) {
     b.rod(metal ? steel : tendon, hip.x, hip.y, hip.z, kn.x, kn.y, kn.z, 0.3, false, 'limb')
     b.part('orb', metal ? rust : hide, kn.x, kn.y, kn.z, 0.17)
     b.rod(metal ? iron : hide, kn.x, kn.y, kn.z, ankle.x, ankle.y, ankle.z, 0.15, false, 'taper')
-    if (metal) b.rod(bone, mix(hip.x, kn.x, 0.4), mix(hip.y, kn.y, 0.4) - 0.04, mix(hip.z, kn.z, 0.4) + 0.08, mix(kn.x, ankle.x, 0.6), mix(kn.y, ankle.y, 0.6), mix(kn.z, ankle.z, 0.6) + 0.06, 0.05)
+    if (metal)
+      b.rod(
+        bone,
+        mix(hip.x, kn.x, 0.4),
+        mix(hip.y, kn.y, 0.4) - 0.04,
+        mix(hip.z, kn.z, 0.4) + 0.08,
+        mix(kn.x, ankle.x, 0.6),
+        mix(kn.y, ankle.y, 0.6),
+        mix(kn.z, ankle.z, 0.6) + 0.06,
+        0.05,
+      )
     // a ball at the ankle, so the two lengths meet in a joint at any bend
     b.part('orb', metal ? rust : hide, ankle.x, ankle.y, ankle.z, 0.125)
     b.rod(metal ? steel : loam, ankle.x, ankle.y, ankle.z, fx, fy + 0.05, fz - 0.06, 0.12, false, 'taper')

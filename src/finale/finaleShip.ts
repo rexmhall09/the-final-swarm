@@ -4,7 +4,21 @@ import { Brush, blend, rgb, sides } from '../render/paint'
 import type { Draw, Form } from '../game/rig'
 import type { Sprites } from './finaleFx'
 import { WIND } from './finaleWorld'
-import { CS, RIBS, azure, dome, ember, flank, gold, goldHot, navy0, navy1, navy2, navy3, slate } from '../world/shipPlan'
+import {
+  CS,
+  RIBS,
+  azure,
+  dome,
+  ember,
+  flank,
+  gold,
+  goldHot,
+  navy0,
+  navy1,
+  navy2,
+  navy3,
+  slate,
+} from '../world/shipPlan'
 
 // The mothership from outside, life size, in metres around the floor of the core chamber: the
 // ribbed nave running out to the mouth, the ribcage round the heart, plated over and lit along its
@@ -98,7 +112,10 @@ export class Ship {
       crack = 0.035 * smooth(4.72, 4.86, f) + 0.17 * smooth(4.86, 7.4, f) ** 1.2
     this.world.makeRotationY(this.yaw).setPosition(this.at.x, this.at.y - sink, this.at.z)
     const hinge = (out: T.Matrix4, z: number, y: number, a: number) =>
-      out.makeTranslation(0, y, z).multiply(m4.makeRotationX(a)).multiply(m5.makeTranslation(0, -y, -z))
+      out
+        .makeTranslation(0, y, z)
+        .multiply(m4.makeRotationX(a))
+        .multiply(m5.makeTranslation(0, -y, -z))
     hinge(out[0], 112, -40, -0.45 * crack)
     hinge(out[1], 112, -40, crack)
     hinge(this.fore, 252, -40, 0.7 * crack)
@@ -150,18 +167,7 @@ export class Ship {
             roll = atan2(-k * (x1 - x0), y1 - y0)
           kind = 1
           if (!gap && hash(n * 31 + j, k + 5) > 0.06)
-            b.part(
-              'box',
-              [navy0, navy1, navy0, navy2][(n + j) % 4],
-              mx,
-              my,
-              z - 10.5,
-              2.2,
-              len * 1.02,
-              19.6,
-              0,
-              roll,
-            )
+            b.part('box', [navy0, navy1, navy0, navy2][(n + j) % 4], mx, my, z - 10.5, 2.2, len * 1.02, 19.6, 0, roll)
           else {
             kind = 0
             // A lit deck behind the gap.
@@ -266,7 +272,18 @@ export class Ship {
     for (let i = 0; i < 5; i++) {
       const a = (i * TAU) / 5 + 0.3,
         r = 20 + 8 * (i % 2)
-      b.rod(navy2, r * sin(a), 58, r * cos(a), r * 1.3 * sin(a), 120 + 30 * hash(i, 1), r * 1.3 * cos(a), 3, false, 'taper')
+      b.rod(
+        navy2,
+        r * sin(a),
+        58,
+        r * cos(a),
+        r * 1.3 * sin(a),
+        120 + 30 * hash(i, 1),
+        r * 1.3 * cos(a),
+        3,
+        false,
+        'taper',
+      )
       b.part('orb', goldHot, r * 1.3 * sin(a), 121 + 30 * hash(i, 1), r * 1.3 * cos(a), 2.4, 2.4, 2.4, 0, 0, 0, true)
     }
     b.part('dome', navy0, 0, -40, 0, 70, 16, 70, 0, PI)
@@ -294,7 +311,12 @@ export class Ship {
     B.push({ t: 2.42, p: new V(0, 8, 0), r: 120, big: true })
     for (let i = 0; i < 5; i++) {
       const a = 0.6 + i * 1.25
-      B.push({ t: 2.7 + 0.16 * i, p: new V(-90 * sin(a), 20 + 30 * hash(i, 2), 90 * cos(a)), r: 46 + 20 * hash(i, 3), big: false })
+      B.push({
+        t: 2.7 + 0.16 * i,
+        p: new V(-90 * sin(a), 20 + 30 * hash(i, 2), 90 * cos(a)),
+        r: 46 + 20 * hash(i, 3),
+        big: false,
+      })
     }
     for (let i = 0; i < 11; i++) {
       const z = 128 + 24 * i
@@ -361,7 +383,14 @@ export class Ship {
       for (const i of members) mid.add(va.fromArray(this.pos, i * 3).applyMatrix4(this.hushed[this.group[i]]))
       mid.multiplyScalar(1 / max(1, members.length))
       let r = 10
-      for (const i of members) r = max(r, va.fromArray(this.pos, i * 3).applyMatrix4(this.hushed[this.group[i]]).distanceTo(mid))
+      for (const i of members)
+        r = max(
+          r,
+          va
+            .fromArray(this.pos, i * 3)
+            .applyMatrix4(this.hushed[this.group[i]])
+            .distanceTo(mid),
+        )
       const out = mid.clone().sub(this.heart),
         d = out.length() || 1
       out.multiplyScalar(1 / d)
@@ -369,7 +398,10 @@ export class Ship {
       const v = out.multiplyScalar(16 + 26 * hash(c, 3)).add(new V(0, 4 + 8 * hash(c, 4), 0))
       const fall = 52,
         y = mid.y - r * 0.3
-      const fires = members.filter((i) => this.kind[i] !== 2).sort((a, b) => hash(a, 41) - hash(b, 41)).slice(0, 3)
+      const fires = members
+        .filter((i) => this.kind[i] !== 2)
+        .sort((a, b) => hash(a, 41) - hash(b, 41))
+        .slice(0, 3)
       this.sections.push({
         c: mid,
         v,
@@ -418,7 +450,11 @@ export class Ship {
       v.y = v.y * 0.6 + 0.25 + 0.3 * hash(i, 7)
       v.multiplyScalar(40 + 70 * hash(i, 8))
     } else {
-      v = new V().fromArray(this.dir, i * 3).normalize().transformDirection(g).multiplyScalar(this.speed[i])
+      v = new V()
+        .fromArray(this.dir, i * 3)
+        .normalize()
+        .transformDirection(g)
+        .multiplyScalar(this.speed[i])
       v.y += 3
     }
     const fall = alone ? 16 : 44,
@@ -450,7 +486,12 @@ export class Ship {
       const k = Math.exp(-age * 2.4) * (b.r / 90) * (age < 0.08 ? age / 0.08 : 1)
       if (k < 0.02) continue
       const g = b.p.z < 112 ? 0 : b.p.z < 252 ? 1 : 2
-      L.push({ p: this.place(new V(), b.p, g, min(f, b.t + 0.5)), c: age < 0.15 ? white : orange, power: k * 2.2, reach: 600 + 8 * b.r })
+      L.push({
+        p: this.place(new V(), b.p, g, min(f, b.t + 0.5)),
+        c: age < 0.15 ? white : orange,
+        power: k * 2.2,
+        reach: 600 + 8 * b.r,
+      })
     }
     if (f >= HUSH) {
       const age = f - HUSH
@@ -528,7 +569,10 @@ export class Ship {
       if (age > l.hit + 0.2) continue
       va.copy(l.p).addScaledVector(l.v, age)
       va.y -= 0.5 * l.fall * age * age
-      qb.setFromAxisAngle(vb.set(hash(i, 21) - 0.5, hash(i, 22) - 0.5, hash(i, 23) - 0.5).normalize(), (0.25 + 0.9 * hash(i, 24)) * age)
+      qb.setFromAxisAngle(
+        vb.set(hash(i, 21) - 0.5, hash(i, 22) - 0.5, hash(i, 23) - 0.5).normalize(),
+        (0.25 + 0.9 * hash(i, 24)) * age,
+      )
       qa.copy(l.q).premultiply(qb)
       vs.fromArray(this.scale, i * 3)
       // Scorched as it goes.
@@ -568,7 +612,16 @@ export class Ship {
             const s = R * (0.45 + 0.6 * ball) * (0.7 + 0.5 * hash(n, k + 40)),
               ox = (hash(n, k + 41) - 0.5) * R * 0.7 * ball,
               oy = (hash(n, k + 42) - 0.4) * R * 0.5 * ball
-            glow.put(p.x + ox, p.y + oy, p.z, s, s * 0.9, blend(goldHot, orange, cool + 0.2 * k), clear * (1 - cool) * 0.9, 2)
+            glow.put(
+              p.x + ox,
+              p.y + oy,
+              p.z,
+              s,
+              s * 0.9,
+              blend(goldHot, orange, cool + 0.2 * k),
+              clear * (1 - cool) * 0.9,
+              2,
+            )
           }
         if (age < 1) glow.put(p.x, p.y, p.z, R * 3, R * 3, orange, clear * 0.22 * (1 - age), 0)
         // The fire it leaves on the hull, flickering, until the end.
@@ -593,17 +646,45 @@ export class Ship {
           s = R * (0.7 + 0.4 * k) * (0.5 + 0.5 * smooth(0, 1, a) + 0.15 * a)
         vs.set(x, y, z)
         const heat = (1 - smooth(0, 1.4, a)) * (f < HUSH + 0.3 ? 1 : 0.3)
-        smoke.put(x, y, z, s, s * 0.9, blend(soot, 0x2c3142, fog(vs)), 0.7 * (1 - 0.4 * smooth(4, 9, a)), n * 3 + k + 0.37, a * 0.1, orange, heat * 0.7)
+        smoke.put(
+          x,
+          y,
+          z,
+          s,
+          s * 0.9,
+          blend(soot, 0x2c3142, fog(vs)),
+          0.7 * (1 - 0.4 * smooth(4, 9, a)),
+          n * 3 + k + 0.37,
+          a * 0.1,
+          orange,
+          heat * 0.7,
+        )
       }
     }
     // Plates torn away: a tail of fire and smoke behind each, and a splash where it meets the sea.
     for (const i of this.torches) {
       if (f < this.when[i]) continue
       const l = this.loose(i)
-      this.trail(f - this.when[i], l, i, max(this.scale[i * 3], this.scale[i * 3 + 1], this.scale[i * 3 + 2]), glow, smoke, fog)
+      this.trail(
+        f - this.when[i],
+        l,
+        i,
+        max(this.scale[i * 3], this.scale[i * 3 + 1], this.scale[i * 3 + 2]),
+        glow,
+        smoke,
+        fog,
+      )
     }
   }
-  private trail(age: number, l: { p: V; v: V; hit: number; fall: number }, i: number, size: number, glow: Sprites, smoke: Sprites, fog: (p: V) => number) {
+  private trail(
+    age: number,
+    l: { p: V; v: V; hit: number; fall: number },
+    i: number,
+    size: number,
+    glow: Sprites,
+    smoke: Sprites,
+    fog: (p: V) => number,
+  ) {
     const p = va
     const at = (out: V, a: number) => {
       out.copy(l.p).addScaledVector(l.v, a)
@@ -628,7 +709,19 @@ export class Ship {
         p.z += WIND.z * j * 3
         p.y += j * 2.5
         const s = size * (0.5 + 0.3 * j)
-        smoke.put(p.x, p.y, p.z, s, s, blend(0x1e1d25, 0x343848, fog(p)), 0.6 * (1 - j / 9), i + j * 0.13, j, orange, j < 3 ? 0.5 : 0)
+        smoke.put(
+          p.x,
+          p.y,
+          p.z,
+          s,
+          s,
+          blend(0x1e1d25, 0x343848, fog(p)),
+          0.6 * (1 - j / 9),
+          i + j * 0.13,
+          j,
+          orange,
+          j < 3 ? 0.5 : 0,
+        )
       }
     } else this.splash(age - l.hit, at(p, l.hit), size, i, glow, smoke, fog)
   }
@@ -646,9 +739,28 @@ export class Ship {
       for (let j = 0; j < 4; j++) {
         const h = size * (2.4 + j * 0.9) * up * (1 - 0.6 * down),
           s = size * (1 + 0.45 * j) * (0.7 + 0.6 * smooth(0, 1.5, a))
-        smoke.put(x + (hash(i, j) - 0.5) * size, h * (0.4 + 0.25 * j), z, s, s * 1.3, 0xb6bfca, 0.6 * (1 - smooth(0.7, 2.4, a)), i * 7 + j, 0)
+        smoke.put(
+          x + (hash(i, j) - 0.5) * size,
+          h * (0.4 + 0.25 * j),
+          z,
+          s,
+          s * 1.3,
+          0xb6bfca,
+          0.6 * (1 - smooth(0.7, 2.4, a)),
+          i * 7 + j,
+          0,
+        )
       }
-      glow.put(x, 1, z, size * 6 * smooth(0, 1.4, a) + size, size * 1.2 * smooth(0, 1.4, a) + 2, goldHot, clear * 0.4 * (1 - a / 2.4), 1.3)
+      glow.put(
+        x,
+        1,
+        z,
+        size * 6 * smooth(0, 1.4, a) + size,
+        size * 1.2 * smooth(0, 1.4, a) + 2,
+        goldHot,
+        clear * 0.4 * (1 - a / 2.4),
+        1.3,
+      )
     }
     for (let j = 0; j < 7 && size > 10; j++) {
       const h = j * size * 1.4,
@@ -656,7 +768,17 @@ export class Ship {
       if (h > a * 50 + size) break
       const s = size * (1.1 + 0.5 * j)
       vs.set(x + WIND.x * lean, h + size * 0.5, z + WIND.z * lean)
-      smoke.put(vs.x, vs.y, vs.z, s, s, blend(0x3b3f4c, 0x6a6f7e, fog(vs)), 0.5 * smooth(0.3, 1.4, a) * (1 - j / 9), i * 3 + j, 0)
+      smoke.put(
+        vs.x,
+        vs.y,
+        vs.z,
+        s,
+        s,
+        blend(0x3b3f4c, 0x6a6f7e, fog(vs)),
+        0.5 * smooth(0.3, 1.4, a) * (1 - j / 9),
+        i * 3 + j,
+        0,
+      )
     }
   }
   // After the blast: the shed pieces and the great sections coming down, each burning and trailing
@@ -669,7 +791,15 @@ export class Ship {
       if (!this.shed[i] || this.when[i] < HUSH || hash(i, 51) > 0.4) continue
       if (this.chunk[i] < 0) continue
       n++
-      this.trail(a, this.loose(i), i, max(this.scale[i * 3], this.scale[i * 3 + 1], this.scale[i * 3 + 2]) * 0.8, glow, smoke, fog)
+      this.trail(
+        a,
+        this.loose(i),
+        i,
+        max(this.scale[i * 3], this.scale[i * 3 + 1], this.scale[i * 3 + 2]) * 0.8,
+        glow,
+        smoke,
+        fog,
+      )
     }
     for (const [k, s] of this.sections.entries()) {
       if (a < s.hit) {
@@ -677,7 +807,16 @@ export class Ship {
           this.point(p, s, i, a)
           const clear = 1 - fog(p) * 0.6,
             flick = 0.75 + 0.25 * sin(t * (7 + j) + k)
-          glow.put(p.x, p.y, p.z, s.r * 0.5, s.r * 0.6, j ? orange : blend(orange, goldHot, 0.5), clear * flick * 0.9, 2)
+          glow.put(
+            p.x,
+            p.y,
+            p.z,
+            s.r * 0.5,
+            s.r * 0.6,
+            j ? orange : blend(orange, goldHot, 0.5),
+            clear * flick * 0.9,
+            2,
+          )
           glow.put(p.x, p.y, p.z, s.r * 1.6, s.r * 1.6, orange, clear * 0.15, 0)
           for (let q = 1; q < 7; q++) {
             const back = a - q * 0.2
@@ -687,7 +826,19 @@ export class Ship {
             p.z += WIND.z * q * 4
             p.y += q * 4
             const size = s.r * (0.3 + 0.18 * q)
-            smoke.put(p.x, p.y, p.z, size, size, blend(0x1e1d25, 0x343848, fog(p)), 0.65 * (1 - q / 7), k * 9 + j + q * 0.1, q, orange, q < 2 ? 0.45 : 0)
+            smoke.put(
+              p.x,
+              p.y,
+              p.z,
+              size,
+              size,
+              blend(0x1e1d25, 0x343848, fog(p)),
+              0.65 * (1 - q / 7),
+              k * 9 + j + q * 0.1,
+              q,
+              orange,
+              q < 2 ? 0.45 : 0,
+            )
           }
         }
       } else {
@@ -723,7 +874,19 @@ export class Ship {
         z = h.z + r * sin(u) * cos(w) + WIND.z * a * 14
       vs.set(x, y, z)
       const heat = 1 - smooth(0.3 + 0.6 * hash(i, 55), 2.6 + hash(i, 56), a)
-      smoke.put(x, y, z, s, s * 0.85, blend(0x1c1a22, 0x3a3d4c, fog(vs) * 0.8 + 0.1), 0.9 * smooth(0.05, 0.4, a), i + 0.71, a * 0.05, blend(goldHot, ember, 1 - heat), heat * 0.9)
+      smoke.put(
+        x,
+        y,
+        z,
+        s,
+        s * 0.85,
+        blend(0x1c1a22, 0x3a3d4c, fog(vs) * 0.8 + 0.1),
+        0.9 * smooth(0.05, 0.4, a),
+        i + 0.71,
+        a * 0.05,
+        blend(goldHot, ember, 1 - heat),
+        heat * 0.9,
+      )
     }
     // The ring through the cloud: flat, fast, fading as it widens.
     const ring = 120 + 820 * a,
@@ -747,7 +910,17 @@ export class Ship {
           lean = h * (0.5 + 0.5 * u)
         vs.set(p.x + WIND.x * lean, h + 20, p.z + WIND.z * lean)
         const size = 70 + 220 * u
-        smoke.put(vs.x, vs.y, vs.z, size * 1.3, size * 0.8, blend(0x4a4e5c, 0x9a98a4, 0.3 + 0.5 * u), 0.4 * smooth(0, 0.08, u) * (1 - u), k * 13 + j, u)
+        smoke.put(
+          vs.x,
+          vs.y,
+          vs.z,
+          size * 1.3,
+          size * 0.8,
+          blend(0x4a4e5c, 0x9a98a4, 0.3 + 0.5 * u),
+          0.4 * smooth(0, 0.08, u) * (1 - u),
+          k * 13 + j,
+          u,
+        )
       }
     }
   }

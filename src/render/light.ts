@@ -959,8 +959,7 @@ void main(){
 `
 // A pool: dark green water that clears to its bed at the bank, with the sky, the hills and the low sun lying on it
 // in soft moving shapes. Rain and the scavenger's legs bend that light; no line is ever drawn on the water.
-const lakeVertex =
-  /* glsl */ `
+const lakeVertex = /* glsl */ `
 attribute float deep;
 varying vec3 vP;
 varying float vD;
@@ -1027,8 +1026,7 @@ void main(){
 // Water pouring from a pipe's mouth: a falling sheet, streaked and quick, clear at its edges, whiter as it
 // falls and breaks, and a churn of white where it lands. uv: x across the sheet, y down it from the mouth
 // (past 1 is the churn round its foot).
-const pourVertex =
-  /* glsl */ `
+const pourVertex = /* glsl */ `
 varying vec3 vP;
 varying vec2 vU;
 void main(){

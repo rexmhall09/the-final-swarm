@@ -21,7 +21,19 @@ function along(stops: Stops, at: number) {
 }
 
 /** The top of the spine: up out of the tail, a sag behind the shoulders, and down to the skull. */
-const spine = (v: number) => along([[-11.2, 6.4], [-8, 7.4], [-4, 8.1], [0, 7.9], [5, 8.4], [9, 7.6], [12.4, 6.35]], v)
+const spine = (v: number) =>
+  along(
+    [
+      [-11.2, 6.4],
+      [-8, 7.4],
+      [-4, 8.1],
+      [0, 7.9],
+      [5, 8.4],
+      [9, 7.6],
+      [12.4, 6.35],
+    ],
+    v,
+  )
 /** One bone of the back every PITCH metres; the one that has slipped, and how far. */
 const PITCH = 1.3,
   BACK = 18,
@@ -29,7 +41,12 @@ const PITCH = 1.3,
   DROP = 1.15
 const back = Array.from({ length: BACK }, (_, i) => {
   const v = 11.6 - PITCH * i
-  return { v, top: spine(v) - (i === SLIPPED ? DROP : 0), slope: atan2(spine(v + 0.6) - spine(v - 0.6), 1.2), slipped: i === SLIPPED }
+  return {
+    v,
+    top: spine(v) - (i === SLIPPED ? DROP : 0),
+    slope: atan2(spine(v + 0.6) - spine(v - 0.6), 1.2),
+    slipped: i === SLIPPED,
+  }
 })
 /** Whose crest has snapped short. The slipped one has lost all of its own. */
 const snapped = (i: number) => i === 7 || i === 12
@@ -62,9 +79,14 @@ for (let i = 1; i < BACK; i += 2)
       r = [4.3, 5, 5.4, 5.6, 5.6, 5.3, 4.8, 4.1, 3.2][n],
       whole = { v, k, r, top: spine(v) - 0.6 }
     // Two on the one side have come down (the heap), all but their roots and their feet.
-    if (k > 0 && (n === 4 || n === 5)) ribs.push({ ...whole, from: 0, to: 0.12 + n * 0.02, end: 'broken' }, { ...whole, from: 0.76 - n * 0.02, to: 1, end: 'broken' })
+    if (k > 0 && (n === 4 || n === 5))
+      ribs.push(
+        { ...whole, from: 0, to: 0.12 + n * 0.02, end: 'broken' },
+        { ...whole, from: 0.76 - n * 0.02, to: 1, end: 'broken' },
+      )
     // One is sawn through, and a length of it taken out.
-    else if (k < 0 && n === 2) ribs.push({ ...whole, from: 0, to: 0.36, end: 'sawn' }, { ...whole, from: 0.58, to: 1, end: 'sawn' })
+    else if (k < 0 && n === 2)
+      ribs.push({ ...whole, from: 0, to: 0.36, end: 'sawn' }, { ...whole, from: 0.58, to: 1, end: 'sawn' })
     else if (k < 0 && n === 6) ribs.push({ ...whole, from: 0.5, to: 1, end: 'broken' })
     else ribs.push({ ...whole, from: 0, to: 1 })
   }
@@ -82,12 +104,29 @@ const heap = (t: number, lie: Lie) => {
 
 /** The skull: where its back stands, how far the snout is lifted, and its top and half its width from back to front. */
 const SKULL = { v: 12.3, y: 4.6, tilt: 0.17, long: 9.6 }
-const crown: Stops = [[0, 1.75], [1.5, 2], [3, 1.88], [9.2, 1.05], [9.7, 0.8]],
-  half: Stops = [[0, 2], [1.6, 2.3], [3, 1.6], [9.2, 1.05]]
+const crown: Stops = [
+    [0, 1.75],
+    [1.5, 2],
+    [3, 1.88],
+    [9.2, 1.05],
+    [9.7, 0.8],
+  ],
+  half: Stops = [
+    [0, 2],
+    [1.6, 2.3],
+    [3, 1.6],
+    [9.2, 1.05],
+  ]
 const skull = (x: number, y: number, z: number) =>
   new V(x, SKULL.y + y * cos(SKULL.tilt) + z * sin(SKULL.tilt), SKULL.v + z * cos(SKULL.tilt) - y * sin(SKULL.tilt))
 /** The lower jaw, hinge to chin: along, across, and how far it stands out of the turf. */
-const jaw = [[12.2, 3.15, 2.1], [14.4, 3.2, 1.8], [16.8, 2.95, 1.35], [19.2, 2.5, 0.95], [21, 1.95, 0.6]] as const
+const jaw = [
+  [12.2, 3.15, 2.1],
+  [14.4, 3.2, 1.8],
+  [16.8, 2.95, 1.35],
+  [19.2, 2.5, 0.95],
+  [21, 1.95, 0.6],
+] as const
 /** The tail: across and height over the ground at each of its bones. */
 const TAIL = 12
 const tail = (i: number, lie: Lie) => {
@@ -107,10 +146,14 @@ export const BROW = { u: 0, v: 14.4, y: skull(0, 1.95, 2.2).y }
 export const CLIMB = { foot: HEAP.from, head: HEAP.to, spine }
 
 /** What stops a scavenger, in the prop's own axes. `turn` is a block's own, over the prop's. */
-export function giant(lie: Lie, part: (u: number, v: number, w: number, d: number, bottom: number, top: number, turn?: number) => void) {
+export function giant(
+  lie: Lie,
+  part: (u: number, v: number, w: number, d: number, bottom: number, top: number, turn?: number) => void,
+) {
   // Along the back, two to a bone, and the crest that leans off it.
   back.forEach(({ v, top, slope, slipped }, i) => {
-    for (const k of [-0.25, 0.25]) part(WALK.u, v + k * PITCH, WALK.w, PITCH / 2, top - 1.5, top + (slipped ? 0 : k * PITCH * Math.tan(slope)))
+    for (const k of [-0.25, 0.25])
+      part(WALK.u, v + k * PITCH, WALK.w, PITCH / 2, top - 1.5, top + (slipped ? 0 : k * PITCH * Math.tan(slope)))
     if (!slipped) part(-1.3, v - 0.1, 0.55, 0.8, top - 0.5, top + (snapped(i) ? 0.45 : 1.1))
   })
   const n = 7
@@ -141,7 +184,15 @@ export function giant(lie: Lie, part: (u: number, v: number, w: number, d: numbe
       const [v0, u0, h0] = jaw[i - 1],
         [v1, u1, h1] = jaw[i],
         g = lie((k * (u0 + u1)) / 2, (v0 + v1) / 2)
-      part((k * (u0 + u1)) / 2, (v0 + v1) / 2, 0.6, hypot(v1 - v0, u1 - u0) + 0.1, g - 1, g + (h0 + h1) / 2, atan2(-k * (u1 - u0), v1 - v0))
+      part(
+        (k * (u0 + u1)) / 2,
+        (v0 + v1) / 2,
+        0.6,
+        hypot(v1 - v0, u1 - u0) + 0.1,
+        g - 1,
+        g + (h0 + h1) / 2,
+        atan2(-k * (u1 - u0), v1 - v0),
+      )
     }
   }
   for (let i = 0; i < TAIL; i++) {
@@ -166,12 +217,33 @@ const pale = 0xdccfa8,
   orange = 0xb8602f
 
 // A bone between two points, `w` across and `t` through.
-function shaft(b: Brush, form: 'cylinder' | 'taper' | 'hex' | 'box', c: number, a: V, e: V, w: number, t: number, over = 0) {
+function shaft(
+  b: Brush,
+  form: 'cylinder' | 'taper' | 'hex' | 'box',
+  c: number,
+  a: V,
+  e: V,
+  w: number,
+  t: number,
+  over = 0,
+) {
   const dx = e.x - a.x,
     dy = e.y - a.y,
     dz = e.z - a.z,
     out = hypot(dx, dz)
-  b.part(form, c, (a.x + e.x) / 2, (a.y + e.y) / 2, (a.z + e.z) / 2, w, hypot(out, dy) + over, t, atan2(-dx, dz), 0, atan2(out, dy))
+  b.part(
+    form,
+    c,
+    (a.x + e.x) / 2,
+    (a.y + e.y) / 2,
+    (a.z + e.z) / 2,
+    w,
+    hypot(out, dy) + over,
+    t,
+    atan2(-dx, dz),
+    0,
+    atan2(out, dy),
+  )
 }
 
 export function leviathan(m: Landscape, b: Brush, p: Prop, near: boolean) {
@@ -184,7 +256,20 @@ export function leviathan(m: Landscape, b: Brush, p: Prop, near: boolean) {
   }
   // Barnacles from when all this was under the water, in clumps, on whatever faces out.
   const barnacles = (x: number, y: number, z: number, k: number, n = 5) => {
-    if (near) for (let i = 0; i < n; i++) b.part('taper', blend(0xe6e0d0, 0x9d9a90, rnd()), x + any(0.1), y + any(0.6), z + any(0.6), 0.16 + rnd() * 0.14, 0.16, 0.16 + rnd() * 0.14, 0, k * -PI / 2 + any(0.5))
+    if (near)
+      for (let i = 0; i < n; i++)
+        b.part(
+          'taper',
+          blend(0xe6e0d0, 0x9d9a90, rnd()),
+          x + any(0.1),
+          y + any(0.6),
+          z + any(0.6),
+          0.16 + rnd() * 0.14,
+          0.16,
+          0.16 + rnd() * 0.14,
+          0,
+          (k * -PI) / 2 + any(0.5),
+        )
   }
   backbone(b, rnd, near)
   for (const r of ribs) {
@@ -211,7 +296,8 @@ export function leviathan(m: Landscape, b: Brush, p: Prop, near: boolean) {
         c = blend(blend(tone, pale, clamp((y - 3) / 6)), 0x80805a, clamp(1 - (y - lie(a.x, a.z)) / 1.5) * 0.5)
       b.part('cylinder', c, (a.x + e.x) / 2, y, (a.z + e.z) / 2, girth(t), len + 0.02, broad(t), 0, turn, pitch)
       // A bead over each bend, so the curve runs on and is not a row of pipes.
-      if (near && t1 < r.to) b.part('orb', c, e.x, e.y, e.z, girth(t1) * 0.965, girth(t1) * 0.9, broad(t1) * 0.965, 0, turn, pitch)
+      if (near && t1 < r.to)
+        b.part('orb', c, e.x, e.y, e.z, girth(t1) * 0.965, girth(t1) * 0.9, broad(t1) * 0.965, 0, turn, pitch)
       if (open === t0 || open === t1) ends = [open === t0 ? a : e, turn, pitch, girth(t), broad(t)]
     }
     if (ends) {
@@ -225,15 +311,49 @@ export function leviathan(m: Landscape, b: Brush, p: Prop, near: boolean) {
         // Splintered: one long side to the break, one short.
         const over = turn + (up < 0 ? PI : 0)
         b.part('orb', blend(tone, shade, 0.35), q.x, q.y, q.z, w * 0.95, 0.4, d * 0.95, 0, turn, pitch)
-        b.part('spire', blend(tone, pale, 0.4), q.x, q.y + up * 0.38, q.z - d * 0.16, w * 0.8, 1, d * 0.62, 0, over, pitch + 0.12)
-        b.part('spire', blend(tone, pale, 0.15), q.x, q.y + up * 0.2, q.z + d * 0.22, w * 0.8, 0.6, d * 0.5, 0, over, pitch - 0.1)
+        b.part(
+          'spire',
+          blend(tone, pale, 0.4),
+          q.x,
+          q.y + up * 0.38,
+          q.z - d * 0.16,
+          w * 0.8,
+          1,
+          d * 0.62,
+          0,
+          over,
+          pitch + 0.12,
+        )
+        b.part(
+          'spire',
+          blend(tone, pale, 0.15),
+          q.x,
+          q.y + up * 0.2,
+          q.z + d * 0.22,
+          w * 0.8,
+          0.6,
+          d * 0.5,
+          0,
+          over,
+          pitch - 0.1,
+        )
       }
     }
     if (r.to < 1) continue
     // Turf drawn up round the foot.
     const foot = rib(r, 0.8),
       g = lie(foot.x, foot.z)
-    b.part('ico', moss[Math.floor(rnd() * 3)], foot.x + r.k * 0.05, g - 0.06, foot.z, 1.5 + rnd() * 0.5, 0.55 + rnd() * 0.25, 1.7 + rnd() * 0.5, rnd() * 3)
+    b.part(
+      'ico',
+      moss[Math.floor(rnd() * 3)],
+      foot.x + r.k * 0.05,
+      g - 0.06,
+      foot.z,
+      1.5 + rnd() * 0.5,
+      0.55 + rnd() * 0.25,
+      1.7 + rnd() * 0.5,
+      rnd() * 3,
+    )
     if (near && r.from < 0.5) {
       const q = rib(r, 0.5 + rnd() * 0.15)
       barnacles(q.x + r.k * 0.32, q.y, q.z, r.k, 6)
@@ -261,27 +381,78 @@ function backbone(b: Brush, rnd: () => number, near: boolean) {
       line = (k: number, l = 1) => new V(0, y + k * dy * l, v + k * dv * l)
     shaft(b, 'cylinder', blend(c, shade, 0.22), line(-1), line(1), 1.42, 1.25)
     if (near) for (const k of sides) shaft(b, 'cylinder', blend(c, shade, 0.05), line(k, 0.72), line(k, 1), 1.68, 1.5)
-    if (i && !slipped && !back[i - 1].slipped) shaft(b, 'cylinder', 0x3a302c, line(1, 0.9), new V(0, back[i - 1].top - 0.85, back[i - 1].v - dv * 0.9), 1.2, 1.05)
+    if (i && !slipped && !back[i - 1].slipped)
+      shaft(
+        b,
+        'cylinder',
+        0x3a302c,
+        line(1, 0.9),
+        new V(0, back[i - 1].top - 0.85, back[i - 1].v - dv * 0.9),
+        1.2,
+        1.05,
+      )
     b.part('box', blend(c, pale, 0.12), WALK.u, top - 0.2, v, WALK.w - 0.3, 0.4, 1.16, 0, roll, pitch)
-    for (const k of sides) b.part('orb', blend(c, pale, 0.1), WALK.u + k * (WALK.w / 2 - 0.16), top - 0.23, v, 0.6, 0.42, 1.1, 0, roll, pitch)
+    for (const k of sides)
+      b.part(
+        'orb',
+        blend(c, pale, 0.1),
+        WALK.u + k * (WALK.w / 2 - 0.16),
+        top - 0.23,
+        v,
+        0.6,
+        0.42,
+        1.1,
+        0,
+        roll,
+        pitch,
+      )
     // The crest.
     const h = 1.75 + 0.35 * sin(i * 0.5) - (i > 14 ? 0.4 : 0),
       gone = snapped(i)
-    if (!slipped) b.part('taper', blend(c, pale, 0.2), -1.18 - (gone ? 0 : 0.18), top + (gone ? 0.2 : h * 0.33), v - 0.18, 0.42, gone ? 0.9 : h, 1, 0, 0.5, -0.22)
-    if (!gone && !slipped) b.part('orb', blend(c, pale, 0.4), -1.24 - h * 0.35, top + h * 0.74, v - 0.38, 0.4, 0.34, 0.86, 0, 0.5, -0.22)
-    if (i % 2 === 0) for (const k of sides) {
-      const e = new V(k * 2.05, top - 0.5, v - 0.35)
-      shaft(b, 'taper', blend(c, shade, 0.12), new V(k * 0.6, top - 0.75, v), e, 0.62, 0.34)
-      if (near) b.part('orb', c, e.x, e.y, e.z, 0.42, 0.34, 0.5)
-    }
+    if (!slipped)
+      b.part(
+        'taper',
+        blend(c, pale, 0.2),
+        -1.18 - (gone ? 0 : 0.18),
+        top + (gone ? 0.2 : h * 0.33),
+        v - 0.18,
+        0.42,
+        gone ? 0.9 : h,
+        1,
+        0,
+        0.5,
+        -0.22,
+      )
+    if (!gone && !slipped)
+      b.part('orb', blend(c, pale, 0.4), -1.24 - h * 0.35, top + h * 0.74, v - 0.38, 0.4, 0.34, 0.86, 0, 0.5, -0.22)
+    if (i % 2 === 0)
+      for (const k of sides) {
+        const e = new V(k * 2.05, top - 0.5, v - 0.35)
+        shaft(b, 'taper', blend(c, shade, 0.12), new V(k * 0.6, top - 0.75, v), e, 0.62, 0.34)
+        if (near) b.part('orb', c, e.x, e.y, e.z, 0.42, 0.34, 0.5)
+      }
     // Moss in the joins, where the wet lies.
-    if (near && !slipped) for (let j = 0; j < 3; j++) if (rnd() < 0.75) b.part('ico', moss[(i + j) % 3], WALK.u + (j - 1) * 0.7 + (rnd() - 0.5) * 0.4, top - 0.03 - dy, v - dv * 1.1, 0.5 + rnd() * 0.5, 0.14, 0.26 + rnd() * 0.16, (rnd() - 0.5) * 0.4)
+    if (near && !slipped)
+      for (let j = 0; j < 3; j++)
+        if (rnd() < 0.75)
+          b.part(
+            'ico',
+            moss[(i + j) % 3],
+            WALK.u + (j - 1) * 0.7 + (rnd() - 0.5) * 0.4,
+            top - 0.03 - dy,
+            v - dv * 1.1,
+            0.5 + rnd() * 0.5,
+            0.14,
+            0.26 + rnd() * 0.16,
+            (rnd() - 0.5) * 0.4,
+          )
   })
   // The slipped one hangs in a strap the company put round it.
   const s = back[SLIPPED]
   for (const k of [-0.36, 0.36]) {
     b.box(iron, 0, s.top - 1.56, s.v + k, 1.75, 0.09, 0.16)
-    for (const j of sides) b.rod(iron, j * 0.86, s.top - 1.54, s.v + k, j * 0.95, spine(s.v) - 0.35, s.v + k * 2.2, 0.09)
+    for (const j of sides)
+      b.rod(iron, j * 0.86, s.top - 1.54, s.v + k, j * 0.95, spine(s.v) - 0.35, s.v + k * 2.2, 0.09)
   }
 }
 
@@ -307,14 +478,43 @@ function fallen(b: Brush, rnd: () => number, lie: Lie, near: boolean) {
   // Earth and moss packed down the join, so it is one thing to walk on.
   const seam = (t: number) => heap(t, lie).add(new V(0, -0.24, 0))
   for (let i = 0; i < 8; i++) shaft(b, 'cylinder', 0x6f6a48, seam(i / 8), seam((i + 1) / 8), 0.6, 0.3, 0.06)
-  for (const [t, side, w, len] of [[0.06, 0.2, 1, 1.5], [0.15, -0.3, 0.7, 0.9], [0.34, 0.1, 0.55, 1.3], [0.58, -0.25, 0.6, 0.8], [0.63, 0.2, 0.45, 0.7], [0.88, 0.05, 0.6, 1]]) {
+  for (const [t, side, w, len] of [
+    [0.06, 0.2, 1, 1.5],
+    [0.15, -0.3, 0.7, 0.9],
+    [0.34, 0.1, 0.55, 1.3],
+    [0.58, -0.25, 0.6, 0.8],
+    [0.63, 0.2, 0.45, 0.7],
+    [0.88, 0.05, 0.6, 1],
+  ]) {
     const q = heap(t, lie)
-    b.part('ico', moss[Math.floor(t * 20) % 3], q.x + x * side, q.y - 0.08, q.z + z * side, w, 0.2, len, atan2(-du, dv), 0, -atan2(climb(t), l))
+    b.part(
+      'ico',
+      moss[Math.floor(t * 20) % 3],
+      q.x + x * side,
+      q.y - 0.08,
+      q.z + z * side,
+      w,
+      0.2,
+      len,
+      atan2(-du, dv),
+      0,
+      -atan2(climb(t), l),
+    )
   }
   const [u, v] = HEAP.from
-  for (const [a, e, s] of [[0.3, 0.9, 1.6], [-0.5, -0.9, 1.4], [-1.5, 0.8, 1.2]]) b.part('ico', moss[Math.floor(rnd() * 3)], u + a, lie(u + a, v + e) - 0.08, v + e, s, 0.5, s * 0.9, rnd() * 3)
+  for (const [a, e, s] of [
+    [0.3, 0.9, 1.6],
+    [-0.5, -0.9, 1.4],
+    [-1.5, 0.8, 1.2],
+  ])
+    b.part('ico', moss[Math.floor(rnd() * 3)], u + a, lie(u + a, v + e) - 0.08, v + e, s, 0.5, s * 0.9, rnd() * 3)
   // Splinters in the grass below the gap.
-  for (const [a, e, turn, len] of [[5.2, 0.6, 0.6, 1.8], [6.9, -6.2, 2.2, 1.5], [3.1, -3.6, 1.2, 1.1], [-6.6, -7, 0.3, 2.3]]) {
+  for (const [a, e, turn, len] of [
+    [5.2, 0.6, 0.6, 1.8],
+    [6.9, -6.2, 2.2, 1.5],
+    [3.1, -3.6, 1.2, 1.1],
+    [-6.6, -7, 0.3, 2.3],
+  ]) {
     const y = lie(a, e) + 0.08
     b.part('taper', old[0], a, y, e, 0.5, len, 0.4, turn, 0, PI / 2 - 0.08)
     b.part('ico', moss[1], a, y - 0.12, e, 1, 0.28, 1, turn)
@@ -323,13 +523,32 @@ function fallen(b: Brush, rnd: () => number, lie: Lie, near: boolean) {
 
 // The skull, chin on the ground and snout lifted: a broad case, one long tapering muzzle with a keel each side of its
 // top, great sockets that look up and out, and teeth like fence posts.
-function head(b: Brush, p: Prop, rnd: () => number, lie: Lie, near: boolean, barnacles: (x: number, y: number, z: number, k: number, n?: number) => void) {
+function head(
+  b: Brush,
+  p: Prop,
+  rnd: () => number,
+  lie: Lie,
+  near: boolean,
+  barnacles: (x: number, y: number, z: number, k: number, n?: number) => void,
+) {
   const s = new Brush(b.draw).place(b.world(0, SKULL.y, SKULL.v), p.yaw, -SKULL.tilt),
     c = old[2],
     tooth = (q: Brush, x: number, y: number, z: number, w: number, h: number, lean: number, pitch = 0) => {
       const up = h > 0 ? 1 : -1
       q.part('orb', blend(shade, pale, 0.35), x, y, z, w * 1.2, 0.26, w * 1.2)
-      q.part('cone', blend(ivory, 0xb09a62, rnd() * 0.35), x - sin(lean) * h * 0.5, y + h * 0.5, z, w, abs(h), w * 1.1, 0, lean + (up < 0 ? PI : 0), pitch)
+      q.part(
+        'cone',
+        blend(ivory, 0xb09a62, rnd() * 0.35),
+        x - sin(lean) * h * 0.5,
+        y + h * 0.5,
+        z,
+        w,
+        abs(h),
+        w * 1.1,
+        0,
+        lean + (up < 0 ? PI : 0),
+        pitch,
+      )
     }
   s.part('orb', c, 0, 0.95, 1.45, 4.5, 2, 4)
   s.part('orb', blend(c, pale, 0.4), 0, 1.5, 1.6, 3, 0.95, 3.6)
@@ -338,7 +557,12 @@ function head(b: Brush, p: Prop, rnd: () => number, lie: Lie, near: boolean, bar
   for (const k of sides) {
     // The keels, brow to nostril, and the jaw's edge the teeth stand in.
     shaft(s, 'taper', blend(c, pale, 0.55), new V(k * 0.95, 1.72, 2.6), new V(k * 0.5, 0.98, 8.3), 0.62, 0.42)
-    const edge = [new V(k * 2.35, 0.2, 2.7), new V(k * 1.95, 0.08, 5), new V(k * 1.55, 0.05, 7.4), new V(k * 0.95, 0.05, 9.3)]
+    const edge = [
+      new V(k * 2.35, 0.2, 2.7),
+      new V(k * 1.95, 0.08, 5),
+      new V(k * 1.55, 0.05, 7.4),
+      new V(k * 0.95, 0.05, 9.3),
+    ]
     for (let i = 1; i < edge.length; i++) {
       shaft(s, 'cylinder', blend(c, shade, 0.08), edge[i - 1], edge[i], 0.86 - i * 0.05, 0.85)
       s.part('orb', blend(c, shade, 0.08), edge[i].x, edge[i].y, edge[i].z, 0.82, 0.84, 0.8)
@@ -362,7 +586,17 @@ function head(b: Brush, p: Prop, rnd: () => number, lie: Lie, near: boolean, bar
     for (let i = 0; i < 10; i++) {
       if (i === (k > 0 ? 6 : 3)) continue
       const z = 3 + i * 0.68,
-        x = i < 4 ? mix(2.32, 1.9, i / 3.3) : along([[5, 1.95], [7.4, 1.55], [9.3, 0.95]], z),
+        x =
+          i < 4
+            ? mix(2.32, 1.9, i / 3.3)
+            : along(
+                [
+                  [5, 1.95],
+                  [7.4, 1.55],
+                  [9.3, 0.95],
+                ],
+                z,
+              ),
         long = [0.8, 1, 1.3, 1.5, 1.1, 0.85, 1, 1.35, 1.6, 1.15][i]
       tooth(s, k * x, -0.32, z, 0.36 + long * 0.1, -long, k * 0.08, -0.12)
     }
@@ -374,13 +608,33 @@ function head(b: Brush, p: Prop, rnd: () => number, lie: Lie, near: boolean, bar
         e = new V(k * u1, lie(k * u1, v1) + h1, v1)
       const low = (q: V, h: number, y: number) => new V(q.x + k * 0.04, q.y - h - y, q.z)
       shaft(b, 'cylinder', blend(c, pale, 0.2), a.clone().setY(a.y - 0.3), e.clone().setY(e.y - 0.3), 0.66, 0.66, 0.1)
-      shaft(b, 'cylinder', blend(c, shade, 0.14), low(a, h0, -h0 * 0.42), low(e, h1, -h1 * 0.42), 0.56, h0 * 0.95 + 0.4, 0.15)
-      b.part('ico', moss[i % 3], (a.x + e.x) / 2 + k * 0.2, lie((a.x + e.x) / 2, (v0 + v1) / 2) - 0.1, (v0 + v1) / 2, 1.2, 0.5, 2.1, atan2(-k * (u1 - u0), v1 - v0))
+      shaft(
+        b,
+        'cylinder',
+        blend(c, shade, 0.14),
+        low(a, h0, -h0 * 0.42),
+        low(e, h1, -h1 * 0.42),
+        0.56,
+        h0 * 0.95 + 0.4,
+        0.15,
+      )
+      b.part(
+        'ico',
+        moss[i % 3],
+        (a.x + e.x) / 2 + k * 0.2,
+        lie((a.x + e.x) / 2, (v0 + v1) / 2) - 0.1,
+        (v0 + v1) / 2,
+        1.2,
+        0.5,
+        2.1,
+        atan2(-k * (u1 - u0), v1 - v0),
+      )
       if (near) barnacles((a.x + e.x) / 2 + k * 0.32, (a.y + e.y) / 2 - 0.6, (v0 + v1) / 2, k, 5)
       for (const t of [0.2, 0.72]) {
         const q = a.clone().lerp(e, t),
           long = 0.75 + 0.45 * ((i * 7 + t * 10) % 3) * 0.6
-        if (i > 1 || t > 0.5) if (!(i === 3 && t < 0.5 && k > 0)) tooth(b, q.x, q.y - 0.02, q.z, 0.34 + long * 0.08, long, k * -0.12)
+        if (i > 1 || t > 0.5)
+          if (!(i === 3 && t < 0.5 && k > 0)) tooth(b, q.x, q.y - 0.02, q.z, 0.34 + long * 0.08, long, k * -0.12)
       }
     }
     // The chin: the two sides turn in under the grass, with a tooth at each corner and the way in between them.
@@ -398,10 +652,26 @@ function head(b: Brush, p: Prop, rnd: () => number, lie: Lie, near: boolean, bar
   }
   s.rod(shade, 0, -0.02, 0.4, 0, -0.02, 8.8, 0.22)
   if (!near) return
-  for (const [x, y, z, w] of [[-0.9, 1.88, 1, 1.5], [0.8, 1.98, 2.5, 1.2], [0.1, 1.6, 4.7, 1], [-0.1, 1.17, 7.3, 0.8]]) s.part('ico', moss[Math.floor(w * 7) % 3], x, y, z, w, 0.12, w * 0.8, w * 5)
-  for (const [x, y, z] of [[1.3, 1.3, 6], [-1.45, 1.2, 5.8], [2.15, 1.4, 1.3]]) s.part('ico', lichen[0], x, y, z, 0.35, 0.3, 0.6, 0.3)
+  for (const [x, y, z, w] of [
+    [-0.9, 1.88, 1, 1.5],
+    [0.8, 1.98, 2.5, 1.2],
+    [0.1, 1.6, 4.7, 1],
+    [-0.1, 1.17, 7.3, 0.8],
+  ])
+    s.part('ico', moss[Math.floor(w * 7) % 3], x, y, z, w, 0.12, w * 0.8, w * 5)
+  for (const [x, y, z] of [
+    [1.3, 1.3, 6],
+    [-1.45, 1.2, 5.8],
+    [2.15, 1.4, 1.3],
+  ])
+    s.part('ico', lichen[0], x, y, z, 0.35, 0.3, 0.6, 0.3)
   // A crack down the case.
-  for (const [x, z, X, Z] of [[0.6, 0.4, 0.25, 1], [0.25, 1, 0.55, 1.7], [0.55, 1.7, 0.3, 2.3]]) s.rod(shade, x, 1.98, z, X, 1.99, Z, 0.06, false, 'box')
+  for (const [x, z, X, Z] of [
+    [0.6, 0.4, 0.25, 1],
+    [0.25, 1, 0.55, 1.7],
+    [0.55, 1.7, 0.3, 2.3],
+  ])
+    s.rod(shade, x, 1.98, z, X, 1.99, Z, 0.06, false, 'box')
 }
 
 // The hips, stood on edge in the grass, and the tail running down into the ground, its own crest upright.
@@ -421,7 +691,17 @@ function trailing(b: Brush, rnd: () => number, lie: Lie, near: boolean) {
     shaft(b, 'cylinder', blend(c, pale, 0.2), a.clone().lerp(e, -0.32), a.clone().lerp(e, 0.4), size * 1.15, size * 1.1)
     shaft(b, 'cylinder', 0x3a302c, a, e, size * 0.8, size * 0.75)
     b.part('taper', blend(c, pale, 0.3), u, y + size * 0.42, v - 0.15, 0.24, size * 1.3, size * 0.62, 0, 0, -0.35)
-    if (i < 7) for (const k of sides) shaft(b, 'taper', blend(c, shade, 0.1), new V(u + k * size * 0.4, y - size * 0.5, v), new V(u + k * size * 1.35, y - size * 0.62, v - 0.3), 0.4, 0.24)
+    if (i < 7)
+      for (const k of sides)
+        shaft(
+          b,
+          'taper',
+          blend(c, shade, 0.1),
+          new V(u + k * size * 0.4, y - size * 0.5, v),
+          new V(u + k * size * 1.35, y - size * 0.62, v - 0.3),
+          0.4,
+          0.24,
+        )
     if (i % 2 || i > 7) b.part('ico', moss[i % 3], u + 0.3, lie(u, v) + 0.02, v, 1.3 + rnd() * 0.5, 0.4, 1.4)
     if (near && y - lie(u, v) > 1) b.rod(blend(c, shade, 0.2), u, y - size, v, u, y - size - 0.7, v - 0.35, 0.18)
   }
@@ -443,7 +723,12 @@ function flipper(b: Brush, rnd: () => number, lie: Lie) {
       a -= 0.09
     }
   }
-  for (const [u, v] of [[7, 9.7], [9.5, 7.3], [11.5, 10]]) b.part('ico', moss[Math.floor(rnd() * 3)], u, lie(u, v), v, 1.5, 0.3, 1.1, rnd() * 3)
+  for (const [u, v] of [
+    [7, 9.7],
+    [9.5, 7.3],
+    [11.5, 10],
+  ])
+    b.part('ico', moss[Math.floor(rnd() * 3)], u, lie(u, v), v, 1.5, 0.3, 1.1, rnd() * 3)
 }
 
 // What the company has got done: bands bolted round two ribs with a cable between, a small drill leant in to one of
@@ -456,7 +741,8 @@ function works(b: Brush, lie: Lie, near: boolean) {
         a = rib(r, t - 0.03),
         e = rib(r, t + 0.03),
         roll = -Math.asin(clamp((a.x - e.x) / a.distanceTo(e), -1, 1))
-      for (const j of [-0.2, 0.2]) b.part('box', iron, q.x + sin(roll) * -j, q.y + cos(roll) * j, q.z, 0.76, 0.16, 1.2, 0, roll, atan2(RAKE, 1))
+      for (const j of [-0.2, 0.2])
+        b.part('box', iron, q.x + sin(roll) * -j, q.y + cos(roll) * j, q.z, 0.76, 0.16, 1.2, 0, roll, atan2(RAKE, 1))
       b.part('box', orange, q.x, q.y, q.z, 0.84, 0.26, 0.5, 0, roll, atan2(RAKE, 1))
       b.part('orb', steel, q.x - 0.5, q.y, q.z, 0.24)
       return new V(q.x - 0.5, q.y, q.z)
@@ -467,7 +753,8 @@ function works(b: Brush, lie: Lie, near: boolean) {
   // The rig: tracks, a bed, the engine, and the mast laid over towards the rib.
   for (const k of sides) {
     b.part('box', ink, u + k * 0.72, g + 0.24, v, 0.42, 0.5, 2.5)
-    for (const j of near ? [-0.85, 0, 0.85] : []) b.part('cylinder', steel, u + k * 0.94, g + 0.24, v + j, 0.42, 0.08, 0.42, 0, PI / 2)
+    for (const j of near ? [-0.85, 0, 0.85] : [])
+      b.part('cylinder', steel, u + k * 0.94, g + 0.24, v + j, 0.42, 0.08, 0.42, 0, PI / 2)
     for (const j of sides) b.part('cylinder', ink, u + k * 0.72, g + 0.24, v + j * 1.25, 0.5, 0.42, 0.5, 0, PI / 2)
   }
   b.box(iron, u, g + 0.6, v, 1.5, 0.28, 2.3)
@@ -484,7 +771,13 @@ function works(b: Brush, lie: Lie, near: boolean) {
     head = foot.clone().addScaledVector(dir, 0.9)
   for (const k of sides) {
     const o = new V(0, 0, k * 0.24)
-    b.beam(foot.clone().addScaledVector(dir, -0.5).add(o), tip.clone().addScaledVector(dir, -0.75).add(o), steel, 0.12, false)
+    b.beam(
+      foot.clone().addScaledVector(dir, -0.5).add(o),
+      tip.clone().addScaledVector(dir, -0.75).add(o),
+      steel,
+      0.12,
+      false,
+    )
   }
   for (const t of [-0.4, 0.5, 1.3]) b.part('box', iron, foot.x + dir.x * t, foot.y + dir.y * t, foot.z, 0.16, 0.12, 0.6)
   b.beam(head.clone().addScaledVector(dir, -0.35), head.clone().addScaledVector(dir, 0.35), orange, 0.46, false)
@@ -492,12 +785,18 @@ function works(b: Brush, lie: Lie, near: boolean) {
   b.rod(iron, u + 0.35, g + 0.7, hit.z, foot.x + dir.x * 1.1, foot.y + dir.y * 1.1, hit.z, 0.12)
   b.wire(ink, new V(u - 0.2, g + 1.6, v), clamps[1], 0.5, 0.06, near ? 7 : 4)
   // Bone dust under the bit and under the saw cut.
-  for (const [x, z, w] of [[hit.x - 0.5, hit.z, 1.2], [-5.6, 4.3, 1.6]]) b.part('ico', 0xe6dcc0, x, lie(x, z), z, w, 0.16, w * 0.9)
+  for (const [x, z, w] of [
+    [hit.x - 0.5, hit.z, 1.2],
+    [-5.6, 4.3, 1.6],
+  ])
+    b.part('ico', 0xe6dcc0, x, lie(x, z), z, w, 0.16, w * 0.9)
   // The length they took, on trestles.
   const T = TAKEN,
     y = lie(T.u, T.v)
   for (const j of [-0.85, 0.85]) {
-    for (const k of sides) for (const i of sides) b.rod(steel, T.u + k * 0.55, y - 0.1, T.v + j + i * 0.22, T.u + k * 0.2, y + 0.66, T.v + j, 0.08)
+    for (const k of sides)
+      for (const i of sides)
+        b.rod(steel, T.u + k * 0.55, y - 0.1, T.v + j + i * 0.22, T.u + k * 0.2, y + 0.66, T.v + j, 0.08)
     b.box(iron, T.u, y + 0.67, T.v + j, 1, 0.12, 0.2)
   }
   const a = new V(T.u, y + 1, T.v - 1.4),
@@ -505,7 +804,10 @@ function works(b: Brush, lie: Lie, near: boolean) {
     e = new V(T.u, y + 1, T.v + 1.4)
   shaft(b, 'cylinder', old[2], a, mid, 0.95, 0.58)
   shaft(b, 'cylinder', old[2], mid, e, 0.95, 0.58)
-  for (const [q, k] of [[a, -1], [e, 1]] as const) {
+  for (const [q, k] of [
+    [a, -1],
+    [e, 1],
+  ] as const) {
     b.part('cylinder', 0xf4eed8, q.x, q.y, q.z + k * 0.03, 0.97, 0.08, 0.6, 0, 0, PI / 2)
     b.part('cylinder', 0xa9705a, q.x, q.y, q.z + k * 0.045, 0.5, 0.08, 0.3, 0, 0, PI / 2)
   }
@@ -513,7 +815,8 @@ function works(b: Brush, lie: Lie, near: boolean) {
   const lu = -8,
     lv = 5.2,
     lg = lie(lu, lv)
-  for (let i = 0; i < 3; i++) b.rod(iron, lu, lg + 1.5, lv, lu + cos((i / 3) * TAU) * 0.55, lg - 0.05, lv + sin((i / 3) * TAU) * 0.55, 0.07)
+  for (let i = 0; i < 3; i++)
+    b.rod(iron, lu, lg + 1.5, lv, lu + cos((i / 3) * TAU) * 0.55, lg - 0.05, lv + sin((i / 3) * TAU) * 0.55, 0.07)
   b.rod(iron, lu, lg + 1.4, lv, lu, lg + 2.1, lv, 0.09)
   b.part('box', orange, lu, lg + 2.25, lv, 0.3, 0.5, 0.8, 0, -0.15)
   b.part('box', 0xffe3a0, lu + 0.16, lg + 2.27, lv, 0.06, 0.38, 0.66, 0, -0.15, 0, true)

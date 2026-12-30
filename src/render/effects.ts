@@ -286,7 +286,13 @@ export class Effects {
     b.part('spike', 0xffb928, p.x, y, p.z, 0.72 * k, 0.95 * k, 0.72 * k, t * 1.6, 0, PI, true)
     this.halo(this.mid.set(p.x, y, p.z), 0xffc040, 1.7 * k, 0.18)
     const beat = (t * 0.7) % 1
-    this.circle(g, plus(p, 0, g.map.floorBelow(p.x, p.y + 0.2, p.z) - p.y), 0xffd468, 0.7 + 1.1 * beat, 0.5 * (1 - beat))
+    this.circle(
+      g,
+      plus(p, 0, g.map.floorBelow(p.x, p.y + 0.2, p.z) - p.y),
+      0xffd468,
+      0.7 + 1.1 * beat,
+      0.5 * (1 - beat),
+    )
   }
   /** The ground opening under a thing that sinks into it: wet, dark and spreading. */
   mire(g: Run, p: V, r: number, opacity: number) {
@@ -355,24 +361,34 @@ export class Effects {
         const y = g.map.ground(x, z)
         const q = this.drop.set(x, max(-4.6, y) + 1.26 + hash(j) * 3.7, z)
         const a = smooth(9, 27, distance(p, q)) * 0.18
-        this.mist.put(q, this.camera.quaternion, 27 + hash(j) * 46, 5 + hash(9, j) * 6, blend(this.air, 0xffffff, 0.35), a)
+        this.mist.put(
+          q,
+          this.camera.quaternion,
+          27 + hash(j) * 46,
+          5 + hash(9, j) * 6,
+          blend(this.air, 0xffffff, 0.35),
+          a,
+        )
       }
     const wet = outside
     const n = (wet ? 430 * this.rain : 100) * (this.touch ? 0.58 : 1)
     const spread = wet ? 37 : 48
     for (let j = 0; j < n; j++) {
       const size = wet ? 0.18 + 0.23 * hash(j, 28) : 0.049 + 0.037 * hash(j)
-      const x =
-        ((hash(j, 12) * spread + t * (wet ? 3.8 : 0.25) - p.x + 1024 * spread) % spread) -
-        spread * 0.5 +
-        p.x
+      const x = ((hash(j, 12) * spread + t * (wet ? 3.8 : 0.25) - p.x + 1024 * spread) % spread) - spread * 0.5 + p.x
       const y = ((hash(j, 7) * 17 - (wet ? t * 16.5 : t * 0.48) - p.y + 65536 * 17) % 17) - 4 + p.y
       const z = ((hash(70, j) * spread - p.z - t * 0.44 + 1024 * spread) % spread) - spread * 0.5 + p.z
       if (wet) {
         if (sheltered(g.map, x, y, z)) continue
-        this.line(this.drop.set(x, y, z), this.above.set(x - size * 0.23, y + size, z + 0.03), 0xd6eefe, 0.024, 0.39, true)
-      } else if (!outside)
-        b.part('oct', j % 3 ? 0x98d3d5 : 0xffa875, x, y, z, size, size, size, 0, 0, 0, true)
+        this.line(
+          this.drop.set(x, y, z),
+          this.above.set(x - size * 0.23, y + size, z + 0.03),
+          0xd6eefe,
+          0.024,
+          0.39,
+          true,
+        )
+      } else if (!outside) b.part('oct', j % 3 ? 0x98d3d5 : 0xffa875, x, y, z, size, size, size, 0, 0, 0, true)
     }
   }
   supplies(g: Run, l: Loot, t: number) {
@@ -404,13 +420,26 @@ export class Effects {
         b.part('ring', rust, 0, 0.02, 0, 0.46, 0.46, 0.5, 0, 0, 0.34)
         for (let j = 0; j < 6; j++) {
           const a = (j * TAU) / 6
-          b.part('box', 0x8a4a38, cos(a) * 0.205, 0.02 + sin(a) * 0.205 * cos(0.34), sin(a) * 0.205 * sin(0.34), 0.07, 0.07, 0.05, 0, a, 0.34)
+          b.part(
+            'box',
+            0x8a4a38,
+            cos(a) * 0.205,
+            0.02 + sin(a) * 0.205 * cos(0.34),
+            sin(a) * 0.205 * sin(0.34),
+            0.07,
+            0.07,
+            0.05,
+            0,
+            a,
+            0.34,
+          )
         }
         b.part('wedge', steel, 0.1, -0.08, 0.12, 0.3, 0.05, 0.22, 0.6, 0.4, -0.3)
         b.rod(0x9aa4a8, -0.16, -0.1, -0.06, -0.05, 0.12, -0.14, 0.05)
         b.part('hex', 0x9aa4a8, -0.05, 0.12, -0.14, 0.09, 0.04, 0.09, 0, 0.5, -0.4)
         const glint = Math.pow(max(0, sin(t * 1.9 + l.uid * 2.3)), 24)
-        if (glint > 0.05) b.part('oct', 0xfff2c0, 0.13, 0.13, 0.1, 0.05 + 0.07 * glint, 0.12 + 0.2 * glint, 0.05, t * 3, 0, 0, true)
+        if (glint > 0.05)
+          b.part('oct', 0xfff2c0, 0.13, 0.13, 0.1, 0.05 + 0.07 * glint, 0.12 + 0.2 * glint, 0.05, t * 3, 0, 0, true)
       }
       this.halo(q, tint, 1.26, 0.42 + 0.14 * beat)
       this.shade(g, q, 0.34)
@@ -433,13 +462,11 @@ export class Effects {
       for (const z of [-0.42, 0.42]) b.box(ink, 0, -0.56, z, 1.5, 0.12, 0.2)
       b.box(iron, 0, -0.08, 0, 1.44, 0.88, 1.1)
       for (const z of [-0.555, 0.555]) b.box(0x2d3b48, 0, -0.1, z, 1.08, 0.56, 0.02)
-      for (const x of [-0.7, 0.7])
-        for (const z of [-0.53, 0.53]) b.box(steel, x, -0.08, z, 0.16, 0.94, 0.16)
+      for (const x of [-0.7, 0.7]) for (const z of [-0.53, 0.53]) b.box(steel, x, -0.08, z, 0.16, 0.94, 0.16)
       b.light(lamp, 0, 0.39 + lift * 0.5, 0, 1.4, 0.06 + lift, 1.06)
       b.box(0xab7235, 0, 0.5 + lift, 0, 1.56, 0.18, 1.22)
       b.box(0x8d5a2b, 0, 0.6 + lift, 0, 1.18, 0.04, 0.84)
-      for (const x of [-0.72, 0.72])
-        for (const z of [-0.555, 0.555]) b.box(steel, x, 0.5 + lift, z, 0.17, 0.21, 0.17)
+      for (const x of [-0.72, 0.72]) for (const z of [-0.555, 0.555]) b.box(steel, x, 0.5 + lift, z, 0.17, 0.21, 0.17)
       b.part('oct', lamp, 0, 0.62 + lift, 0, 0.34, 0.03, 0.34, PI / 4, 0, 0, true)
       for (const k of sides) {
         b.box(ink, k * 0.47, 0.02, 0, 0.12, 1.2, 1.26)
@@ -640,7 +667,8 @@ export class Effects {
     const end = new V(0.46, -0.11, -0.3)
     b.wire(0x221e2a, new V(0.12, 0.08, -0.08), end, 0.08, 0.035, 4)
     const spark = Math.pow(max(0, sin(t * 3.1 + uid)), 30)
-    if (spark > 0.1) b.part('oct', 0xfff0b8, end.x, end.y + 0.04, end.z, 0.05, 0.08 + 0.1 * spark, 0.05, t * 7, 0, 0, true)
+    if (spark > 0.1)
+      b.part('oct', 0xfff0b8, end.x, end.y + 0.04, end.z, 0.05, 0.08 + 0.1 * spark, 0.05, t * 7, 0, 0, true)
     if (hack) {
       b.box(iron, -0.42, 0.08, -0.42, 0.16, 0.46, 0.16)
       b.box(steel, -0.42, 0.34, -0.42, 0.3, 0.22, 0.08, PI / 4, 0, 0.3)
@@ -648,7 +676,14 @@ export class Effects {
       b.wire(0x221e2a, new V(-0.42, 0.2, -0.42), new V(-0.1, 0.1, -0.1), 0.12, 0.03, 4)
     } else {
       // A crack across the deck, welded with light.
-      const crack: [number, number][] = [[-0.52, 0.1], [-0.3, -0.05], [-0.12, 0.08], [0.1, -0.1], [0.3, 0.02], [0.5, -0.12]]
+      const crack: [number, number][] = [
+        [-0.52, 0.1],
+        [-0.3, -0.05],
+        [-0.12, 0.08],
+        [0.1, -0.1],
+        [0.3, 0.02],
+        [0.5, -0.12],
+      ]
       for (let j = 1; j < crack.length; j++)
         b.rod(lamp, crack[j - 1][0], -0.125, crack[j - 1][1] + 0.3, crack[j][0], -0.125, crack[j][1] + 0.3, 0.035, true)
     }
@@ -662,20 +697,7 @@ export class Effects {
       this.halo(q, ice, 1.3, 0.2)
       for (let j = 0; j < 3; j++) {
         const a = j * 2.09 + g.t * 4
-        this.brush.part(
-          'oct',
-          ice,
-          q.x + cos(a) * 0.44,
-          q.y,
-          q.z + sin(a) * 0.44,
-          0.161,
-          0.33,
-          0.14,
-          0,
-          0,
-          0,
-          true,
-        )
+        this.brush.part('oct', ice, q.x + cos(a) * 0.44, q.y, q.z + sin(a) * 0.44, 0.161, 0.33, 0.14, 0, 0, 0, true)
       }
     }
     if (e.flash > 0.07) this.halo(e.p, hot, 2.34 * e.size, e.flash * 0.77)
@@ -717,9 +739,15 @@ export class Effects {
     const reach = muzzle.distanceTo(end)
     if (reach < 0.4) return muzzle
     const m = g.map
-    this.short.subVectors(end, muzzle).multiplyScalar(-0.12 / reach).add(end)
+    this.short
+      .subVectors(end, muzzle)
+      .multiplyScalar(-0.12 / reach)
+      .add(end)
     if (m.trace(muzzle, this.short, 0.03) > 0.99) return muzzle
-    this.short.subVectors(end, g.muzzle).multiplyScalar(-0.12 / max(0.2, g.muzzle.distanceTo(end))).add(end)
+    this.short
+      .subVectors(end, g.muzzle)
+      .multiplyScalar(-0.12 / max(0.2, g.muzzle.distanceTo(end)))
+      .add(end)
     if (m.trace(g.muzzle, this.short, 0.03) > 0.99) return g.muzzle
     return this.bore.set(g.p.x, g.p.y + 1.34, g.p.z)
   }
@@ -760,18 +788,38 @@ export class Effects {
         r = 3.5 * wide * u * spread,
         x = at.x + cos(a) * r,
         z = at.z + sin(a) * r
-      const h = (2.9 - 1.7 * u) * (0.75 + 0.25 * ((i * 7) % 5) / 4) * (1 + 0.1 * sin(g.t * 7 + i * 1.9)) * smooth(0, 0.5 + 0.12 * (i % 5), left) * spread
+      const h =
+        (2.9 - 1.7 * u) *
+        (0.75 + (0.25 * ((i * 7) % 5)) / 4) *
+        (1 + 0.1 * sin(g.t * 7 + i * 1.9)) *
+        smooth(0, 0.5 + 0.12 * (i % 5), left) *
+        spread
       if (h > 0.1) tongues.push({ p: new V(x, g.map.ground(x, z) + h * 0.46, z), w: 1.5 - 0.5 * u, h, i })
     }
     tongues.sort((m, n) => n.p.distanceToSquared(cam) - m.p.distanceToSquared(cam))
-    for (const f of tongues) this.mist.flame(f.p, turned, f.w, f.h, (g.t * (1 + 0.1 * (f.i % 4))) % 600, (f.i * 0.37) % 1, 0.92)
+    for (const f of tongues)
+      this.mist.flame(f.p, turned, f.w, f.h, (g.t * (1 + 0.1 * (f.i % 4))) % 600, (f.i * 0.37) % 1, 0.92)
     // Embers going up off it.
     for (let i = 0; i < 9; i++) {
       const u = (g.t * (0.5 + 0.06 * (i % 4)) + i * 0.37) % 1,
         a = i * 2.4 + at.z,
         r = (2.6 * wide * ((i * 5) % 9)) / 9,
         s = 0.07 * (1 - u) * live
-      if (s > 0.01) b.part('oct', 0xffb45a, floor.x + cos(a + u) * r, floor.y + 0.5 + 2.6 * u, floor.z + sin(a + u) * r, s, s, s, 0, 0, 0, true)
+      if (s > 0.01)
+        b.part(
+          'oct',
+          0xffb45a,
+          floor.x + cos(a + u) * r,
+          floor.y + 0.5 + 2.6 * u,
+          floor.z + sin(a + u) * r,
+          s,
+          s,
+          s,
+          0,
+          0,
+          0,
+          true,
+        )
     }
     this.halo(plus(floor, 0, 0.9), 0xff7a2e, 5 * wide * spread, 0.12 * live * (0.9 + 0.1 * sin(g.t * 13)))
   }
@@ -879,7 +927,12 @@ export class Effects {
       // The heavy shot is as thick as a post. Once the gun has moved on from where it was fired, what still hangs in
       // the air is a thin line, so turning past it never fills the screen.
       const thick = s.width > 0.15 ? min(1, near * 0.28) * (1 - 0.88 * smooth(0.5, 1.8, s.a.distanceTo(muzzle))) : 1
-      const w = s.width * thick * (0.43 + 0.65 * strength) * (0.6 + 0.4 * thin) * (mine ? 1 : 0.25 + 0.75 * smooth(0.6, 3.4, near))
+      const w =
+        s.width *
+        thick *
+        (0.43 + 0.65 * strength) *
+        (0.6 + 0.4 * thin) *
+        (mine ? 1 : 0.25 + 0.75 * smooth(0.6, 3.4, near))
       if (s.via) {
         const curve = new T.QuadraticBezierCurve3(start, s.via, s.b)
         for (let j = 1; j <= 6; j++) {
@@ -902,7 +955,11 @@ export class Effects {
       this.halo(muzzle, yellow, (1.0 + 0.4 * k) * near, k * 0.9)
       // A heavy shot still charging only glows: the jet is kept for when it leaves.
       if (g.wind > 0) return
-      this.perp.subVectors(this.camera.position, muzzle).cross(g.aim).normalize().multiplyScalar(0.28 * k * near)
+      this.perp
+        .subVectors(this.camera.position, muzzle)
+        .cross(g.aim)
+        .normalize()
+        .multiplyScalar(0.28 * k * near)
       this.line(this.short.copy(muzzle).sub(this.perp), this.bore.copy(muzzle).add(this.perp), yellow, 0.13, k * 0.9)
       this.line(muzzle, this.short.copy(muzzle).addScaledVector(g.aim, 0.9 * k), yellow, 0.2 * near, k * 0.8)
     }

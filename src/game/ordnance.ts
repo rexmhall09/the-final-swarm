@@ -109,8 +109,7 @@ export function zone(
   })
 }
 export function impact(g: Run, e: Enemy, range: number, damage: number, stagger: number, origin = e.p) {
-  if (e.dashHit || distance(origin, g.p) > range || abs(origin.y - g.chest.y) > max(1.69, range * 0.66))
-    return
+  if (e.dashHit || distance(origin, g.p) > range || abs(origin.y - g.chest.y) > max(1.69, range * 0.66)) return
   if (g.map.trace(origin, g.chest) < 0.96) return
   e.dashHit = true
   if (g.damage(damage * g.strength * (e.boss ? dread(g) : 1), origin, false, named(e))) {
@@ -142,7 +141,9 @@ function land(g: Run, e: Enemy) {
 }
 // What a guardian calls up comes in its own colour, one after another: it throws a spark from its body in a high arc,
 // a ring closes where that will land, and the spot breaks open as it does.
-export const summons: Partial<Record<Enemy['type'], { kind: Enemy['type']; n: [number, number, number]; tint: number }>> = {
+export const summons: Partial<
+  Record<Enemy['type'], { kind: Enemy['type']; n: [number, number, number]; tint: number }>
+> = {
   Bog: { kind: 'Crawler', n: [5, 7, 9], tint: 0xb6e35a },
   Mast: { kind: 'Shrike', n: [6, 8, 10], tint: 0x9de8ff },
   Halls: { kind: 'Soldier', n: [3, 4, 5], tint: 0xff5a5a },
@@ -161,11 +162,22 @@ export function arriving(g: Run, e: Enemy, dt: number) {
       foot = plus(e.p, 0, 0.1 - e.height)
     if (!call.thrown && left <= FLIGHT) {
       call.thrown = true
-      g.beam(call.from, e.flying ? e.p : foot, call.tint, 0.22, FLIGHT, call.from.clone().lerp(foot, 0.5).add(new V(0, 13, 0)))
+      g.beam(
+        call.from,
+        e.flying ? e.p : foot,
+        call.tint,
+        0.22,
+        FLIGHT,
+        call.from
+          .clone()
+          .lerp(foot, 0.5)
+          .add(new V(0, 13, 0)),
+      )
       g.cue('heavyShot', call.from, 0.35)
     }
     // The ring draws in on the spot.
-    if (Math.floor((left + dt) * 7) !== Math.floor(left * 7) && left > 0) g.ring(foot, call.tint, 0.8 + e.size * 1.6 * min(1.4, left), 0.24)
+    if (Math.floor((left + dt) * 7) !== Math.floor(left * 7) && left > 0)
+      g.ring(foot, call.tint, 0.8 + e.size * 1.6 * min(1.4, left), 0.24)
     if (left > 0) return true
     called.delete(e)
     g.beam(foot, plus(foot, 0, 15), call.tint, 0.5, 0.45)
@@ -199,7 +211,12 @@ export function summon(g: Run, e: Enemy, share = 1) {
     next.hidden = false
     next.life = next.max *= 2 / 3
     next.arriving = ARRIVAL
-    called.set(next, { from: plus(e.p, 0, e.size * 0.6), tint: s.tint, wait: FLIGHT + 0.25 + 0.13 * sent++, thrown: false })
+    called.set(next, {
+      from: plus(e.p, 0, e.size * 0.6),
+      tint: s.tint,
+      wait: FLIGHT + 0.25 + 0.13 * sent++,
+      thrown: false,
+    })
   }
   if (!sent) return
   // The guardian's own part of it: rings run out from its feet and light goes up through it.
@@ -219,12 +236,16 @@ function pointOn(a: V, b: V, p: V) {
 // try its vertical axis. Outside that interval the nearest point is on a
 // rounded end. This lets the player actually fly over a low sweeping beam.
 function touchesPilot(a: V, b: V, p: V, radius: number) {
-  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z
-  const x = p.x - a.x, z = p.z - a.z
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    dz = b.z - a.z
+  const x = p.x - a.x,
+    z = p.z - a.z
   const flat = dx * dx + dz * dz
   const along = x * dx + z * dz
   let t = clamp(along / max(flat, 1e-10))
-  const low = p.y + 0.43 - a.y, high = p.y + 1.49 - a.y
+  const low = p.y + 0.43 - a.y,
+    high = p.y + 1.49 - a.y
   const height = clamp(dy * t, low, high)
   if (dy * t !== height) t = clamp((along + height * dy) / max(flat + dy * dy, 1e-10))
   const gap = dy * t - clamp(dy * t, low, high)
@@ -307,7 +328,12 @@ export function hazardLine(h: Hazard, map?: Landscape) {
 }
 // What a blast throws up: the bog's own are peat, the sea monster's are water, and the rest are fire.
 const strewn = (g: Run, p: V) =>
-  g.boss?.type === 'Bog' ? 'mud' : g.map.water(p.x, p.z) > g.map.ground(p.x, p.z) || g.foes.some((e) => e.type === 'Sea' && e.life > 0 && distance(e.p, p) < 32) ? 'spray' : 'fire'
+  g.boss?.type === 'Bog'
+    ? 'mud'
+    : g.map.water(p.x, p.z) > g.map.ground(p.x, p.z) ||
+        g.foes.some((e) => e.type === 'Sea' && e.life > 0 && distance(e.p, p) < 32)
+      ? 'spray'
+      : 'fire'
 export function hazards(g: Run, dt: number) {
   let keep = 0
   for (const h of g.hazards) {

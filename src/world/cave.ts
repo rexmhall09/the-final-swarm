@@ -1,6 +1,25 @@
 import type { Landscape, Prop } from '../ui/map'
 import { type Brush, blend, bone, ink, iron, rust, sides } from '../render/paint'
-import { PI, TAU, V, abs, atan2, clamp, cos, floor, hash, hypot, max, min, mix, noise, seeded, sin, smooth, sqrt } from '../game/math'
+import {
+  PI,
+  TAU,
+  V,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  floor,
+  hash,
+  hypot,
+  max,
+  min,
+  mix,
+  noise,
+  seeded,
+  sin,
+  smooth,
+  sqrt,
+} from '../game/math'
 
 // The cave: a low tor of bedded stone with turf on its back, hollow inside. The land is a height field and cannot be
 // dug under, so the whole of it stands on the ground. One set of outlines, in the prop's own axes (u across, v out
@@ -15,49 +34,182 @@ type P2 = readonly [number, number]
 const BEDS: { top: number; line: P2[] }[] = [
   {
     top: 2.7,
-    line: [[-19, -6], [-17.5, -11], [-12, -14.2], [-5, -15], [3, -14.6], [10, -15.2], [16.5, -13], [19.5, -7.5], [20, -1], [18.5, 6], [16.4, 11.5], [14.6, 15], [8, 15.6], [2.6, 15.4], [-4, 13.5], [-11, 13], [-16.5, 9], [-19.2, 2]],
+    line: [
+      [-19, -6],
+      [-17.5, -11],
+      [-12, -14.2],
+      [-5, -15],
+      [3, -14.6],
+      [10, -15.2],
+      [16.5, -13],
+      [19.5, -7.5],
+      [20, -1],
+      [18.5, 6],
+      [16.4, 11.5],
+      [14.6, 15],
+      [8, 15.6],
+      [2.6, 15.4],
+      [-4, 13.5],
+      [-11, 13],
+      [-16.5, 9],
+      [-19.2, 2],
+    ],
   },
   {
     top: 5.5,
-    line: [[-16.6, -5], [-14.6, -9.8], [-10, -12.4], [-4, -13.2], [4, -13.4], [10, -13.6], [14.9, -12], [16.8, -7], [17, 0], [15.6, 6.5], [14.9, 12.6], [9, 13.8], [3, 13.2], [-2, 10.5], [-9, 10], [-14, 7], [-16.5, 2]],
+    line: [
+      [-16.6, -5],
+      [-14.6, -9.8],
+      [-10, -12.4],
+      [-4, -13.2],
+      [4, -13.4],
+      [10, -13.6],
+      [14.9, -12],
+      [16.8, -7],
+      [17, 0],
+      [15.6, 6.5],
+      [14.9, 12.6],
+      [9, 13.8],
+      [3, 13.2],
+      [-2, 10.5],
+      [-9, 10],
+      [-14, 7],
+      [-16.5, 2],
+    ],
   },
   {
     top: 8.2,
-    line: [[-14.6, -4.5], [-12.6, -9], [-8, -11.6], [-2, -11], [3, -8.6], [9, -6], [12.5, -2], [11.5, 4], [6.5, 8], [0, 7.4], [-7, 7.6], [-12, 5], [-14.7, 0.5]],
+    line: [
+      [-14.6, -4.5],
+      [-12.6, -9],
+      [-8, -11.6],
+      [-2, -11],
+      [3, -8.6],
+      [9, -6],
+      [12.5, -2],
+      [11.5, 4],
+      [6.5, 8],
+      [0, 7.4],
+      [-7, 7.6],
+      [-12, 5],
+      [-14.7, 0.5],
+    ],
   },
 ]
 const WAY: P2[] = [
   // In at the mouth along its far wall, and round the bend.
-  [13, 24], [12.6, 14], [12.2, 9.5], [10.4, 5.2], [6.5, 1.2], [2.2, -1.8],
+  [13, 24],
+  [12.6, 14],
+  [12.2, 9.5],
+  [10.4, 5.2],
+  [6.5, 1.2],
+  [2.2, -1.8],
   // The hall's near side, to the narrow way.
-  [1.2, -5], [-0.8, -7.6], [1.2, -9.2], [4.5, -9.4], [8, -8.4], [12.2, -9.6], [13.6, -12.5], [13.8, -24],
+  [1.2, -5],
+  [-0.8, -7.6],
+  [1.2, -9.2],
+  [4.5, -9.4],
+  [8, -8.4],
+  [12.2, -9.6],
+  [13.6, -12.5],
+  [13.8, -24],
   // Back along its other wall.
-  [10.8, -24], [10.8, -13.4], [9.6, -11.7], [7.6, -11.1], [4.6, -12], [0, -12], [-3, -10.2],
+  [10.8, -24],
+  [10.8, -13.4],
+  [9.6, -11.7],
+  [7.6, -11.1],
+  [4.6, -12],
+  [0, -12],
+  [-3, -10.2],
   // Round the hall, and out.
-  [-6.4, -10], [-10.4, -8.4], [-13, -4.6], [-13.2, -0.2], [-11, 3.4], [-7.2, 5], [-3.6, 4.4], [-1.2, 3.1], [2.5, 5.2], [5.2, 8.2], [5.6, 12], [5.2, 16], [4.5, 24],
+  [-6.4, -10],
+  [-10.4, -8.4],
+  [-13, -4.6],
+  [-13.2, -0.2],
+  [-11, 3.4],
+  [-7.2, 5],
+  [-3.6, 4.4],
+  [-1.2, 3.1],
+  [2.5, 5.2],
+  [5.2, 8.2],
+  [5.6, 12],
+  [5.2, 16],
+  [4.5, 24],
 ]
-const HOLE: P2[] = [[-8, -3.4], [-6.8, -5.2], [-4.4, -5.3], [-2.9, -3.6], [-3.1, -1.4], [-4.9, -0.4], [-7.2, -1]]
+const HOLE: P2[] = [
+  [-8, -3.4],
+  [-6.8, -5.2],
+  [-4.4, -5.3],
+  [-2.9, -3.6],
+  [-3.1, -1.4],
+  [-4.9, -0.4],
+  [-7.2, -1],
+]
 /** The pool under the hole. */
 const POOL = { u: -5.4, v: -2.9, r: 2.7 }
 // How high the roof is along the way: [u, v, height].
-const ROOF = [[9, 15, 4.7], [8.5, 8, 4.1], [4, 3, 4.4], [-6, -2.5, 6.6], [-11, 0, 6.5], [-1.4, -9.8, 3.4], [5, -10.6, 3], [11, -12, 3], [12.3, -16, 3.1]] as const
+const ROOF = [
+  [9, 15, 4.7],
+  [8.5, 8, 4.1],
+  [4, 3, 4.4],
+  [-6, -2.5, 6.6],
+  [-11, 0, 6.5],
+  [-1.4, -9.8, 3.4],
+  [5, -10.6, 3],
+  [11, -12, 3],
+  [12.3, -16, 3.1],
+] as const
 // [across, along, width, depth, top, turn, bottom]
 type Slab = readonly [number, number, number, number, number, number, number?]
-const LEDGES: Slab[] = [[-5, 3.6, 3.4, 2.8, 1.25, -0.1], [-8.9, 3.1, 3.2, 3.4, 2.45, 0.35], [-11.9, -1.4, 3.6, 5, 3.65, 0]]
-const STEPS: Slab[] = [[20.7, -4.2, 3, 3.2, 1.35, 0.12], [17.7, -1, 2.4, 2.8, 4.1, -0.1], [13.3, -0.6, 2.6, 2.6, 6.85, 0.2]]
+const LEDGES: Slab[] = [
+  [-5, 3.6, 3.4, 2.8, 1.25, -0.1],
+  [-8.9, 3.1, 3.2, 3.4, 2.45, 0.35],
+  [-11.9, -1.4, 3.6, 5, 3.65, 0],
+]
+const STEPS: Slab[] = [
+  [20.7, -4.2, 3, 3.2, 1.35, 0.12],
+  [17.7, -1, 2.4, 2.8, 4.1, -0.1],
+  [13.3, -0.6, 2.6, 2.6, 6.85, 0.2],
+]
 // Blocks the frost has split off and shifted: along the top, as a brow over the mouth, and against its foot.
 const CRAGS: Slab[] = [
-  [-10.2, 2.6, 5.4, 4.6, 9.4, 0.3, 7], [8.6, 3.8, 4.6, 4.4, 9.05, -0.4, 6], [3.8, -4.6, 5.6, 3, 8.95, 0.3, 6], [-9.6, -7.4, 4, 3.4, 9, 0.6, 7],
-  [8.4, 11.8, 8.4, 4.4, 6.5, 0.07, 5.05], [-14, 5.4, 4.6, 4.2, 6.6, 0.7, 2.5], [14.2, -8.6, 4, 4.6, 6.5, 0.3, 2.5], [-6.4, 9.2, 5, 3, 6.3, -0.2, 5],
-  [-18.4, -2, 3.4, 5, 3.8, 0.15, -1], [-8.4, 12.2, 6.4, 3.4, 3.9, -0.15, -1], [17.2, 8.8, 3.8, 4.8, 3.9, 0.5, -1], [-14.6, 11.6, 4, 3.4, 1.7, 0.5, -1],
-  [0.4, 14.4, 4.2, 3.2, 3.7, 0.25, -1], [17.2, 13.4, 3.2, 3.8, 1.8, -0.4, -1], [-11.6, -13.6, 5, 3, 3.8, 0.3, -1], [0.6, -14.6, 5.2, 2.6, 3.6, -0.1, -1],
+  [-10.2, 2.6, 5.4, 4.6, 9.4, 0.3, 7],
+  [8.6, 3.8, 4.6, 4.4, 9.05, -0.4, 6],
+  [3.8, -4.6, 5.6, 3, 8.95, 0.3, 6],
+  [-9.6, -7.4, 4, 3.4, 9, 0.6, 7],
+  [8.4, 11.8, 8.4, 4.4, 6.5, 0.07, 5.05],
+  [-14, 5.4, 4.6, 4.2, 6.6, 0.7, 2.5],
+  [14.2, -8.6, 4, 4.6, 6.5, 0.3, 2.5],
+  [-6.4, 9.2, 5, 3, 6.3, -0.2, 5],
+  [-18.4, -2, 3.4, 5, 3.8, 0.15, -1],
+  [-8.4, 12.2, 6.4, 3.4, 3.9, -0.15, -1],
+  [17.2, 8.8, 3.8, 4.8, 3.9, 0.5, -1],
+  [-14.6, 11.6, 4, 3.4, 1.7, 0.5, -1],
+  [0.4, 14.4, 4.2, 3.2, 3.7, 0.25, -1],
+  [17.2, 13.4, 3.2, 3.8, 1.8, -0.4, -1],
+  [-11.6, -13.6, 5, 3, 3.8, 0.3, -1],
+  [0.6, -14.6, 5.2, 2.6, 3.6, -0.1, -1],
 ]
 // Stone grown up from the floor thick enough to stop a scavenger: [across, along, width, height].
-const COLUMNS = [[-0.7, -5.2, 0.9, 2.1], [-8.9, -7.3, 1, 2.6], [-2.2, 1.1, 0.7, 1.4], [6.2, 11.6, 0.8, 1.5], [9.6, 5.3, 0.7, 1.3]] as const
+const COLUMNS = [
+  [-0.7, -5.2, 0.9, 2.1],
+  [-8.9, -7.3, 1, 2.6],
+  [-2.2, 1.1, 0.7, 1.4],
+  [6.2, 11.6, 0.8, 1.5],
+  [9.6, 5.3, 0.7, 1.3],
+] as const
 /** What glows on the walls: [across, along, up, how much, which way it faces]. */
 const FUNGUS = [
-  [12.15, 10.2, 1.7, 1, -1.5], [7.6, 2.4, 2.2, 1, -0.8], [-1.6, 3.2, 2.5, 0.8, 2.6], [-13, -3.4, 5, 1.1, 1.5], [-6.9, 4.8, 3.6, 1.1, 3],
-  [-7.6, -9.4, 1.9, 1.2, 0.2], [0.9, -5.4, 2.2, 1, -1.2], [3.6, -9.5, 1.9, 0.8, 3.1], [9.4, -11.6, 1.7, 0.8, 0.5], [5.4, 9.7, 2.6, 0.8, 1.5],
+  [12.15, 10.2, 1.7, 1, -1.5],
+  [7.6, 2.4, 2.2, 1, -0.8],
+  [-1.6, 3.2, 2.5, 0.8, 2.6],
+  [-13, -3.4, 5, 1.1, 1.5],
+  [-6.9, 4.8, 3.6, 1.1, 3],
+  [-7.6, -9.4, 1.9, 1.2, 0.2],
+  [0.9, -5.4, 2.2, 1, -1.2],
+  [3.6, -9.5, 1.9, 0.8, 3.1],
+  [9.4, -11.6, 1.7, 0.8, 0.5],
+  [5.4, 9.7, 2.6, 0.8, 1.5],
 ] as const
 const LAMP = [-10.5, 0.62, -6.4] as const
 export const CAVE = { w: 40, h: 8.2, d: 30, shelf: 3.65, ledges: LEDGES, steps: STEPS }
@@ -125,7 +277,16 @@ function blocksOf() {
             t1 = (k / n) * len,
             m = (t0 + t1) / 2,
             half = abs(deep) / 2
-          if (hi - lo > 0.2) out.push([a + x * m - z * way * half, b + z * m + x * way * half, t1 - t0 + 0.04, abs(deep), lo, hi, atan2(z, x)])
+          if (hi - lo > 0.2)
+            out.push([
+              a + x * m - z * way * half,
+              b + z * m + x * way * half,
+              t1 - t0 + 0.04,
+              abs(deep),
+              lo,
+              hi,
+              atan2(z, x),
+            ])
         }
         last = now
         from = k
@@ -168,14 +329,16 @@ function blocksOf() {
     let w = 0,
       d = 0
     while (cells.get(`${i},${j + d}`) === kind) d++
-    const whole = (a: number) => Array.from({ length: d }, (_, k) => cells.get(`${a},${j + k}`)).every((k) => k === kind)
+    const whole = (a: number) =>
+      Array.from({ length: d }, (_, k) => cells.get(`${a},${j + k}`)).every((k) => k === kind)
     while (whole(i + w)) w++
     for (let a = 0; a < w; a++) for (let k = 0; k < d; k++) cells.delete(`${i + a},${j + k}`)
     const [lo, hi] = kind.split(',').map(Number)
     // A hair over the seam, so nothing falls between two of them.
     out.push([i + w / 2, j + d / 2, w + 0.06, d + 0.06, lo, hi, 0])
   }
-  for (const [u, v, w, d, top, turn, foot = -0.5] of [...LEDGES, ...STEPS, ...CRAGS]) out.push([u, v, w, d, foot, top, turn])
+  for (const [u, v, w, d, top, turn, foot = -0.5] of [...LEDGES, ...STEPS, ...CRAGS])
+    out.push([u, v, w, d, foot, top, turn])
   for (const [u, v, w, h] of COLUMNS) out.push([u, v, w * 0.8, w * 0.8, -0.5, h * 0.9, 0.4])
   return out
 }
@@ -207,7 +370,16 @@ export function tor(p: Prop, out: Skin, fine: boolean) {
       v = all[i + 2],
       nu = all[i + 3],
       nv = all[i + 5]
-    out.vertex(p.p.x + u * c - v * s, p.p.y + all[i + 1], p.p.z + u * s + v * c, nu * c - nv * s, all[i + 4], nu * s + nv * c, all[i + 6], 4)
+    out.vertex(
+      p.p.x + u * c - v * s,
+      p.p.y + all[i + 1],
+      p.p.z + u * s + v * c,
+      nu * c - nv * s,
+      all[i + 4],
+      nu * s + nv * c,
+      all[i + 6],
+      4,
+    )
   }
 }
 function carve(step: number) {
@@ -240,7 +412,9 @@ function carve(step: number) {
         turn = (atan2(v * 1.35, u) / TAU + 1) * 23 + 0.5 * noise(u * 0.3, v * 0.3),
         joint = floor(turn),
         crack = 0.3 * smooth(0.16, 0, min(turn - joint, joint + 1 - turn)),
-        slabs = [...LEDGES, ...STEPS, ...CRAGS].filter(([a, b, w, d]) => max(abs(u - a), abs(v - b)) < (w + d) / 2 + 1.5)
+        slabs = [...LEDGES, ...STEPS, ...CRAGS].filter(
+          ([a, b, w, d]) => max(abs(u - a), abs(v - b)) < (w + d) / 2 + 1.5,
+        )
       ways[j * nu + i] = way
       roofs[j * nu + i] = roof
       for (let k = 0; k < ny; k++) {
@@ -303,9 +477,12 @@ function carve(step: number) {
     for (let i = 1; i < nu - 1; i++)
       for (let k = 1; k < ny - 1; k++) {
         const here = solid[id(i, k, j)] > 0
-        if (here !== solid[id(i + 1, k, j)] > 0) quad(id(i, k, j), id(i, k - 1, j), id(i, k - 1, j - 1), id(i, k, j - 1))
-        if (here !== solid[id(i, k + 1, j)] > 0) quad(id(i, k, j), id(i - 1, k, j), id(i - 1, k, j - 1), id(i, k, j - 1))
-        if (here !== solid[id(i, k, j + 1)] > 0) quad(id(i, k, j), id(i - 1, k, j), id(i - 1, k - 1, j), id(i, k - 1, j))
+        if (here !== solid[id(i + 1, k, j)] > 0)
+          quad(id(i, k, j), id(i, k - 1, j), id(i, k - 1, j - 1), id(i, k, j - 1))
+        if (here !== solid[id(i, k + 1, j)] > 0)
+          quad(id(i, k, j), id(i - 1, k, j), id(i - 1, k, j - 1), id(i, k, j - 1))
+        if (here !== solid[id(i, k, j + 1)] > 0)
+          quad(id(i, k, j), id(i - 1, k, j), id(i - 1, k - 1, j), id(i, k - 1, j))
       }
   return out
 }
@@ -318,7 +495,9 @@ function paint(u: number, y: number, v: number, up: number, d: number, roof: num
   if (inside < 0.5) c = blend(c, 0x4c5a44, smooth(1.2, 0, y) * 0.4)
   c = blend(c, deep, inside * 0.75)
   // The daylight that comes down the hole.
-  const sky = smooth(4.6, 1.5, hypot(u - POOL.u, v - POOL.v)) * smooth(0.2, 0.7, up) + smooth(5.4, 7.4, y) * smooth(3.4, 2.4, hypot(u + 5.4, v + 2.9))
+  const sky =
+    smooth(4.6, 1.5, hypot(u - POOL.u, v - POOL.v)) * smooth(0.2, 0.7, up) +
+    smooth(5.4, 7.4, y) * smooth(3.4, 2.4, hypot(u + 5.4, v + 2.9))
   c = blend(c, 0xb7bfc6, inside * min(1, sky) * 0.5)
   let near = 0
   for (const [a, b, h, k] of FUNGUS) near = max(near, k * smooth(3.4, 0.3, hypot(u - a, y - h, v - b)))
@@ -346,12 +525,29 @@ export function cave(b: Brush, p: Prop, near: boolean) {
   // The pool: black water with the sky in the middle of it, in a rim of worn stones.
   const { u, v, r } = POOL
   b.part('cylinder', 0x0c1720, u, 0.06, v, r * 2, 0.1, r * 2)
-  for (const [x, z, w, d, c] of [[0.5, 0.3, 2.9, 1.5, 0x142a34], [-0.5, -0.5, 2.2, 0.9, 0x142a34], [0.9, 0.35, 1.5, 0.5, 0x34525c], [-0.1, 0.05, 0.9, 0.22, 0x6f8f96], [-0.9, -0.62, 0.8, 0.16, 0x34525c]] as const)
+  for (const [x, z, w, d, c] of [
+    [0.5, 0.3, 2.9, 1.5, 0x142a34],
+    [-0.5, -0.5, 2.2, 0.9, 0x142a34],
+    [0.9, 0.35, 1.5, 0.5, 0x34525c],
+    [-0.1, 0.05, 0.9, 0.22, 0x6f8f96],
+    [-0.9, -0.62, 0.8, 0.16, 0x34525c],
+  ] as const)
     b.part('cylinder', c, u + x, 0.062 + 0.012 * (c >> 20) + 0.004 * (x + 1), v + z, w, 0.1, d, 0.35)
   for (let i = 0; i < 17; i++) {
     const a = (i / 17) * TAU + rnd() * 0.12,
       s = 0.8 + rnd() * 0.5
-    b.part('hex', blend(deep, stone, 0.25 + rnd() * 0.5), u + cos(a) * (r + 0.12), 0.04, v + sin(a) * (r + 0.12), s, 0.24 + rnd() * 0.12, s * 0.75, rnd() * 3, (rnd() - 0.5) * 0.2)
+    b.part(
+      'hex',
+      blend(deep, stone, 0.25 + rnd() * 0.5),
+      u + cos(a) * (r + 0.12),
+      0.04,
+      v + sin(a) * (r + 0.12),
+      s,
+      0.24 + rnd() * 0.12,
+      s * 0.75,
+      rnd() * 3,
+      (rnd() - 0.5) * 0.2,
+    )
   }
   // Stone grown up from the floor, and down from the roof over it.
   const drip = (x: number, z: number, y: number, h: number, w: number, way: number) => {
@@ -377,9 +573,26 @@ export function cave(b: Brush, p: Prop, near: boolean) {
     put++
   }
   // Rock at the mouth, come down off the brow.
-  for (const [x, z, s, h] of [[3.6, 17, 1.3, 0.5], [14.9, 16.6, 1.6, 0.6], [15.4, -15.7, 1.4, 0.5], [9.4, -16, 1.2, 0.5]]) {
+  for (const [x, z, s, h] of [
+    [3.6, 17, 1.3, 0.5],
+    [14.9, 16.6, 1.6, 0.6],
+    [15.4, -15.7, 1.4, 0.5],
+    [9.4, -16, 1.2, 0.5],
+  ]) {
     b.part('hex', stone, x, h * 0.35, z, s, h * 1.1, s * 0.8, rnd() * 3, (rnd() - 0.5) * 0.4, (rnd() - 0.5) * 0.4)
-    b.part('hex', blend(stone, pale, 0.4), x + s * 0.1, h * 0.45, z, s * 0.7, h * 1.2, s * 0.7, rnd() * 3, (rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.3)
+    b.part(
+      'hex',
+      blend(stone, pale, 0.4),
+      x + s * 0.1,
+      h * 0.45,
+      z,
+      s * 0.7,
+      h * 1.2,
+      s * 0.7,
+      rnd() * 3,
+      (rnd() - 0.5) * 0.5,
+      (rnd() - 0.5) * 0.3,
+    )
   }
   if (!near) return
   camp(b, rnd)
@@ -393,7 +606,17 @@ function camp(b: Brush, rnd: () => number) {
   b.box(blend(wood, bone, 0.25), x, 0.57, z, 0.9, 0.07, 0.68, 0.3)
   b.part('cylinder', iron, x, y + 0.04, z, 0.3, 0.08, 0.3)
   b.part('cylinder', 0xffc66e, x, y + 0.22, z, 0.2, 0.28, 0.2, 0, 0, 0, true)
-  for (let i = 0; i < 4; i++) b.rod(iron, x + 0.12 * cos(i * 1.57), y + 0.06, z + 0.12 * sin(i * 1.57), x + 0.1 * cos(i * 1.57), y + 0.4, z + 0.1 * sin(i * 1.57), 0.025)
+  for (let i = 0; i < 4; i++)
+    b.rod(
+      iron,
+      x + 0.12 * cos(i * 1.57),
+      y + 0.06,
+      z + 0.12 * sin(i * 1.57),
+      x + 0.1 * cos(i * 1.57),
+      y + 0.4,
+      z + 0.1 * sin(i * 1.57),
+      0.025,
+    )
   b.part('cone', rust, x, y + 0.47, z, 0.34, 0.16, 0.34)
   b.part('ring', iron, x, y + 0.6, z, 0.2, 0.2, 0.5)
   // The slane, a spade with a wing to its blade, leaned on the wall.
@@ -403,17 +626,54 @@ function camp(b: Brush, rnd: () => number) {
   b.box(iron, -10.95, 0.18, -5.75, 0.3, 0.36, 0.05, 0, 0.66)
   // The creel, on its side, turf spilled from it.
   b.part('taper', 0x7d6a4c, -9.2, 0.38, -5, 0.72, 0.8, 0.72, 0.6, PI / 2)
-  for (const k of [-0.28, 0, 0.28]) b.part('ring', 0x5f4f3a, -9.2 + k * cos(0.6), 0.38, -5 + k * sin(0.6), 0.86 + k * 0.3, 0.86 + k * 0.3, 0.6, 0.6 + PI / 2)
-  for (let i = 0; i < 5; i++) b.box(blend(0x3a2a24, 0x54402f, rnd()), -8.6 + rnd() * 0.9, 0.12, -5.3 + rnd() * 1, 0.42, 0.18, 0.2, rnd() * 3)
+  for (const k of [-0.28, 0, 0.28])
+    b.part(
+      'ring',
+      0x5f4f3a,
+      -9.2 + k * cos(0.6),
+      0.38,
+      -5 + k * sin(0.6),
+      0.86 + k * 0.3,
+      0.86 + k * 0.3,
+      0.6,
+      0.6 + PI / 2,
+    )
+  for (let i = 0; i < 5; i++)
+    b.box(blend(0x3a2a24, 0x54402f, rnd()), -8.6 + rnd() * 0.9, 0.12, -5.3 + rnd() * 1, 0.42, 0.18, 0.2, rnd() * 3)
   // Ash, and the stones round it.
   b.part('cylinder', 0x2a272c, -10.6, 0.06, -4.2, 1, 0.06, 1)
-  for (let i = 0; i < 8; i++) b.part('hex', blend(deep, stone, rnd()), -10.6 + cos(i * 0.785) * 0.55, 0.1, -4.2 + sin(i * 0.785) * 0.55, 0.32, 0.22, 0.28, i)
+  for (let i = 0; i < 8; i++)
+    b.part(
+      'hex',
+      blend(deep, stone, rnd()),
+      -10.6 + cos(i * 0.785) * 0.55,
+      0.1,
+      -4.2 + sin(i * 0.785) * 0.55,
+      0.32,
+      0.22,
+      0.28,
+      i,
+    )
   // Bones by the narrow way: ribs, a long skull with its horns, a few that were carried off.
   const old = blend(bone, 0x6b6a5c, 0.2)
-  for (let i = 0; i < 5; i++) b.part('arc', old, -4.6 + i * 0.26, 0.08, -8.7 + i * 0.05, 0.9 - i * 0.08, 0.95 - i * 0.1, 0.8, PI / 2 - 0.2, 0, (rnd() - 0.5) * 0.3)
+  for (let i = 0; i < 5; i++)
+    b.part(
+      'arc',
+      old,
+      -4.6 + i * 0.26,
+      0.08,
+      -8.7 + i * 0.05,
+      0.9 - i * 0.08,
+      0.95 - i * 0.1,
+      0.8,
+      PI / 2 - 0.2,
+      0,
+      (rnd() - 0.5) * 0.3,
+    )
   b.rod(old, -4.8, 0.14, -8.75, -3.1, 0.12, -8.4, 0.1)
   b.part('oct', old, -5.3, 0.22, -8.6, 0.3, 0.3, 0.62, 1.2)
-  for (const k of sides) b.part('horn', blend(old, ink, 0.25), -5.05, 0.42, -8.68 + k * 0.24, 0.3, 0.42, 0.5, k > 0 ? 0 : PI, 0, 0.5)
+  for (const k of sides)
+    b.part('horn', blend(old, ink, 0.25), -5.05, 0.42, -8.68 + k * 0.24, 0.3, 0.42, 0.5, k > 0 ? 0 : PI, 0, 0.5)
   for (let i = 0; i < 6; i++) {
     const u = -3.4 + rnd() * 3,
       v = -9.6 + rnd() * 1.6,
@@ -426,7 +686,11 @@ const place = (p: Prop, u: number, y: number, v: number) =>
   new V(p.p.x + u * cos(p.yaw) - v * sin(p.yaw), p.p.y + y, p.p.z + u * sin(p.yaw) + v * cos(p.yaw))
 const found = new WeakMap<Landscape, Prop | undefined>()
 const caveOf = (m: Landscape) => {
-  if (!found.has(m)) found.set(m, m.props.find((p) => p.kind === 'cave'))
+  if (!found.has(m))
+    found.set(
+      m,
+      m.props.find((p) => p.kind === 'cave'),
+    )
   return found.get(m)
 }
 /** The light it gives off, for the few real lamps there are: the old lamp and the nearest of what grows there. */

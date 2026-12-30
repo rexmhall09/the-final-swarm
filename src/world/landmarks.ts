@@ -63,7 +63,8 @@ export function belfry(m: Landscape, b: Brush, p: Prop, near: boolean) {
         b.rod(0x3a2f2c, 0.4, y + 0.5, 0.2, 0.5, y - 0.3, 0.3, 0.04)
         return
       }
-      for (let i = 0; i < 6; i++) b.box(blend(wood, 0x2c2420, i % 2 ? 0.3 : 0), 0, y - 1.0 + i * 0.42, 0.1, 0.82, 0.07, 0.3, 0, 0, -0.7)
+      for (let i = 0; i < 6; i++)
+        b.box(blend(wood, 0x2c2420, i % 2 ? 0.3 : 0), 0, y - 1.0 + i * 0.42, 0.1, 0.82, 0.07, 0.3, 0, 0, -0.7)
     })
   for (const k of sides) {
     opening(k * 1.38, d * 0.5, 0, k < 0)
@@ -77,7 +78,8 @@ export function belfry(m: Landscape, b: Brush, p: Prop, near: boolean) {
     b.part('cylinder', ink, 0, 4.5, 0.1, 2.38, 0.23, 2.38, 0, 0, PI / 2)
     for (const s of sides) {
       const n = 5
-      for (let i = 0; i < n; i++) b.box(stones[(i + (s > 0 ? 3 : 0)) % 7], s * 1.45, 0.5 + i * 0.95, 0.18, i % 2 ? 0.55 : 0.8, 0.88, 0.34)
+      for (let i = 0; i < n; i++)
+        b.box(stones[(i + (s > 0 ? 3 : 0)) % 7], s * 1.45, 0.5 + i * 0.95, 0.18, i % 2 ? 0.55 : 0.8, 0.88, 0.34)
     }
     const n = near ? 9 : 5
     for (let i = 0; i <= n; i++) {
@@ -89,7 +91,17 @@ export function belfry(m: Landscape, b: Brush, p: Prop, near: boolean) {
     // What is left of the door.
     for (let i = 0; i < 5; i++) {
       if (i === 2 || i === 4) continue
-      b.box(blend(wood, 0x2c2420, rnd() * 0.5), -0.95 + i * 0.48, 1.9 - 0.4 * (i === 3 ? 1 : 0), 0.3, 0.42, 3.8 - (i % 2) * 0.7 - (i === 3 ? 0.8 : 0), 0.08, 0, i === 3 ? 0.3 : (rnd() - 0.5) * 0.06)
+      b.box(
+        blend(wood, 0x2c2420, rnd() * 0.5),
+        -0.95 + i * 0.48,
+        1.9 - 0.4 * (i === 3 ? 1 : 0),
+        0.3,
+        0.42,
+        3.8 - (i % 2) * 0.7 - (i === 3 ? 0.8 : 0),
+        0.08,
+        0,
+        i === 3 ? 0.3 : (rnd() - 0.5) * 0.06,
+      )
     }
     b.box(iron, 0, 2.6, 0.36, 2.1, 0.1, 0.05)
     b.box(iron, 0, 1.2, 0.36, 2.1, 0.1, 0.05)
@@ -99,8 +111,14 @@ export function belfry(m: Landscape, b: Brush, p: Prop, near: boolean) {
   spot(b, p, w / 2 + 0.5, 0, d / 2 - 0.4, -PI / 2, () => ivy(b, rnd, 0, 8.5, 0.5))
   spot(b, p, -(w / 2 - 0.5), 0, d / 2 + 0.45, 0, () => ivy(b, rnd, 0, 6, 0.5))
   // A handful of slates have slipped below the bell opening.
-  for (const [x,z,yaw] of [[-4.08,1.52,.22],[-4.27,1.26,-.41],[-4.81,2.55,.87],[3.08,4.33,1.82],[2.78,4.56,-.23]]) {
-    b.box(slate,x,gnd(x,z)+.024,z,.48,.06,.34,yaw)
+  for (const [x, z, yaw] of [
+    [-4.08, 1.52, 0.22],
+    [-4.27, 1.26, -0.41],
+    [-4.81, 2.55, 0.87],
+    [3.08, 4.33, 1.82],
+    [2.78, 4.56, -0.23],
+  ]) {
+    b.box(slate, x, gnd(x, z) + 0.024, z, 0.48, 0.06, 0.34, yaw)
   }
   // The vane, down in the grass.
   const vx = -w * 0.9,
@@ -124,14 +142,35 @@ export function bite(b: Brush, p: Prop, rnd: () => number) {
   const mid = h - 0.7 + Hs * t + 0.1
   const slab = (c: number, up: number, w0: number, thick: number, len: number, dx = 0, roll = 0, pitch = 0) => {
     const r2 = rr + up * sin(alpha) - 0.0
-    b.part('box', c, r2 * sin(psi) + dx * cos(psi), mid + up * cos(alpha), r2 * cos(psi) - dx * sin(psi), w0, thick, len, -psi, roll, alpha + pitch)
+    b.part(
+      'box',
+      c,
+      r2 * sin(psi) + dx * cos(psi),
+      mid + up * cos(alpha),
+      r2 * cos(psi) - dx * sin(psi),
+      w0,
+      thick,
+      len,
+      -psi,
+      roll,
+      alpha + pitch,
+    )
   }
   slab(0x0d0b0e, 0.12, 1.5, 0.05, 2.5)
   for (const dx of [-0.5, 0, 0.5]) slab(blend(wood, 0x2c2420, 0.2), 0.2, 0.15, 0.16, 2.6, dx, 0, dx === 0 ? 0.18 : 0)
   slab(0x3a2f2c, 0.22, 1.5, 0.1, 0.1, 0, 0, 0)
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * TAU
-    slab(blend(slate, 0x56606b, rnd() * 0.4), 0.26, 0.4, 0.06, 0.3, cos(a) * 0.85, 0, (rnd() - 0.5) * 0.7 + sin(a) * 0.2)
+    slab(
+      blend(slate, 0x56606b, rnd() * 0.4),
+      0.26,
+      0.4,
+      0.06,
+      0.3,
+      cos(a) * 0.85,
+      0,
+      (rnd() - 0.5) * 0.7 + sin(a) * 0.2,
+    )
   }
 }
 
@@ -148,7 +187,19 @@ export function well(m: Landscape, b: Brush, p: Prop, near: boolean) {
       lo = i % 5 === 3
     // One stone has slipped, one has gone; the rest are mossy on top.
     if (i === 9) continue
-    b.part('box', c0, cos(a) * r, lo ? 0.38 : 0.48, sin(a) * r, 0.62, lo ? 0.95 : 1.23, 0.76, a, 0, (rnd() - 0.5) * 0.06)
+    b.part(
+      'box',
+      c0,
+      cos(a) * r,
+      lo ? 0.38 : 0.48,
+      sin(a) * r,
+      0.62,
+      lo ? 0.95 : 1.23,
+      0.76,
+      a,
+      0,
+      (rnd() - 0.5) * 0.06,
+    )
     if (near && !lo) b.part('dome', blend(0x56653c, 0x6e794e, rnd()), cos(a) * r, 1.1, sin(a) * r, 0.62, 0.14, 0.7, a)
   }
   for (const k of sides) b.box(wood, k * r, 1.46, 0, 0.19, 3.6, 0.23)

@@ -1,5 +1,19 @@
 import type { Camera } from 'three'
-import { type Action, actionOf, actions, aimLeast, aimMost, allowed, bind, codeOf, every, keyFor, nameOf, plainSetup, type Setup } from '../input/binds'
+import {
+  type Action,
+  actionOf,
+  actions,
+  aimLeast,
+  aimMost,
+  allowed,
+  bind,
+  codeOf,
+  every,
+  keyFor,
+  nameOf,
+  plainSetup,
+  type Setup,
+} from '../input/binds'
 import { blowShown, charged, gunJammed, marks, seized } from '../game/feedback'
 import { shrink } from './fit'
 import { abreast, flock } from './flock'
@@ -44,7 +58,8 @@ const glyph = {
   vitality: 'M1 5.2 4.1 2 8 4.7 11.9 2 15 5.2v3L8 15 1 8.2z',
   atlas: 'M1 3l4-2 6 2 4-2v12l-4 2-6-2-4 2zM5 2.8v8.6l1.4.5V3.3zm5.9 1.9v8.6l1.4-.7V4.1z',
   route: 'M2 4h7V1l6 7-6 7v-3H2l4-4z',
-  timer: 'M6 0h4v2H6zM1 9a7 7 0 1 1 14 0 7 7 0 0 1-14 0zm2 0a5 5 0 1 0 10 0A5 5 0 0 0 3 9zm4-4h1.7v3.3l2.5 1.8-.9 1.3L7 9.2z',
+  timer:
+    'M6 0h4v2H6zM1 9a7 7 0 1 1 14 0 7 7 0 0 1-14 0zm2 0a5 5 0 1 0 10 0A5 5 0 0 0 3 9zm4-4h1.7v3.3l2.5 1.8-.9 1.3L7 9.2z',
   scrap: 'M2.2 6.1 6.4 1.8l5.3 1.1 2.4 4.2-1.9 6-6.1 1.2L1.8 10.2zM6.6 6.2l-.5 3.2 3.2 1 1.1-3.3z',
   cell: 'M5.4 1.2h5.2v1.9h2.1v11.6H3.3V3.1h2.1zM8.9 5.4 5.9 9.3h2l-.8 3 3.1-4.1H8.2z',
   swarm:
@@ -375,7 +390,10 @@ export class Interface {
         return
       }
       const all = [...this.root.querySelectorAll<HTMLButtonElement>('.panel button, .panel input, .restore-ui')].filter(
-        (b) => !b.disabled && b.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) !== false && b.getClientRects().length > 0,
+        (b) =>
+          !b.disabled &&
+          b.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) !== false &&
+          b.getClientRects().length > 0,
       )
       e.preventDefault()
       toward(all, here, e.code)?.focus()
@@ -505,7 +523,10 @@ export class Interface {
       b.setAttribute('aria-label', `${actions[a][0]}: ${code ? nameOf(code) : 'no key'}`)
     }
     // In play there is room for the arrow alone.
-    for (const k of this.root.querySelectorAll<HTMLElement>('[data-key]')) k.textContent = this.named(k.dataset.key as Action).replace('D-pad ', '').replace(' button', ' click')
+    for (const k of this.root.querySelectorAll<HTMLElement>('[data-key]'))
+      k.textContent = this.named(k.dataset.key as Action)
+        .replace('D-pad ', '')
+        .replace(' button', ' click')
     const aim = this.at<HTMLInputElement>('.aim')
     aim.value = '' + s.aim
     this.at('.aiming output').textContent = +s.aim.toFixed(2) + '×'
@@ -608,8 +629,12 @@ export class Interface {
         b.classList.add('asking')
         b.textContent = 'Press a key'
       })
-    this.at<HTMLInputElement>('.aim').addEventListener('input', (e) => change({ ...this.setup, aim: +(e.target as HTMLInputElement).value }))
-    this.at<HTMLInputElement>('.loud').addEventListener('input', (e) => this.more.loud(+(e.target as HTMLInputElement).value))
+    this.at<HTMLInputElement>('.aim').addEventListener('input', (e) =>
+      change({ ...this.setup, aim: +(e.target as HTMLInputElement).value }),
+    )
+    this.at<HTMLInputElement>('.loud').addEventListener('input', (e) =>
+      this.more.loud(+(e.target as HTMLInputElement).value),
+    )
     this.at('.flip').addEventListener('click', () => change({ ...this.setup, flip: !this.setup.flip }))
     this.at('.lefty').addEventListener('click', () => change({ ...this.setup, lefty: !this.setup.lefty }))
     this.at('.reset-keys').addEventListener('click', () => change(plainSetup()))
@@ -637,7 +662,9 @@ export class Interface {
     this.at('.r-close').hidden = !r.left
     this.at('.r-close dt').textContent = `${guardNames[r.area]}’s health left`
     this.at('.r-left').textContent = `${r.left}%`
-    this.at('.r-way').querySelectorAll('i').forEach((el, i) => (el.className = i < r.area ? 'past' : i === r.area ? 'here' : ''))
+    this.at('.r-way')
+      .querySelectorAll('i')
+      .forEach((el, i) => (el.className = i < r.area ? 'past' : i === r.area ? 'here' : ''))
     this.at('.flew').innerHTML = r.drones
       .slice(0, 12)
       .map((n) => (portrait(n) ? `<img src="${portrait(n)}" alt="${bots[n]}">` : ''))
@@ -651,7 +678,10 @@ export class Interface {
 
   /** From one picture to another: dark at once, then the new one fades in. */
   cut() {
-    this.at('.cut').animate?.([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' })
+    this.at('.cut').animate?.([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
+      duration: 1100,
+      easing: 'ease-out',
+    })
   }
 
   paused(g: Run) {
@@ -676,7 +706,8 @@ export class Interface {
     this.calm()
     this.page.dataset.mode = mode
     this.at('.state').textContent = mode === 'death' ? 'You died' : 'Paused'
-    this.at('.go b').textContent = mode === 'pause' || (mode === 'start' && this.kept) ? 'Continue' : mode === 'start' ? 'New game' : 'Begin again'
+    this.at('.go b').textContent =
+      mode === 'pause' || (mode === 'start' && this.kept) ? 'Continue' : mode === 'start' ? 'New game' : 'Begin again'
     // Where the run it goes back to was left.
     this.at('.go i').textContent = mode === 'start' ? this.kept : ''
     this.fit()
@@ -768,7 +799,8 @@ export class Interface {
       e.lessonLore = line
       answer(e.lessonTitle.parentElement!, false)
     }
-    if (this.put('lessonFoot', `${step.title}${innerWidth}x${innerHeight}`)) this.below = e.lessonTitle.getBoundingClientRect().bottom + 64
+    if (this.put('lessonFoot', `${step.title}${innerWidth}x${innerHeight}`))
+      this.below = e.lessonTitle.getBoundingClientRect().bottom + 64
     if (this.put('lessonGot', l.got.join() + done) || drawn)
       [...e.lessonKeys.children].forEach((k, i) => k.classList.toggle('got', done || !!l.got[i]))
   }
@@ -812,7 +844,8 @@ export class Interface {
     this.noteLeft = 0
     this.clock = 0
     const e = this.e
-    for (const el of [e.note, e.prize, e.prompt, e.guard, e.foe, e.usePad, e.lesson]) el.classList.remove('on', 'ready', 'hit')
+    for (const el of [e.note, e.prize, e.prompt, e.guard, e.foe, e.usePad, e.lesson])
+      el.classList.remove('on', 'ready', 'hit')
     e.sore.style.opacity = e.fall.style.opacity = e.cold.style.opacity = this.veil.style.opacity = '0'
   }
 
@@ -822,12 +855,17 @@ export class Interface {
     if (!this.put('size', innerWidth + 'x' + innerHeight)) return
     const e = this.e,
       pad = getComputedStyle(e.inset)
-    const L = layout(innerWidth, innerHeight, {
-      t: parseFloat(pad.paddingTop) || 0,
-      r: parseFloat(pad.paddingRight) || 0,
-      b: parseFloat(pad.paddingBottom) || 0,
-      l: parseFloat(pad.paddingLeft) || 0,
-    }, this.setup.lefty)
+    const L = layout(
+      innerWidth,
+      innerHeight,
+      {
+        t: parseFloat(pad.paddingTop) || 0,
+        r: parseFloat(pad.paddingRight) || 0,
+        b: parseFloat(pad.paddingBottom) || 0,
+        l: parseFloat(pad.paddingLeft) || 0,
+      },
+      this.setup.lefty,
+    )
     const put = (el: HTMLElement, b: Box) => {
       const s = el.style
       s.left = b.x + 'px'
@@ -897,7 +935,8 @@ export class Interface {
       e.vital.style.setProperty('--w', min(380, 230 + full * 0.5) + 'px')
       e.hpFull.textContent = '/ ' + full
     }
-    if (this.put('shieldValue', Math.ceil(g.shield))) e.armour.textContent = g.shield > 0 ? '+' + Math.ceil(g.shield) : ''
+    if (this.put('shieldValue', Math.ceil(g.shield)))
+      e.armour.textContent = g.shield > 0 ? '+' + Math.ceil(g.shield) : ''
     this.flag('low', e.vital, 'low', low)
     // A Warden's shield shows with no Shield drone flying.
     const cover = max(bubble(g), g.shield > 0 ? 40 : 0)
@@ -954,15 +993,15 @@ export class Interface {
     }
     // The heavy shot closes a ring round the aim as it charges.
     this.flag('charge', e.charge, 'on', g.wind > 0)
-    if (g.wind > 0 && this.put('chargeN', q(charged(g), 20))) e.charge.style.setProperty('--charge', '' + this.was.chargeN)
+    if (g.wind > 0 && this.put('chargeN', q(charged(g), 20)))
+      e.charge.style.setProperty('--charge', '' + this.was.chargeN)
     // A Gun jammer has the gun: struck through at the crosshair and on both pads, and said in words.
     const jammed = gunJammed(g)
     this.flag('gunJam', e.reticle, 'jammed', jammed)
     this.flag('gunJamFire', e.firePad, 'jammed', jammed)
     this.flag('gunJamHeavy', e.heavyPad, 'jammed', jammed)
     this.flag('gunJamState', this.states[6], 'on', jammed)
-    if (this.put('recoil', q(g.recoil, 5)))
-      e.ticks.setAttribute('transform', `scale(${1 + 0.16 * q(g.recoil, 5)})`)
+    if (this.put('recoil', q(g.recoil, 5))) e.ticks.setAttribute('transform', `scale(${1 + 0.16 * q(g.recoil, 5)})`)
     this.flag('locked', e.reticle, 'onto', !!g.focus)
 
     // The marker and the enemy being looked at are found a few times a second.
@@ -977,14 +1016,18 @@ export class Interface {
       if (this.put('order', g.order)) e.orders.dataset.now = g.order
       if (this.put('orderNext', next)) {
         e.orderPad.dataset.next = next
-        e.orderPad.setAttribute('aria-label', { attack: 'Send the drones at it', hold: 'Guard that spot', follow: 'Call the drones back' }[next])
+        e.orderPad.setAttribute(
+          'aria-label',
+          { attack: 'Send the drones at it', hold: 'Guard that spot', follow: 'Call the drones back' }[next],
+        )
       }
       this.flag('orderOut', e.orderPad, 'out', g.order !== 'follow')
       this.aimFor(g)
       const fight = underway(g)
       this.flag('siege', e.siege, 'on', !!fight)
       if (fight) {
-        if (this.put('pack', fight.n)) e.pack.textContent = fight.n === PACKS ? 'Alarm' : `Pack ${PACKS - fight.n}/${PACKS}`
+        if (this.put('pack', fight.n))
+          e.pack.textContent = fight.n === PACKS ? 'Alarm' : `Pack ${PACKS - fight.n}/${PACKS}`
         const left = alarmStatus(g, fight)
         if (this.put('left', left)) e.left.textContent = left
       }
@@ -1111,7 +1154,9 @@ export class Interface {
       const { type, scrap, cells } = g.prize,
         c = lampOf(type)
       e.prize.style.setProperty('--lamp', `${c >> 16} ${(c >> 8) & 255} ${c & 255}`)
-      this.at('.prize-icon').innerHTML = portrait(type) ? `<img src="${portrait(type)}" alt="">` : icon(icons[family(type)])
+      this.at('.prize-icon').innerHTML = portrait(type)
+        ? `<img src="${portrait(type)}" alt="">`
+        : icon(icons[family(type)])
       this.at('.prize b').textContent = bots[type] + ' joins you'
       const tier = this.at('.prize .tier')
       tier.textContent = standing(type)
@@ -1149,8 +1194,7 @@ export class Interface {
     e.verb.textContent = o.verb
     e.price.textContent = o.currency === 'none' ? (o.free ? 'Free' : '') : '' + o.price
     e.why.textContent = o.why
-    e.cost.className =
-      'cost' + (o.short ? ' short' : '') + (o.currency === 'none' ? '' : ' ' + o.currency)
+    e.cost.className = 'cost' + (o.short ? ' short' : '') + (o.currency === 'none' ? '' : ' ' + o.currency)
     e.why.classList.toggle('stow', o.crowded && !o.short)
   }
 
@@ -1192,10 +1236,11 @@ export class Interface {
     }
     const worst = this.worst.fill(1)
     let i = 0
-    for (const d of g.fleet) if (d.hp > 0) {
-      const seat = this.seats[i++]
-      worst[seat] = min(worst[seat], d.hp / g.botHealth)
-    }
+    for (const d of g.fleet)
+      if (d.hp > 0) {
+        const seat = this.seats[i++]
+        worst[seat] = min(worst[seat], d.hp / g.botHealth)
+      }
     for (let n = 0; n < worst.length; n++) {
       const left = q(clamp(worst[n]), 20)
       if (!this.put('wear' + n, left)) continue
@@ -1208,15 +1253,16 @@ export class Interface {
   // What there is to do here, in a line, and what is left of it.
   private aimFor(g: Run) {
     const boss = this.e.guard.classList.contains('on') || g.entrance > 0
-    const what = this.lead || this.showing
-      ? ''
-      : boss
+    const what =
+      this.lead || this.showing
         ? ''
-        : g.clear
-          ? 'Go through the gate'
-          : g.area === 5
-            ? 'Destroy the power core'
-            : `Destroy the ${guardNames[g.area].replace('Living', 'living').replace('Bog', 'bog')}`
+        : boss
+          ? ''
+          : g.clear
+            ? 'Go through the gate'
+            : g.area === 5
+              ? 'Destroy the power core'
+              : `Destroy the ${guardNames[g.area].replace('Living', 'living').replace('Bog', 'bog')}`
     const far = g.clear ? distance(g.p, g.map.goal) : g.guardian ? distance(g.p, g.guardian.home) : 0,
       freed = g.rigs.filter((r) => r.freed >= 0).length,
       more = what && far > 25 ? `${Math.round(far / 10) * 10} m` : ''
@@ -1278,8 +1324,8 @@ function answer(el: HTMLElement, refused: boolean) {
 }
 
 function flash(el: HTMLElement, loss = false) {
-  el.animate?.(
-    [{ opacity: 0.3, color: loss ? '#e2603f' : '#fffbe6', translate: '0 -2px' }, { opacity: 1 }],
-    { duration: 260, easing: 'ease-out' },
-  )
+  el.animate?.([{ opacity: 0.3, color: loss ? '#e2603f' : '#fffbe6', translate: '0 -2px' }, { opacity: 1 }], {
+    duration: 260,
+    easing: 'ease-out',
+  })
 }

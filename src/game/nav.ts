@@ -348,8 +348,7 @@ export function course(g: Run, e: Enemy, a: number) {
   if (e.flying || (e.boss && e.type !== 'Remnant')) return a
   let w = ways.get(e)
   // Walkers that arrive together look down their lines on different frames.
-  if (!w)
-    ways.set(e, (w = { next: e.clock + (e.uid % 12) / 60, round: false, x: 0, z: 0, until: 0, held: false }))
+  if (!w) ways.set(e, (w = { next: e.clock + (e.uid % 12) / 60, round: false, x: 0, z: 0, until: 0, held: false }))
   if (e.clock >= w.next) {
     w.next = e.clock + LOOK
     const d = hypot(g.p.x - e.p.x, g.p.z - e.p.z)
@@ -384,10 +383,7 @@ export function course(g: Run, e: Enemy, a: number) {
   // The field is grown again once the scavenger has moved a step and a half from where it was grown from, but
   // not while it is still growing out to the walkers that need it, unless that has gone on for over a second.
   const age = g.t - f.built
-  if (
-    ((g.p.x - f.tx) ** 2 + (g.p.z - f.tz) ** 2 > 2.25 && age > 0.3 && (g.t - f.short > 0.1 || age > 1.2)) ||
-    age < 0
-  )
+  if (((g.p.x - f.tx) ** 2 + (g.p.z - f.tz) ** 2 > 2.25 && age > 0.3 && (g.t - f.short > 0.1 || age > 1.2)) || age < 0)
     f.grow(g)
   const there = (e.p.x - w.x) ** 2 + (e.p.z - w.z) ** 2 < 0.16
   if (e.clock >= w.until || there) {

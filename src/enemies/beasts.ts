@@ -295,7 +295,16 @@ function stalker(b: Rig, e: Enemy, m: Motion) {
       breath = sin(t * 0.9 + e.seed),
       twitch = bump((t * 0.11 + e.seed) % 1, 0, 0.035)
     b.push(0, ground, 0, twitch * 0.05, 0, twitch * 0.03, 1, 1 + breath * 0.03 + twitch * 0.04, 1)
-    cushion(b, 1.85 + (n % 4) * 0.15, 0.62 + (n % 3) * 0.08, 1.85 + ((n + 1) % 4) * 0.15, n * 3 + 1 + (n % 2), true, () => 0.02, seeded(n * 113 + 7))
+    cushion(
+      b,
+      1.85 + (n % 4) * 0.15,
+      0.62 + (n % 3) * 0.08,
+      1.85 + ((n + 1) % 4) * 0.15,
+      n * 3 + 1 + (n % 2),
+      true,
+      () => 0.02,
+      seeded(n * 113 + 7),
+    )
     b.pop()
     return
   }
@@ -417,7 +426,9 @@ function nester(b: Rig, e: Enemy, m: Motion) {
     cry = max(rear, grab)
   b.push(
     0,
-    -flap * amp * 0.24 - dead * dead * min(4, max(0, e.p.y - (e.floor ?? e.p.y - e.height) - 1.4)) - stun * (0.4 + 0.2 * sin(t * 3)),
+    -flap * amp * 0.24 -
+      dead * dead * min(4, max(0, e.p.y - (e.floor ?? e.p.y - e.height) - 1.4)) -
+      stun * (0.4 + 0.2 * sin(t * 3)),
     rear * 0.3,
     dead * 7,
     rear * 0.75 - stoop * 0.9 + grab * 0.5 + clamp(m.rise * 0.04, -0.3, 0.3) + hurt * 0.3 - dead,
@@ -430,17 +441,37 @@ function nester(b: Rig, e: Enemy, m: Motion) {
   b.part('dome', covert, 0, 0.12, -0.52, 0.98, 0.5, 0.8, 0, 0, -1.15)
   for (let j = 0; j < 6; j++) {
     const a = -PI * 0.85 + (j / 5) * PI * 1.7
-    b.aim('spike', j % 2 ? plume : dusk, sin(a) * 0.4, 0.2 + cos(a) * 0.3, -0.62, sin(a), cos(a), 0.4, 0, 0, -1, 0.3, 0.6, 0.12)
+    b.aim(
+      'spike',
+      j % 2 ? plume : dusk,
+      sin(a) * 0.4,
+      0.2 + cos(a) * 0.3,
+      -0.62,
+      sin(a),
+      cos(a),
+      0.4,
+      0,
+      0,
+      -1,
+      0.3,
+      0.6,
+      0.12,
+    )
   }
   const hy = 0.36 + rear * 0.25 - stoop * 0.22,
     hz = -1.22 + rear * 0.35
   b.limb(wattle, 0, 0.12, -0.6, 0, hy, hz, 0.36)
-  b.push(0, hy, hz, clamp(m.turn * 0.08, -0.5, 0.5), -rear * 0.7 + stoop * 0.5 + sin(t * 1.3) * 0.05 + m.gaze * 0.8 * (1 - stoop))
+  b.push(
+    0,
+    hy,
+    hz,
+    clamp(m.turn * 0.08, -0.5, 0.5),
+    -rear * 0.7 + stoop * 0.5 + sin(t * 1.3) * 0.05 + m.gaze * 0.8 * (1 - stoop),
+  )
   b.part('orb', bone, 0, 0, 0, 0.5, 0.46, 0.6)
   b.claw(ochre, 0, 0.03, -0.2, 0, 0, -1, 0, -1, 0, 0.78, 0.3, 0.3)
   b.part('cone', bone, 0, -0.14 - cry * 0.08, -0.44, 0.2, 0.5, 0.2, 0, 0, -PI / 2 - cry * 0.6)
-  for (let j = -1; j <= 1; j++)
-    b.aim('spike', covert, j * 0.14, 0.2, 0.14, j * 0.3, 0.55, 1, 0, 1, 0, 0.11, 0.6, 0.3)
+  for (let j = -1; j <= 1; j++) b.aim('spike', covert, j * 0.14, 0.2, 0.14, j * 0.3, 0.55, 1, 0, 1, 0, 0.11, 0.6, 0.3)
   b.part('ring', steel, -0.21, 0.06, -0.19, 0.24, 0.24, 0.4, -0.9)
   for (const k of sides) {
     const eye = k < 0 ? 0.16 : 0.12
@@ -464,16 +495,7 @@ function nester(b: Rig, e: Enemy, m: Motion) {
     b.limb(hide, sx, sy, sz, ex, ey, ez, 0.27, covert)
     b.rod(plume, ex, ey, ez, wx, wy, wz, 0.2, false, 'taper')
     b.part('dome', covert, ex, ey + 0.03, ez + 0.1, 0.62, 0.22, 0.72, 0, k * a1)
-    const feather = (
-      f: number,
-      x: number,
-      y: number,
-      z: number,
-      dx: number,
-      dz: number,
-      len: number,
-      c: number,
-    ) =>
+    const feather = (f: number, x: number, y: number, z: number, dx: number, dz: number, len: number, c: number) =>
       b.aim(
         'spike',
         c,
@@ -491,7 +513,17 @@ function nester(b: Rig, e: Enemy, m: Motion) {
         0.09,
       )
     // The covering feathers: one broad vane down each length of the wing, so the long ones grow out of it.
-    const vane = (x: number, y: number, z: number, u: number, v: number, w: number, turn: number, chord: number, c: number) =>
+    const vane = (
+      x: number,
+      y: number,
+      z: number,
+      u: number,
+      v: number,
+      w: number,
+      turn: number,
+      chord: number,
+      c: number,
+    ) =>
       b.aim(
         'block',
         c,
@@ -556,7 +588,7 @@ function nester(b: Rig, e: Enemy, m: Motion) {
     )
   // the jet the machines strapped to it: twin nozzles on a saddle, two straps round the body, a lamp
   b.part('block', iron, 0, 0.5, 0.2, 0.7, 0.3, 0.9)
-  for (const k of sides) b.part('ring', steel, 0, 0.0, 0.05 + k * 0.3, 1.2, 1.1, 0.5, 0, 0, PI / 2 * 0)
+  for (const k of sides) b.part('ring', steel, 0, 0.0, 0.05 + k * 0.3, 1.2, 1.1, 0.5, 0, 0, (PI / 2) * 0)
   const burn = (e.alert ? 0.45 : 0.15) + 0.12 * sin(t * 31) + (e.special > 0 ? 0.4 : 0) + stoop * 0.5
   for (const k of sides) {
     b.part('cylinder', steel, k * 0.2, 0.55, 0.35, 0.3, 0.8, 0.3, 0, 0, PI / 2)
@@ -580,8 +612,7 @@ function harvester(b: Rig, e: Enemy, m: Motion) {
   const buckle = smooth(0, 0.4, dead),
     pump = sin(t * 3 * busy) * 0.12
   const y = sin(t * 3) * 0.04 - (drill ? w * 0.28 : 0) - hurt * 0.08 - buckle * 0.9
-  if (dead > 0.3)
-    b.scatter(smooth(0.3, 1, dead), 3.5, 2.6, 8, e.p.y + ground + 0.2, smooth(0.7, 1, dead) * 0.85)
+  if (dead > 0.3) b.scatter(smooth(0.3, 1, dead), 3.5, 2.6, 8, e.p.y + ground + 0.2, smooth(0.7, 1, dead) * 0.85)
   b.push(0, 0, 0, e.seed - e.yaw)
   for (let j = 0; j < 4; j++) {
     const a = PI / 4 + (j * PI) / 2,
@@ -595,7 +626,20 @@ function harvester(b: Rig, e: Enemy, m: Motion) {
     b.part('cylinder', ochre, cx * r, ground + 0.36, cz * r, 0.7, 0.1, 0.7)
     for (let i = 0; i < 3; i++) {
       const g = a + (i - 1) * 0.9
-      b.claw(bone, cx * r + cos(g) * 0.55, ground + 0.2, cz * r + sin(g) * 0.55, cos(g), -0.4, sin(g), cos(g), -1, sin(g), 0.4, 0.12)
+      b.claw(
+        bone,
+        cx * r + cos(g) * 0.55,
+        ground + 0.2,
+        cz * r + sin(g) * 0.55,
+        cos(g),
+        -0.4,
+        sin(g),
+        cos(g),
+        -1,
+        sin(g),
+        0.4,
+        0.12,
+      )
     }
   }
   b.part('cylinder', steel, 0, y - 0.95, 0, 1.6, 0.5, 1.6)
@@ -644,22 +688,7 @@ function harvester(b: Rig, e: Enemy, m: Motion) {
     const turn = t * (e.alert ? 9 : 2.6) * k
     for (let j = 0; j < 4; j++) {
       const a = turn + (j * PI) / 2
-      b.aim(
-        'spike',
-        bone,
-        hx,
-        hy + cos(a) * 0.6,
-        hz + sin(a) * 0.6,
-        0,
-        cos(a),
-        sin(a),
-        1,
-        0,
-        0,
-        0.5,
-        0.36,
-        0.2,
-      )
+      b.aim('spike', bone, hx, hy + cos(a) * 0.6, hz + sin(a) * 0.6, 0, cos(a), sin(a), 1, 0, 0, 0.5, 0.36, 0.2)
     }
   }
   b.part('cylinder', iron, 0, 0.22, -1.12, 1.1, 0.6, 1.1, 0, 0, PI / 2)
@@ -683,8 +712,7 @@ function harvester(b: Rig, e: Enemy, m: Motion) {
   )
   for (let j = -1; j <= 1; j++) {
     b.part('cylinder', iron, j * 0.5, 1.2, -0.62, 0.36, 0.6, 0.36, 0, 0, -0.6)
-    if (volley)
-      b.part('orb', lamp, j * 0.5, 1.42, -0.78, 0.2 + w * 0.22, 0.2 + w * 0.22, 0.2, 0, 0, 0, true)
+    if (volley) b.part('orb', lamp, j * 0.5, 1.42, -0.78, 0.2 + w * 0.22, 0.2 + w * 0.22, 0.2, 0, 0, 0, true)
   }
   b.pop()
 }

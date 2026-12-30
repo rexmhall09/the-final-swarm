@@ -60,7 +60,7 @@ const groups: Record<Group, number[]> = {
   yield: [14, 15, 25, 26, 27, 28, 29, 30],
 }
 export const group = (n: number) =>
-  n === slotStack ? 'drones' : (Object.keys(groups) as Group[]).find((k) => groups[k].includes(n)) ?? 'gun'
+  n === slotStack ? 'drones' : ((Object.keys(groups) as Group[]).find((k) => groups[k].includes(n)) ?? 'gun')
 /** Whether an upgrade makes the scavenger stronger, rather than the drones. */
 export const own = (n: number) => ['gun', 'power', 'body'].includes(group(n))
 export { family }
@@ -137,10 +137,7 @@ export function shelf(i: number, u: number[], rnd: () => number = Math.random): 
 }
 
 /** Pays for the area just cleared, once: a second call for the same crossing pays nothing. */
-export function claim(
-  g: Pick<Run, 'scrap' | 'cells' | 'claimed'>,
-  i: number,
-): [number, number] | undefined {
+export function claim(g: Pick<Run, 'scrap' | 'cells' | 'claimed'>, i: number): [number, number] | undefined {
   if (g.claimed.includes(i)) return undefined
   g.claimed.push(i)
   const [scrap, cells] = rewards[at(i)]

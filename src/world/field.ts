@@ -121,7 +121,11 @@ function soil(m: Landscape, x: number, z: number, y: number, slope: number, prop
   }
   // The turf gives out raggedly along a lip, not in a line.
   const ragged = 0.5 + 0.75 * noise(x * 0.11 + 5, z * 0.11 + 3)
-  return { color, path: trodden(m, x, z), bare: smooth(ragged, ragged + 0.36, slope) * smooth(r.width + 0.4, r.width + 3, r.dist) }
+  return {
+    color,
+    path: trodden(m, x, z),
+    bare: smooth(ragged, ragged + 0.36, slope) * smooth(r.width + 0.4, r.width + 3, r.dist),
+  }
 }
 
 function ground(m: Landscape, light: Lighting, left: number, back: number) {
@@ -162,7 +166,20 @@ function ground(m: Landscape, light: Lighting, left: number, back: number) {
     }
   const put = (a: number, b: number) => {
     const k = b * n + a
-    out.vertex(left + a * GRID, ys[k], back + b * GRID, nx[k], ny[k], nz[k], cs[k], marks[k], 0, wets[k], seas[k], roofs[k])
+    out.vertex(
+      left + a * GRID,
+      ys[k],
+      back + b * GRID,
+      nx[k],
+      ny[k],
+      nz[k],
+      cs[k],
+      marks[k],
+      0,
+      wets[k],
+      seas[k],
+      roofs[k],
+    )
   }
   const corner = (a: number, b: number): Corner => {
     const k = b * n + a,
@@ -375,7 +392,13 @@ export class Field {
     const water = new T.Mesh(g, this.light.lake)
     water.renderOrder = 1
     const sides = new Mesh()
-    bank(m, pool, t, (x, z, y) => soil(m, x, z, y, 0, []).color, (x, y, z, nx, ny, nz, c) => sides.vertex(x, y, z, nx, ny, nz, c, 0))
+    bank(
+      m,
+      pool,
+      t,
+      (x, z, y) => soil(m, x, z, y, 0, []).color,
+      (x, y, z, nx, ny, nz, c) => sides.vertex(x, y, z, nx, ny, nz, c, 0),
+    )
     const turf = sides.finish(this.light, true)
     turf.geometry.computeBoundingSphere()
     turf.frustumCulled = true

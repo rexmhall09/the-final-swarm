@@ -50,9 +50,31 @@ export function listener(b: Rig, e: Enemy, m: Motion) {
   // Every knuckle of its spine shows, and its ribs.
   for (let i = 0; i < 9; i++) {
     const u = i / 8
-    b.part('orb', blend(pale, bone, 0.5), 0, 0.6 - abs(u - 0.25) * 0.34 + (w - fly) * 0.05 * sin(u * PI), -0.78 + u * 1.95, 0.17 - u * 0.05, 0.15, 0.2)
+    b.part(
+      'orb',
+      blend(pale, bone, 0.5),
+      0,
+      0.6 - abs(u - 0.25) * 0.34 + (w - fly) * 0.05 * sin(u * PI),
+      -0.78 + u * 1.95,
+      0.17 - u * 0.05,
+      0.15,
+      0.2,
+    )
   }
-  for (const k of sides) for (let i = 0; i < 4; i++) b.part('arc', blend(pale, vein, 0.4), k * (0.44 - i * 0.03), -0.02, -0.52 + i * 0.27, 0.24, 0.95 - i * 0.08, 0.7, PI / 2 + k * 0.12, k * 0.25)
+  for (const k of sides)
+    for (let i = 0; i < 4; i++)
+      b.part(
+        'arc',
+        blend(pale, vein, 0.4),
+        k * (0.44 - i * 0.03),
+        -0.02,
+        -0.52 + i * 0.27,
+        0.24,
+        0.95 - i * 0.08,
+        0.7,
+        PI / 2 + k * 0.12,
+        k * 0.25,
+      )
   // What the company fitted when it found it: a collar, with a lamp for the handlers it no longer has.
   b.part('ring', iron, 0, 0.18, -0.88, 0.94, 0.94, 1.1, 0, 0, 0.5)
   b.part('orb', keen ? 0xff7a4a : 0x7fb9c9, 0, -0.32, -1.04, 0.14, 0.14, 0.12, 0, 0, 0, true)
@@ -64,7 +86,14 @@ export function listener(b: Rig, e: Enemy, m: Motion) {
     hz = -1.42 - keen * 0.12 + w * 0.3 - fly * 0.3
   b.limb(pale, 0, 0.18, -0.72, hx * 0.6, hy + 0.02, hz + 0.3, 0.68, pale)
   const gape = clamp(click * 0.3 + w * 0.5 + fly * 1.1 + dazed * 0.25 + dead * 0.5 + 0.06)
-  b.push(hx, hy, hz, sin(t * 0.8) * 0.45 * cast + dazed * sin(t * 13) * 0.35, m.gaze * 0.6 - w * 0.1 + fly * 0.1 - dazed * 0.35, sin(t * 0.53) * 0.12 * cast + dazed * 0.4 * sin(t * 6))
+  b.push(
+    hx,
+    hy,
+    hz,
+    sin(t * 0.8) * 0.45 * cast + dazed * sin(t * 13) * 0.35,
+    m.gaze * 0.6 - w * 0.1 + fly * 0.1 - dazed * 0.35,
+    sin(t * 0.53) * 0.12 * cast + dazed * 0.4 * sin(t * 6),
+  )
   b.part('orb', pale, 0, 0.04, 0.02, 0.74, 0.62, 0.8)
   // The muzzle is long and blunt, and the brow runs down into it without a mark where eyes should be.
   b.aim('limb', pale, 0, -0.02, -0.4, 0, -0.1, -1, 0, 1, 0, 0.52, 0.86, 0.46)
@@ -77,25 +106,48 @@ export function listener(b: Rig, e: Enemy, m: Motion) {
     b.part('orb', blend(pale, back, 0.5), k * 0.27, 0.12, -0.2, 0.16, 0.07, 0.3, k * 0.3)
     b.box(blend(gum, ink, 0.4), k * 0.2, -0.13, -0.5, 0.03, 0.03, 0.56, k * 0.12)
   }
-  for (let j = -2; j <= 2; j++) b.aim('spike', bone, j * 0.09, -0.16, -0.8 + abs(j) * 0.07, 0, -1, 0.1, 0, 0, -1, 0.06, 0.2, 0.06)
+  for (let j = -2; j <= 2; j++)
+    b.aim('spike', bone, j * 0.09, -0.16, -0.8 + abs(j) * 0.07, 0, -1, 0.1, 0, 0, -1, 0.06, 0.2, 0.06)
   b.push(0, -0.14, 0.02, 0, -gape * 0.72)
   b.aim('limb', belly, 0, -0.08, -0.36, 0, -0.02, -1, 0, 1, 0, 0.42, 0.82, 0.2)
   b.part('orb', gum, 0, 0.0, -0.36, 0.32, 0.09, 0.66)
-  for (let j = -2; j <= 2; j++) b.aim('spike', bone, j * 0.08, 0.05, -0.74 + abs(j) * 0.07, 0, 1, 0, 0, 0, -1, 0.055, 0.17, 0.055)
+  for (let j = -2; j <= 2; j++)
+    b.aim('spike', bone, j * 0.08, 0.05, -0.74 + abs(j) * 0.07, 0, 1, 0, 0, 0, -1, 0.055, 0.17, 0.055)
   b.pop()
-  if (click > 0.1 || fly > 0.1) b.part('orb', blend(gum, 0xbfe9ff, click), 0, -0.14, -0.3, 0.3, 0.16, 0.4, 0, 0, 0, click > 0.3)
+  if (click > 0.1 || fly > 0.1)
+    b.part('orb', blend(gum, 0xbfe9ff, click), 0, -0.14, -0.3, 0.3, 0.16, 0.4, 0, 0, 0, click > 0.3)
   for (const k of sides) {
     // An ear: a cup on five ribs, the lit inside facing the way it listens.
     const flat = clamp(w * 1.1 + fly * 1.2 + dazed * 0.6 + fall),
       swing = cast * (0.55 * sin(t * (k > 0 ? 1.7 : 1.23) + k) + 0.2 * sin(t * 4.1 * k)),
       twitch = 0.08 * bump((t * 0.7 + k * 0.3) % 1, 0, 0.1)
-    b.push(k * 0.27, 0.28, 0.06, k * (0.5 - keen * 0.42) + swing, -flat * 1.35 + keen * 0.22 * (1 - flat), -k * (0.42 + 0.2 * flat - keen * 0.12 + twitch), 1 + click * 0.06)
+    b.push(
+      k * 0.27,
+      0.28,
+      0.06,
+      k * (0.5 - keen * 0.42) + swing,
+      -flat * 1.35 + keen * 0.22 * (1 - flat),
+      -k * (0.42 + 0.2 * flat - keen * 0.12 + twitch),
+      1 + click * 0.06,
+    )
     b.part('orb', back, 0, 0.04, 0, 0.26, 0.3, 0.26)
     b.part('orb', blend(back, vein, 0.2), 0, 0.56, 0.05, 0.72, 1.1, 0.16)
     b.aim('cone', blend(back, vein, 0.2), 0, 1.1, 0.04, k * 0.3, 1, 0, 0, 0, -1, 0.34, 0.36, 0.12)
     b.part('orb', inner, 0, 0.55, -0.02, 0.6, 0.96, 0.12)
     b.part('orb', gum, 0, 0.32, -0.06, 0.24, 0.4, 0.08)
-    for (let j = -2; j <= 2; j++) b.rod(blend(inner, bone, 0.45), j * 0.03, 0.14, -0.055, j * 0.12, 0.94 - j * j * 0.07, -0.06, 0.03, false, 'taper')
+    for (let j = -2; j <= 2; j++)
+      b.rod(
+        blend(inner, bone, 0.45),
+        j * 0.03,
+        0.14,
+        -0.055,
+        j * 0.12,
+        0.94 - j * j * 0.07,
+        -0.06,
+        0.03,
+        false,
+        'taper',
+      )
     b.pop()
   }
   b.pop()
@@ -107,7 +159,18 @@ export function listener(b: Rig, e: Enemy, m: Motion) {
   const tx = tail.x + m.lagX * 0.4 + sin(t * 1.4) * 0.12,
     ty = max(ground + 0.1, tail.y - 0.16)
   b.limb(back, tail.x, tail.y, tail.z - 0.1, tx, ty, tail.z + 0.42, 0.22, back)
-  b.rod(pale, tx, ty, tail.z + 0.42, tx + m.lagX * 0.5 + sin(t * 1.4 - 0.7) * 0.2, max(ground + 0.08, ty - 0.24), tail.z + 1.0, 0.13, false, 'cone')
+  b.rod(
+    pale,
+    tx,
+    ty,
+    tail.z + 0.42,
+    tx + m.lagX * 0.5 + sin(t * 1.4 - 0.7) * 0.2,
+    max(ground + 0.08, ty - 0.24),
+    tail.z + 1.0,
+    0.13,
+    false,
+    'cone',
+  )
   // The long arms go in front and the knees stand above the back. Each hand is three hooked fingers.
   for (const [i, k] of sides.entries()) {
     const f = step(ph + i * PI, 0.62, 0.42, e.move)
@@ -122,7 +185,8 @@ export function listener(b: Rig, e: Enemy, m: Motion) {
     y = mix(y, ground + 0.1 + (k > 0 ? 0.5 * (1 - fall) : 0), fall)
     leg(b, back, pale, back, hips[i], x, y + 0.08, z, 0.98, 1.08, k * 0.9, 1.2, 0.5, 0.31, 0.2)
     b.part('orb', blend(pale, vein, 0.3), x, y + 0.07, z, 0.26, 0.17, 0.3)
-    for (let j = -1; j <= 1; j++) b.claw(ink, x + j * 0.09, y + 0.05, z - 0.1, j * 0.35, -0.12, -1, 0, -1, 0, 0.36, 0.08)
+    for (let j = -1; j <= 1; j++)
+      b.claw(ink, x + j * 0.09, y + 0.05, z - 0.1, j * 0.35, -0.12, -1, 0, -1, 0, 0.36, 0.08)
     const h = step(ph + (1 - i) * PI, 0.5, 0.3, e.move)
     let hx2 = k * 0.52,
       hy2 = ground + h.y,
@@ -132,7 +196,8 @@ export function listener(b: Rig, e: Enemy, m: Motion) {
     hx2 = mix(hx2, haunch[i].x + k * 0.2, fall)
     leg(b, back, pale, back, haunch[i], hx2, hy2 + 0.08, hz2, 0.72, 0.8, k * 0.5, 0.7, -1, 0.36, 0.17)
     b.part('orb', blend(pale, vein, 0.3), hx2, hy2 + 0.06, hz2 - 0.08, 0.2, 0.14, 0.36)
-    for (let j = -1; j <= 1; j += 2) b.claw(ink, hx2 + j * 0.06, hy2 + 0.05, hz2 - 0.22, j * 0.3, -0.15, -1, 0, -1, 0, 0.22, 0.06)
+    for (let j = -1; j <= 1; j += 2)
+      b.claw(ink, hx2 + j * 0.06, hy2 + 0.05, hz2 - 0.22, j * 0.3, -0.15, -1, 0, -1, 0, 0.22, 0.06)
   }
   b.pop()
 }
@@ -169,7 +234,8 @@ export function stone(b: Rig, e: Enemy, m: Motion) {
   b.part('ico', lichen, 0.3, 0.3, -0.37, 0.42, 0.34, 0.035)
   b.part('ico', lichen, -0.4, -0.72, -0.37, 0.36, 0.24, 0.035)
   // The rings someone cut in it once. The middle one has gone in deeper than it was cut.
-  for (const [i, r] of [0.62, 0.42, 0.22].entries()) b.part('ring', blend(dark, hollow, 0.35), 0, -0.12, -0.375 - i * 0.005, r, r, 0.12)
+  for (const [i, r] of [0.62, 0.42, 0.22].entries())
+    b.part('ring', blend(dark, hollow, 0.35), 0, -0.12, -0.375 - i * 0.005, r, r, 0.12)
   if (open > 0) {
     // A face, where the weathering looked like one: two holes and a crack, with something burning a long way in.
     const jaw = 0.1 + 0.34 * raise
@@ -179,7 +245,8 @@ export function stone(b: Rig, e: Enemy, m: Motion) {
       b.box(light, k * 0.24, 1.03, -0.38, 0.36, 0.13, 0.2, 0, k * (0.1 + 0.22 * raise))
     }
     b.box(hollow, 0, 0.42, -0.37, 0.5, jaw, 0.1, 0, 0.05)
-    for (let j = -2; j <= 2; j++) b.aim('spike', light, j * 0.1, 0.42 + jaw * 0.36, -0.4, 0, -1, 0, 0, 0, -1, 0.1, 0.1 + jaw * 0.35, 0.08)
+    for (let j = -2; j <= 2; j++)
+      b.aim('spike', light, j * 0.1, 0.42 + jaw * 0.36, -0.4, 0, -1, 0, 0, 0, -1, 0.1, 0.1 + jaw * 0.35, 0.08)
     // Arms of broken pieces that do not quite touch one another.
     for (const k of sides) {
       const up = raise * (k > 0 ? 1 : 0.86),
@@ -191,10 +258,56 @@ export function stone(b: Rig, e: Enemy, m: Motion) {
         hy = mix(-0.62, 1.72, up) - blow * 1.75,
         hz = mix(-0.1, -1.1, open) - 0.2 * up - blow * 0.4
       b.part('oct', dark, sx, 0.62, -0.04, 0.52, 0.5, 0.52, 0, k * 0.4)
-      b.aim('box', c, (sx + ex) / 2, (0.62 + ey) / 2, ez * 0.5, ex - sx || 0.01, ey - 0.62, ez, 0, 0, -1, 0.34, 0.6, 0.34)
-      b.aim('box', light, (ex + hx) / 2, (ey + hy) / 2, (ez + hz) / 2, hx - ex, hy - ey, hz - ez, k, 0, 0, 0.3, 0.84, 0.32)
+      b.aim(
+        'box',
+        c,
+        (sx + ex) / 2,
+        (0.62 + ey) / 2,
+        ez * 0.5,
+        ex - sx || 0.01,
+        ey - 0.62,
+        ez,
+        0,
+        0,
+        -1,
+        0.34,
+        0.6,
+        0.34,
+      )
+      b.aim(
+        'box',
+        light,
+        (ex + hx) / 2,
+        (ey + hy) / 2,
+        (ez + hz) / 2,
+        hx - ex,
+        hy - ey,
+        hz - ez,
+        k,
+        0,
+        0,
+        0.3,
+        0.84,
+        0.32,
+      )
       b.part('oct', c, hx, hy, hz, 0.5, 0.44, 0.5, k * 0.3)
-      for (let j = -1; j <= 1; j++) b.aim('spike', dark, hx + j * 0.15, hy + 0.14 - up * 0.02, hz - 0.18, j * 0.3, 0.35 - up * 0.7, -1, 0, 1, 0, 0.15, 0.42, 0.13)
+      for (let j = -1; j <= 1; j++)
+        b.aim(
+          'spike',
+          dark,
+          hx + j * 0.15,
+          hy + 0.14 - up * 0.02,
+          hz - 0.18,
+          j * 0.3,
+          0.35 - up * 0.7,
+          -1,
+          0,
+          1,
+          0,
+          0.15,
+          0.42,
+          0.13,
+        )
     }
   }
   b.pop()
@@ -252,7 +365,22 @@ export function snapper(b: Rig, e: Enemy, m: Motion) {
         Y = ground + 0.18 + sin(f * PI * 0.92) * l * lift,
         Z = sa * (0.4 + l * f),
         wide = [0.62, 0.86, 0.5][j - 1]
-      b.aim('orb', j % 2 ? leaf : blend(leaf, leafLit, 0.4), (x + X) / 2, (y + Y) / 2, (z + Z) / 2, X - x, Y - y, Z - z, 0, 1, 0, wide, l / 2.3, 0.1)
+      b.aim(
+        'orb',
+        j % 2 ? leaf : blend(leaf, leafLit, 0.4),
+        (x + X) / 2,
+        (y + Y) / 2,
+        (z + Z) / 2,
+        X - x,
+        Y - y,
+        Z - z,
+        0,
+        1,
+        0,
+        wide,
+        l / 2.3,
+        0.1,
+      )
       b.rod(leafLit, x, y + 0.04, z, X, Y + 0.05, Z, 0.055)
       x = X
       y = Y
@@ -263,7 +391,20 @@ export function snapper(b: Rig, e: Enemy, m: Motion) {
   const swell = 1 + 0.035 * sin(t * 2.2) + full * 0.05 + gulp * 0.12,
     top = 0.12 - wilt * 0.9
   b.part('orb', stalk, 0, ground + 0.42, 0, 1.3, 0.8, 1.3)
-  b.part('orb', blend(flesh, nectar, full ? 0.5 + 0.2 * sin(t * 4) : 0.1), 0, ground + 0.62, 0, 1.02, 0.5, 1.02, 0, 0, 0, full > 0)
+  b.part(
+    'orb',
+    blend(flesh, nectar, full ? 0.5 + 0.2 * sin(t * 4) : 0.1),
+    0,
+    ground + 0.62,
+    0,
+    1.02,
+    0.5,
+    1.02,
+    0,
+    0,
+    0,
+    full > 0,
+  )
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * TAU + 0.17,
       ca = cos(a),
@@ -292,8 +433,27 @@ export function snapper(b: Rig, e: Enemy, m: Motion) {
   b.limb(stalk, 0, top, 0, nx * 0.5, mix(top, hy, 0.55), hz * 0.3 + 0.14, 0.5 + gulp * 0.3, stalk)
   b.limb(stalk, nx * 0.5, mix(top, hy, 0.55), hz * 0.3 + 0.14, nx, hy, hz, 0.42 + gulp * 0.12, stalk)
   // The trap: two lobes on a hinge at the back, green outside, wet and red in, each with a comb of teeth.
-  const open = clamp(0.2 + 0.05 * sin(t * 1.6) + w * 0.85 + out * 0.6 + kick * 0.5 + hurt * 0.25 - gulp * 0.4 + (e.stun > 0 ? 0.3 : 0) + wilt * 0.5, 0.05, 1.15)
-  b.push(nx, hy, hz, sin(t * 0.7) * 0.14 * sway * (1 - w), m.gaze * 0.9 + w * 0.24 - out * 0.1 - wilt * 0.9 + hurt * 0.2, nx)
+  const open = clamp(
+    0.2 +
+      0.05 * sin(t * 1.6) +
+      w * 0.85 +
+      out * 0.6 +
+      kick * 0.5 +
+      hurt * 0.25 -
+      gulp * 0.4 +
+      (e.stun > 0 ? 0.3 : 0) +
+      wilt * 0.5,
+    0.05,
+    1.15,
+  )
+  b.push(
+    nx,
+    hy,
+    hz,
+    sin(t * 0.7) * 0.14 * sway * (1 - w),
+    m.gaze * 0.9 + w * 0.24 - out * 0.1 - wilt * 0.9 + hurt * 0.2,
+    nx,
+  )
   b.part('orb', flesh, 0, 0.02, 0.02, 0.62, 0.5, 0.56)
   for (const k of sides) {
     b.push(0, 0, 0.08, 0, k * open * 0.8)
@@ -301,13 +461,29 @@ export function snapper(b: Rig, e: Enemy, m: Motion) {
     b.part('orb', blend(leaf, leafLit, 0.55), 0, k * 0.28, -0.6, 1.1, 0.3, 1.2)
     b.part('orb', flesh, 0, k * 0.07, -0.68, 1.3, 0.3, 1.42)
     b.part('orb', fleshLit, 0, k * 0.02, -0.66, 0.74, 0.22, 0.9)
-    for (let j = -2; j <= 2; j++) b.part('orb', nectar, j * 0.2, k * -0.09, -0.72 + abs(j) * 0.1, 0.08, 0.07, 0.08, 0, 0, 0, true)
+    for (let j = -2; j <= 2; j++)
+      b.part('orb', nectar, j * 0.2, k * -0.09, -0.72 + abs(j) * 0.1, 0.08, 0.07, 0.08, 0, 0, 0, true)
     // The teeth stand out round the rim, longest in front, and lace into the other lobe's.
     for (let j = 0; j < 9; j++) {
       const a = -1.25 + (j / 8) * 2.5 + k * 0.08,
         x = sin(a) * 0.72,
         z = -0.66 - cos(a) * 0.78
-      b.aim('spike', bone, x, k * -0.06, z, sin(a) * 0.5, -k, -cos(a) * 0.5, sin(a), 0, -cos(a), 0.09, 0.32 + 0.16 * cos(a), 0.09)
+      b.aim(
+        'spike',
+        bone,
+        x,
+        k * -0.06,
+        z,
+        sin(a) * 0.5,
+        -k,
+        -cos(a) * 0.5,
+        sin(a),
+        0,
+        -cos(a),
+        0.09,
+        0.32 + 0.16 * cos(a),
+        0.09,
+      )
     }
     b.pop()
   }
@@ -323,7 +499,9 @@ export function snapper(b: Rig, e: Enemy, m: Motion) {
   b.pop()
   if (!grip || act <= 0 || act > 0.99) return
   // The tongue, out in the first quarter and home over the rest, knotted along its length.
-  const end = e.locked ? e.locked.p.clone() : mouth.clone().lerp(e.target, act < 0.25 ? act * 4 : 1 - (act - 0.25) / 0.75),
+  const end = e.locked
+      ? e.locked.p.clone()
+      : mouth.clone().lerp(e.target, act < 0.25 ? act * 4 : 1 - (act - 0.25) / 0.75),
     k = mouth.clone()
   if (act < 0.25) end.lerpVectors(mouth, e.target, smooth(0, 0.2, act))
   b.place(mouth.clone().setScalar(0))

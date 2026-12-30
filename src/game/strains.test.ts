@@ -67,7 +67,7 @@ test('the halves of a hunter or a crawler are thrown apart, then fight as two', 
       hp = g.hp
     g.immune = 0
     let hurt = false
-    for (let n = 0; n < 60 * 14 && !hurt; n++) tick(g, idle(), 1 / 60), (hurt = g.hp < hp)
+    for (let n = 0; n < 60 * 14 && !hurt; n++) (tick(g, idle(), 1 / 60), (hurt = g.hp < hp))
     expect(hurt).toBe(true)
     expect(a.p.distanceTo(from)).toBeGreaterThan(0.5)
   }

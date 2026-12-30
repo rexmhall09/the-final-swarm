@@ -1,6 +1,24 @@
 import { Vector3 } from 'three'
 import type { BotPose, Draw } from '../game/rig'
-import { PI, begin, clamp, glow, grow, lerp, mix, model, part, pop, push, rod, shift, smooth, tint, turn, wear } from './crewParts'
+import {
+  PI,
+  begin,
+  clamp,
+  glow,
+  grow,
+  lerp,
+  mix,
+  model,
+  part,
+  pop,
+  push,
+  rod,
+  shift,
+  smooth,
+  tint,
+  turn,
+  wear,
+} from './crewParts'
 import {
   COPPER,
   INNARD,
@@ -79,9 +97,10 @@ const LAMPS = [
 ]
 // The coat each drone's ducts, stripe and fins are painted in: its job's colour as enamel rather than light.
 const COATS = [
-  0xd8a437, 0xcf6f2c, 0xd9d24a, 0x4fae7c, 0x2f9f8d, 0x4c95c9, 0x3f6cc0, 0xa3b23a, 0x33a6b4, 0x8359b8, 0x6674c0, 0x2a9d92,
-  0x5fa477, 0x86b4cc, 0x3b79c6, 0xd49c40, 0xcf6a2d, 0xa5b84a, 0x5a82c8, 0xbf5230, 0x5d7b3a, 0xb5382c, 0x3c8a9c, 0x417a75,
-  0xb9b2cc, 0xc9607c, 0x73bccb, 0xe0a040, 0x7d6aa8, 0xa5452a, 0x8f8468, 0x8a5fb4, 0xc8902f, 0x5c93b0, 0x7fb5a5, 0x9ec7d6, 0x3f62a0,
+  0xd8a437, 0xcf6f2c, 0xd9d24a, 0x4fae7c, 0x2f9f8d, 0x4c95c9, 0x3f6cc0, 0xa3b23a, 0x33a6b4, 0x8359b8, 0x6674c0,
+  0x2a9d92, 0x5fa477, 0x86b4cc, 0x3b79c6, 0xd49c40, 0xcf6a2d, 0xa5b84a, 0x5a82c8, 0xbf5230, 0x5d7b3a, 0xb5382c,
+  0x3c8a9c, 0x417a75, 0xb9b2cc, 0xc9607c, 0x73bccb, 0xe0a040, 0x7d6aa8, 0xa5452a, 0x8f8468, 0x8a5fb4, 0xc8902f,
+  0x5c93b0, 0x7fb5a5, 0x9ec7d6, 0x3f62a0,
 ]
 // What a raised drone is trimmed in: brass fittings at level 2, and its tools and mounts in gold with them at level 3.
 // Its own enamel and coat stay as they are, so it is still known by them.
@@ -162,17 +181,15 @@ function rig(draw: Draw, pose: BotPose, type: number, drop: number) {
   K.roll = -bank * 0.4 * live
   // A blink every few seconds, now and then two together, never while it is at work.
   const beat = (t * 0.27 + type * 0.37) % 1
-  K.shut = off ? 0 : live * (1 - p) * max(1 - Math.abs(beat - 0.03) / 0.03, type % 3 ? 0 : 1 - Math.abs(beat - 0.12) / 0.025, 0)
+  K.shut = off
+    ? 0
+    : live * (1 - p) * max(1 - Math.abs(beat - 0.03) / 0.03, type % 3 ? 0 : 1 - Math.abs(beat - 0.12) / 0.025, 0)
   // Between shots it looks about: a slow swing of the nose, and sometimes a quick glance to one side.
   const idle = hold * live * (1 - p),
     glance = sin(t * 0.31 + type * 2.3)
 
   begin(draw, pose.at, num(pose.yaw))
-  shift(
-    shake * 0.03,
-    drop + live * hold * 0.04 * sin(t * 2.3 + type * 1.9) - 0.32 * death * death,
-    0.05 * hurt * live,
-  )
+  shift(shake * 0.03, drop + live * hold * 0.04 * sin(t * 2.3 + type * 1.9) - 0.32 * death * death, 0.05 * hurt * live)
   turn(
     pitch * (1 - death) + death * 4.6 + (off ? -0.16 : 0) + 0.22 * hurt * live,
     idle * (0.09 * sin(t * 0.83 + type * 1.7) + 0.34 * (smooth(0.86, 0.93, glance) - smooth(0.86, 0.93, -glance))),
@@ -362,7 +379,20 @@ function mender() {
       part('cone', COPPER, 0, -0.18, 0, 0.055, 0.08, 0.055, PI)
       glow('orb', mix(K.L, 0xffffff, work * 0.5), 0, -0.235, 0, s, s, s)
     } else if (i === 1) {
-      for (const q of [-1, 1]) part('box', STEEL_LT, q * (0.02 + 0.016 * (1 - work)), -0.195, 0, 0.016, 0.09, 0.034, 0, 0, q * 0.3 * (1 - work))
+      for (const q of [-1, 1])
+        part(
+          'box',
+          STEEL_LT,
+          q * (0.02 + 0.016 * (1 - work)),
+          -0.195,
+          0,
+          0.016,
+          0.09,
+          0.034,
+          0,
+          0,
+          q * 0.3 * (1 - work),
+        )
     } else part('cylinder', STEEL_LT, 0, -0.19, 0, 0.02, 0.1, 0.02)
     pop()
   }
@@ -518,13 +548,36 @@ function emp() {
   part('cone', IVORY2, 0, 0.42 + ext, 0, 0.03, 0.12, 0.03)
   for (let i = 0; i < 4; i++) {
     const a = i * 1.571 + 0.4
-    part('cone', STEEL_LT, cos(a) * (0.29 + ext * 0.5), 0.25 + ext, sin(a) * (0.29 + ext * 0.5), 0.045, 0.14 + ext, 0.045, 0, -a, -PI / 2)
+    part(
+      'cone',
+      STEEL_LT,
+      cos(a) * (0.29 + ext * 0.5),
+      0.25 + ext,
+      sin(a) * (0.29 + ext * 0.5),
+      0.045,
+      0.14 + ext,
+      0.045,
+      0,
+      -a,
+      -PI / 2,
+    )
   }
   if (p > 0.04)
     for (let i = 0; i < 3; i++) {
       if (sin(t * 83 + i * 2.1) < -0.2) continue
       const a = (i * 2 + (Math.floor(t * 17) & 1)) * 1.047 + 0.52
-      glow('box', mix(K.L, 0xffffff, 0.5), cos(a) * 0.4, 0.22 + sin(t * 71 + i) * 0.1, sin(a) * 0.4, 0.014, 0.014, 0.42, 0.6 * sin(t * 59 + i), -a)
+      glow(
+        'box',
+        mix(K.L, 0xffffff, 0.5),
+        cos(a) * 0.4,
+        0.22 + sin(t * 71 + i) * 0.1,
+        sin(a) * 0.4,
+        0.014,
+        0.014,
+        0.42,
+        0.6 * sin(t * 59 + i),
+        -a,
+      )
     }
   for (let i = 0; i < 3; i++) {
     push()
@@ -548,7 +601,8 @@ function slowField() {
   shift(0, -0.1, 0)
   turn(0.05 * sin(t * 1.1) * live, live > 0 ? t * 0.45 + p * 1.5 : 0.3, 0.05 * cos(t * 0.9) * live + 0.12 * K.slack)
   body('lattice')
-  for (let i = 0; i < 4; i++) glow('box', K.L, cos(i * 1.571) * 0.5, -0.045, sin(i * 1.571) * 0.5, 0.05, 0.02, 0.08, 0, -i * 1.571)
+  for (let i = 0; i < 4; i++)
+    glow('box', K.L, cos(i * 1.571) * 0.5, -0.045, sin(i * 1.571) * 0.5, 0.05, 0.02, 0.08, 0, -i * 1.571)
   glow('halo', mix(INNARD, K.L, 0.45 + 0.55 * p), 0, 0.004, 0, 0.84, 0.03 + 0.02 * p, 0.84)
   const swell = 1 + 0.05 * sin(t * 1.2) * live + 0.25 * p
   glow('orb', K.L, 0, 0.04, 0, 0.12 * swell, 0.09 * swell, 0.12 * swell)

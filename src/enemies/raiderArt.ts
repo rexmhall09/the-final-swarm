@@ -15,7 +15,8 @@ const lacquer = 0x7f3845,
 
 export function raider(b: Brush, e: Enemy, m: Motion) {
   const r = b as Rig
-  if (m.dead > 0.08) r.scatter(smooth(0.08, 1, m.dead), 3.4, 1.6, 6, e.p.y - e.height + 0.1, smooth(0.6, 1, m.dead) * 0.6)
+  if (m.dead > 0.08)
+    r.scatter(smooth(0.08, 1, m.dead), 3.4, 1.6, 6, e.p.y - e.height + 0.1, smooth(0.6, 1, m.dead) * 0.6)
   if (e.type === 'Shrike') shrike(r, e, m)
   else if (e.type === 'Claw') claw(r, e, m)
   else leech(r, e, m)
@@ -66,7 +67,20 @@ function shrike(b: Rig, e: Enemy, m: Motion) {
     // tail
     b.rod(lacquer, k * 0.12, 0.08, 0.6, k * (0.34 - dive * 0.16), 0.2 + 0.1 * beat, 1.34, 0.18, false, 'cone')
   }
-  b.part('orb', blend(amber, 0x2a1020, dead), 0, 0, 0.72, 0.26 + dive * 0.14, 0.26 + dive * 0.14, 0.3 + dive * 0.5, 0, 0, 0, dead < 0.4)
+  b.part(
+    'orb',
+    blend(amber, 0x2a1020, dead),
+    0,
+    0,
+    0.72,
+    0.26 + dive * 0.14,
+    0.26 + dive * 0.14,
+    0.3 + dive * 0.5,
+    0,
+    0,
+    0,
+    dead < 0.4,
+  )
 }
 
 // Claw: a workshop crane torn off its rail, flying on its own rotor. The winch pays out a three-fingered grab, which
@@ -114,7 +128,18 @@ function claw(b: Rig, e: Enemy, m: Motion) {
       c = cos(a),
       s = sin(a)
     b.rod(yellow, sx, drop, sz, sx + c * wide, drop - 0.3, sz + s * wide, 0.17)
-    b.rod(bone, sx + c * wide, drop - 0.3, sz + s * wide, sx + c * wide * 0.45, drop - 0.86, sz + s * wide * 0.45, 0.17, false, 'cone')
+    b.rod(
+      bone,
+      sx + c * wide,
+      drop - 0.3,
+      sz + s * wide,
+      sx + c * wide * 0.45,
+      drop - 0.86,
+      sz + s * wide * 0.45,
+      0.17,
+      false,
+      'cone',
+    )
   }
 }
 
@@ -130,7 +155,21 @@ function leech(b: Rig, e: Enemy, m: Motion) {
       wag = sin(t * (e.locked ? 3 : 8) - j * 0.9 + e.seed) * 0.13 * u,
       size = (0.86 - 0.5 * u * u) * (1 + 0.1 * fed * sin(j * 1.6 - t * 7))
     b.part('orb', j % 2 ? plum : hide, wag, 0.02, -0.28 + j * 0.36, size * swell, size * 0.92 * swell, 0.62)
-    if (j < 4) b.part('ring', lamp, wag, 0.02, -0.1 + j * 0.36, size * 0.9 * swell, size * 0.84 * swell, 0.5, 0, 0, 0, !stun && dead < 0.5)
+    if (j < 4)
+      b.part(
+        'ring',
+        lamp,
+        wag,
+        0.02,
+        -0.1 + j * 0.36,
+        size * 0.9 * swell,
+        size * 0.84 * swell,
+        0.5,
+        0,
+        0,
+        0,
+        !stun && dead < 0.5,
+      )
   }
   b.rod(plum, 0, 0.02, 1.2, sin(t * 5) * 0.2, 0.14, 1.62, 0.18, false, 'cone')
   // the mouth
@@ -139,13 +178,36 @@ function leech(b: Rig, e: Enemy, m: Motion) {
   b.part('orb', lamp, 0, 0, -0.56, 0.5, 0.5, 0.2, 0, 0, 0, !stun && dead < 0.5)
   for (let j = 0; j < 6; j++) {
     const a = (j / 6) * TAU
-    b.rod(bone, cos(a) * 0.36, sin(a) * 0.36, -0.64, cos(a) * open * 0.7, sin(a) * open * 0.7, -0.98, 0.14, false, 'cone')
+    b.rod(
+      bone,
+      cos(a) * 0.36,
+      sin(a) * 0.36,
+      -0.64,
+      cos(a) * open * 0.7,
+      sin(a) * open * 0.7,
+      -0.98,
+      0.14,
+      false,
+      'cone',
+    )
   }
   for (const k of sides) {
     const flap = sin(t * (stun ? 5 : 34) + k) * 0.3 * (1 - dead)
     b.rod(steel, k * 0.34, 0.24, 0, k * 0.62, 0.42, 0.06, 0.1)
     // hinged at the root, one beating up as the other beats down
-    for (const h of sides) b.part('oct', h > 0 ? steel : iron, k * 0.9, 0.42 + 0.33 * sin(flap * h), 0.07 + h * 0.12, 0.7, 0.05, 0.3, 0, k * flap * h)
+    for (const h of sides)
+      b.part(
+        'oct',
+        h > 0 ? steel : iron,
+        k * 0.9,
+        0.42 + 0.33 * sin(flap * h),
+        0.07 + h * 0.12,
+        0.7,
+        0.05,
+        0.3,
+        0,
+        k * flap * h,
+      )
     b.light(hot, k * 0.27, 0.27, -0.46, 0.1, 0.1, 0.1)
   }
 }

@@ -16,35 +16,40 @@ import { siteState } from './survey'
 
 const maps = [village, moor, island, halls, chamber, ship]
 
-for (const make of maps) test(make.name + ' fits on both orientations of the map with all its posts and harvesters', () => {
-  const g = new Run(make())
-  const { sites } = g.survey
-  expect(sites.filter((s) => s.kind === 'rig')).toHaveLength(g.rigs.length)
-  expect(sites.filter((s) => s.kind === 'alarm')).toHaveLength(g.stock.filter((l) => l.kind === 'Alarm').length)
-  expect(sites.filter((s) => s.kind === 'place').length).toBeGreaterThan(0)
-  expect(new Set(sites.map((s) => s.key)).size).toBe(sites.length)
-  for (const [w, h] of [[789, 345], [345, 472], [291, 161]]) {
-    const sheet = new Sheet(w, h, bounds(g))
-    for (const pin of sites) {
-      g.survey.pin = pin
-      const points = markers(g, sheet)
-      for (const [i, p] of points.entries()) {
-        for (const q of points.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThan(23)
+for (const make of maps)
+  test(make.name + ' fits on both orientations of the map with all its posts and harvesters', () => {
+    const g = new Run(make())
+    const { sites } = g.survey
+    expect(sites.filter((s) => s.kind === 'rig')).toHaveLength(g.rigs.length)
+    expect(sites.filter((s) => s.kind === 'alarm')).toHaveLength(g.stock.filter((l) => l.kind === 'Alarm').length)
+    expect(sites.filter((s) => s.kind === 'place').length).toBeGreaterThan(0)
+    expect(new Set(sites.map((s) => s.key)).size).toBe(sites.length)
+    for (const [w, h] of [
+      [789, 345],
+      [345, 472],
+      [291, 161],
+    ]) {
+      const sheet = new Sheet(w, h, bounds(g))
+      for (const pin of sites) {
+        g.survey.pin = pin
+        const points = markers(g, sheet)
+        for (const [i, p] of points.entries()) {
+          for (const q of points.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThan(23)
+        }
       }
+      for (const p of [g.p, g.map.goal, g.map.boss, ...sites.map((s) => s.p)]) {
+        const { x, y } = sheet.project(p)
+        expect(Math.min(x, w - x, y, h - y)).toBeGreaterThan(16)
+      }
+      const here = sheet.project(g.p)
+      sheet.magnify(3, here.x, here.y)
+      expect(sheet.project(g.p).x).toBeCloseTo(here.x)
+      expect(sheet.project(g.p).y).toBeCloseTo(here.y)
+      sheet.pan(-20, 11)
+      sheet.magnify(1)
+      expect(sheet.project(g.p)).toEqual(here)
     }
-    for (const p of [g.p, g.map.goal, g.map.boss, ...sites.map((s) => s.p)]) {
-      const { x, y } = sheet.project(p)
-      expect(Math.min(x, w - x, y, h - y)).toBeGreaterThan(16)
-    }
-    const here = sheet.project(g.p)
-    sheet.magnify(3, here.x, here.y)
-    expect(sheet.project(g.p).x).toBeCloseTo(here.x)
-    expect(sheet.project(g.p).y).toBeCloseTo(here.y)
-    sheet.pan(-20, 11)
-    sheet.magnify(1)
-    expect(sheet.project(g.p)).toEqual(here)
-  }
-})
+  })
 
 test('a coast is drawn as whole loops, round an island with a point touching it at a corner, and its lake', () => {
   const rows = [
@@ -128,13 +133,20 @@ test('the moor numbers its harvesters from the arrival to the gate, under the ke
     expect([r.x, r.z]).toEqual([s.p.x, s.p.z])
   }
   const at = (key: string) => rigs.find((s) => s.key === key)!.p
-  expect([at('rig1'), at('rig2'), at('rig3')].map((p) => [p.x, -p.z])).toEqual([[28, 70], [4, 286], [-98, 146]])
+  expect([at('rig1'), at('rig2'), at('rig3')].map((p) => [p.x, -p.z])).toEqual([
+    [28, 70],
+    [4, 286],
+    [-98, 146],
+  ])
 })
 
 test('a long or damaged trail is bounded, and foreign destination names never enter the game', () => {
   const g = new Run(village())
   const { survey } = g
-  survey.restore({ trail: [...Array(5000).fill([0, 0]), ['no', null], [1e30, 3]], pin: 'elsewhere', seen: ['not a site'] }, g.p)
+  survey.restore(
+    { trail: [...Array(5000).fill([0, 0]), ['no', null], [1e30, 3]], pin: 'elsewhere', seen: ['not a site'] },
+    g.p,
+  )
   expect(survey.trail.length).toBeLessThanOrEqual(640)
   expect(survey.pin).toBeUndefined()
   expect(survey.seen.size).toBe(0)

@@ -11,16 +11,23 @@ const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 
 // Attach before loading the menu, map and camera. A key for the recovery screen should
 // never also unpause the run or operate a menu underneath it.
-window.addEventListener('keydown', (e) => {
-  if (!launch.open) return
-  if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault()
-  e.stopImmediatePropagation()
-}, true)
+window.addEventListener(
+  'keydown',
+  (e) => {
+    if (!launch.open) return
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault()
+    e.stopImmediatePropagation()
+  },
+  true,
+)
 launch.addEventListener('cancel', (e) => e.preventDefault())
 
 const messages = {
   files: ['Couldn’t load the game', 'Check your connection and try again.'],
-  graphics: ['Couldn’t start the 3D view', 'The game needs WebGL 2. Turn on graphics acceleration or try another browser.'],
+  graphics: [
+    'Couldn’t start the 3D view',
+    'The game needs WebGL 2. Turn on graphics acceleration or try another browser.',
+  ],
   world: ['Couldn’t open the game', 'Try loading the game again. If that fails, close other tabs to free up memory.'],
   lost: ['Graphics interrupted', 'Waiting for the 3D view to return. If this takes too long, you can reload the game.'],
 }
@@ -31,8 +38,11 @@ function notice(kind: keyof typeof messages, saved?: boolean) {
   launch.dataset.state = kind
   const [title, explanation] = messages[kind]
   headline.textContent = title
-  detail.textContent = unsaved ? 'The game couldn’t save. Wait for the 3D view to return or risk losing progress.' :
-    saved ? 'Your run is saved. Waiting for the 3D view to return.' : explanation
+  detail.textContent = unsaved
+    ? 'The game couldn’t save. Wait for the 3D view to return or risk losing progress.'
+    : saved
+      ? 'Your run is saved. Waiting for the 3D view to return.'
+      : explanation
   retry.textContent = kind === 'lost' ? 'Reload game' : 'Try again'
   if (!launch.open) launch.showModal()
   retry.focus({ preventScroll: true })

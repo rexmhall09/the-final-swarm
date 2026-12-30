@@ -81,16 +81,7 @@ function open(b: Brush) {
   base.makeBasis(b.world(1, 0, 0).sub(o), b.world(0, 1, 0).sub(o), b.world(0, 0, 1).sub(o)).setPosition(o)
   limb.draw = b.draw
 }
-function joint(
-  out: Matrix4,
-  parent: Matrix4,
-  x: number,
-  y: number,
-  z: number,
-  yaw = 0,
-  pitch = 0,
-  roll = 0,
-) {
+function joint(out: Matrix4, parent: Matrix4, x: number, y: number, z: number, yaw = 0, pitch = 0, roll = 0) {
   turn.makeRotationFromEuler(euler.set(pitch, -yaw, roll, 'YXZ')).setPosition(x, y, z)
   return out.multiplyMatrices(parent, turn)
 }
@@ -143,29 +134,15 @@ function trace(e: Enemy, t: number) {
 // gun shoulder / elbow / spread, blade shoulder / elbow / spread / sweep / wrist, back arms' reach and splay.
 type Pose = number[]
 const idle: Pose = [0, 0, 0, 0, 0, 0, 0.15, 0, 0.32, 0.95, 0.12, 0.1, 0.55, -0.2, 0, -1.5, 0, 0]
-const slack: Pose = [
-  1.5, 0.3, -0.65, 0.2, -0.8, 0.3, 0.3, 0.1, 0.05, 0.1, 0.15, 0.02, 0.1, -0.15, 0, -0.9, 0, 0.8,
-]
-const aimed: Pose = [
-  0.3, 0.1, -0.05, -0.3, 0.05, -0.2, 0.6, 0.15, 0.55, 1.02, -0.42, 0.6, 0.15, -0.5, 0, -0.25, 0, 0.4,
-]
+const slack: Pose = [1.5, 0.3, -0.65, 0.2, -0.8, 0.3, 0.3, 0.1, 0.05, 0.1, 0.15, 0.02, 0.1, -0.15, 0, -0.9, 0, 0.8]
+const aimed: Pose = [0.3, 0.1, -0.05, -0.3, 0.05, -0.2, 0.6, 0.15, 0.55, 1.02, -0.42, 0.6, 0.15, -0.5, 0, -0.25, 0, 0.4]
 const coiled: Pose = [1.2, 0.8, -0.3, 0.25, 0.15, 0, 0.9, 0.1, 0.5, 0.5, 0.3, -1.2, 0.6, -0.3, 0, 1.2, 0, 0]
-const lunge: Pose = [
-  0.7, -0.6, -0.5, -0.2, 0.1, 0, -1.8, 0, -0.9, 0.4, 0.2, 1.46, 0.06, -0.08, 0, 0.06, 0.7, 0,
-]
-const reared: Pose = [
-  -0.2, 0.15, 0.75, -0.45, 0, 0.1, 0.3, 0.25, -0.3, 1.3, 0.3, 2.2, 0.4, 0, -1.7, 0.2, 0, 1,
-]
-const slash: Pose = [
-  0.9, -0.25, -0.12, 0, 0.05, 0, -0.5, 0.35, -0.35, 1.25, 0.25, 1.15, 0.12, 0, 0, 0.05, 0, 0.5,
-]
+const lunge: Pose = [0.7, -0.6, -0.5, -0.2, 0.1, 0, -1.8, 0, -0.9, 0.4, 0.2, 1.46, 0.06, -0.08, 0, 0.06, 0.7, 0]
+const reared: Pose = [-0.2, 0.15, 0.75, -0.45, 0, 0.1, 0.3, 0.25, -0.3, 1.3, 0.3, 2.2, 0.4, 0, -1.7, 0.2, 0, 1]
+const slash: Pose = [0.9, -0.25, -0.12, 0, 0.05, 0, -0.5, 0.35, -0.35, 1.25, 0.25, 1.15, 0.12, 0, 0, 0.05, 0, 0.5]
 const kneel: Pose = [1.5, 0.2, -0.5, 0, 0.1, 0, 1.2, 0.2, 0.1, 1.47, 0.05, 2.95, -0.2, -0.3, 0, 0, 0, 1]
-const raised: Pose = [
-  -0.2, 0.1, 0.8, 0, -0.1, 0, 0.1, 0.5, 2.6, 0.25, 0.25, 2.7, 0.2, -0.25, 0, 0.1, 0, 0.6,
-]
-const slammed: Pose = [
-  1.3, -0.1, -0.45, 0, 0, 0, 0.1, 0.6, 0.3, 0.35, 0.1, 0.4, 0.25, -0.15, 0, -0.1, 1, 0.2,
-]
+const raised: Pose = [-0.2, 0.1, 0.8, 0, -0.1, 0, 0.1, 0.5, 2.6, 0.25, 0.25, 2.7, 0.2, -0.25, 0, 0.1, 0, 0.6]
+const slammed: Pose = [1.3, -0.1, -0.45, 0, 0, 0, 0.1, 0.6, 0.3, 0.35, 0.1, 0.4, 0.25, -0.15, 0, -0.1, 1, 0.2]
 const blendPose = (a: Pose, b: Pose, k: number) => a.map((v, j) => mix(v, b[j], k))
 
 function remnant(b: Brush, e: Enemy, m: Motion) {
@@ -236,8 +213,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
   const n1 = sin(t * 0.83 + e.seed),
     n2 = sin(t * 1.31 + 1.7 + e.seed * 0.7),
     n3 = sin(t * 2.2 + 0.4 + e.seed)
-  const tic =
-    Math.max(0, sin(t * 0.9 + e.seed)) ** 30 * 0.9 + Math.max(0, sin(t * 1.73 + 1 + e.seed)) ** 40
+  const tic = Math.max(0, sin(t * 0.9 + e.seed)) ** 30 * 0.9 + Math.max(0, sin(t * 1.73 + 1 + e.seed)) ** 40
   pose[1] += 0.07 * n1 * life
   pose[2] += 0.06 * n2 * life
   pose[3] += 0.09 * n1 * life
@@ -291,8 +267,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
     pose[10] += 0.3 * flinch
     pose[13] -= 0.3 * flinch
   }
-  const [drop, shift, bow, twist, nod, tilt, split, wide, gP, gE, gR, bP, bE, bR, bY, bW, armsOut, splay] =
-    pose
+  const [drop, shift, bow, twist, nod, tilt, split, wide, gP, gE, gR, bP, bE, bR, bY, bW, armsOut, splay] = pose
 
   // The frame stands over its hit centre: the hips, not the heels, are where the shots go.
   b.translate(0, 0, -0.35)
@@ -313,16 +288,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
     lean,
   )
   joint(WAIST, HIPS, 0, 0.15, 0, 0, -0.22 + bow * 0.3)
-  joint(
-    CHEST,
-    WAIST,
-    0,
-    1.25,
-    0,
-    twist - 0.2 * turnHips,
-    -0.5 + bow * 0.6 + 0.03 * breath,
-    -lean * 0.5 - 0.05 * left,
-  )
+  joint(CHEST, WAIST, 0, 1.25, 0, twist - 0.2 * turnHips, -0.5 + bow * 0.6 + 0.03 * breath, -lean * 0.5 - 0.05 * left)
   // The breath heaves the chest; the mantle rises with it.
   CHEST.scale(va.set(1 + 0.014 * breath, 1 + 0.022 * breath, 1 + 0.014 * breath))
   joint(
@@ -411,18 +377,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
       b.rod(lead, vd.x, vd.y, vd.z, fx, fy + 0.16, fz - 0.45, 0.24, false, 'taper')
       b.part('orb', lacquer, fx, fy + 0.18, fz - 0.45, 0.34)
       for (const j of [-1, 0, 1])
-        b.rod(
-          black,
-          fx,
-          fy + 0.16,
-          fz - 0.45,
-          fx + j * 0.34,
-          fy + 0.05,
-          fz - 1.1 + abs(j) * 0.2,
-          0.26,
-          false,
-          'cone',
-        )
+        b.rod(black, fx, fy + 0.16, fz - 0.45, fx + j * 0.34, fy + 0.05, fz - 1.1 + abs(j) * 0.2, 0.26, false, 'cone')
       b.rod(black, fx, fy + 0.16, fz - 0.4, fx + k * 0.1, fy + 0.05, fz + 0.15, 0.24, false, 'cone')
       b.light(glow, vd.x + 0.19, vd.y, vd.z, 0.05, 0.2, 0.12)
     } else {
@@ -476,19 +431,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
   q = on(CHEST)
   q.part('ico', lead, 0, 0.5, 0, 1.7, 1.4, 1.25)
   for (let j = 0; j < 4; j++)
-    q.part(
-      'arc',
-      lacquer,
-      0,
-      0.12 + j * 0.25,
-      0.1,
-      2.16 - j * 0.07,
-      2.1 - 0.7 * coat - 0.1 * j,
-      1.5,
-      0,
-      0,
-      -axis,
-    )
+    q.part('arc', lacquer, 0, 0.12 + j * 0.25, 0.1, 2.16 - j * 0.07, 2.1 - 0.7 * coat - 0.1 * j, 1.5, 0, 0, -axis)
   q.part('ico', black, 0, 0.5, -0.46, 0.7, 0.8, 0.4)
   q.part('ico', glow, 0, 0.5, -0.56, (0.44 + 0.1 * charge) * bare, 0.5 * bare, 0.3 * bare, 0, 0, 0, true)
   q.part('cylinder', lead, 0, 0.94, 0, 0.5, 2.3, 0.56, 0, axis)
@@ -564,19 +507,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
     1.14 * hood,
     1.12 * hood,
   )
-  q.part(
-    'ico',
-    cloth,
-    -0.1 * torn,
-    0.78,
-    -0.02,
-    (0.9 - 0.3 * torn) * hood,
-    0.52 * hood,
-    0.9 * hood,
-    0,
-    0,
-    0.3,
-  )
+  q.part('ico', cloth, -0.1 * torn, 0.78, -0.02, (0.9 - 0.3 * torn) * hood, 0.52 * hood, 0.9 * hood, 0, 0, 0.3)
   const droop = 1.5 - 0.5 * min(1, Math.hypot(wx, wz)) + 0.05 * sin(t * 2.3)
   q.part(
     'horn',
@@ -594,7 +525,18 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
   for (const k of sides) {
     const x = k * (0.11 + 0.17 * cleft),
       z = -0.44 + 0.07 * cleft
-    q.part('ico', black, x - k * 0.04 * (1 - cleft), 0.42 - 0.05 * cleft, z + 0.07, 0.3, 0.56, 0.18, k * 0.5 * cleft, -k * 0.26 * cleft)
+    q.part(
+      'ico',
+      black,
+      x - k * 0.04 * (1 - cleft),
+      0.42 - 0.05 * cleft,
+      z + 0.07,
+      0.3,
+      0.56,
+      0.18,
+      k * 0.5 * cleft,
+      -k * 0.26 * cleft,
+    )
     if (k > 0) q.part('orb', eye, x, 0.48, z - 0.05, 0.15, 0.15, 0.08, k * 0.5 * cleft, 0, 0, true)
   }
   q.light(glow, 0.03, 0.36, -0.487, 0.035 * torn * (1 - cleft), 0.6, 0.03, 0, 0.3)
@@ -692,17 +634,7 @@ function remnant(b: Brush, e: Enemy, m: Motion) {
   q.part('oct', gunLit, 0, mz, 0, flare, flare * 1.8, flare, 0, 0, 0, true)
   if (A === 'rake')
     for (let j = -1 - i; j <= 1 + i; j++)
-      q.rod(
-        gunHot,
-        0,
-        mz,
-        0,
-        sin(0.26 * j) * 1.3 * w,
-        mz - cos(0.26 * j) * 1.3 * w,
-        0,
-        0.06 + 0.07 * charge,
-        true,
-      )
+      q.rod(gunHot, 0, mz, 0, sin(0.26 * j) * 1.3 * w, mz - cos(0.26 * j) * 1.3 * w, 0, 0.06 + 0.07 * charge, true)
   // the cable from the gun back to the cell, as the scavenger wears it: slack, then taut when it fires
   spot(va, J2, 0.1, -0.8 + kick, 0.22)
   spot(vb, CHEST, 0.8, 0.1, 1)

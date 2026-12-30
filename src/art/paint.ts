@@ -14,9 +14,22 @@ const pale: Tone = [150, 156, 157],
   dark: Tone = [44, 49, 53],
   red: Tone = [176, 72, 54]
 
-type Pen = Pick<CanvasRenderingContext2D, 'beginPath' | 'moveTo' | 'lineTo' | 'stroke' | 'fillRect' | 'strokeStyle' | 'fillStyle' | 'lineWidth' | 'lineCap' | 'lineJoin'>
+type Pen = Pick<
+  CanvasRenderingContext2D,
+  | 'beginPath'
+  | 'moveTo'
+  | 'lineTo'
+  | 'stroke'
+  | 'fillRect'
+  | 'strokeStyle'
+  | 'fillStyle'
+  | 'lineWidth'
+  | 'lineCap'
+  | 'lineJoin'
+>
 
-const ink = ([r, g, b]: Tone, by: number, a: number) => `rgb(${Math.round(r + by)} ${Math.round(g + by)} ${Math.round(b + by)} / ${a.toFixed(3)})`
+const ink = ([r, g, b]: Tone, by: number, a: number) =>
+  `rgb(${Math.round(r + by)} ${Math.round(g + by)} ${Math.round(b + by)} / ${a.toFixed(3)})`
 
 /** Paints the whole picture, `w` by `h` pixels. */
 export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
@@ -29,7 +42,15 @@ export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
   c.fillRect(0, 0, w, h)
 
   // One pull of a brush along a line: many bristles, each with its own load of paint, that run dry towards the end.
-  const pull = (line: P[], wide: number, tone: Tone, load = 0.5, dry = 0.25, vary = 9, shape: (t: number) => number = () => 1) => {
+  const pull = (
+    line: P[],
+    wide: number,
+    tone: Tone,
+    load = 0.5,
+    dry = 0.25,
+    vary = 9,
+    shape: (t: number) => number = () => 1,
+  ) => {
     const n = Math.max(3, Math.min(90, Math.round(wide / (u * 0.0022))))
     for (let i = 0; i < n; i++) {
       const side = (i + rnd()) / n - 0.5,
@@ -67,7 +88,16 @@ export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
         e = p[Math.min(p.length - 1, i + 2)]
       for (let k = 0; k < 8; k++) {
         const t = k / 8
-        out.push([0, 1].map((q) => 0.5 * (2 * b[q] + (d[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * d[q] - e[q]) * t * t + (3 * b[q] - a[q] - 3 * d[q] + e[q]) * t * t * t)) as P)
+        out.push(
+          [0, 1].map(
+            (q) =>
+              0.5 *
+              (2 * b[q] +
+                (d[q] - a[q]) * t +
+                (2 * a[q] - 5 * b[q] + 4 * d[q] - e[q]) * t * t +
+                (3 * b[q] - a[q] - 3 * d[q] + e[q]) * t * t * t),
+          ) as P,
+        )
       }
     }
     return [...out, p[p.length - 1]]
@@ -78,7 +108,14 @@ export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
     const y = (i / 25) * h + (rnd() - 0.5) * u * 0.05,
       x = (rnd() - 0.4) * w * 0.7,
       long = w * (0.5 + 0.6 * rnd())
-    pull(bend([x, y], [x + long * 0.5, y + (rnd() - 0.5) * u * 0.05], [x + long, y + (rnd() - 0.5) * u * 0.05]), u * (0.07 + 0.07 * rnd()), rnd() < 0.5 ? pale : deep, 0.075, 0.6, 5)
+    pull(
+      bend([x, y], [x + long * 0.5, y + (rnd() - 0.5) * u * 0.05], [x + long, y + (rnd() - 0.5) * u * 0.05]),
+      u * (0.07 + 0.07 * rnd()),
+      rnd() < 0.5 ? pale : deep,
+      0.075,
+      0.6,
+      5,
+    )
   }
 
   // The disc, laid on in level strokes.
@@ -90,7 +127,18 @@ export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
         half = r * Math.sqrt(Math.max(0, 1 - y * y)) * (0.97 + 0.05 * rnd() - 0.12 * Math.pow(rnd(), 6)),
         tilt = (rnd() - 0.5) * r * 0.05
       if (half < r * 0.05) continue
-      pull(bend([sun[0] - half, sun[1] + y * r + tilt], [sun[0], sun[1] + y * r - r * 0.02], [sun[0] + half, sun[1] + y * r - tilt]), r * 0.045, pale, 0.3, 0.03, 9)
+      pull(
+        bend(
+          [sun[0] - half, sun[1] + y * r + tilt],
+          [sun[0], sun[1] + y * r - r * 0.02],
+          [sun[0] + half, sun[1] + y * r - tilt],
+        ),
+        r * 0.045,
+        pale,
+        0.3,
+        0.03,
+        9,
+      )
     }
 
   // The hills, the far one lighter.
@@ -101,27 +149,78 @@ export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
     for (let k = 0; k < rows; k++) {
       const flat = Math.min(1, k / 8),
         low = edge.reduce((n, p) => Math.max(n, p[1]), 0)
-      pull(edge.map(([x, y]) => [x, y + (low - y) * flat * 0.9 + u * (0.036 + 0.056 * k)] as P), u * 0.082, tone, load, 0.02, 6)
+      pull(
+        edge.map(([x, y]) => [x, y + (low - y) * flat * 0.9 + u * (0.036 + 0.056 * k)] as P),
+        u * 0.082,
+        tone,
+        load,
+        0.02,
+        6,
+      )
     }
   }
   const crest = foot + u * 0.045,
     stand = tall ? 0.6 : 0.7
-  hill([[-0.06 * w, foot + u * 0.03], [w * 0.2, foot - u * 0.03], [w * 0.45, foot + u * 0.015], [w * 0.66, foot - u * 0.02], [w * 0.85, foot - u * 0.1], [w * 1.06, foot - u * 0.13]], deep, 0.36, 10)
-  hill([[-0.06 * w, foot + u * 0.2], [w * 0.25, foot + u * 0.17], [w * 0.5, foot + u * 0.09], [w * stand, crest], [w * 0.88, crest + u * 0.05], [w * 1.06, crest + u * 0.03]], dark, 0.62, tall ? 20 : 8)
+  hill(
+    [
+      [-0.06 * w, foot + u * 0.03],
+      [w * 0.2, foot - u * 0.03],
+      [w * 0.45, foot + u * 0.015],
+      [w * 0.66, foot - u * 0.02],
+      [w * 0.85, foot - u * 0.1],
+      [w * 1.06, foot - u * 0.13],
+    ],
+    deep,
+    0.36,
+    10,
+  )
+  hill(
+    [
+      [-0.06 * w, foot + u * 0.2],
+      [w * 0.25, foot + u * 0.17],
+      [w * 0.5, foot + u * 0.09],
+      [w * stand, crest],
+      [w * 0.88, crest + u * 0.05],
+      [w * 1.06, crest + u * 0.03],
+    ],
+    dark,
+    0.62,
+    tall ? 20 : 8,
+  )
 
   // Someone on the near one, looking out: legs, coat, hood, and the scarf blown back.
   const at: P = [w * stand, crest + u * 0.006],
     s = u * 0.11
   const part = (x: number, y: number, X: number, Y: number, wide: number, tone: Tone, shape?: (t: number) => number) =>
-    pull([[at[0] + x * s, at[1] - y * s], [at[0] + X * s, at[1] - Y * s]], wide * s, tone, 0.95, 0, 5, shape)
+    pull(
+      [
+        [at[0] + x * s, at[1] - y * s],
+        [at[0] + X * s, at[1] - Y * s],
+      ],
+      wide * s,
+      tone,
+      0.95,
+      0,
+      5,
+      shape,
+    )
   part(-0.06, 0.4, -0.1, -0.04, 0.1, dark)
   part(0.07, 0.4, 0.1, -0.04, 0.1, dark)
   // The coat widens to its hem, and the hood is round.
   part(0, 0.86, 0.01, 0.24, 0.42, dark, (t) => 0.5 + 0.5 * t)
   part(0.01, 1.1, 0, 0.8, 0.25, dark, (t) => Math.sqrt(Math.max(0.05, 1 - Math.pow(2 * t - 0.95, 2))))
-  const loose = bend([0.13, 0.85], [-0.12, 0.84], [-0.45, 0.97], [-0.8, 0.86], [-1.2, 0.97]).map(([x, y]) => [at[0] + x * s, at[1] - y * s] as P)
+  const loose = bend([0.13, 0.85], [-0.12, 0.84], [-0.45, 0.97], [-0.8, 0.86], [-1.2, 0.97]).map(
+    ([x, y]) => [at[0] + x * s, at[1] - y * s] as P,
+  )
   pull(loose, 0.17 * s, red, 0.95, 0.25, 12, (t) => 0.8 + 0.5 * t)
-  pull(loose.slice(6, 22).map(([x, y], i) => [x, y + i * 0.022 * s] as P), 0.12 * s, red, 0.9, 0.3, 14)
+  pull(
+    loose.slice(6, 22).map(([x, y], i) => [x, y + i * 0.022 * s] as P),
+    0.12 * s,
+    red,
+    0.9,
+    0.3,
+    14,
+  )
 
   // The swarm: a dab for the body, thin arms, and a rotor over the end of each. The near ones are larger and darker.
   const field: P = tall ? [w * 0.5, h * 0.21] : [w * 0.74, h * 0.31]
@@ -136,7 +235,18 @@ export function paintMenu(c: Pen, w: number, h: number, seed = 7) {
     const tip = (rnd() - 0.5) * 0.3,
       tone = near > 0.3 ? dark : deep
     const dab = (a: number, b: number, A: number, B: number, wide: number, shape?: (t: number) => number) =>
-      pull([[x + (a - b * tip) * z, y + (b + a * tip) * z], [x + (A - B * tip) * z, y + (B + A * tip) * z]], wide * z, tone, 0.9, 0.1, 5, shape)
+      pull(
+        [
+          [x + (a - b * tip) * z, y + (b + a * tip) * z],
+          [x + (A - B * tip) * z, y + (B + A * tip) * z],
+        ],
+        wide * z,
+        tone,
+        0.9,
+        0.1,
+        5,
+        shape,
+      )
     const oval = (t: number) => Math.sqrt(Math.max(0.1, 1 - Math.pow(2 * t - 1, 2)))
     dab(-0.45, 0.08, 0.45, 0.08, 0.62, oval)
     dab(-1.3, -0.02, 1.3, -0.02, 0.12)

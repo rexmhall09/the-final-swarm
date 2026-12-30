@@ -164,7 +164,9 @@ export function bays(p: Prop) {
 // Every gantry lamp in the room and the light it gives (shafts.ts).
 export function gantryLamps(m: Landscape) {
   const c = tint(lampOf[m.area], 0xf2f4ea, m.area === 3 ? 0.5 : m.area === 4 ? 0 : 0.3)
-  return m.props.filter((p) => p.kind === 'truss').flatMap((p) => bays(p).map((l) => ({ ...l, y: p.p.y + p.h - 2.8, yaw: p.yaw, c })))
+  return m.props
+    .filter((p) => p.kind === 'truss')
+    .flatMap((p) => bays(p).map((l) => ({ ...l, y: p.p.y + p.h - 2.8, yaw: p.yaw, c })))
 }
 
 function halls(plan: Plan, p: Prop, area: number) {
@@ -179,7 +181,15 @@ function halls(plan: Plan, p: Prop, area: number) {
       // A gantry's lamps hang under it; the higher the gantry, the wider and fainter the pool.
       for (const { x, z, n } of bays(p)) {
         const spread = 3 + h * 0.2
-        plan.glow(x, z, white, (0.95 + 0.25 * hash(seed, n + 3)) * min(1, 22 / h), 3.4 + spread, max(spread, d * 1.1), yaw)
+        plan.glow(
+          x,
+          z,
+          white,
+          (0.95 + 0.25 * hash(seed, n + 3)) * min(1, 22 / h),
+          3.4 + spread,
+          max(spread, d * 1.1),
+          yaw,
+        )
       }
       break
     case 'deck':

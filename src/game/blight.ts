@@ -21,11 +21,13 @@ export const GIFT = 0.35
 /** As many as the ground's shader reads (light.ts): the most any area holds. One more would drain its land unseen. */
 export const RIGS = 6
 
-export const rigsOf = (camps: Camp[]): Rig[] => camps.filter((c) => c[2] === 'Harvester').map(([x, s]) => ({ x, z: -s, freed: -1 }))
+export const rigsOf = (camps: Camp[]): Rig[] =>
+  camps.filter((c) => c[2] === 'Harvester').map(([x, s]) => ({ x, z: -s, freed: -1 }))
 const near = (r: Rig, p: { x: number; z: number }) => Math.hypot(r.x - p.x, r.z - p.z) < 6
 /** How much weaker the guardian is with every harvester of its area gone, and what share of it stands so far. */
 export const STARVED = 0.15
-export const starved = (g: Run) => (g.rigs.length ? 1 - (STARVED * g.rigs.filter((r) => r.freed >= 0).length) / g.rigs.length : 1)
+export const starved = (g: Run) =>
+  g.rigs.length ? 1 - (STARVED * g.rigs.filter((r) => r.freed >= 0).length) / g.rigs.length : 1
 /** Works out which are gone from what is left standing or still to come: a run picked up again holds no more than that. */
 export function recall(g: Run) {
   for (const r of g.rigs) {
@@ -71,13 +73,30 @@ export function siphon(g: Run, b: Brush, fx: Effects, t: number) {
     if (r.freed < 0) {
       const top = 34,
         close = smooth(70, 45, d)
-      for (const [w, a] of [[1.5, 0.2], [0.36, 0.5]] as const) fx.line(new V(r.x, y + 3.4, r.z), new V(r.x, y + top, r.z), life, w, a, true)
+      for (const [w, a] of [
+        [1.5, 0.2],
+        [0.36, 0.5],
+      ] as const)
+        fx.line(new V(r.x, y + 3.4, r.z), new V(r.x, y + top, r.z), life, w, a, true)
       // Beads of it climb the column.
       for (let i = 0; i < 9; i++) {
         const u = (t * 0.22 + i / 9) % 1,
           h = y + 3.4 + u * (top - 6),
           s = 0.24 * sin(u * Math.PI)
-        b.part('oct', pale, r.x + 0.28 * sin(i * 3 + t * 2), h, r.z + 0.28 * cos(i * 3 + t * 2), s, s * 2.4, s, t + i, 0, 0, true)
+        b.part(
+          'oct',
+          pale,
+          r.x + 0.28 * sin(i * 3 + t * 2),
+          h,
+          r.z + 0.28 * cos(i * 3 + t * 2),
+          s,
+          s * 2.4,
+          s,
+          t + i,
+          0,
+          0,
+          true,
+        )
       }
       if (close < 0.02) continue
       for (let i = 0; i < 26; i++) {
@@ -98,7 +117,15 @@ export function siphon(g: Run, b: Brush, fx: Effects, t: number) {
       const f = front(r),
         k = clamp(1 - r.freed / 3)
       // What was still on its way up falls back as light, and motes ride the edge of the green outwards.
-      if (r.freed < 0.9) fx.line(new V(r.x, y, r.z), new V(r.x, y + 34 * (1 - r.freed / 0.9), r.z), pale, 2.6, 0.9 * (1 - r.freed / 0.9), true)
+      if (r.freed < 0.9)
+        fx.line(
+          new V(r.x, y, r.z),
+          new V(r.x, y + 34 * (1 - r.freed / 0.9), r.z),
+          pale,
+          2.6,
+          0.9 * (1 - r.freed / 0.9),
+          true,
+        )
       for (let i = 0; i < 44; i++) {
         const a = (i * TAU) / 44 + 0.3 * sin(i * 7),
           out = max(0, f - (i % 5) * 0.9)
@@ -106,7 +133,21 @@ export function siphon(g: Run, b: Brush, fx: Effects, t: number) {
         const x = r.x + cos(a) * out,
           z = r.z + sin(a) * out,
           s = (0.1 + 0.08 * (i % 3)) * k
-        if (s > 0.01) b.part('oct', i % 3 ? life : 0xfff2b0, x, g.map.ground(x, z) + 0.5 + 0.7 * ((i * 5) % 4) * 0.5 + r.freed * 0.5, z, s, s * 1.6, s, t * 3 + i, 0, 0, true)
+        if (s > 0.01)
+          b.part(
+            'oct',
+            i % 3 ? life : 0xfff2b0,
+            x,
+            g.map.ground(x, z) + 0.5 + 0.7 * ((i * 5) % 4) * 0.5 + r.freed * 0.5,
+            z,
+            s,
+            s * 1.6,
+            s,
+            t * 3 + i,
+            0,
+            0,
+            true,
+          )
       }
     }
   }

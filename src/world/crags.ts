@@ -159,7 +159,15 @@ function rings(t: Tower, turf: number[]): { rs: Ring[]; cap?: Pt; capCol: number
   const cs = cos(t.turn),
     sn = sin(t.turn),
     lead = Math.atan2(t.lean[1], t.lean[0])
-  const sec = (y: number, scale: number, k: number, shift: number[], col: number, mark: number, dy?: number[]): Ring => {
+  const sec = (
+    y: number,
+    scale: number,
+    k: number,
+    shift: number[],
+    col: number,
+    mark: number,
+    dy?: number[],
+  ): Ring => {
     const cx = t.x + t.lean[0] * y + shift[0],
       cz = t.z + t.lean[1] * y + shift[1],
       pts: Pt[] = []
@@ -265,7 +273,17 @@ function rings(t: Tower, turf: number[]): { rs: Ring[]; cap?: Pt; capCol: number
     const col = blend(stone[Math.floor(pale) % 7], 0x2c3338, 0.1 + 0.25 * (1 - b[j] / t.top) * rnd()),
       g = cum
     rs.push(sec(b[j] + 0.02, S(b[j]) * g, 10 + j * 2, shift, col, j === 0 ? 3 : 0))
-    rs.push(sec(b[j + 1] - 0.02, S(b[j + 1]) * g * (0.88 + 0.12 * rnd()), 11 + j * 2, shift, blend(col, 0xa7a28f, 0.18), 0, j === last ? dy : undefined))
+    rs.push(
+      sec(
+        b[j + 1] - 0.02,
+        S(b[j + 1]) * g * (0.88 + 0.12 * rnd()),
+        11 + j * 2,
+        shift,
+        blend(col, 0xa7a28f, 0.18),
+        0,
+        j === last ? dy : undefined,
+      ),
+    )
   }
   const c = cap(rs[rs.length - 1], dy)
   return { rs, cap: c, capCol: turf[1] }

@@ -353,7 +353,10 @@ function footing(m: Landscape, x: number, s: number, len: number, yaw: number) {
   let low = Infinity
   for (const t of [-0.5, -0.25, 0, 0.25, 0.5])
     for (const k of [-0.55, 0.55])
-      low = Math.min(low, m.ground(x + Math.sin(yaw) * t * len + Math.cos(yaw) * k, -(s + Math.cos(yaw) * t * len - Math.sin(yaw) * k)))
+      low = Math.min(
+        low,
+        m.ground(x + Math.sin(yaw) * t * len + Math.cos(yaw) * k, -(s + Math.cos(yaw) * t * len - Math.sin(yaw) * k)),
+      )
   return Math.min(m.ground(x, -s), low + 0.4)
 }
 // A run of dry-stone wall from one point to another, one course of about three metres for each height given; a
@@ -392,15 +395,28 @@ function barrow(m: Landscape) {
 // The ground is levelled under it, and trodden to the mouth and from the back.
 function cavern(m: Landscape) {
   const [x, s, yaw] = [-88, 175, -1.45],
-    at = (u: number, v: number) => [x + u * Math.cos(yaw) - v * Math.sin(yaw), s - u * Math.sin(yaw) - v * Math.cos(yaw)] as const,
+    at = (u: number, v: number) =>
+      [x + u * Math.cos(yaw) - v * Math.sin(yaw), s - u * Math.sin(yaw) - v * Math.cos(yaw)] as const,
     // As surveyed, before the high ground is levelled off (`cap`).
-    high = (u: number, v: number, x = at(u, v)[0], y = m.ground(x, -at(u, v)[1])) => (y > m.cap ? m.cap + (y - m.cap) / 0.14 : y),
+    high = (u: number, v: number, x = at(u, v)[0], y = m.ground(x, -at(u, v)[1])) =>
+      y > m.cap ? m.cap + (y - m.cap) / 0.14 : y,
     y = high(0, 0),
     knot = (u: number, v: number, r: number, h = y): Knot => [...at(u, v), h, r]
   m.spur(6, knot(-10, 0, 19), knot(10, 0, 19))
-  m.spur(5, knot(9, 34, 3, high(9, 34)), knot(8.6, 20, 4), knot(3, 0, 4), knot(12.3, -19, 3), knot(13, -27, 3, high(13, -27)))
+  m.spur(
+    5,
+    knot(9, 34, 3, high(9, 34)),
+    knot(8.6, 20, 4),
+    knot(3, 0, 4),
+    knot(12.3, -19, 3),
+    knot(13, -27, 3, high(13, -27)),
+  )
   m.prop('cave', x, s, CAVE.w, CAVE.h, CAVE.d, yaw)
-  m.cache([...at(-11.3, -1.8), 'Upgrade', 4, CAVE.shelf + 0.05], [...at(1.4, 1.6), 'Upgrade', 14, CAVE.h + 0.1], [...at(3.2, -10.7), 'Cell', 0])
+  m.cache(
+    [...at(-11.3, -1.8), 'Upgrade', 4, CAVE.shelf + 0.05],
+    [...at(1.4, 1.6), 'Upgrade', 14, CAVE.h + 0.1],
+    [...at(3.2, -10.7), 'Cell', 0],
+  )
   m.camp([...at(-2, -1), 'Listener'], [...at(4, 25), 'Hunter', 3])
 }
 // The company's newer workings, each off the way with open ground all round it, its cut peat stacked ready to be taken
@@ -448,7 +464,13 @@ function approach(m: Landscape) {
   m.prop('turf', -84, 2, 1.2, 1, 3, 0.2, true)
   m.prop('turf', -81, 6, 1.2, 0.9, 2.6, 0.7, true)
   m.prop('bones', -76, -5, 1.2, 0.6, 3.2, 2)
-  for (const [x, s, w] of [[-20, -80, 2], [-36, -60, 2.2], [26, -64, 1.9], [-60, 34, 2.1], [6, -74, 1.8]])
+  for (const [x, s, w] of [
+    [-20, -80, 2],
+    [-36, -60, 2.2],
+    [26, -64, 1.9],
+    [-60, 34, 2.1],
+    [6, -74, 1.8],
+  ])
     m.prop('heather', x, s, w, 0.7, w, x)
   m.cache([-62.2, -51.6, 'Upgrade', 12, 3], [-52, -55, 'Repair', 2], [-84, -4, 'Upgrade', 6], [-86, 8, 'Cell', 0])
   m.camp([-2, -50, 'Hunter', 2], [-50, -52, 'Crawler', 4], [-60, -44, 'Hunter', 2], [-78, 2, 'Crawler', 3])
@@ -471,7 +493,15 @@ function approach(m: Landscape) {
   m.prop('crash', -111, 272, 7, 3, 12, 2.4, true)
   m.prop('hulk', -90, 214, 3.2, 1.75, 3.2, 0, true)
   m.prop('boat', -44, 14, 1.7, 0.9, 4.6, 2.8, true)
-  for (const [x, s, yaw] of [[-119, -19, 0.4], [-51, 85, 1.2], [46, 146, 2], [49, 34, 0.9], [-119, 298, 1.6], [30, 322, 0.3], [23, 86, 1.1]])
+  for (const [x, s, yaw] of [
+    [-119, -19, 0.4],
+    [-51, 85, 1.2],
+    [46, 146, 2],
+    [49, 34, 0.9],
+    [-119, 298, 1.6],
+    [30, 322, 0.3],
+    [23, 86, 1.1],
+  ])
     m.prop('cairn', x, s, 1.5, 1.4, 1.4, yaw)
   m.cache(
     [-100, -106, 'Upgrade', 13, 7],

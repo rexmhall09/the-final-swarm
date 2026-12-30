@@ -233,7 +233,10 @@ export function thornFrame(p: { w: number; h: number; seed: number }) {
         const at = [0, 1, 2].map(
           (j) =>
             0.5 *
-            (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3),
+            (2 * b[j] +
+              (c[j] - a[j]) * t +
+              (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 +
+              (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3),
         )
         const along = (i + t - 0.5 / steps) / n
         segs.push([...last, ...at, p.w * (w0 + (w1 - w0) * along), kind])

@@ -371,42 +371,48 @@ export function studio(): Lens | null {
   renderer.setSize(W, H, false)
   return lens
   function paint(type: number, t: number, still: boolean, w: number, h: number, level?: number) {
-      if (lost) return null
-      // The buffer only grows while the shop is open, so it is not made again for every card.
-      if (w > W || h > H) renderer.setSize((W = Math.max(W, w)), (H = Math.max(H, h)), false)
-      parts.clear()
-      light.clear()
-      stage(parts.draw, light.draw, type, t, still, level)
-      parts.flush()
-      light.flush()
-      // A portrait is framed close on the drone as it is held; a turning card leaves room for its whole turn.
-      const f = frame(level === undefined ? reach(type) : pose(type, level), w / h, FOV, VIEW, level === undefined ? 1.06 : 1.03)
-      camera.aspect = w / h
-      camera.near = Math.max(0.05, f.distance * 0.2)
-      camera.far = f.distance * 4
-      camera.position.copy(f.eye)
-      camera.lookAt(f.target)
-      camera.updateProjectionMatrix()
-      // The picture sits in the buffer's top-left corner; GL counts from the bottom.
-      renderer.setViewport(0, H - h, w, h)
-      renderer.render(scene, camera)
-      return canvas
+    if (lost) return null
+    // The buffer only grows while the shop is open, so it is not made again for every card.
+    if (w > W || h > H) renderer.setSize((W = Math.max(W, w)), (H = Math.max(H, h)), false)
+    parts.clear()
+    light.clear()
+    stage(parts.draw, light.draw, type, t, still, level)
+    parts.flush()
+    light.flush()
+    // A portrait is framed close on the drone as it is held; a turning card leaves room for its whole turn.
+    const f = frame(
+      level === undefined ? reach(type) : pose(type, level),
+      w / h,
+      FOV,
+      VIEW,
+      level === undefined ? 1.06 : 1.03,
+    )
+    camera.aspect = w / h
+    camera.near = Math.max(0.05, f.distance * 0.2)
+    camera.far = f.distance * 4
+    camera.position.copy(f.eye)
+    camera.lookAt(f.target)
+    camera.updateProjectionMatrix()
+    // The picture sits in the buffer's top-left corner; GL counts from the bottom.
+    renderer.setViewport(0, H - h, w, h)
+    renderer.render(scene, camera)
+    return canvas
   }
   function rest() {
-      parts.clear()
-      light.clear()
-      parts.flush()
-      light.flush()
-      if (W > 1 || H > 1) renderer.setSize((W = 1), (H = 1), false)
+    parts.clear()
+    light.clear()
+    parts.flush()
+    light.flush()
+    if (W > 1 || H > 1) renderer.setSize((W = 1), (H = 1), false)
   }
   function dispose() {
-      // The parts' shapes are the game's own (paint.ts), shared with its renderer: only this renderer's copies go.
-      for (const b of [parts, light]) for (const m of b.meshes.values()) m.dispose()
-      solid.dispose()
-      glow.dispose()
-      renderer.dispose()
-      lens.wake = undefined
-      lost = true
-      renderer.forceContextLoss()
+    // The parts' shapes are the game's own (paint.ts), shared with its renderer: only this renderer's copies go.
+    for (const b of [parts, light]) for (const m of b.meshes.values()) m.dispose()
+    solid.dispose()
+    glow.dispose()
+    renderer.dispose()
+    lens.wake = undefined
+    lost = true
+    renderer.forceContextLoss()
   }
 }

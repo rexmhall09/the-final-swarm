@@ -6,7 +6,9 @@ import type { GrassSheet } from './grass'
 // hut, wall, hull or boulder.
 export const islandGrass: GrassSheet = [
   // Low shore, west of the path where it comes up out of the cleft.
-  [-2.2, 368,
+  [
+    -2.2,
+    368,
     '  jlvi s rjs kv jl ',
     ' ivl  wjs a ivi lv',
     ' lsk i ljs v  sj',
@@ -18,7 +20,9 @@ export const islandGrass: GrassSheet = [
     '   s jvl i ljs ',
   ],
   // Low shore, west of the path, about 6 m off it, 374 m north.
-  [1.0, 374,
+  [
+    1.0,
+    374,
     ' lsj vi dls jvi',
     '  kv s jvi ls ',
     ' ijs lw s jvi  j',
@@ -30,7 +34,9 @@ export const islandGrass: GrassSheet = [
     ' li js jv s ',
   ],
   // Low shore, west of the path, about 6 m off it, 380 m north.
-  [4.1, 380,
+  [
+    4.1,
+    380,
     '  is jlvi j rsl ',
     ' vrl s kv i lsj',
     '  j ilsj vl  sv',
@@ -42,7 +48,9 @@ export const islandGrass: GrassSheet = [
     '  js vi l vls',
   ],
   // Low shore, west of the path, about 6 m off it, 392 m north.
-  [10.5, 392,
+  [
+    10.5,
+    392,
     '  jlvi rs j lvis',
     ' s ivjl kv sjl ',
     '  il s jvi lsv',
@@ -54,7 +62,9 @@ export const islandGrass: GrassSheet = [
     '   sij lv s ',
   ],
   // Low shore, west of the path, about 6 m off it, 398 m north.
-  [13.6, 398,
+  [
+    13.6,
+    398,
     ' ijs lvi j sjl ',
     '  vl js kvi ls',
     ' s ijl vs jvi ',
@@ -66,7 +76,9 @@ export const islandGrass: GrassSheet = [
     ' i jv sl ls ',
   ],
   // Low shore, west of the path, about 6 m off it, 404 m north.
-  [16.1, 404,
+  [
+    16.1,
+    404,
     '  ijs vl ij lsvi',
     ' lvi js rv ls ',
     '  j ilsv i jvl',
@@ -78,7 +90,9 @@ export const islandGrass: GrassSheet = [
     '  lsi j vs ',
   ],
   // Low shore, west of the path, about 6 m off it, 410 m north.
-  [17.2, 410,
+  [
+    17.2,
+    410,
     ' s lvj i lsv ',
     '  jl vsi j ils',
     ' i jlvs lk sjv',
@@ -90,7 +104,9 @@ export const islandGrass: GrassSheet = [
     ' ivs j l ivs ',
   ],
   // Low shore, west of the path, about 6 m off it, 416 m north.
-  [18.5, 416,
+  [
+    18.5,
+    416,
     '  jlvs i sjl ',
     ' s il vjs ls ivj',
     '  vjl s ij lsv',
@@ -102,7 +118,9 @@ export const islandGrass: GrassSheet = [
     '  js ij  ',
   ],
   // Low shore, west of the path, about 6 m off it, 422 m north.
-  [19.8, 422,
+  [
+    19.8,
+    422,
     ' lsj vi l sjv ',
     '  is lvj s ilv',
     ' jl i sv ls ij',
@@ -114,7 +132,9 @@ export const islandGrass: GrassSheet = [
     ' lv is j sjl',
   ],
   // Low shore, west of the path, about 6 m off it, 428 m north.
-  [21.1, 428,
+  [
+    21.1,
+    428,
     '  lvsi jl sv ',
     ' s ijl vs jlv ',
     '  jvi ls i lsj',
@@ -126,7 +146,9 @@ export const islandGrass: GrassSheet = [
     '  s lj ilv',
   ],
   // Low shore, west of the path, about 6 m off it, 434 m north.
-  [22.5, 434,
+  [
+    22.5,
+    434,
     ' ijlvs j sjl',
     '  s lvi s ivj ',
     ' vl js ij lsv',
@@ -138,7 +160,9 @@ export const islandGrass: GrassSheet = [
     ' sj i jvs ',
   ],
   // Low shore, west of the path, about 6 m off it, 440 m north.
-  [23.8, 440,
+  [
+    23.8,
+    440,
     '  jvls i lsj ',
     ' i sjl vs ivj',
     '  vj i ls jvs ',
@@ -150,7 +174,9 @@ export const islandGrass: GrassSheet = [
     '  sl j vis ',
   ],
   // Low shore, west of the path, about 6 m off it, 446 m north.
-  [24.2, 446,
+  [
+    24.2,
+    446,
     ' vjl is sjv ',
     '  s lvi j lsv',
     ' ij sl vs ivj ',
@@ -162,7 +188,9 @@ export const islandGrass: GrassSheet = [
     ' li sj  vjl ',
   ],
   // Low shore, west of the path, about 6 m off it, 452 m north.
-  [24.6, 452,
+  [
+    24.6,
+    452,
     '  ijvs l vsij ',
     ' vls i jv ls',
     '  j lvs i sjv ',
@@ -174,7 +202,9 @@ export const islandGrass: GrassSheet = [
     '  vi sl  ij',
   ],
   // Low shore, west of the path, about 6 m off it, 458 m north.
-  [25.0, 458,
+  [
+    25.0,
+    458,
     ' sjli vs lij ',
     '  l ijv s vsl',
     ' vj s li jvs ',
@@ -186,7 +216,9 @@ export const islandGrass: GrassSheet = [
     ' lj is v jvs ',
   ],
   // Low shore, west of the path, about 6 m off it, 464 m north.
-  [25.4, 464,
+  [
+    25.4,
+    464,
     '  vjs il sjv ',
     ' s ijl vs lsij',
     '  il vs j sjl ',
@@ -198,7 +230,9 @@ export const islandGrass: GrassSheet = [
     '  i vsl js ',
   ],
   // Low shore, west of the path, about 6 m off it, 476 m north.
-  [26.2, 476,
+  [
+    26.2,
+    476,
     ' jl is vl sjl',
     '  vs lij sj ',
     ' i sjlv s ivj ',
@@ -210,7 +244,9 @@ export const islandGrass: GrassSheet = [
     ' vi s l jvs',
   ],
   // Low shore, west of the path, about 6 m off it, 482 m north.
-  [26.6, 482,
+  [
+    26.6,
+    482,
     '  sivj l sjv ',
     ' l js iv ls ',
     '  ij lvs j ivl',
@@ -222,7 +258,9 @@ export const islandGrass: GrassSheet = [
     '  i jl sv ',
   ],
   // Low shore, west of the path, about 6 m off it, 488 m north.
-  [27.0, 488,
+  [
+    27.0,
+    488,
     ' ivls j ls vi',
     '  s jlv i sjl ',
     ' li sj vs ljv ',
@@ -234,7 +272,9 @@ export const islandGrass: GrassSheet = [
     ' v lsi j vls',
   ],
   // Low shore, west of the path, about 6 m off it, 496 m north.
-  [27.6, 496,
+  [
+    27.6,
+    496,
     '  jlvs i sjl',
     ' s ijl vs lsj ',
     '  vi sl j ivs ',
@@ -246,7 +286,9 @@ export const islandGrass: GrassSheet = [
     '  vl sj  ',
   ],
   // Low shore, west of the path, about 6 m off it, 504 m north.
-  [27.6, 504,
+  [
+    27.6,
+    504,
     ' s ijlv s ijl',
     '  vl js i sjv ',
     ' ij lsv l sjl ',
@@ -258,7 +300,9 @@ export const islandGrass: GrassSheet = [
     ' i lsv j ls ',
   ],
   // Low shore, east of the path from the cleft down to the wrecks.
-  [8.8, 368,
+  [
+    8.8,
+    368,
     '  i l jsvi lsj ',
     ' s lij vl sjv ',
     '  jvs l ij lsv',
@@ -270,7 +314,9 @@ export const islandGrass: GrassSheet = [
     '  lv j sl ',
   ],
   // Low shore, east of the path, about 4 m off it, 374 m north.
-  [12.0, 374,
+  [
+    12.0,
+    374,
     ' lsi vj s lvi ',
     '  j lvs i sjv ',
     ' ivl js vl sij',
@@ -282,7 +328,9 @@ export const islandGrass: GrassSheet = [
     ' l vsi j sjl',
   ],
   // Low shore, east of the path, about 4 m off it, 386 m north.
-  [18.3, 386,
+  [
+    18.3,
+    386,
     ' j ilvs i sjl ',
     '  sl vj ls ivs',
     ' i lsj vi ljv ',
@@ -294,7 +342,9 @@ export const islandGrass: GrassSheet = [
     ' vs l ij sjv',
   ],
   // Low shore, east of the path, about 4 m off it, 392 m north.
-  [21.5, 392,
+  [
+    21.5,
+    392,
     '  sjl vi sj lsv ',
     ' i lsv jl ls ',
     '  vj il s ivj ',
@@ -306,7 +356,9 @@ export const islandGrass: GrassSheet = [
     '  s lvj ls ',
   ],
   // Low shore, east of the path, about 4 m off it, 398 m north.
-  [24.6, 398,
+  [
+    24.6,
+    398,
     ' ij lvs l sjv ',
     '  l jvi s ls ',
     ' vs il j sjvi ',
@@ -318,7 +370,9 @@ export const islandGrass: GrassSheet = [
     ' vl sj i lsv',
   ],
   // Low shore, east of the path, about 4 m off it, 404 m north.
-  [27.1, 404,
+  [
+    27.1,
+    404,
     '  ivs lj sjl ',
     ' l jsi vl sv ',
     '  s ivlj s lsi',
@@ -330,7 +384,9 @@ export const islandGrass: GrassSheet = [
     '  i jsl sv ',
   ],
   // Low shore, east of the path, about 4 m off it, 410 m north.
-  [28.2, 410,
+  [
+    28.2,
+    410,
     ' sl ivj s lvs ',
     '  j lvs i sjl ',
     ' vi s lj ivs ',
@@ -342,7 +398,9 @@ export const islandGrass: GrassSheet = [
     ' i jvl sj ',
   ],
   // Low shore, east of the path, about 4 m off it, 416 m north.
-  [29.5, 416,
+  [
+    29.5,
+    416,
     '  lsi vj ls ',
     ' jv l is sjv ',
     '  i sjvl s lsi ',
@@ -354,7 +412,9 @@ export const islandGrass: GrassSheet = [
     '  j lsv ',
   ],
   // Low shore, east of the path, about 4 m off it, 422 m north.
-  [30.8, 422,
+  [
+    30.8,
+    422,
     ' jvl is l sjv',
     '  s lij v sjl ',
     ' ij vsl j lsi ',
@@ -366,7 +426,9 @@ export const islandGrass: GrassSheet = [
     ' ij sl  lvs ',
   ],
   // Low shore, east of the path, about 4 m off it, 428 m north.
-  [32.1, 428,
+  [
+    32.1,
+    428,
     '  vsl i j lvs ',
     ' i jlvs l sjv ',
     '  js ivl  sjl ',
@@ -378,7 +440,9 @@ export const islandGrass: GrassSheet = [
     '  j vs ls ',
   ],
   // Low shore, east of the path, about 4 m off it, 434 m north.
-  [33.5, 434,
+  [
+    33.5,
+    434,
     ' js vli l sjv ',
     '  l sjv s lvi ',
     ' i lvj is sjl ',
@@ -390,7 +454,9 @@ export const islandGrass: GrassSheet = [
     ' lj i vs ljl',
   ],
   // Low shore, east of the path, about 4 m off it, 440 m north.
-  [34.8, 440,
+  [
+    34.8,
+    440,
     '  ijsl v sjl ',
     ' vs il jv lsi ',
     '  l jvs i sjv ',
@@ -402,7 +468,9 @@ export const islandGrass: GrassSheet = [
     '  s lj v sv',
   ],
   // Low shore, east of the path, about 4 m off it, 446 m north.
-  [35.2, 446,
+  [
+    35.2,
+    446,
     ' vl ijs sjv ',
     '  s lvi jl lsv',
     ' jv sl i sjl ',
@@ -414,7 +482,9 @@ export const islandGrass: GrassSheet = [
     ' l js vi lsl',
   ],
   // Low shore, east of the path, about 4 m off it, 452 m north.
-  [35.6, 452,
+  [
+    35.6,
+    452,
     '  jlis vs lsj ',
     ' i svj l sjv ',
     '  l ijs v lsi ',
@@ -426,7 +496,9 @@ export const islandGrass: GrassSheet = [
     '  i js l ',
   ],
   // Low shore, east of the path, about 4 m off it, 458 m north.
-  [36.0, 458,
+  [
+    36.0,
+    458,
     ' vjs lil sjv ',
     '  i sjl v lsi ',
     ' sl ivj s lsv ',
@@ -438,7 +510,9 @@ export const islandGrass: GrassSheet = [
     ' ls vj i lsv',
   ],
   // Low shore, east of the path, about 4 m off it, 464 m north.
-  [36.4, 464,
+  [
+    36.4,
+    464,
     '  ivlsj sjv ',
     ' s jli vs lsi ',
     '  lj ivs sjl ',
@@ -450,7 +524,9 @@ export const islandGrass: GrassSheet = [
     '  j ivs ',
   ],
   // Low shore, east of the path, about 4 m off it, 470 m north.
-  [36.8, 470,
+  [
+    36.8,
+    470,
     ' jv lis l sjv ',
     '  s ijlv sl ',
     ' i sjvl s lsi ',
@@ -462,7 +538,9 @@ export const islandGrass: GrassSheet = [
     ' ij lvs i jvl',
   ],
   // Low shore, east of the path, about 4 m off it, 476 m north.
-  [37.2, 476,
+  [
+    37.2,
+    476,
     '  lvs ij sjl ',
     ' is lvj s lsv ',
     '  jl vsi  sjl ',
@@ -474,7 +552,9 @@ export const islandGrass: GrassSheet = [
     '  ij lsv ',
   ],
   // Low shore, east of the path, about 4 m off it, 482 m north.
-  [37.6, 482,
+  [
+    37.6,
+    482,
     ' sjl ivs sjv ',
     '  i lvs jl lsi ',
     ' vj sli s sjl ',
@@ -486,7 +566,9 @@ export const islandGrass: GrassSheet = [
     ' js vl i lsv',
   ],
   // Low shore, east of the path, about 4 m off it, 488 m north.
-  [38.0, 488,
+  [
+    38.0,
+    488,
     '  vjls i sjl ',
     ' i ljs vl lsv ',
     '  s ivj s sjl ',
@@ -498,7 +580,9 @@ export const islandGrass: GrassSheet = [
     '  s lvj i sj',
   ],
   // Low shore, east of the path, about 4 m off it, 496 m north.
-  [38.6, 496,
+  [
+    38.6,
+    496,
     ' ijl vs sjl ',
     '  s lij v lsv ',
     ' vl sjl sj ',
@@ -509,7 +593,9 @@ export const islandGrass: GrassSheet = [
     '  vi sl j lsi',
   ],
   // Low shore, east of the path, about 4 m off it, 504 m north.
-  [38.6, 504,
+  [
+    38.6,
+    504,
     '  lvsi j sjl ',
     ' s jlv is lsv ',
     '  ij sl v sjl ',
@@ -521,7 +607,9 @@ export const islandGrass: GrassSheet = [
     '  i js vl sjl',
   ],
   // Green shore out past the path, on the sea side of the rising grass.
-  [26.6, 374,
+  [
+    26.6,
+    374,
     '  lvsi jl sjv ',
     ' s ijvl s lsi ',
     '  j lsi v sjl ',
@@ -533,7 +621,9 @@ export const islandGrass: GrassSheet = [
     '  l ivs ',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 392 m north.
-  [39.7, 392,
+  [
+    39.7,
+    392,
     ' jlvi s l sjv',
     '  s ljvs i lsi ',
     ' i sjl vi sjl ',
@@ -545,7 +635,9 @@ export const islandGrass: GrassSheet = [
     ' vl js i lsv',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 404 m north.
-  [32.1, 404,
+  [
+    32.1,
+    404,
     '  ilsvj sjl ',
     ' sl ivj l lsv ',
     '  j lsi vs sjl ',
@@ -557,7 +649,9 @@ export const islandGrass: GrassSheet = [
     '  s lvi ',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 416 m north.
-  [33.6, 416,
+  [
+    33.6,
+    416,
     ' vsl ij s sjl ',
     '  ij lsv lsi ',
     ' l jvi sl sjv ',
@@ -569,7 +663,9 @@ export const islandGrass: GrassSheet = [
     ' s lvj lsl ',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 428 m north.
-  [36.0, 428,
+  [
+    36.0,
+    428,
     ' ijs lvi l sjv ',
     '  l vsj i lsi ',
     ' sv ij l sjl ',
@@ -581,7 +677,9 @@ export const islandGrass: GrassSheet = [
     ' l ijs v lsv',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 440 m north.
-  [39.0, 440,
+  [
+    39.0,
+    440,
     '  lvi sjs sjl ',
     ' j sli vl lsv ',
     '  vs ijl sjv ',
@@ -593,7 +691,9 @@ export const islandGrass: GrassSheet = [
     '  s lvi  ',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 452 m north.
-  [40.0, 452,
+  [
+    40.0,
+    452,
     ' sli vjl sjv ',
     '  j ivs l lsi ',
     ' vl sj i sjl ',
@@ -605,7 +705,9 @@ export const islandGrass: GrassSheet = [
     ' vs li l lsi',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 464 m north.
-  [40.6, 464,
+  [
+    40.6,
+    464,
     '  vjsli sjv ',
     ' s ijvl s lsi ',
     '  il sj v sjl ',
@@ -617,7 +719,9 @@ export const islandGrass: GrassSheet = [
     '  s lvj ',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 476 m north.
-  [41.4, 476,
+  [
+    41.4,
+    476,
     ' ijlvs l sjv ',
     '  sj lvi s lsi ',
     ' lv sj i sjl ',
@@ -629,7 +733,9 @@ export const islandGrass: GrassSheet = [
     ' ij lvs j sjv',
   ],
   // Green shore beyond the east verge, about 12 m from the path, 488 m north.
-  [42.2, 488,
+  [
+    42.2,
+    488,
     '  svlij sjl ',
     ' i jvsl s lsv ',
     '  lj ivs sjl ',
@@ -641,7 +747,9 @@ export const islandGrass: GrassSheet = [
     '  l ijv s lsi',
   ],
   // West meadow, beyond the pools on the far side of the shore.
-  [-2.4, 398,
+  [
+    -2.4,
+    398,
     '  ijs lvi sjl ',
     ' vl sjl s lsv ',
     '  j ivs l sjv ',
@@ -653,7 +761,9 @@ export const islandGrass: GrassSheet = [
     '  ij lv s ',
   ],
   // West meadow beyond the pools, about 10 m from the path, 410 m north.
-  [-3.0, 410,
+  [
+    -3.0,
+    410,
     ' lsj i s sjl ',
     '  i  lj s lsv ',
     ' jl s i   sjl ',
@@ -665,7 +775,9 @@ export const islandGrass: GrassSheet = [
     '   j ls  ',
   ],
   // West meadow beyond the pools, about 10 m from the path, 422 m north.
-  [-4.1, 422,
+  [
+    -4.1,
+    422,
     '  j l  i  jl ',
     '   ilvj s lsv ',
     '  il sjv sl ',
@@ -677,7 +789,9 @@ export const islandGrass: GrassSheet = [
     '  i l j ',
   ],
   // West meadow beyond the pools, about 10 m from the path, 446 m north.
-  [-6.5, 446,
+  [
+    -6.5,
+    446,
     ' ijls vj sjl ',
     '  s lvi s lsv ',
     ' vl sij sjv ',
@@ -689,7 +803,9 @@ export const islandGrass: GrassSheet = [
     ' l vsi j ls ',
   ],
   // West meadow beyond the pools, about 10 m from the path, 482 m north.
-  [-4.2, 482,
+  [
+    -4.2,
+    482,
     ' jvl is sjl ',
     '  s lvj i lsv ',
     ' li sjv s sjl ',
@@ -701,7 +817,9 @@ export const islandGrass: GrassSheet = [
     ' jl is v lsi',
   ],
   // West meadow beyond the pools, about 10 m from the path, 496 m north.
-  [-2.6, 496,
+  [
+    -2.6,
+    496,
     '  ilsv j sjl ',
     ' s jlvi s lsv ',
     '  lj ivs sjl ',
@@ -713,7 +831,9 @@ export const islandGrass: GrassSheet = [
     '  vj ls i sv',
   ],
   // The lower hold: the flat by the huts on the rock shelf above the sea stair.
-  [-60, 184,
+  [
+    -60,
+    184,
     ' jls vi j sjl  ',
     '  s lij vs lsv ',
     ' vl jsi l sjl  ',
@@ -725,7 +845,9 @@ export const islandGrass: GrassSheet = [
     ' ij s lv ls ',
   ],
   // Lower hold: the north shelf under the cliff.
-  [-70, 196,
+  [
+    -70,
+    196,
     ' ivl sjs lsv ',
     '  s lvi j sjl ',
     ' jl is vl lsv ',
@@ -737,7 +859,9 @@ export const islandGrass: GrassSheet = [
     ' li vs  sj ',
   ],
   // Lower hold: at the foot of the west hut, off its footing.
-  [-72, 186,
+  [
+    -72,
+    186,
     '  vl isj sjl ',
     ' s jlvs i lsv ',
     '  i vsl j sjl ',
@@ -749,7 +873,9 @@ export const islandGrass: GrassSheet = [
     '  ls vj  ',
   ],
   // Lower hold: under the hut's south wall, where the steps come up.
-  [-40, 166,
+  [
+    -40,
+    166,
     '             ',
     ' s      s  s  ',
     '  l  s    s   ',
@@ -761,7 +887,9 @@ export const islandGrass: GrassSheet = [
     '  i jls ',
   ],
   // Lower hold: the shelf beside the route, clear of the stairs.
-  [-48, 186,
+  [
+    -48,
+    186,
     '   jlvs i sjl ',
     '  s ivj s lsv ',
     '   vl sj l sjl ',
@@ -773,7 +901,9 @@ export const islandGrass: GrassSheet = [
     '   s lvi ',
   ],
   // The upper hold, on the shelf above the second flight.
-  [-90, 236,
+  [
+    -90,
+    236,
     ' lvs ij l sjl ',
     '  j svl i lsv ',
     ' is lvj s sjl ',
@@ -785,7 +915,9 @@ export const islandGrass: GrassSheet = [
     ' vl is j sjl ',
   ],
   // Upper hold: the west end, under the stack.
-  [-104, 240,
+  [
+    -104,
+    240,
     '   jlv is sjl ',
     '  s ivlj lsv ',
     '   ls vij sjl ',
@@ -796,14 +928,11 @@ export const islandGrass: GrassSheet = [
     '  s lvi j lsv',
   ],
   // Upper hold: the north end, by the old wall's gap.
-  [-64, 240,
-    ' jls vi sjl ',
-    '  vi ljs l lsv',
-    ' s ivjl sjl ',
-    '  lj svi lsv ',
-  ],
+  [-64, 240, ' jls vi sjl ', '  vi ljs l lsv', ' s ivjl sjl ', '  lj svi lsv '],
   // The knoll above the cleft, beside the hermit's hut.
-  [-88, 310,
+  [
+    -88,
+    310,
     ' lsj vi l sjl ',
     '  s ljv s lsv ',
     ' ij lsvi sjl ',
@@ -815,7 +944,9 @@ export const islandGrass: GrassSheet = [
     ' js ivl ',
   ],
   // Knoll: the top, where the hermit's bench stands.
-  [-100, 320,
+  [
+    -100,
+    320,
     '     j     j  ',
     '  j           ',
     '     j     j  ',
@@ -827,7 +958,9 @@ export const islandGrass: GrassSheet = [
     '     j    j ',
   ],
   // Saddle: by the high gate's west pier.
-  [-100, 286,
+  [
+    -100,
+    286,
     ' lvs ij l sjl ',
     '  j svli sjv ',
     ' is lvj s lsv ',
@@ -839,7 +972,9 @@ export const islandGrass: GrassSheet = [
     ' vl is j lsi ',
   ],
   // Cleft: the shelf over the sunken path.
-  [-30, 330,
+  [
+    -30,
+    330,
     '  jl    l   jl ',
     '    l  j l   ',
     '  l  j  l  jl ',
@@ -851,7 +986,9 @@ export const islandGrass: GrassSheet = [
     ' i   l j l  ',
   ],
   // Cleft: the south side, below the path.
-  [-46, 340,
+  [
+    -46,
+    340,
     '  l j  i   jl ',
     '   il j l   ',
     '   l ij  l  jl ',
@@ -863,7 +1000,9 @@ export const islandGrass: GrassSheet = [
     '    jl i ',
   ],
   // Shore, between the clumps above: the path's east verge where the grass runs thickest.
-  [10.7, 371,
+  [
+    10.7,
+    371,
     ' sjl vis lsv ',
     '  l ijs jlvs ',
     ' vi sjl sjv ',
@@ -875,7 +1014,9 @@ export const islandGrass: GrassSheet = [
     ' i jls  sv ',
   ],
   // Low shore between the clumps, 377 m north, on the west side of the path.
-  [2.9, 377,
+  [
+    2.9,
+    377,
     ' vjs lsi ',
     '  j lvis lsj',
     ' sl ivs ls ',
@@ -887,7 +1028,9 @@ export const islandGrass: GrassSheet = [
     ' j ls vi ',
   ],
   // Low shore between the clumps, 395 m north, on the west side of the path.
-  [12.4, 395,
+  [
+    12.4,
+    395,
     ' ij lsv sjl ',
     '  s lvi lsv ',
     ' vl jsi s sjl',
@@ -899,7 +1042,9 @@ export const islandGrass: GrassSheet = [
     ' l ijs lsv ',
   ],
   // Low shore between the clumps, 407 m north, on the west side of the path.
-  [16.9, 407,
+  [
+    16.9,
+    407,
     '  lsv ijs ',
     ' i jvls sjl ',
     '  s lvi lsv ',
@@ -910,7 +1055,9 @@ export const islandGrass: GrassSheet = [
     ' ij lsvj ',
   ],
   // Low shore between the clumps, 389 m north, on the east side of the path.
-  [20.2, 389,
+  [
+    20.2,
+    389,
     ' s lvi sjl ',
     '  jl vsi lsv ',
     ' ij lsvj s sjl',
@@ -921,7 +1068,9 @@ export const islandGrass: GrassSheet = [
     '  s jlvi ',
   ],
   // Low shore between the clumps, 425 m north, on the west side of the path.
-  [20.9, 425,
+  [
+    20.9,
+    425,
     ' lsv ij sjl ',
     '  s lvi lsv ',
     ' ij sjl vs ',
@@ -932,7 +1081,9 @@ export const islandGrass: GrassSheet = [
     '  sj lvi sjl',
   ],
   // Low shore between the clumps, 443 m north, on the west side of the path.
-  [24.0, 443,
+  [
+    24.0,
+    443,
     ' vjs lsi sjl ',
     '  l ijsv lsv ',
     ' s lvj i lsi ',
@@ -943,7 +1094,9 @@ export const islandGrass: GrassSheet = [
     '  s lij lsi ',
   ],
   // Low shore between the clumps, 461 m north, on the west side of the path.
-  [25.3, 461,
+  [
+    25.3,
+    461,
     ' lsi vjs ',
     '  ij lsvl sjl ',
     ' s jlvi lsv ',
@@ -954,7 +1107,9 @@ export const islandGrass: GrassSheet = [
     '  s l i sjl',
   ],
   // Low shore between the clumps, 479 m north, on the west side of the path.
-  [26.5, 479,
+  [
+    26.5,
+    479,
     ' ivl sjs lsv ',
     '  j lvi s sjl ',
     ' sl ijv lsi ',
@@ -965,7 +1120,9 @@ export const islandGrass: GrassSheet = [
     '  l svi ',
   ],
   // Low shore between the clumps, 413 m north, on the east side of the path.
-  [29.3, 413,
+  [
+    29.3,
+    413,
     ' s ljvi sjl ',
     '  lv ijs lsv ',
     ' ij sjl sv ',
@@ -976,7 +1133,9 @@ export const islandGrass: GrassSheet = [
     '  jl sij lsi',
   ],
   // Low shore between the clumps, 431 m north, on the east side of the path.
-  [33.3, 431,
+  [
+    33.3,
+    431,
     '  lvs ijl sjv ',
     ' s lvi sjl lsv ',
     '  jl ivs sjl ',
@@ -987,7 +1146,9 @@ export const islandGrass: GrassSheet = [
     ' vl lsi ',
   ],
   // Low shore between the clumps, 449 m north, on the east side of the path.
-  [35.4, 449,
+  [
+    35.4,
+    449,
     ' sjl ivs lsv ',
     '  lv ijs sjl ',
     ' s lvj i lsi ',
@@ -998,7 +1159,9 @@ export const islandGrass: GrassSheet = [
     '  s lvi sjl',
   ],
   // Low shore between the clumps, 467 m north, on the east side of the path.
-  [36.7, 467,
+  [
+    36.7,
+    467,
     ' ij lsv sjl ',
     '  s lvi lsv ',
     ' vl sjl sjv ',
@@ -1009,7 +1172,9 @@ export const islandGrass: GrassSheet = [
     '  vs lsj ',
   ],
   // Low shore between the clumps, 485 m north, on the east side of the path.
-  [37.9, 485,
+  [
+    37.9,
+    485,
     ' lsv ijl sjl ',
     '  j lvsi lsv ',
     ' is lvj sjv ',
@@ -1020,7 +1185,9 @@ export const islandGrass: GrassSheet = [
     '  i lsv sjl',
   ],
   // Shore below the intake, both sides of the last stretch of the path to the gate.
-  [27.6, 512,
+  [
+    27.6,
+    512,
     ' sjl vi lsv ',
     '  l ijs sjl ',
     ' vi lsj sv ',
@@ -1032,7 +1199,9 @@ export const islandGrass: GrassSheet = [
     ' i jls  sv ',
   ],
   // Shore below the intake, east of the path to the gate.
-  [38.6, 512,
+  [
+    38.6,
+    512,
     ' ijl vs sjl ',
     '  s lij v lsv ',
     ' vl sjl sj ',
@@ -1043,7 +1212,9 @@ export const islandGrass: GrassSheet = [
     '  vi sl j lsi',
   ],
   // Shore below the intake, west of the path, the outer edge.
-  [27.6, 522,
+  [
+    27.6,
+    522,
     '  lvsi j sjl ',
     ' s jlv is lsv ',
     '  ij sl v sjl ',
@@ -1053,7 +1224,9 @@ export const islandGrass: GrassSheet = [
     '  j ivl s sjv ',
   ],
   // Shore below the intake, east of the path, the outer edge.
-  [38.6, 522,
+  [
+    38.6,
+    522,
     ' sjl ivs lsv ',
     '  lv ijl sjl ',
     ' is lvj s lsi ',

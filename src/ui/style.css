@@ -30,7 +30,8 @@
   --sans: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
   --serif: 'Texturina', 'Alegreya Sans', serif;
   /* A stroke of the brush the menu is painted with: the main button of every screen, and the line under what is picked. */
-  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 50' preserveAspectRatio='none'%3E%3Cpath d='M3 9Q1 5 9 5L60 3 140 4 210 1 288 3Q298 4 296 9L299 17 295 24 298 33 293 45Q240 49 180 46L110 49 40 46 6 48Q1 46 4 38L1 28 5 20Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 50' preserveAspectRatio='none'%3E%3Cpath d='M3 9Q1 5 9 5L60 3 140 4 210 1 288 3Q298 4 296 9L299 17 295 24 298 33 293 45Q240 49 180 46L110 49 40 46 6 48Q1 46 4 38L1 28 5 20Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
   --t: 26px;
   --r: 30px;
   --b: 26px;
@@ -612,7 +613,22 @@ html {
 /* The shield took it: a curved plate held up to that side, in place of the arrow. */
 .from.warded i {
   background: var(--teal);
-  clip-path: polygon(0 74%, 14% 28%, 33% 6%, 50% 0, 67% 6%, 86% 28%, 100% 74%, 91% 100%, 77% 66%, 62% 50%, 50% 46%, 38% 50%, 23% 66%, 9% 100%);
+  clip-path: polygon(
+    0 74%,
+    14% 28%,
+    33% 6%,
+    50% 0,
+    67% 6%,
+    86% 28%,
+    100% 74%,
+    91% 100%,
+    77% 66%,
+    62% 50%,
+    50% 46%,
+    38% 50%,
+    23% 66%,
+    9% 100%
+  );
 }
 
 /* What there is to do here, in the corner. */
@@ -1923,7 +1939,9 @@ html {
   height: 13px;
 }
 @media (max-width: 360px) {
-  .touch .life-value:has(strong:not(:empty)) small { display: none; }
+  .touch .life-value:has(strong:not(:empty)) small {
+    display: none;
+  }
 }
 .touch .vital .sprint {
   height: 11px;
@@ -1997,8 +2015,7 @@ html {
   opacity: 1;
   background:
     linear-gradient(90deg, #0c1d24cc, #0f232969 32%, transparent 63%),
-    linear-gradient(0deg, #06192063, transparent 28%),
-    radial-gradient(ellipse at 73% 33%, #ffe1a528, transparent 45%);
+    linear-gradient(0deg, #06192063, transparent 28%), radial-gradient(ellipse at 73% 33%, #ffe1a528, transparent 45%);
 }
 .cut {
   inset: 0;
@@ -2100,7 +2117,9 @@ html {
   font-size: clamp(38px, min(8vw, 15vh), 104px);
   line-height: 0.92;
   letter-spacing: -0.025em;
-  text-shadow: 0 3px 0 #08182094, 0 8px 26px #05151d42;
+  text-shadow:
+    0 3px 0 #08182094,
+    0 8px 26px #05151d42;
 }
 /* The two ends of the long scarf under the painted title. */
 [data-mode='start'] .title::after {
@@ -2109,7 +2128,25 @@ html {
   inset: auto 0 0 1%;
   height: 0.19em;
   background: linear-gradient(90deg, #f2844e, #f05430 34%, #b83421);
-  clip-path: polygon(0 37%, 10% 26%, 15% 36%, 43% 12%, 75% 14%, 83% 2%, 98% 13%, 87% 26%, 100% 34%, 62% 54%, 90% 72%, 75% 80%, 42% 49%, 18% 59%, 4% 85%, 9% 64%, 0 78%);
+  clip-path: polygon(
+    0 37%,
+    10% 26%,
+    15% 36%,
+    43% 12%,
+    75% 14%,
+    83% 2%,
+    98% 13%,
+    87% 26%,
+    100% 34%,
+    62% 54%,
+    90% 72%,
+    75% 80%,
+    42% 49%,
+    18% 59%,
+    4% 85%,
+    9% 64%,
+    0 78%
+  );
 }
 [data-mode='start'] .title span {
   display: block;
@@ -2249,7 +2286,9 @@ html {
   box-shadow: inset 3px 0 #eabb75;
 }
 .menu button:not(.go) {
-  transition: color 0.15s, box-shadow 0.15s;
+  transition:
+    color 0.15s,
+    box-shadow 0.15s;
 }
 .menu button.teach i {
   display: inline-flex;
@@ -2264,7 +2303,7 @@ html {
   transform: rotate(45deg);
   box-shadow: 0 0 11px #82ebde69;
 }
-.menu button.teach[aria-pressed="false"] i::before {
+.menu button.teach[aria-pressed='false'] i::before {
   box-shadow: inset 0 0 0 1.5px currentColor;
   background: transparent;
 }
@@ -2721,7 +2760,9 @@ kbd:empty {
     grid-template-rows: none;
     grid-auto-rows: 26px;
   }
-  :root:not(.touch) .instructions .aiming { max-width: 312px; }
+  :root:not(.touch) .instructions .aiming {
+    max-width: 312px;
+  }
 }
 @media (orientation: portrait) {
   .menu-art {
@@ -2784,8 +2825,12 @@ kbd:empty {
     font-size: 22px;
   }
   /* Wide rather than tall, so the prompt stays clear of the crosshair. */
-  [data-mode='pause'] .ui:not(.settings, .instructions) .pause-route { padding: 4px 0 0; }
-  [data-mode='pause'] .panel { gap: 8px; }
+  [data-mode='pause'] .ui:not(.settings, .instructions) .pause-route {
+    padding: 4px 0 0;
+  }
+  [data-mode='pause'] .panel {
+    gap: 8px;
+  }
   :is([data-mode='pause'], [data-mode='start']) .settings:not(.instructions) .shade {
     background: rgb(var(--ink) / 0.88);
   }
@@ -2806,43 +2851,102 @@ kbd:empty {
     height: 44px;
     margin: 0;
   }
-  .menu button.opt:not(.go) { padding-inline: 10px; }
+  .menu button.opt:not(.go) {
+    padding-inline: 10px;
+  }
 }
 /* Leave a clear channel from the compass to the crosshair even on a laptop. */
 @media (max-width: 1080px) {
-  :root:not(.touch) .guard { width: clamp(204px, 100vw - 656px, 460px); }
-  :root:not(.touch) .wing { --tray: 226px; }
-  :root:not(.touch) .store { font-size: 18px; }
-  :root:not(.touch) .store span { padding-inline: 9px; }
-  :root:not(.touch) .aim-for b { font-size: 16px; }
+  :root:not(.touch) .guard {
+    width: clamp(204px, 100vw - 656px, 460px);
+  }
+  :root:not(.touch) .wing {
+    --tray: 226px;
+  }
+  :root:not(.touch) .store {
+    font-size: 18px;
+  }
+  :root:not(.touch) .store span {
+    padding-inline: 9px;
+  }
+  :root:not(.touch) .aim-for b {
+    font-size: 16px;
+  }
 }
 @media (max-width: 935px) {
-  :root:not(.touch) .guard { width: clamp(190px, 100vw - 604px, 320px); }
-  :root:not(.touch) .guard-title { font-size: 17px; }
-  :root:not(.touch) .wing { --tray: 190px; }
-  :root:not(.touch) .store span { padding-inline: 6px; gap: 5px; }
-  :root:not(.touch) .store svg { width: 15px; height: 15px; }
-  :root:not(.touch) .aim-for { max-width: 30vw; }
-  :root:not(.touch) .aim-for span { white-space: normal; }
-  :root:not(.touch) .brow > .lesson { margin-top: 24px; max-width: 46vw; }
-  :root:not(.touch) .lesson b { font-size: 21px; }
+  :root:not(.touch) .guard {
+    width: clamp(190px, 100vw - 604px, 320px);
+  }
+  :root:not(.touch) .guard-title {
+    font-size: 17px;
+  }
+  :root:not(.touch) .wing {
+    --tray: 190px;
+  }
+  :root:not(.touch) .store span {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  :root:not(.touch) .store svg {
+    width: 15px;
+    height: 15px;
+  }
+  :root:not(.touch) .aim-for {
+    max-width: 30vw;
+  }
+  :root:not(.touch) .aim-for span {
+    white-space: normal;
+  }
+  :root:not(.touch) .brow > .lesson {
+    margin-top: 24px;
+    max-width: 46vw;
+  }
+  :root:not(.touch) .lesson b {
+    font-size: 21px;
+  }
 }
 @media (max-width: 740px) {
   :root:not(.touch) .wing,
   :root:not(.touch) .aim-for,
-  :root:not(.touch) .orders { display: none; }
-  :root:not(.touch) .brow { top: calc(var(--t) + 52px); }
-  :root:not(.touch) .guard { width: min(320px, 74vw); }
-  :root:not(.touch) .brow > .lesson { max-width: 92vw; margin-top: 5px; }
-  :root:not(.touch) .vital { max-width: 46vw; }
-  :root:not(.touch) .acts { left: calc(var(--l) + min(var(--w, 285px), 46vw) + 10px); }
+  :root:not(.touch) .orders {
+    display: none;
+  }
+  :root:not(.touch) .brow {
+    top: calc(var(--t) + 52px);
+  }
+  :root:not(.touch) .guard {
+    width: min(320px, 74vw);
+  }
+  :root:not(.touch) .brow > .lesson {
+    max-width: 92vw;
+    margin-top: 5px;
+  }
+  :root:not(.touch) .vital {
+    max-width: 46vw;
+  }
+  :root:not(.touch) .acts {
+    left: calc(var(--l) + min(var(--w, 285px), 46vw) + 10px);
+  }
 }
 @media (max-width: 580px) {
-  :root:not(.touch) { --l: 14px; --r: 14px; }
-  :root:not(.touch) .way { top: calc(var(--t) + 48px); }
-  :root:not(.touch) .brow { top: calc(var(--t) + 80px); }
-  :root:not(.touch) .brow > .lesson { margin-top: 0; }
-  :root:not(.touch) .life-value { inset-inline: 9px; font-size: 16px; gap: 3px; }
+  :root:not(.touch) {
+    --l: 14px;
+    --r: 14px;
+  }
+  :root:not(.touch) .way {
+    top: calc(var(--t) + 48px);
+  }
+  :root:not(.touch) .brow {
+    top: calc(var(--t) + 80px);
+  }
+  :root:not(.touch) .brow > .lesson {
+    margin-top: 0;
+  }
+  :root:not(.touch) .life-value {
+    inset-inline: 9px;
+    font-size: 16px;
+    gap: 3px;
+  }
 }
 .steady-camera :is(.fleet.jam, .hot .heat .level, .pad, .stick, .bay-pad, .order-pad) {
   animation: none !important;

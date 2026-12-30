@@ -20,7 +20,8 @@ function sketch(type: number, o: Partial<BotPose> = {}) {
   companion(
     (shape, m, color, unlit) => {
       const e = m.elements
-      for (const x of e) if (!Number.isFinite(x)) throw new Error(`${bots[type]}: ${shape} has a matrix that is not finite`)
+      for (const x of e)
+        if (!Number.isFinite(x)) throw new Error(`${bots[type]}: ${shape} has a matrix that is not finite`)
       if (!Number.isFinite(color)) throw new Error(`${bots[type]}: ${shape} has a colour that is not finite`)
       parts.push({
         shape,
@@ -152,9 +153,12 @@ test('no part of a flying drone stands apart from its body, in any pose', () => 
             const a = boxes[i],
               b = boxes[j]
             if (
-              a.lo.x <= b.hi.x + gap && b.lo.x <= a.hi.x + gap &&
-              a.lo.y <= b.hi.y + gap && b.lo.y <= a.hi.y + gap &&
-              a.lo.z <= b.hi.z + gap && b.lo.z <= a.hi.z + gap
+              a.lo.x <= b.hi.x + gap &&
+              b.lo.x <= a.hi.x + gap &&
+              a.lo.y <= b.hi.y + gap &&
+              b.lo.y <= a.hi.y + gap &&
+              a.lo.z <= b.hi.z + gap &&
+              b.lo.z <= a.hi.z + gap
             )
               root[find(i)] = find(j)
           }
@@ -164,7 +168,13 @@ test('no part of a flying drone stands apart from its body, in any pose', () => 
           const main = Math.max(...[...groups.values()].map((g) => g.length))
           const loose = [...groups.values()]
             .filter((g) => g.length < main)
-            .map((g) => g.filter((i) => !boxes[i].lit).map((i) => boxes[i].name).sort().join('+'))
+            .map((g) =>
+              g
+                .filter((i) => !boxes[i].lit)
+                .map((i) => boxes[i].name)
+                .sort()
+                .join('+'),
+            )
             .filter(Boolean)
           if (loose.length) apart.push(`${bots[type]} ${JSON.stringify(pose)} t=${t}: ${loose.join(', ')}`)
         }

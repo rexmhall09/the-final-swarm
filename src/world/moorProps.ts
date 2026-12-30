@@ -77,7 +77,18 @@ function clamp(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean
       for (const k of n === rows - 1 ? [0] : sides) {
         const x = n === rows - 1 ? 0 : k * across * 0.25
         const c = blend(peat[(i + n + (k > 0 ? 1 : 0)) % 4], 0x6b5844, rnd() * 0.25)
-        b.box(c, x, base + course * (n + 0.5) - 0.04, z, across * (n === rows - 1 ? 0.5 : 0.48), course * 1.08, (len / sods) * 0.96, 0, (rnd() - 0.5) * 0.14, (rnd() - 0.5) * 0.12)
+        b.box(
+          c,
+          x,
+          base + course * (n + 0.5) - 0.04,
+          z,
+          across * (n === rows - 1 ? 0.5 : 0.48),
+          course * 1.08,
+          (len / sods) * 0.96,
+          0,
+          (rnd() - 0.5) * 0.14,
+          (rnd() - 0.5) * 0.12,
+        )
       }
     }
   }
@@ -124,7 +135,15 @@ function blocks(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolea
       for (let j = 0; j < along; j++) {
         // The top tier is part taken: a gap where blocks have been lifted off.
         if (t === tiers - 1 && (i + j * 2 + p.seed) % 5 === 0) continue
-        b.box(blackPeat[(i + j + t) % 3], (i - (across - 1) / 2) * bw, g + 0.16 + bh * (t + 0.5), (j - (along - 1) / 2) * bd, bw * 0.97, bh * 0.96, bd * 0.97)
+        b.box(
+          blackPeat[(i + j + t) % 3],
+          (i - (across - 1) / 2) * bw,
+          g + 0.16 + bh * (t + 0.5),
+          (j - (along - 1) / 2) * bd,
+          bw * 0.97,
+          bh * 0.96,
+          bd * 0.97,
+        )
       }
   if (!near) return
   for (const j of [-0.3, 0.3]) {
@@ -142,7 +161,7 @@ function bones(b: Brush, p: Prop, rnd: () => number, floor: Floor) {
     old = (t: number) => blend(bone, moss, t)
   const spine = (z: number) => floor(0, z) + 0.08
   for (let i = 0; i < 11; i++) {
-    const z = -f * 0.75 + i * (d * 0.62) / 10
+    const z = -f * 0.75 + (i * (d * 0.62)) / 10
     b.part('oct', old(0.1 + rnd() * 0.2), 0, spine(z), z, 0.16, 0.14, 0.16, rnd())
     b.box(old(0.15), 0, spine(z) + 0.1, z, 0.04, 0.14, 0.06)
   }
@@ -153,8 +172,30 @@ function bones(b: Brush, p: Prop, rnd: () => number, floor: Floor) {
       y = floor(0, z) - 0.08
     if ((i + p.seed) % 4 === 1) {
       b.rod(old(0.2), 0, y + 0.18, z, size * 0.45, y + 0.5, z - 0.05, 0.05)
-      b.rod(old(0.3), size * 0.7, floor(size * 0.7, z + 0.2) + 0.03, z + 0.2, size * 0.95, floor(size * 0.95, z + 0.1) + 0.03, z + 0.1, 0.05)
-    } else b.part('arc', old(0.08 + rnd() * 0.2), 0, y + 0.1, z, size, size * 0.85, 0.7, 0, (rnd() - 0.5) * 0.15, (rnd() - 0.5) * 0.1)
+      b.rod(
+        old(0.3),
+        size * 0.7,
+        floor(size * 0.7, z + 0.2) + 0.03,
+        z + 0.2,
+        size * 0.95,
+        floor(size * 0.95, z + 0.1) + 0.03,
+        z + 0.1,
+        0.05,
+      )
+    } else
+      b.part(
+        'arc',
+        old(0.08 + rnd() * 0.2),
+        0,
+        y + 0.1,
+        z,
+        size,
+        size * 0.85,
+        0.7,
+        0,
+        (rnd() - 0.5) * 0.15,
+        (rnd() - 0.5) * 0.1,
+      )
   }
   // The pelvis at the tail end, and the skull at the head, its antlers swept back.
   const tz = f * 0.62
@@ -188,7 +229,13 @@ function bones(b: Brush, p: Prop, rnd: () => number, floor: Floor) {
 
 // A section of the boat's side, keel to gunwale: where the edges of its strakes come, out from the middle line (of half
 // the beam) and up (of the depth). Round in the bilge, nearly upright at the top.
-const SIDE = [[0.06, 0], [0.46, 0.1], [0.76, 0.34], [0.93, 0.66], [1, 1]] as const
+const SIDE = [
+  [0.06, 0],
+  [0.46, 0.1],
+  [0.76, 0.34],
+  [0.93, 0.66],
+  [1, 1],
+] as const
 const strakes = SIDE.length - 1
 
 // A clinker-built boat, pointed at both ends, keel down and listing on a stone. The side turned up is stove in: two strakes
@@ -230,7 +277,18 @@ function boat(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean)
       top = run.clone().normalize().cross(side)
     // Each laps over the one below it, its lower edge standing out.
     const roll = atan2(-rise.dot(side), rise.dot(top)) + k * 0.09
-    b.box(c, (a.x + e.x) / 2, (a.y + e.y) / 2, (a.z + e.z) / 2, 0.06, tall, run.length() + over, -turn, roll, -atan2(run.y, flat))
+    b.box(
+      c,
+      (a.x + e.x) / 2,
+      (a.y + e.y) / 2,
+      (a.z + e.z) / 2,
+      0.06,
+      tall,
+      run.length() + over,
+      -turn,
+      roll,
+      -atan2(run.y, flat),
+    )
   }
   const root = p.p.clone()
   root.y += g
@@ -243,7 +301,8 @@ function boat(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean)
   const n = 8,
     at = (i: number) => sin(((i / n) * 2 - 1) * PI * 0.5),
     // How much of a strake is left at the hole: a stub on its fore side, its aft side, or no hole there.
-    stub = (k: number, j: number, i: number) => (k === low || j < 2 ? undefined : i === 5 ? 'aft' : i === 4 && j === 2 ? 'fore' : undefined)
+    stub = (k: number, j: number, i: number) =>
+      k === low || j < 2 ? undefined : i === 5 ? 'aft' : i === 4 && j === 2 ? 'fore' : undefined
   for (const k of sides)
     for (let j = 0; j < strakes; j++) {
       const c = j === strakes - 1 ? board : blend(wood, tar, [0.55, 0.42, 0.2][j])
@@ -272,7 +331,8 @@ function boat(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean)
         if (sprung) e.add(new V(k * 0.2, 0.05, 0.02))
         plank(worn, a, e, rise, k, tall)
         // The rail along the top strake, gone where the strake has sprung.
-        if (j === strakes - 1 && !sprung) b.rod(blend(board, grey, 0.35), a1.x, a1.y, a1.z, e1.x, e1.y, e1.z, 0.085, false, 'box')
+        if (j === strakes - 1 && !sprung)
+          b.rod(blend(board, grey, 0.35), a1.x, a1.y, a1.z, e1.x, e1.y, e1.z, 0.085, false, 'box')
       }
     }
   // The board that was stove in, still held at its forward end, its other end down in the bilge.
@@ -390,7 +450,18 @@ function hulk(b: Brush, p: Prop, rnd: () => number, floor: Floor, near: boolean)
       const lx = cx * 2.6 - cz * 1.2,
         lz = cz * 2.6 + cx * 1.2
       b.rod(iron, knee.x, knee.y - 0.1, knee.z, knee.x + cx * 0.3, knee.y - 0.35, knee.z + cz * 0.3, 0.3)
-      b.rod(iron, lx, under(lx, lz) + 0.14, lz, lx + cx * 1.1, under(lx + cx * 1.1, lz + cz * 1.1) + 0.12, lz + cz * 1.1, 0.34, false, 'taper')
+      b.rod(
+        iron,
+        lx,
+        under(lx, lz) + 0.14,
+        lz,
+        lx + cx * 1.1,
+        under(lx + cx * 1.1, lz + cz * 1.1) + 0.12,
+        lz + cz * 1.1,
+        0.34,
+        false,
+        'taper',
+      )
       continue
     }
     b.rod(iron, knee.x, knee.y, knee.z, foot.x, foot.y, foot.z, 0.4, false, 'taper')

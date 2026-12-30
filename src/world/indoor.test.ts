@@ -69,7 +69,8 @@ for (const [name, build, plan, shortest, longest] of maps) {
             s = as + us * t - ux * 0.3
           const beyond = m.ground(x, -s)
           if (beyond > -60) continue
-          if (!tall(m, x, -s, y)) throw new Error(`${name}: nothing walls the floor at ${x.toFixed(1)}, ${s.toFixed(1)}`)
+          if (!tall(m, x, -s, y))
+            throw new Error(`${name}: nothing walls the floor at ${x.toFixed(1)}, ${s.toFixed(1)}`)
         }
       }
     }
@@ -101,7 +102,9 @@ for (const [name, build, plan, shortest, longest] of maps) {
       for (const l of list) {
         expect(l.y).toBeGreaterThan(deck.p.y + 3)
         expect(l.y).toBeLessThan(deck.p.y + deck.h - 0.6)
-        expect(m.blocks.some((b) => m.inside(b, l.x, l.z, 0.6) && b.top > l.y - 1.2 && b.bottom < l.y + 0.5)).toBe(false)
+        expect(m.blocks.some((b) => m.inside(b, l.x, l.z, 0.6) && b.top > l.y - 1.2 && b.bottom < l.y + 0.5)).toBe(
+          false,
+        )
       }
   })
 
@@ -154,7 +157,9 @@ test('indoors the ceiling is solid: carried up off the highest cover, the scaven
         if (ceilingAt(m, g.lens.x, g.lens.z, -999) === ceiling) lens = Math.max(lens, g.lens.y)
       }
       if (head > ceiling + 0.01 || lens > ceiling)
-        wrong.push(`area ${m.area}: from ${b.x.toFixed(1)}, ${(-b.z).toFixed(1)} (${surf.toFixed(1)} m) the head reaches ${head.toFixed(1)} and the camera ${lens.toFixed(1)} under a ${ceiling} m ceiling`)
+        wrong.push(
+          `area ${m.area}: from ${b.x.toFixed(1)}, ${(-b.z).toFixed(1)} (${surf.toFixed(1)} m) the head reaches ${head.toFixed(1)} and the camera ${lens.toFixed(1)} under a ${ceiling} m ceiling`,
+        )
     }
     expect(wrong).toEqual([])
   }

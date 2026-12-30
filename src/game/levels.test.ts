@@ -133,7 +133,14 @@ test('a level 3 Barrier sends a shot back', () => {
   g.ward = 4
   const e = g.spawn('Soldier', plus(g.p, 0, 0, -12))
   g.facing.set(0, 0, -1)
-  g.projectiles.push({ p: plus(g.chest, 0, 0, -4), v: new V(0, 0, 20), damage: 10, life: 3, radius: 0.2, style: 'heat' })
+  g.projectiles.push({
+    p: plus(g.chest, 0, 0, -4),
+    v: new V(0, 0, 20),
+    damage: 10,
+    life: 3,
+    radius: 0.2,
+    style: 'heat',
+  })
   for (let i = 0; i < 30; i++) rounds(g, 1 / 60)
   expect(g.hp).toBe(g.maxHP)
   expect(e.life).toBeLessThan(e.max)

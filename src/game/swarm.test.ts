@@ -436,7 +436,7 @@ test('a guardian is the same size to a fleet whatever wakes it: the walk up, a s
   for (const make of [moor, island, halls, chamber, ship]) {
     const fleetOf = (g: Run) => {
       g.u[11] = 60
-    for (let i = 0; i < 30; i++) g.companion(0, g.chest)
+      for (let i = 0; i < 30; i++) g.companion(0, g.chest)
     }
     const walked = new Run(make(), 12),
       w = walked.guardian!

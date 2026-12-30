@@ -37,7 +37,8 @@ export const COLD = 6.5
 export const MEND = 15
 // How likely a pack is to bring one, by area: none in the village, and never two in one pack.
 const odds = [0, 0.3, 0.42, 0.5, 0.55, 0.6]
-export const named = (e: Enemy) => (e.strain ? `${strains[e.strain].name} ${foeNames[e.type].toLowerCase()}` : foeNames[e.type])
+export const named = (e: Enemy) =>
+  e.strain ? `${strains[e.strain].name} ${foeNames[e.type].toLowerCase()}` : foeNames[e.type]
 export const sized = (e: Enemy) => (e.strain ? GROWN : e.half ? 0.7 : 1)
 
 export function temper(e: Enemy, s: Strain) {
@@ -86,7 +87,16 @@ export function strive(g: Run, e: Enemy, dt: number) {
     e.tend = undefined
     let worst = 1
     for (const o of g.foes) {
-      if (o === e || o.life <= 0 || o.boss || o.hidden || o.life >= o.max || o.p.distanceTo(e.p) > MEND || o.life / o.max > worst) continue
+      if (
+        o === e ||
+        o.life <= 0 ||
+        o.boss ||
+        o.hidden ||
+        o.life >= o.max ||
+        o.p.distanceTo(e.p) > MEND ||
+        o.life / o.max > worst
+      )
+        continue
       worst = o.life / o.max
       e.tend = o
     }
@@ -102,7 +112,8 @@ export function thrown(g: Run, e: Enemy, dt: number) {
   const by = e.thrown.clone().multiplyScalar(dt * (0.5 + clamp(((e.loose ?? 0) - g.t) / LOOSE)))
   const at = e.p.clone().add(by)
   // A walker is not thrown off an edge, and nothing is thrown into a wall.
-  if (!e.flying && Math.abs(g.map.floorBelow(at.x, e.p.y, at.z) - g.map.floorBelow(e.p.x, e.p.y, e.p.z)) > 1.2) return true
+  if (!e.flying && Math.abs(g.map.floorBelow(at.x, e.p.y, at.z) - g.map.floorBelow(e.p.x, e.p.y, e.p.z)) > 1.2)
+    return true
   e.p.copy(at)
   g.map.resolve(e.p, 0.6, 1.6, 0.3)
   // Thrown up a slope, it goes over the ground and not into it.
@@ -169,7 +180,8 @@ export function dress(b: Rig, e: Enemy, m: Motion) {
       b.part('orb', bone, k * w * 0.98, y + w * 0.34, z + w * 0.5, w * 0.16)
     }
     // The crest is sunk into the dome, the outer two lower down its curve.
-    for (let i = 0; i < 3; i++) b.part('spike', iron, 0, y + w * (i === 1 ? 0.93 : 0.8), z + 0.04 + (i - 1) * w * 0.55, w * 0.2, w * 0.5, w * 0.3)
+    for (let i = 0; i < 3; i++)
+      b.part('spike', iron, 0, y + w * (i === 1 ? 0.93 : 0.8), z + 0.04 + (i - 1) * w * 0.55, w * 0.2, w * 0.5, w * 0.3)
     b.pop()
     return
   }
@@ -182,14 +194,54 @@ export function dress(b: Rig, e: Enemy, m: Motion) {
       h = w * (1.9 - 2 * Math.abs(u)),
       x = u * w * 1.7,
       c = blend(tint, 0xffffff, 0.35 * beat)
-    if (e.strain === 'freezing') b.part('spike', c, x * 1.25, y + w * 0.5 + h * 0.4, z, w * 0.34, h, w * 0.34, i, -lean * 0.6, 0.25, i % 2 === 0)
+    if (e.strain === 'freezing')
+      b.part('spike', c, x * 1.25, y + w * 0.5 + h * 0.4, z, w * 0.34, h, w * 0.34, i, -lean * 0.6, 0.25, i % 2 === 0)
     else if (e.strain === 'burning') {
       const f = h * (0.95 + 0.3 * sin(t * 11 + i * 1.7))
-      b.part('cone', c, x, y + w * 0.45 + f * 0.45, z, w * 0.46, f, w * 0.46, 0, -lean * 0.3, 0.2 + 0.1 * sin(t * 9 + i), true)
-      b.part('cone', 0xfff0b0, x, y + w * 0.45 + f * 0.26, z - 0.02, w * 0.24, f * 0.55, w * 0.24, 0, -lean * 0.3, 0.2, true)
+      b.part(
+        'cone',
+        c,
+        x,
+        y + w * 0.45 + f * 0.45,
+        z,
+        w * 0.46,
+        f,
+        w * 0.46,
+        0,
+        -lean * 0.3,
+        0.2 + 0.1 * sin(t * 9 + i),
+        true,
+      )
+      b.part(
+        'cone',
+        0xfff0b0,
+        x,
+        y + w * 0.45 + f * 0.26,
+        z - 0.02,
+        w * 0.24,
+        f * 0.55,
+        w * 0.24,
+        0,
+        -lean * 0.3,
+        0.2,
+        true,
+      )
     } else if (e.strain === 'splitting') {
       const s = w * (0.62 - 0.35 * Math.abs(u)) * (1 + 0.1 * sin(t * 3.4 + i * 2))
-      b.part('orb', i % 2 ? c : tint, x, y + w * (0.95 - 1.1 * Math.abs(u)), z + (i % 2 ? 0.35 : -0.3) * w, s, s * 1.1, s, 0, 0, 0, i % 2 === 1)
+      b.part(
+        'orb',
+        i % 2 ? c : tint,
+        x,
+        y + w * (0.95 - 1.1 * Math.abs(u)),
+        z + (i % 2 ? 0.35 : -0.3) * w,
+        s,
+        s * 1.1,
+        s,
+        0,
+        0,
+        0,
+        i % 2 === 1,
+      )
     }
   }
   if (e.strain === 'healing') {
@@ -229,7 +281,20 @@ export function aura(g: Run, e: Enemy, b: Brush, fx: Effects, t: number) {
       const u = (t * (0.7 + 0.1 * (i % 3)) + i * 0.29) % 1,
         a = i * 2.4 + t,
         s = 0.12 * (1 - u)
-      b.part('oct', u < 0.4 ? 0xffd27a : tint, e.p.x + cos(a) * e.size * 0.5, e.p.y + 0.3 + u * 1.7, e.p.z + sin(a) * e.size * 0.5, s, s, s, t + i, 0, 0, true)
+      b.part(
+        'oct',
+        u < 0.4 ? 0xffd27a : tint,
+        e.p.x + cos(a) * e.size * 0.5,
+        e.p.y + 0.3 + u * 1.7,
+        e.p.z + sin(a) * e.size * 0.5,
+        s,
+        s,
+        s,
+        t + i,
+        0,
+        0,
+        true,
+      )
     }
   else if (e.strain === 'healing' && e.tend && e.tend.life > 0) {
     const a = plus(e.p, 0, e.size * 0.6),
@@ -242,5 +307,10 @@ export function aura(g: Run, e: Enemy, b: Brush, fx: Effects, t: number) {
     }
     fx.halo(z, tint, e.tend.size * 2.2, 0.3)
   }
-  fx.halo(e.p, tint, e.size * 3.2, (0.2 + 0.05 * sin(t * 3 + e.seed)) * smooth(1.5, 6, fx.camera.position.distanceTo(e.p)))
+  fx.halo(
+    e.p,
+    tint,
+    e.size * 3.2,
+    (0.2 + 0.05 * sin(t * 3 + e.seed)) * smooth(1.5, 6, fx.camera.position.distanceTo(e.p)),
+  )
 }

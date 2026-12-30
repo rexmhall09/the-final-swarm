@@ -35,10 +35,11 @@ function landmarks(m: Landscape) {
   if (m.area === 3) add('place', 'plant', 'Cooling plant', m.at(76, 66), 15)
   if (m.area === 4) add('place', 'street', 'Practice street', m.at(71, 35), 16)
   let i = 0
-  for (const [x, s, kind] of m.stock) if (kind === 'Alarm') {
-    ++i
-    add('alarm', 'post' + i, 'Alarm post ' + i, m.at(x, s))
-  }
+  for (const [x, s, kind] of m.stock)
+    if (kind === 'Alarm') {
+      ++i
+      add('alarm', 'post' + i, 'Alarm post ' + i, m.at(x, s))
+    }
   // A key is the harvester's place among the camps, which saves hold; on the moor the numbers shown run from the arrival
   // to the gate, whatever order they were added in.
   const rigs = m.camps.filter((c) => c[2] === 'Harvester').map(([x, s], n) => ({ key: 'rig' + (n + 1), p: m.at(x, s) }))
@@ -98,9 +99,12 @@ export class Survey {
 
 export function siteState(g: Run, site: Site) {
   if (site.kind === 'gate') return g.area === 5 ? 'Final objective' : g.clear ? 'Open' : 'Guarded'
-  if (site.kind === 'rig') return g.rigs.some((r) => r.x === site.p.x && r.z === site.p.z && r.freed < 0) ? 'Draining land' : 'Freed'
+  if (site.kind === 'rig')
+    return g.rigs.some((r) => r.x === site.p.x && r.z === site.p.z && r.freed < 0) ? 'Draining land' : 'Freed'
   if (site.kind === 'alarm') {
-    const post = g.stock.find((l) => (l.kind === 'Alarm' || l.kind === 'Siege' || l.kind === 'Pick') && distance(l.p, site.p) < 9)
+    const post = g.stock.find(
+      (l) => (l.kind === 'Alarm' || l.kind === 'Siege' || l.kind === 'Pick') && distance(l.p, site.p) < 9,
+    )
     return !post ? 'Cleared' : post.kind === 'Siege' ? 'Ringing' : post.kind === 'Pick' ? 'Claim reward' : 'Idle'
   }
   return g.survey.seen.has(site.key) ? 'Visited' : 'Unexplored'

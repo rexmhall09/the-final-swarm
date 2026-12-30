@@ -90,7 +90,10 @@ export class Hangar {
       ...ranked(g.hold).map((d) => ({ slot: -1, d })),
     ]
     const slots = this.spots.filter((s) => s.slot >= 0).length
-    this.at('.bay-slots').innerHTML = this.spots.slice(0, slots).map((s, i) => tile(s, i, g.botHealth)).join('')
+    this.at('.bay-slots').innerHTML = this.spots
+      .slice(0, slots)
+      .map((s, i) => tile(s, i, g.botHealth))
+      .join('')
     this.at('.bay-hold').innerHTML = this.spots
       .slice(slots)
       .map((s, i) => tile(s, slots + i, g.botHealth))
@@ -99,7 +102,9 @@ export class Hangar {
     this.at('.bay-count').textContent = `${flying.length}/${g.cap}`
     this.clear.hidden = flying.length < 2
     this.root.classList.toggle('none-held', !g.hold.length)
-    this.at('.bay-team').innerHTML = inForce(g).map((s) => `<b>${s}</b>`).join('')
+    this.at('.bay-team').innerHTML = inForce(g)
+      .map((s) => `<b>${s}</b>`)
+      .join('')
     this.root.style.setProperty('--hp-full', '' + g.botHealth)
     // What was picked stays picked where it is still there.
     this.pick(was ? this.spots.findIndex((s) => s.d === was.d && (s.d ? true : s.slot === was.slot)) : -1)
@@ -111,7 +116,10 @@ export class Hangar {
     this.root.classList.toggle('asking', !!this.coming)
     this.tiles.forEach((el, n) => {
       // While a spare waits, what a press on a flying drone does is said first.
-      el.setAttribute('aria-label', (this.coming && this.spots[n].slot >= 0 ? `Replace with ${card(this.coming).name}. ` : '') + el.dataset.says)
+      el.setAttribute(
+        'aria-label',
+        (this.coming && this.spots[n].slot >= 0 ? `Replace with ${card(this.coming).name}. ` : '') + el.dataset.says,
+      )
       el.classList.toggle('picked', n === i)
       el.setAttribute('aria-pressed', '' + (n === i))
     })
@@ -129,11 +137,12 @@ export class Hangar {
     this.fly.textContent = this.coming ? 'Cancel' : 'Fly'
     // The next level, and what it costs; or what the last one gave.
     const top = !!d && d.level >= TOP
-    this.at('.bay-next').innerHTML = !d || this.coming
-      ? ''
-      : top
-        ? `<b>Level ${TOP}</b> ${gains[d.type].join(' ')}`
-        : `<b>Level ${d.level + 1}</b> ${gains[d.type][d.level - 1]}`
+    this.at('.bay-next').innerHTML =
+      !d || this.coming
+        ? ''
+        : top
+          ? `<b>Level ${TOP}</b> ${gains[d.type].join(' ')}`
+          : `<b>Level ${d.level + 1}</b> ${gains[d.type][d.level - 1]}`
     this.up.hidden = !d || top || !!this.coming
     if (d && !top) {
       const price = levelPrice(d.type, d.level),
@@ -141,7 +150,10 @@ export class Hangar {
       this.up.innerHTML = `Upgrade <span>${price}${mark('scrap')}</span>`
       this.up.dataset.state = short ? 'short' : 'ready'
       this.up.setAttribute('aria-disabled', '' + short)
-      this.up.setAttribute('aria-label', `Upgrade ${card(d).name} to level ${d.level + 1} for ${price} scrap. ${gains[d.type][d.level - 1]}`)
+      this.up.setAttribute(
+        'aria-label',
+        `Upgrade ${card(d).name} to level ${d.level + 1} for ${price} scrap. ${gains[d.type][d.level - 1]}`,
+      )
     }
   }
 
@@ -180,7 +192,10 @@ export class Hangar {
       const here = document.activeElement === this.up
       this.build()
       this.said(`${card(d).name} is level ${d.level}.`, true)
-      this.tiles[i]?.animate?.([{ scale: '0.95' }, { scale: '1.05', offset: 0.45 }, { scale: '1' }], { duration: 320, easing: 'ease-out' })
+      this.tiles[i]?.animate?.([{ scale: '0.95' }, { scale: '1.05', offset: 0.45 }, { scale: '1' }], {
+        duration: 320,
+        easing: 'ease-out',
+      })
       if (this.up.hidden && here) this.tiles[i]?.focus({ preventScroll: true })
       return
     }
@@ -214,10 +229,10 @@ export class Hangar {
 
   private no(el: HTMLElement, text: string) {
     this.said(text, false)
-    el.animate?.(
-      [{ translate: '-5px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }],
-      { duration: 240, easing: 'ease-out' },
-    )
+    el.animate?.([{ translate: '-5px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], {
+      duration: 240,
+      easing: 'ease-out',
+    })
   }
 }
 
@@ -239,12 +254,15 @@ function tile({ slot, d }: Spot, i: number, full: number) {
  * and the key that opened it all go straight back to playing. */
 export class Bay {
   private root = document.createElement('div')
-  private hangar = new Hangar((text, ok) => {
-    this.at('.shop-said').textContent = text
-    this.g?.cue(ok ? 'online' : 'deny', this.g.p, ok ? 0.6 : 1)
-    this.count()
-    if (ok) this.save()
-  }, () => this.g && fit(this.at('.shop-sheet')))
+  private hangar = new Hangar(
+    (text, ok) => {
+      this.at('.shop-said').textContent = text
+      this.g?.cue(ok ? 'online' : 'deny', this.g.p, ok ? 0.6 : 1)
+      this.count()
+      if (ok) this.save()
+    },
+    () => this.g && fit(this.at('.shop-sheet')),
+  )
   private g?: Run
   private done: HTMLButtonElement
   private at = <T extends Element = HTMLElement>(s: string) => this.root.querySelector<T>(s)!
@@ -323,7 +341,11 @@ export class Bay {
       i = all.indexOf(document.activeElement as HTMLButtonElement)
     if (e.code.startsWith('Arrow')) {
       e.preventDefault()
-      toward(all.filter((b) => !b.disabled), document.activeElement, e.code)?.focus()
+      toward(
+        all.filter((b) => !b.disabled),
+        document.activeElement,
+        e.code,
+      )?.focus()
     }
     if (e.code === 'Tab') {
       // Tab stays inside.

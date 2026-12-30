@@ -23,7 +23,15 @@ test('no grass grows in the well’s puddle or rim, in a house or under a cart, 
   const well = m.props.find((p) => p.kind === 'well')!
   const r = well.w / 2
   // The puddle at the foot of the well, from its middle to near its edge, and the rim.
-  for (const [x, z] of [[0, r * 1.55], [0.8, r * 1.55], [-0.8, r * 1.55], [0, r * 1.55 + 0.6], [0, 0], [r, 0], [0, -r]])
+  for (const [x, z] of [
+    [0, r * 1.55],
+    [0.8, r * 1.55],
+    [-0.8, r * 1.55],
+    [0, r * 1.55 + 0.6],
+    [0, 0],
+    [r, 0],
+    [0, -r],
+  ])
     expect(at('well', x, z)).toBe(true)
   expect(at('well', 0, r * 1.55 + 1.6)).toBe(false)
   expect(at('well', -r - 1.5, 0)).toBe(false)

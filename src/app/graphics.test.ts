@@ -61,7 +61,9 @@ test('a failed redraw leaves the retry screen up', () => {
   const { begin, calls, game, lose, restore } = setup()
   begin()
   lose()
-  game.resumeGraphics = () => { throw new Error('no context') }
+  game.resumeGraphics = () => {
+    throw new Error('no context')
+  }
   restore()
   begin()
   expect(calls).toEqual(['begin', 'ready', 'pause', 'interrupted', 'Error: no context'])

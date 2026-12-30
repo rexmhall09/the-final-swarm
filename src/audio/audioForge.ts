@@ -268,7 +268,7 @@ export class Kit {
       a2 = 0,
       a3 = 0
     const set = (v: number) => {
-      g = Math.tan(PI * min(v, sr * 0.46) / sr)
+      g = Math.tan((PI * min(v, sr * 0.46)) / sr)
       a1 = 1 / (1 + g * (g + k))
       a2 = g * a1
       a3 = g * a2
@@ -381,7 +381,15 @@ export class Kit {
    * A scatter of tiny sounds: `count` of them between `from` and `to` seconds, each made by `grain` (given how
    * far through the scatter it falls, 0 to 1) and added at its own level.
    */
-  scatter(into: Buf, count: number, from: number, to: number, grain: (k: number) => Buf, level: (k: number) => number = () => 1, early = 1) {
+  scatter(
+    into: Buf,
+    count: number,
+    from: number,
+    to: number,
+    grain: (k: number) => Buf,
+    level: (k: number) => number = () => 1,
+    early = 1,
+  ) {
     for (let i = 0; i < count; i++) {
       // `early` above 1 crowds them towards the start, as bits falling after a blast do.
       const k = random() ** early
