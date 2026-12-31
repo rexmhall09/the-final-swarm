@@ -19,6 +19,8 @@ export function tick(g: Run, i: Intent, dt = step) {
   pull(g.rings, dt)
   pull(g.beams, dt)
   g.shake = max(0, g.shake - dt * 0.78)
+  // Counted through a death and the ending too, or the slow motion of a guardian's fall (`tempo`) would never let go.
+  g.felled += dt
   if (g.death) {
     g.death += dt
     return
@@ -49,7 +51,6 @@ export function tick(g: Run, i: Intent, dt = step) {
   g.immune = max(0, g.immune - dt)
   g.noticeLeft -= dt
   g.prizeLeft -= dt
-  g.felled += dt
   if (g.clear) g.door = min(1, g.door + dt * 0.68)
   regrow(g, dt)
   director(g, dt)
