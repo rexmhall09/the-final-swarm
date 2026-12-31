@@ -26,29 +26,39 @@ import { aimFoot, arrive, arriving, begin, fan, impact, lift, pace, zone } from 
 import { course } from './nav'
 import { DRAWN, within } from './range'
 import { falling, waking } from './showdown'
-import { chosen, strive, thrown } from './strains'
+import { chosen, named, strive, thrown } from './strains'
 import { enlist, listen, odd, odds, petrified } from './oddities'
 import { siege } from './alarm'
 import { letGo, raid, raiders } from './raiders'
 
 function place(g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcement = false) {
-  for (let i = 0; i < n; i++) {
+  // `near` is how much of its way out from the middle of the pack the next one stands.
+  for (let i = 0, near = 1; i < n; i++) {
     const q = base.clone()
     if (i) {
       const angle = i * 2.4 + g.pack * 1.4
-      q.x += cos(angle) * (2.8 + i * 0.89)
-      q.z += sin(angle) * (2.8 + i * 0.89)
+      q.x += cos(angle) * (2.8 + i * 0.89) * near
+      q.z += sin(angle) * (2.8 + i * 0.89) * near
     }
     q.y = g.map.ground(q.x, q.z)
     if (kind === 'Sea') q.y = -1.8
     if (q.y < -5) continue
     if (!['Mimic', 'Dweller', 'Wall', 'Sea', 'Pipe', 'Stone', 'Snapper', 'Crate', 'Traitor'].includes(kind)) {
       g.map.resolve(q, 0.86, 2, 0.2)
-      // Between two shelves each can push it back into the other: a pack leaves out whoever has no room to stand.
+      // Between two shelves each can push it back into the other: a pack leaves out whoever has no room to stand, and
+      // a camp has them stand further in.
       const room = q.clone()
       g.map.resolve(room, 0.5, 2, 0.2)
-      if (reinforcement && hypot(room.x - q.x, room.z - q.z) > 0.1) continue
+      if (hypot(room.x - q.x, room.z - q.z) > 0.1) {
+        if (reinforcement) continue
+        if (i && near > 0.3) {
+          near -= 0.2
+          i--
+          continue
+        }
+      }
     }
+    near = 1
     q.y = kind === 'Sea' ? q.y : g.map.ground(q.x, q.z)
     if (q.y < -5) continue
     const e = g.spawn(kind, q, false, yaw)
@@ -144,11 +154,12 @@ export function director(g: Run, dt: number) {
   }
   // A bigger pack calls fire down ahead of itself: one strike where the scavenger stands and,
   // for the biggest, another where they are heading. They land whether or not the pack lives.
-  if (spawned && extra && !g.boss)
+  const caller = g.foes[g.foes.length - 1]
+  if (spawned && caller && extra && !g.boss)
     for (let k = 0; k < 1 + (extra >> 1); k++) {
       const q = aimFoot(g, g.p.clone().addScaledVector(g.velocity, 0.7 * k))
       // A column, as tall as a Lift drone carries: hanging in the air is no way out from under it.
-      if (q.y > -4) zone(g, 'blast', q, plus(q, 0, 9), 3.2, 9, 1.3 + 0.4 * k, 0.39)
+      if (q.y > -4) zone(g, 'blast', q, plus(q, 0, 9), 3.2, 9, 1.3 + 0.4 * k, 0.39, 0, named(caller))
     }
   g.pack++
   // Indoors, with nowhere to go round them, packs come closer together. A big swarm, which clears
@@ -192,7 +203,10 @@ function avoid(g: Run, e: Enemy) {
 /** Drags or throws an enemy a share of the way to a place. A walker goes in short steps, each one it could have taken
  *  itself: never over a drop, into a wall or up a ledge. */
 export function haul(g: Run, e: Enemy, to: V, share: number) {
-  if (e.flying) return void e.p.lerp(to, g.map.trace(e.p, to, 0.3) * share)
+  if (e.flying) {
+    e.p.lerp(to, g.map.trace(e.p, to, 0.3) * share)
+    return unseat(e)
+  }
   const angle = bearing(e.p, to),
     far = distance(e.p, to) * share,
     { offset, pin, slow } = e,
@@ -203,6 +217,14 @@ export function haul(g: Run, e: Enemy, to: V, share: number) {
   e.offset = offset
   e.pin = pin
   e.slow = slow
+  unseat(e)
+}
+// Moved by force in a leap, or as it gathers for one: the leap is over, or starts from where it is now. Without this it
+// would be back on its old line the moment it could move.
+function unseat(e: Enemy) {
+  if (e.action !== 'lunge' && e.action !== 'dive' && !(e.action === 'crush' && e.type === 'Stone')) return
+  if (e.elapsed < e.windup) e.from.copy(e.p)
+  else recover(e, 0.6)
 }
 // Try a tangent when cover blocks the pursuit vector. Stay on the same side
 // until sight is recovered so walkers do not oscillate at a corner.
@@ -435,6 +457,8 @@ export function awake(g: Run, e: Enemy, dt: number) {
   if (e.boss) waking(g, e, dt)
   strive(g, e, dt)
   e.stun -= dt
+  // A Double's dash runs out whether or not it can move.
+  if (e.dodge) e.dodge = max(0, e.dodge - dt)
   e.pin -= dt
   e.slow -= dt
   if (e.boss)
@@ -521,7 +545,7 @@ function action(g: Run, e: Enemy, dt: number) {
       break
     case 'drill':
       if (once) {
-        zone(g, 'ray', plus(e.p, 0, -0.44), e.target, 0.93, 12, 0.19, 0.45)
+        zone(g, 'ray', plus(e.p, 0, -0.44), e.target, 0.93, 12, 0.19, 0.45, 0, named(e))
         g.hazards[g.hazards.length - 1].quiet = true
         g.cue('grind', e.p)
       }
@@ -529,8 +553,7 @@ function action(g: Run, e: Enemy, dt: number) {
     case 'crush':
       if (once) {
         g.ring(aimFoot(g, e.p), 0xff8f67, 5.9, 0.44)
-        zone(g, 'blast', e.target, e.target, 4.6, 16, 0, 0.3)
-        g.cue('blast', e.p)
+        zone(g, 'blast', e.target, e.target, 4.6, 16, 0, 0.3, 0, named(e))
       }
       break
     case 'rebuild':

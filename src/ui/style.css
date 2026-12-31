@@ -2494,6 +2494,9 @@ html {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 4px;
+  /* The pictures reach past their places: the last of a row stays inside. */
+  box-sizing: border-box;
+  padding-right: 20px;
 }
 .flew:empty,
 .best:empty {
@@ -2536,6 +2539,13 @@ html {
   }
   .flew {
     display: none;
+  }
+}
+/* A phone on its side: as wide as the menu under the results, or the whole of it would be drawn small to fit. */
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-mode='death'] .ui .panel {
+    left: min(62%, 100vw - var(--r) - 298px);
+    max-width: max(298px, 38vw - var(--r));
   }
 }
 /* The end says what became of the company, then of the land. What became of the scavenger is left to the scarf. */

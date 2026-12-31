@@ -182,7 +182,8 @@ when you walk off. An order adds no damage: it chooses where the shots go and wh
   the more there are, the smaller the tiles, in the same corner (`flock.ts`). What the drones were sent to do shows
   under them only while they are away.
 - Top right: what to do now and how far off it is.
-- A yellow dot by the drone counter, or on its button on a touch screen, says there is scrap enough to upgrade a flying drone.
+- A yellow dot by the drone counter, or on its button on a touch screen, says there is scrap enough, or spares enough of its
+  type, to upgrade a flying drone.
 - While any drone in the air is damaged, a short bar for each shows under the drone counter, red when it is close to being lost.
 - Status lines appear when they apply: Chilled, Drones jammed, Overheated, and Caught (dash to break free).
 - After a fall the scavenger is put back on ground they walked, and movement held through the fall waits so a held
@@ -302,15 +303,22 @@ what it is, what it costs, and why a press would fail when it would.
 - Every other drone is a **spare**. Spares do nothing, are never hit, and mend while they wait.
   Choose which fly on the shop's last page, or press Tab (or the drone button on a touch screen) at any time; the run
   waits, and Done, Esc or the same key goes straight back to playing. Press a drone and one panel says what it does, with
-  **Upgrade** and **Fly** or **Take out** beside it. With every slot full, **Fly** asks which drone it should replace: press
+  **Upgrade**, **Combine** when there are enough of the same drone, and **Fly** or **Take out** beside it. With every slot full, **Fly** asks which drone it should replace: press
   that one. **Take out all** empties every slot.
-- **Every drone can be upgraded twice**, on the Drones screen, for scrap. Press a drone to see what its next level does and
-  what it costs. Level 2 makes it half as good again at its one job. Level 3 gives it something new: the Gunner shoots two
-  enemies at once, the Barrier sends shots back, the Fixer saves a drone from being destroyed, and so on for all 37. Level
-  2 costs 12 scrap for a Common drone, 16 Uncommon, 20 Rare and 24 Legendary, and level 3 twice that. A drone keeps its
-  level as a spare, and each level makes it a quarter tougher. One that is lost gives back half of what was spent. A raised
-  drone is a little bigger, trimmed in brass at level 2, with its tools and mounts in gold at level 3. Its tile says its level.
-  Prices, words and rules are in `levels.ts`.
+- **Every drone can be upgraded four times, to level 5**, on the Drones screen, for scrap or with more of the same drone.
+  Press a drone to see what its next level does and what it costs. Level 2 makes it half as good again at its one job, and
+  level 4 twice as good as it began. Level 3 gives it something new: the Gunner shoots two enemies at once, the Barrier
+  sends shots back, the Fixer saves a drone from being destroyed, and so on for all 37. Level 5 makes that bigger.
+  - **Upgrade** pays in scrap. Level 2 costs 15 for a Common drone, 20 Uncommon, 25 Rare and 30 Legendary; level 3 costs
+    twice that, level 4 three times and level 5 four times.
+  - **Combine** uses up others of the same type instead: one for level 2, two for level 3, three for level 4 and four for
+    level 5. An upgraded one counts for every drone that went into it. Spares go before flying ones and plain ones
+    before upgraded ones, none above the drone's own level is ever used, and the button says which will go. Finding or
+    building the drones is cheaper than the scrap, by about a third.
+  - A drone keeps its level as a spare, and each level makes it a quarter tougher. One that is lost gives back half of
+    what its levels cost in scrap. A raised drone is a little bigger, trimmed in brass at level 2, with its tools and
+    mounts in gold at level 3, black enamel at level 4 and gold enamel at level 5. Its tile says its level.
+  - Prices, words and rules are in `levels.ts`.
 - **Three flying drones of one type are a team**, and each type's team has its own bonus: Attack, drones hit 25% harder;
   Healing, healing is half as strong again; Defence, you take 20% less damage; Control, slowed, pinned and stunned enemies
   take 30% more damage; Salvage, one more scrap from every piece; Movement, you run 15% faster and dash more often.
@@ -340,7 +348,7 @@ what it is, what it costs, and why a press would fail when it would.
   from above. You can shoot them while they do.
 - Off the causeway the sea monster keeps shooting at you, as far as 77 metres, while it has a clear line.
 - **Drone hunters** go for your drones, not for you, and are rare: one place in each area from the island on, and one pack
-  in four. The island's Shrike dives on them, the halls' data swarm jams them, the main room's Loose crane carries one
+  in four. The island's Shrike dives on them, the halls' data swarm grinds one down, the main room's Loose crane carries one
   off, and the ship's Leech hangs on and drains. Shoot it and it lets go (`raiders.ts`).
 - Out in the open an enemy sees you as soon as you can see it (78 metres, as far as enemies are drawn), harvesters
   included, and until then it walks about its ground, so

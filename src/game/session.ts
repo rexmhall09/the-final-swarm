@@ -7,7 +7,7 @@ import { free, starved, type Rig, rigsOf } from './blight'
 import { forget, mind } from './elite'
 import { disgorge, glance, repay, slips } from './oddities'
 import { fallen, named, shell, type Strain } from './strains'
-import { FRAIL, mastered, spentOn, weight } from './levels'
+import { better, FRAIL, mastered, spentOn, trick, weight } from './levels'
 import type { Order, Press } from './orders'
 import { blastShare } from './stacks'
 import { cache, type Spoils, spoils } from './spoils'
@@ -180,6 +180,8 @@ export type Hazard = {
   duration: number
   hit: boolean
   angle: number
+  // Whose it is, for the screen that says what ended the run.
+  by?: string
   // A regular enemy's: no line is drawn before it fires.
   quiet?: boolean
 }
@@ -272,6 +274,8 @@ export interface Enemy {
   mark?: number
   // Until when a level 3 Slow field or Mire makes everything hit it harder.
   frail?: number
+  // How much harder, if not by FRAIL.
+  brittle?: number
   // A stronger kind of itself (strains.ts), the armour it has left, whom it is healing, and whether it is half of one.
   strain?: Strain
   shell?: number
@@ -404,6 +408,8 @@ export const foeNames: Record<Kind, string> = {
   Core: 'Power core',
 }
 export const guardNames = ['', 'Bog monster', 'Living mast', 'Living racks', 'Remnant', 'Power core']
+/** What the drones leave alone until the scavenger has struck it: it is blind, and sleeps through anyone quiet. */
+export const spared = (e: Enemy) => e.type === 'Listener' && !e.roused
 export function warning(e: Enemy) {
   return e.action !== 'none' && e.elapsed < e.windup ? e.elapsed / e.windup : 0
 }
@@ -576,6 +582,8 @@ export class Run {
   order: Order = 'follow'
   prey?: Enemy
   post?: V
+  // The Remnant, while there is no drone to set on it: the first that flies is sent at it.
+  quarry?: Enemy
   guardian?: Enemy
   anchor?: Enemy
   // Where the last hit the scavenger dashed through came from, until the swarm answers it.
@@ -737,7 +745,7 @@ export class Run {
     this.stock = []
     this.clear = !m.area
     this.order = 'follow'
-    this.prey = this.post = undefined
+    this.prey = this.post = this.quarry = undefined
     this.near = this.seek = this.focus = this.guardian = this.anchor = this.evaded = undefined
     this.shake =
       this.chill =
@@ -780,7 +788,7 @@ export class Run {
     this.pack = 0
     this.shelter = 0
     for (const [x, s, kind, n, up] of m.stock) {
-      this.drop(m.at(x, s), kind, n)
+      this.drop(m.at(x, s), kind, n, true)
       const l = this.stock[this.stock.length - 1]
       // What the place itself holds waits to be found.
       l.placed = true
@@ -874,10 +882,24 @@ export class Run {
     this.notice = s
     this.noticeLeft = long
   }
-  drop(at: V, kind: Stock, n = 0) {
-    const p = at.clone()
+  drop(at: V, kind: Stock, n = 0, placed = false) {
+    // Scrap and cells come to the scavenger. Anything else has to be reached, and what is laid out by hand can be.
+    const p = placed || kind === 'Scrap' || kind === 'Cell' ? at.clone() : this.open(at)
     p.y = max(this.map.ground(p.x, p.z), this.map.water(p.x, p.z)) + 0.58
     this.stock.push({ p, kind, n, age: 0, uid: ++this.uid })
+  }
+  /** The nearest place to `at` with room to stand, so that what is dropped there can be picked up. */
+  open(at: V) {
+    for (let r = 0; r < 8; r += 0.4)
+      for (let i = 0, n = max(1, Math.ceil(r * 8)); i < n; i++) {
+        const q = plus(at, cos((i * TAU) / n) * r, 0, sin((i * TAU) / n) * r)
+        q.y = this.map.ground(q.x, q.z)
+        if (q.y < -5) continue
+        const { x, z } = q
+        this.map.resolve(q, 0.43, 1.92, 0.33)
+        if (q.x === x && q.z === z) return q
+      }
+    return at.clone()
   }
   /** A new drone: it flies if a slot is free (a guardian's brings its own) and is stowed if not. */
   companion(type: number, at: V, hacked = false) {
@@ -915,7 +937,7 @@ export class Run {
   private grant(want: number, at: V, crate = false, times = 1) {
     const bonus =
       crate && given(want, this.u) !== Up.BetterCrates
-        ? this.u[Up.BetterCrates] * crateBonus + (mastered(this, Bot.Seeker) ? 1 / 3 : 0)
+        ? this.u[Up.BetterCrates] * crateBonus + trick(mastered(this, Bot.Seeker) ?? { level: 1 }, 0, 1 / 3, 2 / 3)
         : 0
     const gain = times + Math.floor(bonus) + (this.rnd() < bonus % 1 ? 1 : 0)
     const got: number[] = []
@@ -971,7 +993,9 @@ export class Run {
     return true
   }
   collect(input: Intent, dt: number) {
-    const sight = 54 * max(1, min(1.5, weight(this, Bot.Seeker)))
+    const sight =
+      54 *
+      max(1, min(max(1.5, ...this.fleet.map((d) => (d.type === Bot.Seeker ? better(d) : 1))), weight(this, Bot.Seeker)))
     let near = 3.45,
       seek = sight
     this.near = this.seek = undefined
@@ -1048,7 +1072,8 @@ export class Run {
       if (!this.shieldHit.lengthSq()) this.shieldHit.copy(this.facing)
       this.shieldPulse = 1
     }
-    if (held > 0 && this.shield <= 0 && mastered(this, Bot.Shield)) this.shatter()
+    if (held > 0 && this.shield <= 0 && mastered(this, Bot.Shield))
+      this.shatter(trick(mastered(this, Bot.Shield)!, 1, 1, 2))
     this.shieldDelay = 3.45
     this.taken = distance(this.p, source) < 0.05 ? '' : left > 0 ? 'body' : 'shield'
     this.source = bearing(this.p, source)
@@ -1069,13 +1094,13 @@ export class Run {
     }
     return true
   }
-  // The bubble bursts outward: a level 3 Shield's last push.
-  private shatter() {
-    this.ring(this.chest, 0x89d7ff, 7, 0.5)
+  // The bubble bursts outward: a level 3 Shield's last push, twice as far and as long at level 5.
+  private shatter(k: number) {
+    this.ring(this.chest, 0x89d7ff, 7 * k, 0.5)
     this.cue('shock', this.p, 0.8)
     for (const e of this.foes)
-      if (e.life > 0 && !e.hidden && !e.boss && e.p.distanceTo(this.chest) < 7 + e.size) {
-        e.stun = max(e.stun, 1.8)
+      if (e.life > 0 && !e.hidden && !e.boss && e.p.distanceTo(this.chest) < 7 * k + e.size) {
+        e.stun = max(e.stun, 1.8 * k)
         this.sparks(e.p, 0x89d7ff, 6, 4)
       }
   }
@@ -1094,7 +1119,7 @@ export class Run {
         (o) => o !== d && o.type === Bot.Fixer && o.level > 2 && o.hp > 0 && mind(o).left <= this.t,
       )
       if (fixer) {
-        mind(fixer).left = this.t + 40
+        mind(fixer).left = this.t + trick(fixer, 40, 40, 20)
         d.hp = this.botHealth * 0.5
         // Pulled out of whatever had hold of it, or it would only be lost again.
         if (d.snared) {
@@ -1190,6 +1215,8 @@ export class Run {
       e.action !== 'volley' &&
       (e.cycle === 0 || e.cd < 1.62) &&
       e.stun <= 0 &&
+      // What bursts on it or burns it comes from no side at all.
+      distance(e.p, origin) > 0.05 &&
       cos(bearing(e.p, origin) - e.yaw) > 0.44
     ) {
       n *= 0.2
@@ -1199,7 +1226,7 @@ export class Run {
     }
     // A Rapid gunner's mark: the scavenger's own gun hits a marked foe harder.
     if (gun && (e.marked ?? 0) > this.t) n *= e.mark ?? MARK
-    if ((e.frail ?? 0) > this.t) n *= FRAIL
+    if ((e.frail ?? 0) > this.t) n *= e.brittle ?? FRAIL
     if (e.slow > 0 || e.pin > 0 || (e.stun > 0 && !e.boss)) n *= bonus(this, 'control', 1.3)
     // The Remnant's back is bare, and drones over the shelving look straight down on it.
     if (e.type === 'Remnant' && !gun && !mine) n *= 2.2
@@ -1344,17 +1371,11 @@ export class Run {
       this.ring(plus(o.p, 0, o.size + 0.5), 0xffa34d, 0.9, 0.45)
     }
   }
-  nearest(p: V, r: number, except?: Enemy, visible = true) {
+  nearest(p: V, r: number, except?: Enemy | readonly Enemy[], visible = true) {
+    const but = except && ('length' in except ? except : [except])
     let found: Enemy | undefined
     for (const e of this.foes) {
-      if (
-        e === except ||
-        e.life <= 0 ||
-        e.hidden ||
-        (!e.alert && e.type === 'Harvester') ||
-        (e.type === 'Listener' && !e.roused)
-      )
-        continue
+      if (but?.includes(e) || e.life <= 0 || e.hidden || (!e.alert && e.type === 'Harvester') || spared(e)) continue
       const d = p.distanceTo(e.p)
       if (d < r && (!visible || this.map.trace(p, e.p) > 0.985)) {
         found = e

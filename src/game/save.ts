@@ -94,8 +94,8 @@ export function keep(g: Run, beside: Beside): string | undefined {
     kills: g.kills,
     clear: g.clear,
     tough: TOUGH,
-    // In the air or on a ladder, the last ground stood on is where the run goes on from.
-    p: spot(g.grounded && !g.climbing ? g.p : g.safe),
+    // In the air, on a ladder or dragged out over the sea, the last ground stood on is where the run goes on from.
+    p: spot(g.grounded && !g.climbing && m.floorBelow(g.p.x, g.p.y + 0.4, g.p.z) > g.p.y - 0.6 ? g.p : g.safe),
     yaw: cut(g.yaw),
     u: g.u,
     offered: g.offered,
@@ -276,6 +276,9 @@ function place(g: Run, m: Landscape, s: Data, camps = m.camps.length) {
         number(n) &&
         number(age),
     )
+    // What it gives, for those that give one thing out of a list.
+    if (kind === 'Upgrade' || kind === 'Pick' || kind === 'Buy') check(whole(n, upgrades.length))
+    if (kind === 'Build' || kind === 'Hack') check(whole(n, bots.length))
     return { kind: kind as Loot['kind'], n, p: vector(p), age, uid: ++g.uid, placed: !!placed || undefined }
   })
   const tough = s.tough ?? 1
@@ -332,6 +335,11 @@ function place(g: Run, m: Landscape, s: Data, camps = m.camps.length) {
     for (const k of ['life', 'max', 'guard'] as const) e[k] *= more
     check(e.life > 0)
     e.aim = e.yaw
+    // A guardian caught in the middle of a leap comes down where it was: the leap itself is not kept.
+    if (e.boss && e.mobile && !e.flying) {
+      const floor = m.floorBelow(e.p.x, e.p.y, e.p.z)
+      if (floor > -4 && e.p.y - e.height > floor + 0.5) e.p.y = floor + e.height
+    }
     e.from.copy(e.p)
     e.target.copy(e.p)
     if (e.boss) g.guardian = e

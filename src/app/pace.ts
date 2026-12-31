@@ -24,7 +24,7 @@ export class Pace {
   private smooth = 0
   private wait = PATIENCE
   private tried = false
-  // Fewer pixels do not help here: the screen is capped at 30, or the time goes elsewhere.
+  // Fewer pixels do not help just now: the screen is capped at 30, or the time goes elsewhere.
   private useless = false
 
   get scale() {
@@ -46,14 +46,15 @@ export class Pace {
     this.frames = []
     if (this.before && mean > this.before * 0.94) {
       // No quicker for being blurrier. One step may only not have been enough, as a screen shows frames at its own beat;
-      // after two, the picture goes back to where it was and stays there.
+      // after two, the picture goes back to where it was and stays there until frames come quicker again.
       if (this.at < this.from + 2 && this.at < STEPS.length - 1) return this.go(this.at + 1)
       this.useless = true
       this.before = 0
       return this.go(this.from)
     }
     this.before = 0
-    if (this.useless) return false
+    if (this.useless && mean > SLOW) return false
+    this.useless = false
     if (mean > SLOW) {
       this.smooth = 0
       // A sharper step that did not hold is not tried again for longer.

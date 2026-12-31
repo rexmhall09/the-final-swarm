@@ -9,13 +9,27 @@ export const ARENA = GROUND
 // Pressing on the barrier is told for this long.
 export const WALLED = 1.1
 // Put outside the ring while it is closed (a fall's way back can land on ground walked before the fight), the
-// scavenger may only come in: never further out than they have been since, plus this much to step round things.
+// scavenger may only come in: never further out than they have been since, or than the way in still leads, plus this
+// much to step round things.
 export const SLACK = 3
 
 /** The guardian whose ground is closed: woken, alive, and the run still being played. */
 export function sealed(g: Run): Enemy | undefined {
   const e = g.guardian
   return e && e.alert && e.life > 0 && !g.clear && g.active ? e : undefined
+}
+
+/** How far from `home` the way on from `p` still leads before it comes in: the ship's ring goes out as well as in. */
+function wayIn(g: Run, p: V, home: V) {
+  const { along } = g.map.route(p.x, p.z)
+  let far = 0
+  for (const l of g.map.path) {
+    if (l.start + l.len <= along) continue
+    const d = hypot(l.x + l.dx - home.x, l.z + l.dz - home.z)
+    if (d <= ARENA) break
+    far = max(far, d)
+  }
+  return far
 }
 
 /** Keep the scavenger inside a closed ground. `from` is where they stood before this step's movement. */
@@ -36,7 +50,7 @@ export function hold(g: Run, from: V, dt: number) {
     return
   }
   // Outside already: the limit closes in behind them as they come back.
-  if (was > ARENA) g.outer = max(ARENA, min(g.outer, was + SLACK))
+  if (was > ARENA) g.outer = max(ARENA, min(g.outer, max(was, wayIn(g, from, h)) + SLACK))
   else g.outer = ARENA
   if (d <= g.outer) return
   const k = g.outer / d

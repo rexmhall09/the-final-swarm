@@ -478,3 +478,40 @@ test('a run left before the machines were made tougher goes on against the tough
   // Kept again, it is not toughened twice.
   expect(back(n)!.g.guardian!.max).toBeCloseTo(n.guardian!.max, 2)
 })
+test('dragged out over the sea, the run goes on from the causeway, not from the water', () => {
+  const g = new Run(island(), 5)
+  play(g, 30)
+  const ashore = g.safe.clone()
+  // The sea monster moves the scavenger after the step has worked out what they stand on.
+  g.p.set(ashore.x + 5, ashore.y, -80)
+  g.grounded = true
+  expect(g.map.floorBelow(g.p.x, g.p.y + 0.4, g.p.z)).toBeLessThan(-4)
+  const n = back(g)!.g
+  expect(n.p.distanceTo(ashore)).toBeLessThan(0.05)
+})
+
+test('a guardian saved in the middle of a leap is back on its feet', () => {
+  for (const make of [moor, chamber]) {
+    const g = new Run(make(), 5)
+    play(g, 5)
+    const e = g.guardian!,
+      floor = e.p.y
+    e.p.y += 6
+    const n = back(g)!.g.guardian!
+    expect(n.p.y).toBeCloseTo(floor, 0)
+    expect(n.from.y).toBeCloseTo(n.p.y)
+  }
+})
+
+test('a find that gives nothing the game knows is an unreadable save', () => {
+  const g = new Run(village(), 5)
+  play(g, 5)
+  for (const n of [-1, 999, 0.5]) {
+    const s = JSON.parse(keep(g, plain)!)
+    const find = s.stock.find(([kind]: [string]) => kind === 'Upgrade')
+    expect(find).toBeDefined()
+    find[1] = n
+    expect(restore(JSON.stringify(s), maps)).toBeUndefined()
+  }
+  expect(back(g)).toBeDefined()
+})

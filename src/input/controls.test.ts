@@ -566,10 +566,11 @@ test('a key still held after the game let go of it carries on; a repeat never pr
   send(window, 'keydown', { code: 'KeyW' })
   send(window, 'keydown', { code: 'ShiftLeft' })
   expect(c.sample().forward).toBe(1)
-  // Pause and Continue clear the keys; the player never lifted theirs, and the system goes on repeating.
+  // Pause and Continue clear the keys; the player never lifted theirs. A system repeats only the last key pressed, so
+  // the ones that move are taken up again without waiting for that.
   c.stop()
   c.begin({ yaw: 0, pitch: -0.13 } as Run)
-  expect(c.sample().forward).toBe(0)
+  expect([c.sample().forward, c.sample().sprint]).toEqual([1, true])
   send(window, 'keydown', { code: 'KeyW', repeat: true })
   send(window, 'keydown', { code: 'ShiftLeft', repeat: true })
   send(window, 'keydown', { code: 'Space', repeat: true })
@@ -724,6 +725,58 @@ test('a drag returning to its start cannot double tap and a pinch releasing one 
   slide(a, 445, 190)
   lift(a)
   expect(steps(c, 15).yaw).toBe(0)
+})
+
+test('a key let go of in a menu, or pressed only by the controller there, does not steer when play goes on', async () => {
+  const c = await boot(1280, 800, false),
+    go = () => c.begin({ yaw: 0, pitch: -0.13 } as Run)
+  send(window, 'keydown', { code: 'KeyW' })
+  c.stop()
+  send(window, 'keyup', { code: 'KeyW' })
+  send(window, 'keydown', { code: 'ArrowUp', isTrusted: false })
+  go()
+  expect(c.sample().forward).toBe(0)
+  // Nor one held as the page lost its focus, which may have been let go of anywhere.
+  send(window, 'keydown', { code: 'KeyW' })
+  send(window, 'blur')
+  go()
+  expect(c.sample().forward).toBe(0)
+  // A jump held down is not pressed again.
+  send(window, 'keydown', { code: 'Space' })
+  c.stop()
+  go()
+  const i = c.sample()
+  expect([i.jump, i.hover]).toEqual([false, false])
+})
+
+test('a side button that opens a screen does not go on to leave the page', async () => {
+  const c = await boot(1280, 800, false)
+  let kept = 0
+  const e = { button: 3, target: target(), preventDefault: () => kept++ }
+  send(window, 'mousedown', e)
+  c.stop()
+  kept = 0
+  send(window, 'mouseup', e)
+  expect(kept).toBe(1)
+  // One pressed in the menu is the browser's.
+  send(window, 'mouseup', e)
+  expect(kept).toBe(1)
+})
+
+test('a knock of the mouse does not let go of the controller’s trigger', async () => {
+  const c = await boot(1280, 720, false),
+    p = controller()
+  p.press(7)
+  c.poll()
+  expect(c.sample().fire).toBe(true)
+  c.sample()
+  send(window, 'mousemove', { movementX: 5, movementY: 0, buttons: 0, clientX: 600 })
+  expect(c.padded).toBe(false)
+  c.poll()
+  expect([c.padded, c.sample().fire]).toEqual([true, true])
+  p.press(7, false)
+  c.poll()
+  expect(c.sample().fire).toBe(false)
 })
 
 test('Shift held through a pause sprints again with the next key, and is let go with it', async () => {

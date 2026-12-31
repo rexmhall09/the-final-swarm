@@ -1,6 +1,8 @@
 import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { distance, plus } from './math'
+import { bots } from './catalog'
+import { stow } from './loadout'
 import { DIGEST, magnetic, odd, watched } from './oddities'
 import type { Kind } from '../ui/map'
 import { idle, type Intent, Run } from './session'
@@ -206,4 +208,34 @@ test('a Traitor drone that is seen through can be shot before it turns', () => {
   odd(g, e, step)
   expect(e.hidden).toBe(false)
   expect(e.life).toBeLessThan(was)
+})
+
+test('no drone of any kind picks out a Cave listener the scavenger has not struck', () => {
+  for (const type of bots.keys()) {
+    const { g, e } = met('Listener', 12)
+    e.life = e.max = 1e6
+    g.companion(type, g.chest)
+    // In a fight, which is when some of them act.
+    run(g, 6, {}, () => {
+      g.fight = 3
+      g.immune = 1
+    })
+    expect([bots[type], e.max - e.life]).toEqual([bots[type], 0])
+  }
+}, 240000)
+test('a drone taken out as a Snapper reels it in is not swallowed', () => {
+  const { g, e } = met('Snapper', 9),
+    d = g.companion(0, g.chest)
+  let held = false
+  run(g, 12, {}, () => {
+    g.immune = 1
+    if (held || !d.snared || e.locked !== d) return
+    held = true
+    g.notice = ''
+    stow(g, d)
+    g.hold.length = 0
+  })
+  expect(held).toBe(true)
+  expect(g.notice).not.toContain('swallowed')
+  expect(e.belly?.length ?? 0).toBe(0)
 })

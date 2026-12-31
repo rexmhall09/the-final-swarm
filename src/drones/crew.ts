@@ -31,6 +31,7 @@ import {
   RUBBER,
   RUST,
   SLATE_DK,
+  STEEL,
   STEEL_LT,
   TAU,
   aerial,
@@ -53,7 +54,7 @@ import { elite } from './crewElite'
 // the pose it is given.
 export { pilot } from '../hero/hero'
 
-const { sin, cos, sqrt, max } = Math
+const { sin, cos, sqrt, max, min } = Math
 
 // One light colour for each job; players who know the swarm know them by these.
 const LAMPS = [
@@ -103,13 +104,16 @@ const COATS = [
   0x3c8a9c, 0x417a75, 0xb9b2cc, 0xc9607c, 0x73bccb, 0xe0a040, 0x7d6aa8, 0xa5452a, 0x8f8468, 0x8a5fb4, 0xc8902f,
   0x5c93b0, 0x7fb5a5, 0x9ec7d6, 0x3f62a0,
 ]
-// What a raised drone is trimmed in: brass fittings at level 2, and its tools and mounts in gold with them at level 3.
-// Its own enamel and coat stay as they are, so it is still known by them.
+// What a raised drone is trimmed in: brass fittings at level 2, its tools and mounts in gold with them at level 3, black
+// enamel over a black frame at level 4, and gold enamel at level 5. Its own coat stays as it is, so it is still known by
+// it.
 const brass = new Map([
   [IVORY2, 0xc99a3e],
   [STEEL_LT, 0xb98a3a],
 ])
 const gilt = new Map([...brass, [METAL, 0xd8a63c]])
+const dark = new Map([...gilt, [STEEL, 0x14181b], [SLATE_DK, 0x14181b], [IVORY, 0x24282b]])
+const trims = [undefined, brass, gilt, dark, new Map([...dark, [IVORY, 0xe2a92e]])]
 export const lampOf = (type: number) => LAMPS[clamp(type | 0, 0, LAMPS.length - 1)]
 
 const num = (v: number) => (Number.isFinite(v) ? v : 0)
@@ -198,10 +202,11 @@ function rig(draw: Draw, pose: BotPose, type: number, drop: number) {
   )
   if (death > 0) grow(1 - 0.7 * smooth(0.55, 1, death))
   // Each level it has been raised makes it a little bigger.
-  const scale = num(pose.scale ?? 1) * (1 + 0.08 * (num(pose.level ?? 1) - 1))
+  const level = clamp(num(pose.level ?? 1), 1, trims.length)
+  const scale = num(pose.scale ?? 1) * (1 + 0.08 * min(level - 1, 2) + 0.04 * max(level - 3, 0))
   if (scale > 0 && scale !== 1) grow(scale)
-  const level = num(pose.level ?? 1)
-  if (level > 1) wear(level > 2 ? gilt : brass)
+  const trim = trims[level - 1]
+  if (trim) wear(trim)
   tint(hurt * 0.55, off ? 0.3 : 0.5 * death, 0.9 * smooth(0.1, 1, death))
 
   switch (type) {

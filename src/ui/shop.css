@@ -321,6 +321,15 @@
   background: none;
   font: 700 18px/1 var(--sans);
 }
+/* A finger needs more to land on than the words. Never past the sheet's own edge, or it would count as not fitting. */
+.shop :is(.back, .dock-clear) {
+  position: relative;
+}
+.shop :is(.back, .dock-clear)::after {
+  content: '';
+  position: absolute;
+  inset: -14px -4px -8px;
+}
 .swap svg {
   width: 17px;
   height: 17px;
@@ -528,7 +537,7 @@
   font-weight: 700;
   color: var(--yellow);
 }
-.shop :is(.dock-fly, .dock-out, .dock-raise) {
+.shop :is(.dock-fly, .dock-out, .dock-raise, .dock-mix) {
   flex: none;
   display: flex;
   align-items: center;
@@ -558,7 +567,7 @@
   opacity: 0.45;
   cursor: default;
 }
-:is(.dock-fly, .dock-out, .dock-raise):is(:hover, :focus-visible) {
+:is(.dock-fly, .dock-out, .dock-raise, .dock-mix):is(:hover, :focus-visible) {
   background: var(--yellow);
 }
 
@@ -632,8 +641,12 @@
     width: 80px;
     height: 56px;
   }
+  .dock {
+    padding-inline: 3px;
+  }
   .dock-name {
-    font-size: 16px;
+    font-size: 15px;
+    letter-spacing: -0.01em;
   }
   .bay-about {
     flex-wrap: wrap;
@@ -717,8 +730,12 @@
     width: 64px;
     height: 40px;
   }
+  .dock {
+    padding-inline: 3px;
+  }
   .dock-name {
-    font-size: 15px;
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
   }
   .bay-about {
     min-height: 66px;
@@ -764,6 +781,33 @@
 }
 .shop-sheet[data-fit='2'] .tune {
   min-height: 0;
+}
+
+/* With more spares than fit however small, they alone scroll. */
+.shop-sheet.long {
+  height: 100%;
+  grid-template-rows: auto 1fr auto;
+}
+.long :is(.bay-body, .shop-bay) {
+  display: grid;
+}
+.long .hangar {
+  grid-template-rows: auto auto auto minmax(80px, 1fr);
+}
+/* No height of its own, so the sheet is measured by everything but the spares, and they get what is left. */
+.long .bay-hold {
+  height: 0;
+  min-height: 100%;
+  overflow-y: auto;
+  align-content: start;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yellow) transparent;
+}
+
+@media (orientation: portrait) {
+  .long .hangar {
+    grid-template-rows: auto auto auto minmax(155px, 1fr);
+  }
 }
 
 /* A finger leaves no hover behind it. */

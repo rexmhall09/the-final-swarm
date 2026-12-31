@@ -55,6 +55,8 @@ export function suggested(g: Run): Order {
 
 export function command(g: Run, press: Press) {
   const want = press === 'smart' ? suggested(g) : press
+  // Whatever was asked for since, it stands.
+  g.quarry = undefined
   const refuse = (why: string) => {
     g.tell(why)
     g.cue('deny')
@@ -104,7 +106,8 @@ function spot(g: Run) {
 export const hunter = (e?: Enemy) => e?.type === 'Remnant' && e.life > 0 && e.alert
 /** Set on it as it wakes, so the scavenger is free to keep out of its way. */
 export function unleash(g: Run, e: Enemy) {
-  if (!g.fleet.some(sent)) return
+  g.quarry = g.fleet.some(sent) ? undefined : e
+  if (g.quarry) return
   release(g)
   g.order = 'attack'
   g.prey = e
@@ -113,6 +116,8 @@ export function unleash(g: Run, e: Enemy) {
 
 /** Once a step: an order ends when its enemy is down or out of reach, or when the scavenger walks off. */
 export function keep(g: Run) {
+  if (g.quarry && !hunter(g.quarry)) g.quarry = undefined
+  if (g.quarry && g.fleet.some(sent)) unleash(g, g.quarry)
   if (
     g.order === 'attack' &&
     !hunter(g.prey) &&
@@ -120,7 +125,11 @@ export function keep(g: Run) {
   )
     release(g)
   if (g.order === 'hold' && (!g.post || distance(g.post, g.p) > SLACK)) release(g)
-  if (g.order !== 'follow' && !g.fleet.some(sent)) release(g)
+  if (g.order !== 'follow' && !g.fleet.some(sent)) {
+    // The last of those hunting the Remnant is gone: the next to fly goes after it.
+    if (g.order === 'attack' && hunter(g.prey)) g.quarry = g.prey
+    release(g)
+  }
 }
 
 /** Where a drone that has been sent should be, or nothing if it is at the scavenger's side. */
