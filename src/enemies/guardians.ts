@@ -312,12 +312,22 @@ function groundRing(g: Run, e: Enemy, reach: number, power: number, speed: numbe
   g.sparks(q, 0xffa354, 36, 9)
 }
 // A ray runs past the edge of the guardian's ground, so no part of it is out of reach.
-function ray(g: Run, e: Enemy, offset: number, width: number, power: number, delay: number, sweep = 0, high = 1.22) {
+function ray(
+  g: Run,
+  e: Enemy,
+  offset: number,
+  width: number,
+  power: number,
+  delay: number,
+  sweep = 0,
+  high = sweep ? 1 : 1.22,
+) {
   const a = e.aim + offset,
     p = new V(e.p.x, floorOf(e) + high, e.p.z),
     q = p.clone().addScaledVector(heading(a), ARENA + 8)
   if (g.area < Area.Halls) q.y = g.map.ground(q.x, q.z) + high
   zone(g, sweep ? 'sweep' : 'ray', p, q, width, power * dread(g), delay, sweep ? 2.21 : 0.48, sweep, named(e))
+  if (sweep && high === 1) g.hazards[g.hazards.length - 1].low = true
 }
 // Beyond this a guardian that cannot walk throws its ground at the scavenger, and a walking one does the same to
 // a scavenger hiding from it behind cover: no corner of a closed ground is safe to stand in.
@@ -720,7 +730,7 @@ export function guardian(g: Run, e: Enemy, dt: number) {
         // A sweeping ray along the ground round its foot to jump, and for the core another at a flier's height.
         const sign = e.cycle % 2 ? 1 : -1
         const count = e.type === 'Core' ? 2 + i : e.type === 'Mast' && i === 2 ? 2 : 1
-        for (let j = 0; j < count; j++) ray(g, e, -sign * 0.81 + (TAU * j) / count, 1.27, 10.53, 0.88, 1.94 * sign)
+        for (let j = 0; j < count; j++) ray(g, e, -sign * 0.81 + (TAU * j) / count, 0.8, 10.53, 0.88, 1.94 * sign)
         // Up in the air or on top of something, they are swept at as well, at their own height.
         if (over(g, e) > 2.4) ray(g, e, sign * 0.81 + PI / count, 1.27, 10.53, 0.88, -1.94 * sign, over(g, e) + 1.1)
       }

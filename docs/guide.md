@@ -127,10 +127,12 @@ or the back button to return to Pause with your original aim and zoom.
 ## Finding your way
 
 **M** opens the field map and stops the clock. **M** or **Esc** takes you back. Opening it from Pause returns you to
-Pause. The pale line is the main route and the mint line is your recent trail. The arrow points where you are looking.
-North turns to the right on wide screens, as the compass rose shows.
+Pause. The map is a traced outline: the coast outdoors, the walls indoors. The mint line is the main route, dashed ahead
+and solid where you have been, and the arrow is where you are and which way you are looking. North is to the right on
+wide screens.
 
-Select a symbol or a destination to pin it. An amber pointer and the straight-line distance appear on the compass
+The list beside the map has one row for all the harvesters left and one for the alarm posts; either picks the nearest.
+Select a symbol or a row to pin it. An amber pointer and the straight-line distance appear on the compass
 alongside the usual way forward. Select the same destination again to clear it, or walk there. The map remembers
 your trail, visits and pin when you Continue. Each new area starts a fresh map. Zoom with the wheel, a pinch or the
 plus and minus buttons. Drag to pan and press the four corners to see the whole area again.
@@ -380,6 +382,7 @@ works the first time you meet one.
 ## Guardians
 
 - A shockwave is a clear dome growing from the guardian. Only the bright band along the ground hurts: jump it.
+- The mast and the core sweep a beam along the ground. One jump clears it, as it does a shockwave.
 
 - A guardian wakes for two and a half seconds before it attacks, with its name and one line on how to fight it (`showdown.ts`).
 - When one falls, time slows for a breath, and each goes its own way: the bog monster falls on its side, breathes out and goes under, the mast is struck by lightning and

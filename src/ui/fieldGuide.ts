@@ -1,7 +1,7 @@
 import { Area } from '../game/ids'
 import './fieldGuide.css'
 import { type Family, families, upgrades } from '../game/catalog'
-import { bounds, draw, markers, relief, Sheet, symbol } from './chart'
+import { bounds, coast, draw, markers, Sheet, symbol } from './chart'
 import { toward } from './focus'
 import { icon, icons, marks } from './glyphs'
 import { mark } from './interface'
@@ -12,10 +12,6 @@ import type { Run } from '../game/session'
 import { stackNow } from '../game/stacks'
 import { siteState, type Site } from '../game/survey'
 import { inForce } from '../game/teams'
-
-// A short length of each line on the map, for its key.
-const sample = (edge: string, colour: string, dots = '') =>
-  `<svg viewBox="0 0 30 10" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M3 6q6-3 12-1.4T27 4" stroke="${edge}" stroke-width="6" ${dots}/><path d="M3 6q6-3 12-1.4T27 4" stroke="${colour}" stroke-width="3.4" ${dots}/></svg>`
 
 const contents = `
   <header>
@@ -41,12 +37,6 @@ const contents = `
       </div>
     </div>
     <div class="field-foot">
-      <div class="field-key">
-        <span>${sample('#4a3a24', '#fff3d3')}Main route</span>
-        <span class="aside">${sample('#54452f', '#f7e9c4', 'stroke-dasharray=".1 7.9"')}Side path</span>
-        <span>${sample('#0f3a3a', '#7dfbd6')}Your trail</span>
-        <span class="you">${icon(icons.me)}You</span>
-      </div>
       <div class="field-pin"><p class="field-status" role="status"></p><button type="button" class="field-clear">${icon(icons.shut)}Clear pin</button></div>
     </div>
     <section class="field-side" aria-labelledby="field-places">
@@ -56,27 +46,41 @@ const contents = `
   </div>
   <div id="gear" role="tabpanel" aria-labelledby="gear-tab" tabindex="0" hidden></div>`
 
-// How a place stands, where the word needs a colour.
-const tones: Record<string, string> = {
-  Ringing: 'hot',
-  'Claim reward': 'good',
-  Open: 'good',
-  'Final objective': 'good',
-  Freed: 'done',
-  Cleared: 'done',
-  Visited: 'done',
-}
-// The same seal the place has on the map.
-const seal = 'M19.6 1.6c9.4-.4 17.4 6.6 18.6 16.4.9 10-6 18.8-16 20.3C12 39.5 3 32.6 1.8 22.4.8 12.6 8.8 2.3 19.6 1.6z'
+// How a place stands is only said when there is something to do about it. What is done with goes faint.
+const calls: Record<string, string> = { Ringing: 'hot', 'Claim reward': 'good' }
+const done = (g: Run, site: Site) => ['Freed', 'Cleared', 'Visited'].includes(siteState(g, site))
 
-function row(g: Run, site: Site) {
-  const state = siteState(g, site)
-  const { colour, path } = symbol(site, state === 'Freed' || state === 'Cleared')
-  const metres = Math.round(distance(site.p, g.p))
-  return `<button type="button" data-site="${site.key}" data-tone="${tones[state] ?? ''}" style="--site: ${colour}">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><path class="seal" d="${seal}"/><path fill-rule="evenodd" transform="translate(8.6 8.4) scale(.95)" d="${path}"/></svg>
-    <strong>${site.name}</strong><small>${state}</small><b>${metres <= site.radius ? 'Here' : metres + ' m'}</b>
-  </button>`
+/** The rows of the list: the gate and each place, then one for all the alarm posts and one for all the harvesters. */
+function rows(g: Run) {
+  const { sites, pin } = g.survey
+  const left = (kind: Site['kind']) => sites.filter((s) => s.kind === kind && (!done(g, s) || s === pin))
+  return [
+    ...sites.filter((s) => s.kind === 'gate' || s.kind === 'place').map((s) => [s]),
+    left('alarm'),
+    left('rig'),
+  ].filter((of) => of.length)
+}
+
+/** The one a row stands for: the pinned one, or one that calls, or else the nearest. */
+function lead(g: Run, of: Site[]) {
+  const far = (s: Site) => (s === g.survey.pin ? -2e6 : (siteState(g, s) in calls ? -1e6 : 0) + distance(s.p, g.p))
+  return of.reduce((a, b) => (far(b) < far(a) ? b : a))
+}
+
+function row(g: Run, of: Site[]) {
+  const site = lead(g, of),
+    state = siteState(g, site),
+    { colour, path } = symbol(site, state === 'Freed' || state === 'Cleared'),
+    metres = Math.round(distance(site.p, g.p)),
+    many = { alarm: 'alarm posts', rig: 'harvesters' }[site.kind as string]
+  const name = !many ? site.name : of.length > 1 ? `${of.length} ${many}` : site.name.replace(/ \d+$/, '')
+  return {
+    site,
+    tone: done(g, site) ? 'done' : (calls[state] ?? ''),
+    colour,
+    html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${path}"/></svg>
+    <strong>${name}</strong>${state in calls ? `<small>${state}</small>` : ''}<b>${metres <= site.radius ? 'Here' : metres + ' m'}</b>`,
+  }
 }
 
 const names: Record<Group, string> = { gun: 'Gun', power: 'Powers', body: 'You', drones: 'Drones', yield: 'Salvage' }
@@ -137,7 +141,7 @@ export class Field {
   private at = <T extends HTMLElement = HTMLElement>(selector: string) => this.root.querySelector<T>(selector)!
   private canvas: HTMLCanvasElement
   private sheet?: Sheet
-  private ground?: ReturnType<typeof relief>
+  private ground?: ReturnType<typeof coast>
   private land?: Run['map']
   private g?: Run
   private returnToGame = false
@@ -145,6 +149,7 @@ export class Field {
   // The destination under the pointer or the focus, marked in the list and on the map alike.
   private near?: Site
   private spots?: ReturnType<typeof markers>
+  private listed: Site[][] = []
   private frame = 0
 
   constructor(
@@ -183,7 +188,7 @@ export class Field {
       const pin = this.g?.survey.pin
       if (!pin) return
       this.track(pin)
-      this.at(`[data-site="${pin.key}"]`).focus()
+      this.line(pin)?.focus()
     }
     for (const b of r.querySelectorAll<HTMLButtonElement>('[data-scale]')) b.onclick = () => this.zoom(b.dataset.scale!)
     this.gestures()
@@ -202,10 +207,9 @@ export class Field {
       tally[i].querySelector('b')!.textContent = text
       tally[i].setAttribute('aria-label', `${['Time', 'Enemies destroyed'][i]}: ${text}`)
     }
-    // Only the open country has paths off the main one.
-    this.root.classList.toggle('no-paths', !g.map.spurs.length)
     const sites = this.at('.field-sites')
-    sites.innerHTML = g.survey.sites.map((s) => row(g, s)).join('')
+    this.listed = rows(g)
+    sites.innerHTML = this.listed.map(() => '<button type="button" data-site></button>').join('')
     this.at('#gear').innerHTML = gear(g)
     this.root.classList.add('open')
     document.documentElement.classList.add('reading-map')
@@ -245,13 +249,25 @@ export class Field {
     if (!upgrades) this.fit()
   }
 
+  /** The row a destination is listed under, if it is. */
+  private line(site: Site) {
+    const i = this.listed.findIndex((of) => of.includes(site))
+    return this.root.querySelectorAll<HTMLButtonElement>('[data-site]')[i] as HTMLButtonElement | undefined
+  }
+
   private legend() {
-    const pin = this.g?.survey.pin
-    for (const b of this.root.querySelectorAll<HTMLButtonElement>('[data-site]'))
-      b.setAttribute('aria-pressed', String(pin?.key === b.dataset.site))
-    this.at('.field-status').textContent = pin
-      ? `${pin.name} is on your compass`
-      : 'Pick a place to pin it on your compass'
+    const g = this.g!,
+      { pin } = g.survey
+    // The rows stay as they were when the map was opened, so that none moves from under a finger.
+    for (const [i, b] of [...this.root.querySelectorAll<HTMLButtonElement>('[data-site]')].entries()) {
+      const { site, tone, colour, html } = row(g, this.listed[i])
+      b.dataset.site = site.key
+      b.dataset.tone = tone
+      b.style.setProperty('--site', colour)
+      b.innerHTML = html
+      b.setAttribute('aria-pressed', String(site === pin))
+    }
+    this.at('.field-status').textContent = pin ? `Tracking ${pin.name}` : 'Pick a place to track it'
     this.at('.field-clear').classList.toggle('on', !!pin)
   }
 
@@ -265,7 +281,7 @@ export class Field {
       sheet.x = site.p.x
       sheet.z = site.p.z
     }
-    this.at(`[data-site="${site.key}"]`).scrollIntoView({ block: 'nearest' })
+    this.line(site)?.scrollIntoView({ block: 'nearest' })
     this.redraw()
     this.save()
   }
@@ -275,7 +291,7 @@ export class Field {
     if (this.near === site) return
     this.near = site
     for (const b of this.root.querySelectorAll<HTMLElement>('[data-site]'))
-      b.classList.toggle('near', b.dataset.site === site?.key)
+      b.classList.toggle('near', !!site && b === this.line(site))
     this.redraw()
   }
 
@@ -284,15 +300,14 @@ export class Field {
       w = this.canvas.clientWidth,
       h = this.canvas.clientHeight
     if (!this.ready || !g || !w || !h || (this.sheet?.width === w && this.sheet?.height === h)) return
-    const box = bounds(g),
-      old = this.sheet
-    this.sheet = new Sheet(w, h, box)
-    // A turned phone or a resized window keeps the view it had.
-    if (old && old.zoom > 1) Object.assign(this.sheet, { x: old.x, z: old.z, zoom: old.zoom })
     if (g.map !== this.land) {
       this.land = g.map
-      this.ground = g.area < Area.Halls ? relief(g.map, box) : undefined
+      this.ground = g.area < Area.Halls ? coast(g.map, bounds(g)) : undefined
     }
+    const old = this.sheet
+    this.sheet = new Sheet(w, h, this.ground?.box ?? bounds(g))
+    // A turned phone or a resized window keeps the view it had.
+    if (old && old.zoom > 1) Object.assign(this.sheet, { x: old.x, z: old.z, zoom: old.zoom })
     this.paint()
   }
 
@@ -307,7 +322,7 @@ export class Field {
     this.frame = 0
     this.spots = undefined
     if (!this.g || !this.sheet) return
-    draw(this.canvas, this.sheet, this.g, this.ground, this.near)
+    draw(this.canvas, this.sheet, this.g, this.ground?.path, this.near)
     const level = this.sheet.zoom
     this.canvas.classList.toggle('loose', level > 1)
     for (const el of this.root.querySelectorAll<HTMLButtonElement>('[data-scale]:not([data-scale="me"])'))

@@ -184,6 +184,8 @@ export type Hazard = {
   by?: string
   // A regular enemy's: no line is drawn before it fires.
   quiet?: boolean
+  // Runs along the ground: a jump clears it.
+  low?: boolean
 }
 export type Attack =
   | 'none'
@@ -482,8 +484,9 @@ export class Run {
   pose = 0
   run = 0
   stride = 0
+  // Which way the feet are going, from the way the scavenger faces: to the right, and ahead. Each eases to the next.
   strafe = 0
-  backwards = false
+  forth = 1
   grounded = true
   // On a ladder's rungs; and how long since they were let go of, so a jump off is not caught again at once.
   climbing = false
@@ -724,7 +727,7 @@ export class Run {
     this.runningLeap = false
     this.jumpHeld = this.carry = 0
     this.buffered = this.coyote = this.landing = this.strafe = this.strike = 0
-    this.backwards = false
+    this.forth = 1
     this.safe.copy(m.start)
     this.trail = []
     this.held = undefined

@@ -323,6 +323,8 @@ const strewn = (g: Run, p: V) =>
         g.foes.some((e) => e.type === 'Sea' && e.life > 0 && distance(e.p, p) < 32)
       ? 'spray'
       : 'fire'
+// How high the feet must be for a shockwave or a low sweep to pass under them: a plain jump is over it for 0.6 s.
+const HOP = 0.69
 export function hazards(g: Run, dt: number) {
   let keep = 0
   for (const h of g.hazards) {
@@ -353,6 +355,7 @@ export function hazards(g: Run, dt: number) {
     }
     if (h.hit) continue
     if (h.kind === 'ray' || h.kind === 'sweep') {
+      if (h.low && !g.grounded && g.p.y > g.map.ground(g.p.x, g.p.z) + HOP) continue
       if (!touchesPilot(from, to, g.p, h.radius) || g.map.trace(from, g.chest) < 0.98) continue
       h.hit = true
       g.damage(h.power, from, false, h.by)
@@ -363,7 +366,7 @@ export function hazards(g: Run, dt: number) {
       r = h.kind === 'wall' ? 1.55 : h.radius
     const close = h.kind === 'wave' ? abs(gap - r * f) < 0.88 : gap <= r + 0.35
     if (!close) continue
-    if (h.kind === 'wave' && g.p.y > g.map.ground(g.p.x, g.p.z) + 0.69) continue
+    if (h.kind === 'wave' && g.p.y > g.map.ground(g.p.x, g.p.z) + HOP) continue
     if (h.kind === 'blast' && abs(g.p.y - q.y) > 2.7) continue
     if (h.kind === 'wall') {
       if (g.p.y > 4.45 || g.dash > 0) {

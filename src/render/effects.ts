@@ -865,6 +865,11 @@ export class Effects {
           this.domes.put(a, max(0.12, h.radius * f), 1 - smooth(0.7, 1, f))
         }
       } else if (f >= 0 || !h.quiet) {
+        // One to jump is drawn along the ground.
+        if (h.low) {
+          a.y -= 0.6
+          z.y -= 0.6
+        }
         this.line(a, z, hot, (f < 0 ? 0.38 : 2.12) * h.radius, strength)
         if (f >= 0) b.beam(a, z, 0xffc984, h.radius * 0.33)
       }

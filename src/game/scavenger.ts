@@ -103,8 +103,13 @@ export function move(g: Run, input: Intent, dt: number) {
             : 0),
   )
   g.run = mix(g.run, Number(sprint || (leap && amount > 0.28)), min(1, dt * 8))
-  g.strafe = input.x
-  g.backwards = input.forward < -0.24
+  if (amount > 0.05) {
+    // From a standstill the first step is the right way at once. Turning, the feet come round to the new way.
+    const turn = g.pose < 0.08 ? 1 : 1 - Math.exp(-dt * 11),
+      push = hypot(input.x, input.forward)
+    g.strafe = mix(g.strafe, input.x / push, turn)
+    g.forth = mix(g.forth, input.forward / push, turn)
+  }
   g.pose = mix(g.pose, amount, min(1, dt * 11))
   g.landing = max(0, g.landing - 4.4 * dt)
   g.coyote = g.grounded ? 0.12 : max(0, g.coyote - dt)
@@ -165,9 +170,13 @@ export function move(g: Run, input: Intent, dt: number) {
     (g.flying ? trick(g.fleet.find((d) => d.holding) ?? { level: 1 }, 1, 1.34, 1.67) : 1) *
     (g.chill > 0 ? 0.49 : 1) *
     (g.wet ? 0.79 : 1)
+  // On the ground a new direction is run round into over a few steps, and letting go stops at once.
   // Commit the takeoff direction immediately. In the air let the player
   // correct a landing quickly, or coast through a briefly released stick.
-  const follow = launch && amount > 0.08 ? 0.74 : 1 - Math.exp(-dt * (g.grounded ? 22 : amount > 0.08 ? 13 : 2.65))
+  const follow =
+    launch && amount > 0.08
+      ? 0.74
+      : 1 - Math.exp(-dt * (g.grounded ? (amount > 0.08 ? 12 : 22) : amount > 0.08 ? 13 : 2.65))
   g.velocity.x = mix(g.velocity.x, wish.x * speed, follow)
   g.velocity.z = mix(g.velocity.z, wish.z * speed, follow)
   const before = p.clone()

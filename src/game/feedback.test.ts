@@ -243,7 +243,7 @@ test('the gun in hand fills its coil as it charges, with no muzzle jet until it 
         stride: 0,
         move: 0,
         strafe: 0,
-        backward: false,
+        forth: 1,
         run: 0,
         airborne: false,
         fall: 0,

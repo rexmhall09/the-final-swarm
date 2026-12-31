@@ -317,9 +317,17 @@ export class Interface {
     this.at('.teach').addEventListener('click', () => more.teach())
     const again = this.at<HTMLButtonElement>('.again')
     // Ends the run, so it asks once more.
+    let asked = 0
     again.addEventListener('click', () => {
-      if (again.classList.toggle('sure')) again.textContent = 'Lose this run?'
-      else more.again()
+      if (again.classList.contains('sure')) {
+        // The second half of a double click comes before the question can be read.
+        if (performance.now() - asked < 700) return
+        again.classList.remove('sure')
+        return more.again()
+      }
+      again.classList.add('sure')
+      again.textContent = 'Lose this run?'
+      asked = performance.now()
     })
     again.addEventListener('blur', () => this.calm())
     // Enter held down presses a button over and over, which is not a second thought.

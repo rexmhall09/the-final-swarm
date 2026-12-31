@@ -1164,6 +1164,33 @@ html {
     margin: 0 0 0 8px;
   }
 }
+/* A small phone has no room for the strip between the counters and the buttons, so what comes with the drone goes under
+   its name. */
+@media (max-height: 520px) and (min-width: 480px) and (max-width: 799px) {
+  .touch .brow > .prize {
+    grid-template: auto auto / auto auto;
+    gap: 3px 9px;
+    max-width: var(--guard-w, 92vw);
+    padding: 5px 12px 7px 6px;
+  }
+  .touch :is(.prize-icon, .prize-icon:has(img)) {
+    width: 42px;
+    height: 36px;
+  }
+  .touch .prize b {
+    font-size: 16px;
+  }
+  .touch .prize .tier {
+    display: none;
+  }
+  .touch .prize div {
+    grid-area: 2 / 2;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
 /* Wide enough to reach the counters beside it, so it sits below them. */
 @media (max-height: 520px) and (min-width: 800px) {
   .brow > .prize,
