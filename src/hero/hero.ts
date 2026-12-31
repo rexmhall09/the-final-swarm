@@ -32,7 +32,7 @@ import {
 // Nothing is kept between calls: every pose is worked out from the pose it is given. `joints` holds the
 // skeleton of the last call, for tests.
 
-const { sin, cos, sqrt, abs } = Math
+const { sin, cos, sqrt, abs, hypot, min } = Math
 const TAU = PI * 2
 
 const INK = 0x192136
@@ -293,8 +293,9 @@ export function pilot(draw: Draw, pose: PilotPose, muzzle: Vector3): void {
   const move = clamp(pose.move) * alive * (1 - climb)
   const run = clamp(pose.run) * move
   const sx = clamp(pose.strafe, -1, 1)
-  const sz = (pose.backward ? 1 : -1) * sqrt(1 - sx * sx)
-  const forth = -sz // 1 going forwards, -1 backwards, 0 sideways
+  const forth = clamp(pose.forth, -1, 1) // 1 going forwards, -1 backwards, 0 sideways
+  const sz = -forth
+  const retreat = smooth(0.1, 0.5, sz) // 1 when backing away
   const rise = clamp(pose.fall / 7, -1, 1)
   const land = clamp(pose.land) ** 2 * alive
   const dash = clamp(pose.dash) * alive
@@ -307,14 +308,14 @@ export function pilot(draw: Draw, pose: PilotPose, muzzle: Vector3): void {
   const ph = pose.stride
   const gait = move * ground
   const idle = (1 - move) * ground
-  const lean = (move * 0.1 + run * 0.15) * (pose.backward ? 0.45 : 1) * (1 - carry) + dash * 0.45
+  const lean = (move * 0.1 + run * 0.15) * lerp(1, 0.45, retreat) * (1 - carry) + dash * 0.45
   const tiltX = lean * sz
   const tiltZ = -lean * sx
   const breath = sin(t * 1.8) * alive
   const swing = cos(ph) * gait * forth // 1 as the left foot lands in front
   const sway = cos(ph - 0.6) * gait // 1 with the weight on the left foot
   const twist = -0.18 * swing // the pelvis turns with the leading leg
-  const face = -0.5 * Math.atan2(sx, abs(sz) + 1e-4) * (pose.backward ? -1 : 1) * gait // and towards the way of travel
+  const face = -0.5 * Math.atan2(sx, abs(sz) + 1e-4) * min(1, hypot(sx, sz)) * (1 - 2 * retreat) * gait // and towards the way of travel
   const bounce = cos(2 * (ph - 2.15)) * gait // 1 in mid flight, -1 with a foot under the body
   const flap = sin(2 * ph - 3.4) * gait // loose things, a beat behind the bounce
 

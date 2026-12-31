@@ -243,29 +243,6 @@
   gap: 4px 20px;
   min-height: 44px;
 }
-.field-key {
-  display: flex;
-  gap: 20px;
-  color: var(--soft);
-  white-space: nowrap;
-}
-.field-key span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.field-key svg {
-  width: 30px;
-  height: 10px;
-}
-.field-key .you svg {
-  width: 15px;
-  height: 15px;
-  color: #89ffe0;
-}
-.no-paths .aside {
-  display: none !important;
-}
 .field-pin {
   display: flex;
   align-items: center;
@@ -337,14 +314,21 @@
   grid-area: seal;
   width: 38px;
   height: 38px;
-  fill: #1d2925;
-}
-.field-sites .seal {
-  fill: var(--site);
+  padding: 6px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--site);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
 }
 .field-sites strong {
   grid-area: name;
   font: 700 19px/1.1 var(--serif);
+}
+@media not (max-aspect-ratio: 1/1) {
+  .field-sites button:not(:has(small)) strong {
+    grid-row: 1 / 3;
+  }
 }
 .field-sites small {
   grid-area: state;
@@ -379,7 +363,7 @@
   color: rgb(var(--ink));
 }
 .field-sites button[aria-pressed='true'] svg {
-  --site: #ffbf66;
+  --site: rgb(var(--ink));
 }
 
 /* What the run has gathered. */
@@ -560,12 +544,6 @@
     padding-inline: 20px;
     font-size: 20px;
   }
-  .field-key {
-    flex: none;
-  }
-  .field-key .aside {
-    display: none;
-  }
   .field-status {
     text-wrap: balance;
   }
@@ -639,16 +617,6 @@
   }
   .field-foot {
     min-height: 32px;
-  }
-  .field-key {
-    gap: 10px;
-    font-size: 14px;
-  }
-  .field-key span {
-    gap: 5px;
-  }
-  .field-key svg {
-    width: 19px;
   }
   .field .field-clear {
     gap: 6px;
@@ -837,12 +805,6 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .field-key {
-    gap: 8px clamp(8px, 6.5vw, 30px);
-  }
-  .field-key svg {
-    width: 26px;
-  }
   .field-pin {
     justify-content: space-between;
     min-height: 40px;
@@ -885,6 +847,9 @@
   .field-sites b {
     font-size: 15px;
   }
+  .field-sites button:not(:has(small)) b {
+    grid-column: 2;
+  }
   .field-tunes {
     grid-template: none / minmax(0, 1fr);
   }
@@ -926,6 +891,9 @@
   }
   .field-sites {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .field-sites button:not(:has(small)) b {
+    grid-column: 4;
   }
   .field-sites button {
     grid-template-areas: 'seal name state far';

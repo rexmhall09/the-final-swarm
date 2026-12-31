@@ -58,8 +58,8 @@ export interface PilotPose {
   t: number
   stride: number // accumulated walk cycle, radians
   move: number // 0..1
-  strafe: number // -1..1
-  backward: boolean
+  strafe: number // -1..1: how far to the right the feet are going
+  forth: number // -1..1: how far ahead; the two pass through nothing when the way is reversed
   run: number // 0..1
   airborne: boolean
   fall: number // Y velocity

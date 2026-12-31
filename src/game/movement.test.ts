@@ -256,3 +256,27 @@ test('sprint only comes back on the ground: time in the air is no rest', () => {
   steer(g, {}, 30)
   expect(g.stamina).toBeGreaterThan(0.35)
 })
+
+test('a change of direction is run round into, and letting go still stops at once', () => {
+  const g = course()
+  steer(g, { forward: 1 }, 40)
+  expect(g.forth).toBeCloseTo(1, 2)
+  // From forwards to sideways: the feet pass through the ways between, and the speed follows without a jump.
+  const ways: number[] = []
+  let last = g.velocity.clone()
+  for (let k = 0; k < 24; k++) {
+    steer(g, { x: 1 })
+    ways.push(g.strafe)
+    expect(g.velocity.distanceTo(last)).toBeLessThan(2)
+    last = g.velocity.clone()
+  }
+  expect(ways.filter((x) => x > 0.15 && x < 0.85).length).toBeGreaterThan(5)
+  expect(ways.at(-1)).toBeGreaterThan(0.95)
+  expect(g.velocity.x).toBeGreaterThan(5)
+  steer(g, {}, 12)
+  expect(g.velocity.length()).toBeLessThan(0.15)
+  // From a standstill the first step goes the right way at once.
+  steer(g, {}, 40)
+  steer(g, { x: -1 })
+  expect(g.strafe).toBe(-1)
+})

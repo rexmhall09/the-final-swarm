@@ -19,7 +19,7 @@ function pose(o: Partial<PilotPose> = {}): PilotPose {
     stride: 1,
     move: 0,
     strafe: 0,
-    backward: false,
+    forth: 1,
     run: 0,
     airborne: false,
     fall: 0,
@@ -72,9 +72,9 @@ const ALIVE: [string, Partial<PilotPose>][] = [
   ['walking, other foot', { move: 1, stride: 3.6 }],
   ['running', { move: 1, run: 1, stride: 1.9 }],
   ['running, mid flight', { move: 1, run: 1, stride: 2.15 }],
-  ['strafing right', { move: 1, strafe: 1, stride: 1.2 }],
-  ['strafing left', { move: 1, strafe: -1, stride: 4.4 }],
-  ['backing off', { move: 1, backward: true, stride: 2.2 }],
+  ['strafing right', { move: 1, strafe: 1, forth: 0, stride: 1.2 }],
+  ['strafing left', { move: 1, strafe: -1, forth: 0, stride: 4.4 }],
+  ['backing off', { move: 1, forth: -1, stride: 2.2 }],
   ['aiming high', { pitch: 1.2 }],
   ['aiming low', { pitch: -1.2 }],
   ['firing', { recoil: 1, heat: 0.8 }],
@@ -376,7 +376,7 @@ test('the sculpted surfaces clear the floor throughout the fall, including the t
 test('the support hand stays on the gun during a sideways dash into an upward shot', () => {
   for (const strafe of [-0.96, 0.96]) {
     for (let stride = 0; stride < 2 * Math.PI; stride += Math.PI / 12) {
-      draw(pose({ strafe, stride, pitch: 1.2, dash: 1, move: 1, run: 1, recoil: 1 }))
+      draw(pose({ strafe, forth: 0.28, stride, pitch: 1.2, dash: 1, move: 1, run: 1, recoil: 1 }))
       for (const s of [0, 1]) expect(joints.hand[s].distanceTo(joints.grip[s])).toBeLessThan(0.012)
     }
   }

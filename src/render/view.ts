@@ -387,7 +387,7 @@ export class View {
           stride: g.stride,
           move: g.pose,
           strafe: g.strafe,
-          backward: g.backwards,
+          forth: g.forth,
           run: g.run,
           airborne: !g.grounded && !g.climbing,
           fall: g.velocity.y,
