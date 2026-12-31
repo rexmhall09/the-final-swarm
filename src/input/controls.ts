@@ -75,6 +75,10 @@ export class Controls {
   private tapY = 0
   private usedAt = -1e3
   private keys = new Set<string>() // keys and mouse buttons, by the names in binds.ts
+  // The keys physically down, in the menus too: the ones that move are taken up again when play goes on.
+  private pressed = new Set<string>()
+  // Side buttons that went down in play: their release is ours as well, whatever has opened since.
+  private sides = new Set<number>()
   private fingers = new Map<number, Finger>()
   // A press of Fire that has not been seen by a step yet. A tap can begin and end between two steps, and the
   // held state alone would never show it: the step reads this once, as a press, and the gun's own buffer
@@ -100,6 +104,8 @@ export class Controls {
   /** On an enemy, the sight turns slower: a stick has to stop on it, where a mouse only has to be put there. */
   slow = false
   private padHeld = new Set<number>()
+  // What was held on the controller as the mouse or a key took over, for when it takes over again.
+  private padLeft = new Set<number>()
   private padRun = false
   private menuWay = ''
   private centreFirst = false
@@ -128,7 +134,7 @@ export class Controls {
     on('mouseup', (e: MouseEvent) => {
       this.keys.delete('Mouse' + e.button)
       // The side buttons are Back and Forward to the browser.
-      if (this.active && e.button > 2) e.preventDefault()
+      if (this.sides.delete(e.button) || (this.active && e.button > 2)) e.preventDefault()
     })
     on('mousemove', this.mousemove)
     on(
@@ -183,6 +189,7 @@ export class Controls {
     this.sync(g)
     this.detect()
     this.active = true
+    for (const code of this.pressed) if (resumes.has(actionOf(this.setup, code))) this.keys.add(code)
     if (!this.touch) this.lock()
   }
   /** After the run moves to another map: aim follows the run, held inputs stay held. */
@@ -284,10 +291,14 @@ export class Controls {
     this.padded = on
     if (!on) this.centreFirst = false
     this.padRun = false
+    const held = new Set(this.active ? (on ? this.padLeft : this.padHeld) : [])
     this.padHeld.clear()
     document.documentElement.classList.toggle('padded', on)
     this.onPad(make)
     this.detect()
+    // A knock of the mouse with the trigger down does not let go of it.
+    if (on) for (const b of held) this.pad.held(b) && this.padHeld.add(b)
+    this.padLeft = on ? new Set() : held
   }
   private direction() {
     const p = this.pad,
@@ -433,6 +444,8 @@ export class Controls {
   }
   private away = () => {
     this.release()
+    // Nothing says what is let go of while the page is not looking.
+    this.pressed.clear()
     this.halt()
   }
   // Every finger, and what the fingers were holding.
@@ -453,6 +466,7 @@ export class Controls {
     this.letGo()
     this.keys.clear()
     this.padHeld.clear()
+    this.padLeft.clear()
     this.padRun = false
     this.shot = false
     this.orbit = this.rise = this.returnStep = this.drift = 0
@@ -523,6 +537,7 @@ export class Controls {
   private keydown = (e: KeyboardEvent) => {
     // The controller's own presses in a menu are not a keyboard.
     if (e.isTrusted) this.usePad(false)
+    if (e.isTrusted !== false && !e.metaKey && !e.ctrlKey && !e.altKey) this.pressed.add(codeOf(e.code))
     // Held down, the Escape that closed the drones' screen would go on to pause.
     if (e.code === 'Escape') return void (e.repeat || this.halt())
     if (!this.active || e.metaKey || e.ctrlKey || e.altKey) return
@@ -561,13 +576,20 @@ export class Controls {
   }
   private keyup = (e: KeyboardEvent) => {
     // macOS never reports the release of a key let go while Command is down.
-    if (e.code.startsWith('Meta')) this.keys.clear()
+    if (e.code.startsWith('Meta')) {
+      this.keys.clear()
+      this.pressed.clear()
+    }
     // One Shift let go with the other still down.
-    else if (!e.code.startsWith('Shift') || !e.shiftKey) this.keys.delete(codeOf(e.code))
+    else if (!e.code.startsWith('Shift') || !e.shiftKey) {
+      this.keys.delete(codeOf(e.code))
+      this.pressed.delete(codeOf(e.code))
+    }
   }
   private mousedown = (e: MouseEvent) => {
     if (!this.active || this.touch || (e.target as Element).closest?.('button')) return
     e.preventDefault()
+    if (e.button > 2) this.sides.add(e.button)
     const code = 'Mouse' + e.button
     if (!this.keys.has(code)) {
       this.keys.add(code)

@@ -206,7 +206,7 @@ export class Photo {
     }
     if (key.startsWith('Arrow')) {
       e.preventDefault()
-      const buttons = [...this.root.querySelectorAll('button')]
+      const buttons = [...this.root.querySelectorAll('button')].filter((b) => b.getClientRects().length)
       toward(buttons, document.activeElement, key)?.focus({ preventScroll: true })
       return
     }

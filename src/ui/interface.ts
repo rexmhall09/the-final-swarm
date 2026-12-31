@@ -26,7 +26,7 @@ import { icon, icons } from './glyphs'
 import { offer } from '../game/offer'
 import { distance, V, arc, bearing, clamp, max, min, sin, smooth } from '../game/math'
 import { portrait } from './shopPreview'
-import { bubble, canRaise } from '../game/levels'
+import { bubble, canRaise, parts } from '../game/levels'
 import { carried, carrying, lanceWait } from '../game/scavenger'
 import type { Lesson, Step } from '../game/lesson'
 import { places } from '../game/market'
@@ -311,6 +311,8 @@ export class Interface {
     this.veil = this.at('.veil')
     this.go = this.at<HTMLButtonElement>('.go')
     this.go.addEventListener('click', () => primary())
+    // Space held since before a death would press it on being let go.
+    this.go.addEventListener('keydown', (e) => e.repeat && e.preventDefault())
     tap(this.at('.halt'), () => pause())
     this.at('.teach').addEventListener('click', () => more.teach())
     const again = this.at<HTMLButtonElement>('.again')
@@ -799,7 +801,9 @@ export class Interface {
       answer(e.lessonTitle.parentElement!, false)
     }
     if (this.put('lessonFoot', `${step.title}${innerWidth}x${innerHeight}`))
-      this.below = e.lessonTitle.getBoundingClientRect().bottom + 64
+      // On a phone the line of the story comes under the words.
+      this.below =
+        max(...[e.lessonTitle, touch ? e.lessonLore : e.lessonTitle].map((x) => x.getBoundingClientRect().bottom)) + 64
     if (this.put('lessonGot', l.got.join() + done) || drawn)
       [...e.lessonKeys.children].forEach((k, i) => k.classList.toggle('got', done || !!l.got[i]))
   }
@@ -837,8 +841,8 @@ export class Interface {
     this.lastShield = 0
     this.foe = undefined
     this.foeHold = 0
-    this.lead = this.aimed = undefined
-    this.goalAge = 0
+    this.lead = this.aimed = this.showing = undefined
+    this.goalAge = this.doneAt = 0
     this.fade = 0
     this.noteLeft = 0
     this.clock = 0
@@ -851,7 +855,8 @@ export class Interface {
   // Every touch target goes where layout() says, inside the safe area the phone reports.
   private place() {
     if (!this.page.classList.contains('touch')) return
-    if (!this.put('size', innerWidth + 'x' + innerHeight)) return
+    // Looked at again twice a second as well: a phone turned right round has its cutout on the other side, at the same size.
+    if (!this.put('size', `${innerWidth}x${innerHeight} ${Math.floor(this.clock * 2)}`)) return
     const e = this.e,
       pad = getComputedStyle(e.inset)
     const L = layout(
@@ -931,7 +936,8 @@ export class Interface {
     this.bar('hpLag', e.healthLag, this.lag)
     if (this.put('hpN', Math.ceil(g.hp))) e.hp.textContent = '' + Math.ceil(g.hp)
     if (this.put('hpMax', full)) {
-      e.vital.style.setProperty('--w', min(380, 230 + full * 0.5) + 'px')
+      // For the bar, and for the recharge marks past its end.
+      this.root.style.setProperty('--w', min(380, 230 + full * 0.5) + 'px')
       e.hpFull.textContent = '/ ' + full
     }
     if (this.put('shieldValue', Math.ceil(g.shield)))
@@ -1113,8 +1119,10 @@ export class Interface {
     // Scrap, cells and the swarm
     this.count('scrap', e.scraps, g.scrap)
     this.count('cells', e.cells, g.cells)
-    // A mark by the way to the Drones screen while the scrap would raise one that is flying.
-    const raise = g.fleet.some((d) => canRaise(g, d))
+    // A mark by the way to the Drones screen while the scrap, or spares of its type, would raise one that is flying.
+    const raise = g.fleet.some(
+      (d) => canRaise(g, d) || (g.hold.length && parts(g, d)?.every((o) => g.hold.includes(o))),
+    )
     this.flag('raise', e.fleet, 'raise', raise)
     this.flag('raisePad', e.bayPad, 'raise', raise)
     let alive = 0,
@@ -1142,7 +1150,7 @@ export class Interface {
     const note = g.noticeLeft > 0 ? g.notice : ''
     if (this.put('note', note) && note) e.note.textContent = note
     if (note && (told || this.put('noteTone', note))) {
-      const tone = /^Need|capacity| lost /.test(note) ? 'deny' : /joined$|spares$/.test(note) ? 'drone' : 'gain'
+      const tone = /^Need|capacity| lost\b/.test(note) ? 'deny' : /joined$|spares$/.test(note) ? 'drone' : 'gain'
       e.note.dataset.tone = tone
       if (told) answer(e.note, tone === 'deny')
     }

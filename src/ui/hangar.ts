@@ -3,7 +3,7 @@ import { lampOf } from '../drones/crew'
 import { fit } from './fit'
 import { toward } from './focus'
 import { icon, icons } from './glyphs'
-import { gains, levelPrice, raise, TOP } from '../game/levels'
+import { combine, gains, levelPrice, parts, raise, TOP } from '../game/levels'
 import { mark } from './interface'
 import { card, equip, ranked, stow, stowAll, swap } from '../game/loadout'
 import { portrait } from './shopPreview'
@@ -12,7 +12,7 @@ import { inForce } from '../game/teams'
 
 // The drones on screen: those flying, one to a slot, and the spares. There are always fewer slots than drones worth flying,
 // so this is where the mix is chosen. Each is a picture and a name; press one and the panel under them says what it does,
-// with a button for what can be done: fly it, take it out, upgrade it. With every slot full, a spare that is to fly asks
+// with a button for what can be done: fly it, take it out, upgrade it, for scrap or with others of its type. With every slot full, a spare that is to fly asks
 // which one it replaces, and the next press answers. Used in the shop and on the drones' own screen; the run is stopped
 // in both.
 
@@ -25,6 +25,7 @@ const markup = `
 <div class="bay-about">
   <div class="bay-say"><p class="bay-role"></p><p class="bay-next"></p></div>
   <button type="button" class="dock-raise"></button>
+  <button type="button" class="dock-mix"></button>
   <button type="button" class="dock-fly">Fly</button>
   <button type="button" class="dock-out">Take out</button>
 </div>`
@@ -42,6 +43,7 @@ export class Hangar {
   private coming?: Drone
   private out: HTMLButtonElement
   private up: HTMLButtonElement
+  private mix: HTMLButtonElement
   private fly: HTMLButtonElement
   private clear: HTMLButtonElement
   private at = <T extends Element = HTMLElement>(s: string) => this.root.querySelector<T>(s)!
@@ -57,6 +59,7 @@ export class Hangar {
     r.innerHTML = markup
     this.out = this.at<HTMLButtonElement>('.dock-out')
     this.up = this.at<HTMLButtonElement>('.dock-raise')
+    this.mix = this.at<HTMLButtonElement>('.dock-mix')
     this.fly = this.at<HTMLButtonElement>('.dock-fly')
     this.clear = this.at<HTMLButtonElement>('.dock-clear')
     r.addEventListener('click', (e) => {
@@ -66,7 +69,7 @@ export class Hangar {
   }
 
   get buttons() {
-    return [...this.tiles, this.up, this.fly, this.out, this.clear].filter((b) => !b.hidden)
+    return [...this.tiles, this.up, this.mix, this.fly, this.out, this.clear].filter((b) => !b.hidden)
   }
 
   show(g: Run) {
@@ -155,6 +158,17 @@ export class Hangar {
         `Upgrade ${card(d).name} to level ${d.level + 1} for ${price} scrap. ${gains[d.type][d.level - 1]}`,
       )
     }
+    // The other way to the same level: more of the same drone. Offered only when there are enough.
+    const used = d && g && !this.coming ? parts(g, d) : undefined
+    this.mix.hidden = !used
+    if (d && used) {
+      const from = usedUp(g!, used)
+      this.mix.innerHTML = `Combine <span>${from}</span>`
+      this.mix.setAttribute(
+        'aria-label',
+        `Upgrade ${card(d).name} to level ${d.level + 1} by using up ${from} of the same type. ${gains[d.type][d.level - 1]}`,
+      )
+    }
   }
 
   private click = (e: MouseEvent) => {
@@ -185,21 +199,16 @@ export class Hangar {
       const d = this.spots[this.picked]?.d
       if (!d) return
       if (!raise(g, d)) return this.no(this.up, `Not enough scrap to upgrade ${card(d).name}.`)
-      const i = this.picked
-      // Seen on the drone itself once the game goes on.
-      g.ring(d.p, 0xffd27a, 1.7, 0.7)
-      g.sparks(d.p, 0xffd27a, 18, 4)
-      const here = document.activeElement === this.up
-      this.build()
-      this.said(`${card(d).name} is level ${d.level}.`, true)
-      this.tiles[i]?.animate?.([{ scale: '0.95' }, { scale: '1.05', offset: 0.45 }, { scale: '1' }], {
-        duration: 320,
-        easing: 'ease-out',
-      })
-      if (this.up.hidden && here) this.tiles[i]?.focus({ preventScroll: true })
-      return
+      return this.raised(g, d, this.up)
+    }
+    if (t.closest('.dock-mix')) {
+      const d = this.spots[this.picked]?.d
+      if (!d) return
+      if (!combine(g, d)) return this.no(this.mix, `Not enough of the same drone to upgrade ${card(d).name}.`)
+      return this.raised(g, d, this.mix)
     }
     if (t.closest('.dock-clear')) {
+      this.coming = undefined
       const n = stowAll(g)
       return n ? this.done('Every drone is with your spares.') : this.no(this.clear, 'None can be taken out now.')
     }
@@ -218,6 +227,22 @@ export class Hangar {
     this.pick(i)
   }
 
+  // A level more, by either way.
+  private raised(g: Run, d: Drone, by: HTMLButtonElement) {
+    // Seen on the drone itself once the game goes on.
+    g.ring(d.p, 0xffd27a, 1.7, 0.7)
+    g.sparks(d.p, 0xffd27a, 18, 4)
+    const here = document.activeElement === by
+    this.build()
+    this.said(`${card(d).name} is level ${d.level}.`, true)
+    const el = this.tiles[this.picked]
+    el?.animate?.([{ scale: '0.95' }, { scale: '1.05', offset: 0.45 }, { scale: '1' }], {
+      duration: 320,
+      easing: 'ease-out',
+    })
+    if (by.hidden && here) el?.focus({ preventScroll: true })
+  }
+
   // Laid out again, with the drone it was about still open.
   private done(text: string, d?: Drone) {
     const keys = this.root.contains(document.activeElement)
@@ -234,6 +259,16 @@ export class Hangar {
       easing: 'ease-out',
     })
   }
+}
+
+/** Which drones combining would use up, in a few words: "1 spare", "2 flying", "1 level 2 spare". */
+function usedUp(g: Run, used: Drone[]) {
+  const spare = used.filter((d) => g.hold.includes(d)).length,
+    flying = used.length - spare,
+    level = used[0].level > 1 ? `level ${used[0].level} ` : ''
+  return [spare && `${spare} ${level}${spare > 1 ? 'spares' : 'spare'}`, flying && `${flying} ${level}flying`]
+    .filter(Boolean)
+    .join(', ')
 }
 
 function tile({ slot, d }: Spot, i: number, full: number) {

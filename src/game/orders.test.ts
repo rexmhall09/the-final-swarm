@@ -1,7 +1,8 @@
 import { Bot } from './ids'
 import { expect, test } from 'bun:test'
 import { V, bearing, distance } from './math'
-import { command, LEASH, sighted, suggested } from './orders'
+import { equip, stow } from './loadout'
+import { command, keep, LEASH, sighted, suggested, unleash } from './orders'
 import { type Enemy, idle, type Intent, Run } from './session'
 import { moor } from './surface'
 import { tick } from './tick'
@@ -138,5 +139,27 @@ test('the ones that dive, flock, burn, land, drag and flail go where they are se
     quiet(g, [near, far, by], i, 420)
     expect([type, near.life]).toEqual([type, near.max])
     expect([type, distance(g.fleet[0].p, post) < 14]).toEqual([type, true])
+  }
+})
+
+test('a drone flown after the Remnant has woken goes after it, unless it has been called back', () => {
+  for (const called of [false, true]) {
+    const g = open()
+    const e = foe(g, 12, 0, 'Remnant')
+    unleash(g, e)
+    keep(g)
+    expect(g.order).toBe('follow')
+    if (called) command(g, 'follow')
+    const d = g.companion(Bot.Gunner, g.chest)
+    keep(g)
+    expect([g.order, g.prey === e]).toEqual(called ? ['follow', false] : ['attack', true])
+    if (called) continue
+    // Taken out and flown again, it goes back to it.
+    stow(g, d)
+    keep(g)
+    expect(g.order).toBe('follow')
+    equip(g, d)
+    keep(g)
+    expect(g.order).toBe('attack')
   }
 })

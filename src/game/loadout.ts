@@ -1,6 +1,6 @@
 import { Bot } from './ids'
 import { bots, families, family, type Family, rarity, rarityOrder, relic } from './catalog'
-import { wards } from './levels'
+import { bubble, wards } from './levels'
 import type { Drone, Run } from './session'
 
 // The loadout: every drone the run owns is either flying with the scavenger (the fleet, as many as there are slots)
@@ -9,8 +9,10 @@ import type { Drone, Run } from './session'
 
 /** How fast a stowed drone mends, in health a second. */
 export const MEND = 6
+/** The most of a shield a Warden fills. */
+export const WARDED = 40
 
-type Loadout = Pick<Run, 'fleet' | 'hold' | 'counts' | 'cap' | 'aloft' | 'p' | 'ward'>
+type Loadout = Pick<Run, 'fleet' | 'hold' | 'counts' | 'cap' | 'aloft' | 'p' | 'ward' | 'shield'>
 
 /** Takes a stowed drone out of the hold to fly, if a slot is free. */
 export function equip(g: Loadout, d: Drone) {
@@ -36,6 +38,12 @@ export function stow(g: Loadout, d: Drone) {
   g.counts[d.type]--
   d.holding = d.snared = false
   if (d.type === Bot.Barrier) g.ward = Math.min(g.ward, wards(g))
+  // Its bubble goes with it, down to what the others hold or a Warden may have added.
+  if (d.type === Bot.Shield)
+    g.shield = Math.min(
+      g.shield,
+      Math.max(bubble(g), g.fleet.some((o) => o.type === Bot.Warden && o.hp > 0) ? WARDED : 0),
+    )
   g.hold.push(d)
   return true
 }

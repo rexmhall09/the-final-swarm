@@ -19,7 +19,7 @@ const FIELD = 48
 const NEAR = FIELD + 12
 /** Seconds before the next pack, once the last is down, so there is time to turn round. */
 const BREATH = 2.5
-/** Seconds after which the fight goes on, whatever is still about. */
+/** Seconds without an attack or a hit after which the fight goes on, whatever is still about. */
 const PATIENCE = 45
 /** How many of the upgrade a pick gives. A drone slot is worth more, and comes singly. */
 export const handful = (n: number) => (n === Up.MoreDroneSlots ? 1 : 2)
@@ -64,10 +64,11 @@ export function ring(g: Run, l: Loot) {
   g.tell('The alarm is ringing. Machines are coming', 3.5)
 }
 /** What is still fighting round the post. */
-const fighting = (g: Run, l: Loot) =>
+const fighters = (g: Run, l: Loot) =>
   g.foes.filter(
     (e) => e.life > 0 && !e.boss && e.alert && e.type !== 'Harvester' && e.type !== 'Sea' && distance(e.p, l.p) < FIELD,
-  ).length
+  )
+const fighting = (g: Run, l: Loot) => fighters(g, l).length
 
 type Place = (g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcement?: boolean) => void
 
@@ -90,7 +91,8 @@ export function siege(g: Run, place: Place, dt = 0) {
   if (!l) return false
   // A post only counts time spent fighting here. The other post keeps its own clock.
   l.age += dt
-  // One that hangs back too long does not hold up the rest.
+  // One that hangs back too long does not hold up the rest. While any attacks, or is being hit, none is hanging back.
+  if (l.age > BREATH && fighters(g, l).some((e) => e.action !== 'none' || g.t - e.lastHit < 0.5)) l.age = BREATH
   if (l.age < BREATH || (l.age < PATIENCE && fighting(g, l))) return true
   if (l.n > 0) call(g, l, place)
   else pay(g, l)
@@ -137,7 +139,7 @@ function pay(g: Run, l: Loot) {
     g.drop(g.map.footing(at) ?? at, 'Pick', n)
     g.stock[g.stock.length - 1].placed = true
   })
-  g.cue('breach', l.p, 0.8)
+  g.cue('open', l.p)
   g.ring(l.p, 0xffda77, 12, 1)
   g.wave = max(g.wave, 14)
   g.tell('Choose one upgrade', 4)

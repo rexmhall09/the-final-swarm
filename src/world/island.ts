@@ -792,7 +792,7 @@ export function island() {
   ])
     m.prop('stones', x, s, 1, 1.1, 2.6, yaw)
   m.cache([-4.4, 462.4, 'Upgrade', Up.StrongerHeavyShot, 5], [-8.9, 466.9, 'Repair', Bot.Anchor, 0.45])
-  m.camp([5, 452, 'Golem'], [-14, 454, 'Crawler', 4], [-9.2, 463.4, 'Crate', 1, 0.8], [-13.6, 470.8, 'Crate', 1, 0.8])
+  m.camp([5, 452, 'Golem'], [-14, 454, 'Crawler', 4], [-9.2, 463.4, 'Crate', 1, 0.8], [-12, 474, 'Crate', 1, 0.8])
   // On the high ground west of the lower hold, over the rim of the crag: the bones of something that swam here once, its
   // open mouth to the climb up. The company has only just started on it.
   m.prop('leviathan', -105, 171, 11, 9, 45, -1.4, false, 33.6)

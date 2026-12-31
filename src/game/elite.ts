@@ -2,10 +2,10 @@ import { Bot, Up } from './ids'
 import { GROWTH } from './catalog'
 import { V, PI, atan2, bearing, clamp, cos, distance, heading, max, min, plus, sin } from './math'
 import { haul } from './encounters'
-import { better, master } from './levels'
+import { better, master, trick } from './levels'
 import { hub, LEASH } from './orders'
 import { bonus } from './teams'
-import type { Drone, Enemy, Run } from './session'
+import { type Drone, type Enemy, type Run, spared } from './session'
 
 // The ten drones only the shop offers, one taken free at each crossing. Each does one thing no ordinary drone
 // does, or does it far harder: strong enough to be worth the choice, never enough to play the run alone. They are
@@ -84,7 +84,7 @@ export function mind(d: Drone) {
 
 /** How long a Kiln's fire burns, how far it reaches, and the fires burning now: where, and how long each has left. */
 export const BLAZE = 4
-const fire = (d: Drone) => (master(d) ? 6 : 4)
+const fire = (d: Drone) => trick(d, 4, 6, 8)
 export const blazes = (g: Run) =>
   g.fleet.flatMap((d) => {
     const m = d.type === Bot.Kiln && d.hp > 0 ? minds.get(d) : undefined
@@ -125,16 +125,17 @@ function gannet(g: Run, d: Drone) {
   let e = ordered(g, d)
   if (!e)
     for (const o of g.foes)
-      if (o.life > 0 && !o.hidden && distance(o.p, at) < r && (!e || o.life > e.life) && sight(g, d.p, o)) e = o
+      if (o.life > 0 && !o.hidden && !spared(o) && distance(o.p, at) < r && (!e || o.life > e.life) && sight(g, d.p, o))
+        e = o
   if (!e) {
     d.cd = 0.25
     return
   }
   if (jammed(g, d)) return
-  // At level 3 it turns and comes straight back through before it rests.
+  // At level 3 it turns and comes straight back through before it rests, and at level 5 once more.
   const m = mind(d)
-  m.dashing = master(d) && !m.dashing
-  d.cd = m.dashing ? 0.4 : 2.6 / rate(g)
+  m.tick = m.tick + 1 < trick(d, 1, 2, 3) ? m.tick + 1 : 0
+  d.cd = m.tick ? 0.4 : 2.6 / rate(g)
   const start = d.p.clone(),
     toward = e.p.clone().sub(start).normalize(),
     end = e.p.clone().addScaledVector(toward, e.size + 1)
@@ -162,8 +163,8 @@ function flock(g: Run, d: Drone) {
   const list = prey
     ? [prey]
     : around(g, at, r)
-        .filter((e) => sight(g, d.p, e))
-        .slice(0, master(d) ? 9 : 6)
+        .filter((e) => !spared(e) && sight(g, d.p, e))
+        .slice(0, trick(d, 6, 9, 12))
   if (!list.length) {
     d.cd = 0.2
     return
@@ -171,7 +172,7 @@ function flock(g: Run, d: Drone) {
   if (jammed(g, d)) return
   d.cd = 1.3 / rate(g)
   const k = might(g, d),
-    darts = master(d) ? 9 : 6
+    darts = trick(d, 6, 9, 12)
   face(d, list[0].p)
   for (let i = 0; i < (prey ? darts : min(darts, list.length * (darts / 3))); i++) {
     const e = list[i % list.length],
@@ -195,7 +196,7 @@ function kiln(g: Run, d: Drone, m: Mind, dt: number) {
       m.tick = 0.25
       const k = might(g, d) * 0.25
       for (const e of around(g, m.at, fire(d)))
-        if (!e.flying && Math.abs(e.p.y - m.at.y) < 4.5) g.hit(e, (e.boss ? 11 : 22) * k, m.at, false, false, true)
+        if (!e.flying && Math.abs(e.p.y - m.at.y) < 4.5) g.hit(e, (e.boss ? 11 : 22) * k, m.at)
     }
     return
   }
@@ -205,7 +206,7 @@ function kiln(g: Run, d: Drone, m: Mind, dt: number) {
     most = best && !best.flying ? 1e9 : 0
   if (best?.flying) best = undefined
   for (const e of around(g, at, r)) {
-    if (e.flying || !sight(g, d.p, e)) continue
+    if (e.flying || spared(e) || !sight(g, d.p, e)) continue
     let n = 0
     for (const o of g.foes) if (!o.flying && o.life > 0 && !o.hidden && distance(o.p, e.p) < fire(d)) n++
     if (n > most) {
@@ -293,9 +294,10 @@ function cairn(g: Run, d: Drone, m: Mind, dt: number) {
       g.ring(m.at, stone, 1.6, 0.4)
       g.cue('land', m.at, 0.5)
       if (master(d)) {
-        g.ring(m.at, stone, 5, 0.45)
+        const r = trick(d, 5, 5, 10)
+        g.ring(m.at, stone, r, 0.45)
         g.cue('shock', m.at, 0.5)
-        for (const e of around(g, m.at, 5)) if (!e.boss) e.stun = max(e.stun, 1.6)
+        for (const e of around(g, m.at, r)) if (!e.boss) e.stun = max(e.stun, 1.6)
       }
     }
   }
@@ -323,7 +325,7 @@ function cairn(g: Run, d: Drone, m: Mind, dt: number) {
 function lodestone(g: Run, d: Drone) {
   if (d.cd > 0) return
   const { at, r } = beat(g, 16)
-  const near = around(g, at, r).filter((e) => e.alert && sight(g, d.p, e))
+  const near = around(g, at, r).filter((e) => e.alert && !spared(e) && sight(g, d.p, e))
   if (near.length < 2) {
     d.cd = 0.3
     return
@@ -344,7 +346,7 @@ function lodestone(g: Run, d: Drone) {
     e.pin = max(e.pin, 1.4)
     e.stun = max(e.stun, 0.6)
     // Its strength goes into how often it pulls, not how hard, until level 3 crushes the knot.
-    g.hit(e, ((master(d) ? 70 : 10) * might(g, d)) / better(d), d.p)
+    g.hit(e, (trick(d, 10, 70, 140) * might(g, d)) / better(d), d.p)
   }
   face(d, knot)
   g.ring(plus(knot, 0, g.map.ground(knot.x, knot.z) - knot.y + 0.2), lode, 4.5, 0.6)
@@ -361,9 +363,9 @@ function hearth(g: Run, d: Drone, m: Mind, dt: number) {
     if (m.left % 0.3 < dt) g.beam(d.p, g.chest, mint, 0.07, 0.3)
     return
   }
-  if (d.cd > 0 || g.hp <= 0 || g.hp >= g.maxHP / 3) return
+  if (d.cd > 0 || g.hp <= 0 || g.hp >= g.maxHP / trick(d, 3, 3, 2)) return
   m.left = 1.5
-  d.cd = d.level > 1 ? 30 : 45
+  d.cd = d.level > 3 ? 20 : d.level > 1 ? 30 : 45
   g.ring(g.chest, mint, 3, 0.7)
   g.sparks(g.chest, mint, 20, 4)
   g.cue('heal', d.p, 1)
@@ -377,7 +379,8 @@ function bothy(g: Run, d: Drone, m: Mind, dt: number) {
     m.left -= dt
     m.tick -= dt
     d.pulse = 1
-    if (master(d) && g.hp > 0) g.hp = min(g.maxHP, g.hp + dt * g.maxHP * 0.04 * bonus(g, 'care', 1.5))
+    if (master(d) && g.hp > 0)
+      g.hp = min(g.maxHP, g.hp + dt * g.maxHP * trick(d, 0, 0.04, 0.08) * bonus(g, 'care', 1.5))
     for (const b of g.projectiles)
       if (b.life > 0 && b.p.distanceTo(chest) < 4.6) {
         b.life = -1
@@ -420,7 +423,7 @@ function swift(g: Run, d: Drone, m: Mind, dt: number) {
     if (m.cut.has(e) || Math.abs(e.p.y - g.p.y) > 3) continue
     m.cut.add(e)
     g.hit(e, (e.boss ? e.max * 0.001 : 40) * might(g, d), g.p)
-    if (master(d) && !e.boss) e.stun = max(e.stun, 1.2)
+    if (master(d) && !e.boss) e.stun = max(e.stun, trick(d, 0, 1.2, 2.4))
     g.beam(g.chest, e.p, wind, 0.05, 0.14)
     g.sparks(e.p, wind, 10, 5)
     face(d, e.p)
@@ -445,8 +448,8 @@ function pick(g: Run, d: Drone, m: Mind) {
     m.seen.add(e)
     if (distance(e.p, g.p) > 30 || g.map.ground(e.p.x, e.p.z) < -5) continue
     g.drop(plus(e.p, 0.5, 0, -0.4), 'Scrap')
-    if (master(d)) g.drop(plus(e.p, 0.4, 0, 0.6), 'Scrap')
-    if (g.rnd() < (d.level > 1 ? 0.4 : 0.2)) g.drop(plus(e.p, -0.5, 0, 0.4), 'Cell')
+    for (let i = trick(d, 0, 1, 2); i > 0; i--) g.drop(plus(e.p, 0.8 - 0.4 * i, 0, 0.6), 'Scrap')
+    if (g.rnd() < (d.level > 3 ? 0.6 : d.level > 1 ? 0.4 : 0.2)) g.drop(plus(e.p, -0.5, 0, 0.4), 'Cell')
     g.beam(d.p, e.p, magpie, 0.025, 0.25)
     d.pulse = 1
   }

@@ -126,3 +126,18 @@ test('the tutorial never substitutes a later crate when the first was taken befo
   resumed.update(g)
   expect(resumed.at).toBeGreaterThan(8)
 })
+
+test('a lesson gone back to from the main menu keeps the scout that was hanging there', () => {
+  const { g, l } = begin()
+  g.p.z -= 6
+  l.update(g)
+  l.resume(g, 2)
+  l.update(g)
+  const scouts = () => g.foes.filter((e) => e.tame && e.life > 0)
+  expect(scouts().length).toBe(1)
+  const back = new Lesson(g)
+  back.resume(g, l.at, l.practice)
+  back.update(g)
+  expect(scouts().length).toBe(1)
+  expect(back.target(g)).toBe(scouts()[0].p)
+})

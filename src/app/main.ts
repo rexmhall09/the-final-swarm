@@ -220,7 +220,7 @@ function turnTeach() {
   ui.setTeach(teaching)
   // Turned off in the village it waits where it was, and carries on from there if it is turned on again.
   taught = false
-  if (!lesson && g.t) learn()
+  if (!lesson && g.t) carryOn()
   try {
     localStorage.setItem('final-swarm-tutorial', teaching ? 'on' : 'off')
   } catch {
@@ -228,6 +228,14 @@ function turnTeach() {
   }
 }
 const learn = () => void (lesson = teaching && !taught && !g.area ? new Lesson(g) : undefined)
+// A run gone back to with the tutorial off keeps the step it was at, for when it is turned on again.
+let left: Pick<Kept, 'lesson' | 'practice'> | undefined
+function carryOn() {
+  learn()
+  if (!lesson || left?.lesson === undefined) return
+  lesson.resume(g, left.lesson, left.practice)
+  left = undefined
+}
 function instruct() {
   if (!lesson || !teaching) return
   if (lesson.update(g)) g.cue('ready', g.p, 0.6)
@@ -240,9 +248,10 @@ window.addEventListener('keydown', (e) => {
   // In play the controls see to these themselves.
   if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || mode !== 'pause') return
   const a = actionOf(controls.setup, codeOf(e.code))
-  if (a !== 'look' && a !== 'hide') return
+  if (a !== 'look' && a !== 'hide' && a !== 'map') return
   e.preventDefault()
   if (a === 'look') turnLook()
+  else if (a === 'map') openMap()
   else ui.hide()
 })
 
@@ -273,26 +282,30 @@ function show(next: Mode) {
 let kept: Kept | undefined
 let keptAt = 0
 let stored = false
+// The save as this tab last read or wrote it, so it can tell when another tab has played on since.
+let known: string | null = null
+// Whether the run waiting at the main menu is in the browser as it is here.
+let safe = false
 // Only a fresh write can tell the recovery screen this particular pause is saved.
 // There is no checkpoint to report on the title screen or after a run is over.
 function store(): boolean | undefined {
   if (mode !== 'play' && mode !== 'pause' && mode !== 'shop' && mode !== 'bay') return
   keptAt = performance.now()
   if (g.death || g.ending) {
-    discard()
+    settle()
     return
   }
   const text = keep(g, {
     seen: [...shop.visited],
     visit: shop.wares,
-    lesson: lesson?.at,
-    practice: lesson?.practice,
+    ...lessonNow(),
     taught,
   })
   if (!text) return false
   try {
     localStorage.setItem(KEY, text)
     stored = true
+    known = text
     return true
   } catch {
     // No storage, or none left: the run lasts as long as the tab.
@@ -304,13 +317,28 @@ function discard() {
   if (!stored) return
   stored = false
   try {
-    localStorage.removeItem(KEY)
+    // One another tab has written since is that tab's run, not this one's.
+    if (localStorage.getItem(KEY) === known) localStorage.removeItem(KEY)
+    known = null
   } catch {
     // Nothing was kept.
   }
 }
-// What the run came to, and the best one yet kept for next time.
+// Whether another tab has played on, or lost its run, since this one last looked.
+function moved() {
+  try {
+    return localStorage.getItem(KEY) !== known
+  } catch {
+    return false
+  }
+}
+// The step the tutorial is at, taught or waiting.
+const lessonNow = () => (lesson ? { lesson: lesson.at, practice: lesson.practice } : left)
+// What the run came to, and the best one yet kept for next time. Counted as the run is lost or won, not when its results
+// come up, so that closing the page in between loses nothing.
+let tallied = false
 function tally(won: boolean) {
+  tallied = true
   let old
   try {
     old = keptBest(localStorage.getItem(BEST))
@@ -324,6 +352,11 @@ function tally(won: boolean) {
   } catch {
     // The same.
   }
+}
+// A run that is lost or won: counted, and then no longer kept.
+function settle() {
+  if (!tallied) tally(!!g.ending)
+  discard()
 }
 function halt() {
   controls.stop()
@@ -353,7 +386,20 @@ function primary() {
   }
   start()
 }
+// Takes up what is in the browser now in place of what this tab had.
+function reread() {
+  stored = false
+  fresh()
+  prepare()
+}
 function start() {
+  // Another tab has played on: Continue goes on from there. If that run is over, or there was none here before, the menu
+  // shows how things stand and waits for another press.
+  if (mode === 'start' && moved()) {
+    const had = !!kept
+    reread()
+    if (!had || !kept) return menu()
+  }
   // Off the main menu: a cut, and the run fades in.
   if (title) ui.cut()
   title = false
@@ -371,8 +417,8 @@ function start() {
     }
     // The tutorial goes on from its step, unless it is off or was turned off here.
     if (back.lesson !== undefined) {
-      learn()
-      lesson?.resume(g, back.lesson, back.practice)
+      left = { lesson: back.lesson, practice: back.practice }
+      carryOn()
     }
   } else if (!g.t) learn()
   controls.begin(g)
@@ -383,6 +429,11 @@ function again() {
   if (mode !== 'pause' && !(mode === 'start' && kept)) return
   soundOn()
   heard = true
+  // Not over a run this menu has never shown.
+  if (mode === 'start' && moved()) {
+    reread()
+    return menu()
+  }
   record('restart')
   ledger.restarts++
   ledger.runs++
@@ -407,8 +458,8 @@ function menu() {
 function home() {
   if (mode !== 'pause' && mode !== 'death' && mode !== 'end') return
   if (mode === 'pause') {
-    store()
-    kept = { g, seen: [...shop.visited], lesson: lesson?.at, practice: lesson?.practice, taught }
+    safe = store() === true
+    kept = { g, seen: [...shop.visited], ...lessonNow(), taught }
   } else {
     record('restart')
     ledger.restarts++
@@ -442,8 +493,8 @@ function leave() {
 function fresh() {
   discard()
   ui.setKept()
-  lesson = undefined
-  taught = false
+  lesson = left = undefined
+  taught = tallied = false
   bay.close()
   g = new Run(maps[0]())
   shape(g)
@@ -585,14 +636,13 @@ function frame(now: number) {
     const over = outcome(mode, g)
     if (over) {
       controls.stop()
-      tally(over === 'end')
       show(over)
       record(over)
       if (over === 'death') ledger.deaths++
       else ledger.ends++
     }
   }
-  if (g.death || g.ending) discard()
+  if (g.death || g.ending) settle()
   else if (now - keptAt > 4000) store()
   view.post.final.uniforms.grey.value = g.death ? smooth(0.2, 2.2, g.death) * 0.82 : 0
   const aimed = teaching && mode === 'play' ? lesson?.target(g) : undefined
@@ -659,11 +709,12 @@ export function startGraphics() {
 // The launch screen can paint between opening the save and drawing the first frame.
 export function prepare() {
   try {
-    kept = restore(localStorage.getItem(KEY), maps)
+    known = localStorage.getItem(KEY)
+    kept = restore(known, maps)
   } catch {
     // No storage: a new run.
   }
-  stored = !!kept
+  stored = safe = !!kept
   g = kept?.g ?? new Run(maps[0]())
   if (kept) {
     shop.reset(kept.seen)
@@ -679,8 +730,9 @@ export function prepare() {
 // results of a run, or when the run could not be saved.
 function ready() {
   if (suspended || photo.active) return false
-  if (mode === 'start') return !kept || stored
+  if (mode === 'start') return !kept || safe
   if (mode === 'play') return g.active && !g.boss && g.fight <= 0 && store() === true
+  if (mode === 'pause' && (g.boss || g.fight > 0)) return false
   return (mode === 'pause' || mode === 'shop') && store() === true
 }
 

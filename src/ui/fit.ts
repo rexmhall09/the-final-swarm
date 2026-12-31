@@ -8,10 +8,16 @@ const over = (el: HTMLElement) => el.scrollHeight > el.clientHeight + 1 || el.sc
 /** Fits a sheet, one with a height it may not pass and overflow of its own, to the room it has. */
 export function fit(el: HTMLElement) {
   el.style.setProperty('zoom', '')
+  el.classList.remove('long')
   for (const level of ['0', '1', '2']) {
     el.dataset.fit = level
     if (!over(el)) return
   }
+  shrink(el, () => !over(el))
+  if (!over(el)) return
+  // More drones than any size of theirs has room for: the spares scroll by themselves, and everything else stays put.
+  el.style.setProperty('zoom', '')
+  el.classList.add('long')
   shrink(el, () => !over(el))
 }
 

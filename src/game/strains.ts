@@ -55,7 +55,7 @@ export function chosen(g: Run, e: Enemy, many: number) {
 }
 /** The heavy shot goes through armour: whatever is left of it comes off. */
 export const crack = (e: Enemy) => {
-  if (e.type === 'Stone') e.cracked = true
+  if (e.type === 'Stone' && e.still) e.cracked = true
   if (e.shell) e.shell = 0.001
 }
 /** What a blow leaves for the body under the armour: nothing while it holds. */
@@ -128,7 +128,7 @@ export function fallen(g: Run, e: Enemy) {
   if (e.strain === 'burning') {
     const at = e.p.clone()
     at.y = g.map.floorBelow(at.x, at.y + 0.3, at.z) + 0.1
-    zone(g, 'blast', at, at, 3.6, 11, 0.95, 0.35)
+    zone(g, 'blast', at, at, 3.6, 11, 0.95, 0.35, 0, named(e))
     g.cue('hot', e.p, 1)
   } else if (e.strain === 'splitting') {
     // The body comes apart and the halves are thrown clear to either side of the scavenger, so there are two to see.

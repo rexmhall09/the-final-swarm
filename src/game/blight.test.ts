@@ -98,6 +98,15 @@ test('bringing a harvester down frees its land, heals who stands there, and the 
   expect(front(g.rigs[0])).toBeGreaterThan(5)
 })
 
+test('the sound of the ship coming apart is kept for the ending', () => {
+  const g = rigged()
+  for (const e of [...g.foes]) g.hit(e, 1e6, g.p)
+  expect(g.rigs.every((r) => r.freed >= 0)).toBe(true)
+  const heard = g.sounds.map((s) => s.kind)
+  expect(heard).toContain('collapse')
+  expect(heard).not.toContain('breach')
+})
+
 test('a harvester left far behind keeps working, and what was freed is still free after the tab is closed', () => {
   const g = rigged()
   g.immune = 1e9
@@ -122,4 +131,28 @@ test('a guardian whose land has been freed is weaker', () => {
   expect(life(all) / life(0)).toBeCloseTo(1 - STARVED)
   expect(life(1)).toBeLessThan(life(0))
   expect(life(1)).toBeGreaterThan(life(all))
+})
+
+test('land freed during the guardian’s fight weakens it there and then, and nothing is said of one already down', () => {
+  const g = new Run(moor(), 5),
+    b = g.guardian!
+  g.rouse(b)
+  b.life = b.max / 2
+  const whole = b.max,
+    rig = () =>
+      g.spawn('Harvester', plus(g.map.at(g.rigs.find((r) => r.freed < 0)!.x, -g.rigs.find((r) => r.freed < 0)!.z)))
+  g.hit(rig(), 1e6, g.p)
+  expect(b.max / whole).toBeCloseTo(1 - STARVED / 6)
+  expect(b.life / b.max).toBeCloseTo(0.5)
+  expect(g.notice).toContain('weaker')
+  // Woken again it is measured the same, not weakened twice.
+  g.rouse(b)
+  expect(b.max / whole).toBeCloseTo(1 - STARVED / 6)
+  b.life = 0
+  g.clear = true
+  while (g.rigs.some((r) => r.freed < 0)) {
+    g.hit(rig(), 1e6, g.p)
+    expect(g.notice).toContain('free')
+    expect(g.notice).not.toContain('weaker')
+  }
 })

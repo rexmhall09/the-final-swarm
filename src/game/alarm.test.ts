@@ -60,6 +60,8 @@ for (const build of areas)
     director(g, 0.02)
     const picks = g.stock.filter((l) => l.kind === 'Pick')
     expect(picks.length).toBe(3)
+    // The sound of the ship coming apart is kept for the ending.
+    expect(g.sounds.some((s) => s.kind === 'breach')).toBe(false)
     expect(new Set(picks.map((l) => l.n)).size).toBe(3)
     // Each can be reached, and stands clear of the others.
     for (const p of picks) for (const q of picks) if (p !== q) expect(distance(p.p, q.p)).toBeGreaterThan(1.5)
@@ -134,4 +136,20 @@ test('what a post says before it is rung, and what a pick gives', () => {
   // A slot is worth two of anything else.
   expect(handful(11)).toBe(1)
   expect(new Set(pools.flat()).size).toBe(pools.flat().length)
+})
+
+test('a pack that keeps attacking holds the fight up, and one that hangs back does so for only so long', () => {
+  for (const attacks of [true, false]) {
+    const { g, l } = at(moor)
+    g.t = 60
+    g.acquire(l)
+    l.age = 9
+    director(g, 0.02)
+    expect(l.n).toBe(PACKS - 1)
+    for (let i = 0; i < 60; i++) {
+      for (const e of g.foes) e.action = attacks && i % 5 === 0 ? 'volley' : 'none'
+      siege(g, () => {}, 1)
+    }
+    expect(l.n).toBe(attacks ? PACKS - 1 : 0)
+  }
 })

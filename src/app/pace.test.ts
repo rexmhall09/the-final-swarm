@@ -63,3 +63,18 @@ test('a screen that shows frames at its own beat does not hide that fewer pixels
   run(p, 30, cost)
   expect(cost(p.scale)).toBeCloseTo(1 / 60)
 })
+
+test('one slow spell that was not the drawing’s doing does not stop it adjusting for good', () => {
+  const p = new Pace(),
+    // As a 60 Hz screen shows them: each frame at the next beat after the script and the picture are both done.
+    beat = (x: number) => Math.ceil(x * 60 - 1e-9) / 60,
+    screen = (script: number, picture: number) => (s: number) => beat(Math.max(script, picture * s * s))
+  run(p, 60, screen(0.008, 0.02))
+  run(p, 30, screen(0.03, 0.02))
+  run(p, 600, screen(0.008, 0.008))
+  expect(p.scale).toBe(1)
+  // A heavier place further on, where fewer pixels are what it takes.
+  const heavy = screen(0.008, 0.025)
+  run(p, 60, heavy)
+  expect(heavy(p.scale)).toBeLessThan(1 / 57)
+})

@@ -1,4 +1,4 @@
-import { Up } from './ids'
+import { Bot, Up } from './ids'
 import { expect, test } from 'bun:test'
 import {
   bots,
@@ -28,6 +28,9 @@ import {
   stowAll,
   swap,
 } from './loadout'
+import { bubble } from './levels'
+import { V } from './math'
+import { fleet } from './scavenger'
 import { type Drone, Run } from './session'
 import { moor } from './surface'
 
@@ -185,4 +188,45 @@ test('every drone has a rarity that follows where it comes from, and the hold li
   const hold = [0, 27, 1, 21, 3].map((type) => ({ type }) as Drone)
   expect(ranked(hold).map((d) => rarity(d.type))).toEqual(['legendary', 'rare', 'uncommon', 'common', 'common'])
   expect(hold[0].type).toBe(0)
+})
+
+test('a Salvage team’s extra scrap comes with what its drones bring in, too', () => {
+  const fetched = (n: number) => {
+    const g = new Run(moor(), 7)
+    g.p.copy(g.map.along(60))
+    g.camps = []
+    g.foes = []
+    g.stock = []
+    g.scrap = 0
+    for (let i = 0; i < n; i++) g.companion(Bot.Salvage, g.chest)
+    g.drop(g.p.clone().add(new V(7, 0, 0)), 'Scrap')
+    for (let i = 0; i < 240 && g.stock.length; i++) {
+      for (const l of g.stock) l.age += 1 / 60
+      fleet(g, 1 / 60)
+    }
+    return g.scrap
+  }
+  expect([fetched(1), fetched(3)]).toEqual([1, 2])
+})
+
+test('a bubble goes with the Shields that held it, but for what a Warden may have added', () => {
+  const filled = (...others: number[]) => {
+    const g = new Run(moor(), 7)
+    g.u[Up.MoreDroneSlots] = 9
+    const shields = [1, 2, 3].map(() => g.companion(Bot.Shield, g.chest))
+    for (const n of others) g.companion(n, g.chest)
+    g.shield = bubble(g)
+    return { g, shields }
+  }
+  const { g, shields } = filled()
+  expect(g.shield).toBe(84)
+  stow(g, shields[0])
+  expect(g.shield).toBe(56)
+  stow(g, shields[1])
+  stow(g, shields[2])
+  expect(g.shield).toBe(0)
+  const w = filled(Bot.Warden)
+  stowAll(w.g)
+  // The Warden went last: what it might have added was still there as the Shields went.
+  expect(w.g.shield).toBe(40)
 })
