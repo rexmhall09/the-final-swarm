@@ -449,9 +449,8 @@ function double(g: Run, e: Enemy, dt: number) {
     g.ring(e.p, 0xffb35c, 1.6, 0.28)
     g.cue('dash', e.p, 0.7)
   }
-  e.dodge = max(0, (e.dodge ?? 0) - dt)
   const speed = min(9, v.length())
-  if (e.dodge > 0) pursue(g, e, dt, 21, speed > 1 ? atan2(v.x, -v.z) : e.yaw + 1.57)
+  if (slips(e)) pursue(g, e, dt, 21, speed > 1 ? atan2(v.x, -v.z) : e.yaw + 1.57)
   else if (speed > 0.8) pursue(g, e, dt, speed * 0.9, atan2(v.x, -v.z))
   else if (!sees || d > 20) pursue(g, e, dt, 3.4, bearing(e.p, g.p))
   // It jumps when they do.
@@ -492,6 +491,19 @@ function unmask(g: Run, e: Enemy) {
   e.bare = BARE
   warn(g, e)
 }
+// Whoever has seen through it can shoot it there and then, as it takes aim too. Drones never do.
+function exposed(g: Run, e: Enemy) {
+  if (g.recoil <= 0.86) return false
+  const line = heading(g.viewYaw, g.viewPitch),
+    to = e.p.clone().sub(g.eye),
+    along = to.dot(line)
+  if (along <= 0 || to.addScaledVector(line, -along).length() >= 0.75) return false
+  unmask(g, e)
+  e.stun = 1
+  g.hit(e, 60, g.chest, true)
+  g.cue('break', e.p, 0.8)
+  return true
+}
 function traitor(g: Run, e: Enemy, dt: number) {
   const swoop = (to: V, k: number) => {
     // Never through a wall: over the scavenger's head if where it would be is out of sight of them.
@@ -511,6 +523,7 @@ function traitor(g: Run, e: Enemy, dt: number) {
       swoop(plus(g.p, 1.9 * sin(back + 0.35), 2.25, -1.9 * cos(back + 0.35)), 9)
       e.aim = bearing(e.p, g.p)
       e.target.copy(g.chest)
+      if (exposed(g, e)) recover(e, BARE)
       return
     }
     // Three, one after another: a dash lets them all go by.
@@ -529,19 +542,7 @@ function traitor(g: Run, e: Enemy, dt: number) {
     const a = back + (e.uid % 2 ? 1.05 : -1.05)
     swoop(plus(g.p, 2.5 * sin(a), 2.35 + 0.16 * sin(g.t * 2.1 + e.seed), -2.5 * cos(a)), 3.4)
     e.yaw += arc(e.yaw, g.viewYaw) * clamp(dt * 5)
-    // Whoever has seen through it can shoot it there and then. Drones never do.
-    if (g.recoil > 0.86) {
-      const line = heading(g.viewYaw, g.viewPitch),
-        to = e.p.clone().sub(g.eye),
-        along = to.dot(line)
-      if (along > 0 && to.addScaledVector(line, -along).length() < 0.75) {
-        unmask(g, e)
-        e.stun = 1
-        g.hit(e, 60, g.chest, true)
-        g.cue('break', e.p, 0.8)
-        return
-      }
-    }
+    if (exposed(g, e)) return
     if (e.cd <= 0 && !g.death && g.dash <= 0) {
       begin(g, e, 'volley', 0.95, 0.5, g.chest, 'ready')
       e.cycle = 0

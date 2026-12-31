@@ -72,12 +72,15 @@ function airborne(e: Enemy) {
   return (aloft.get(e) ?? 0) > 1.15 - 0.25 * e.phase
 }
 
+/** The guardian whose ground this is, by name. */
+const owner = (g: Run) => (g.boss ? named(g.boss) : '')
+
 // A pillar: marked on the ground under where it will burst, then a column of fire as tall as a Lift drone carries,
 // so it catches the scavenger on the ground or over it. Step or dash out of the circle.
-function pillar(g: Run, at: V, r: number, power: number, warn: number, own = true) {
+function pillar(g: Run, at: V, r: number, power: number, warn: number, own = true, by = owner(g)) {
   const q = aimFoot(g, at)
   if (q.y < -4) return
-  zone(g, 'blast', q, plus(q, 0, 9), r, power * (own ? dread(g) : 1), warn, 0.39)
+  zone(g, 'blast', q, plus(q, 0, 9), r, power * (own ? dread(g) : 1), warn, 0.39, 0, by)
   // Seen from the air the mark on the ground is easy to miss: a thin line stands up out of it.
   if (lift(g) > 2) g.beam(plus(q, 0, 0.3), plus(q, 0, 11), ember, 0.07, warn)
 }
@@ -87,7 +90,18 @@ function lance(g: Run, from: V, at: V, width: number, power: number, warn: numbe
   const dir = at.clone().sub(from)
   if (dir.lengthSq() < 0.01) return
   dir.normalize()
-  zone(g, 'ray', from, from.clone().addScaledVector(dir, ARENA * 2), width, power * dread(g), warn, duration)
+  zone(
+    g,
+    'ray',
+    from,
+    from.clone().addScaledVector(dir, ARENA * 2),
+    width,
+    power * dread(g),
+    warn,
+    duration,
+    0,
+    owner(g),
+  )
 }
 // The Lift drones carrying the scavenger lose their hold, and stay spent until the scavenger lands.
 function grounding(g: Run, from: V, reach = 70) {
@@ -216,8 +230,8 @@ export function crossing(g: Run, e: Enemy, dt: number) {
     // It rears and spits into the sea round the causeway: the water bursts up where the scavenger stands and
     // where they are going.
     if (f >= 0 && beat(e, f, 3)) {
-      pillar(g, ahead(g, 0.25), 2.5, 9.5, 0.9, false)
-      pillar(g, ahead(g, 1.1), 2.5, 9.5, 1.05, false)
+      pillar(g, ahead(g, 0.25), 2.5, 9.5, 0.9, false, named(e))
+      pillar(g, ahead(g, 1.1), 2.5, 9.5, 1.05, false, named(e))
       g.cue('splash', e.p, 1.2)
     }
     if (f >= 1) recover(e, 1.5)
@@ -229,11 +243,11 @@ export function crossing(g: Run, e: Enemy, dt: number) {
       if (e.elapsed < e.windup * 0.6) e.target.copy(aimFoot(g, g.p))
       // Once it has picked its spot, the spot is marked and fills until the arm comes down.
       else if (e.elapsed - dt < e.windup * 0.6)
-        zone(g, 'blast', e.target, plus(e.target, 0, 3), 3.4, 14, e.windup - e.elapsed, 0.3)
+        zone(g, 'blast', e.target, plus(e.target, 0, 3), 3.4, 14, e.windup - e.elapsed, 0.3, 0, named(e))
       return
     }
     if (beat(e, f, 1)) {
-      zone(g, 'wave', e.target, e.target, 16, 8, 0.08, 16 / 11)
+      zone(g, 'wave', e.target, e.target, 16, 8, 0.08, 16 / 11, 0, named(e))
       g.cue('blast', e.target, 1.3)
       g.sparks(e.target, 0x87f4ea, 30, 8)
       g.shake = max(g.shake, 0.18)
@@ -293,7 +307,7 @@ const floorOf = (e: Enemy) => (e.mobile ? e.p.y : e.home.y) - e.height
 const over = (g: Run, e: Enemy) => g.p.y - floorOf(e)
 function groundRing(g: Run, e: Enemy, reach: number, power: number, speed: number) {
   const q = aimFoot(g, e.p)
-  zone(g, 'wave', q, q, reach, power * dread(g), 0.12, reach / speed)
+  zone(g, 'wave', q, q, reach, power * dread(g), 0.12, reach / speed, 0, named(e))
   g.cue('shock', e.p)
   g.sparks(q, 0xffa354, 36, 9)
 }
@@ -303,7 +317,7 @@ function ray(g: Run, e: Enemy, offset: number, width: number, power: number, del
     p = new V(e.p.x, floorOf(e) + high, e.p.z),
     q = p.clone().addScaledVector(heading(a), ARENA + 8)
   if (g.area < Area.Halls) q.y = g.map.ground(q.x, q.z) + high
-  zone(g, sweep ? 'sweep' : 'ray', p, q, width, power * dread(g), delay, sweep ? 2.21 : 0.48, sweep)
+  zone(g, sweep ? 'sweep' : 'ray', p, q, width, power * dread(g), delay, sweep ? 2.21 : 0.48, sweep, named(e))
 }
 // Beyond this a guardian that cannot walk throws its ground at the scavenger, and a walking one does the same to
 // a scavenger hiding from it behind cover: no corner of a closed ground is safe to stand in.
@@ -732,7 +746,7 @@ export function guardian(g: Run, e: Enemy, dt: number) {
           from.set(g.p.x, 1.19, e.home.z - 23)
           to.set(g.p.x, 1.19, e.home.z + 37)
         }
-        zone(g, 'wall', from, to, 5.36, 9.8 * dread(g), 1.66, 4.18)
+        zone(g, 'wall', from, to, 5.36, 9.8 * dread(g), 1.66, 4.18, 0, named(e))
       }
       break
     case 'flood':

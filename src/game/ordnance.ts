@@ -80,6 +80,7 @@ export function zone(
   warn: number,
   duration: number,
   angle = 0,
+  by = '',
 ) {
   g.hazards.push({
     kind,
@@ -92,6 +93,7 @@ export function zone(
     duration,
     hit: false,
     angle,
+    by,
   })
 }
 export function impact(g: Run, e: Enemy, range: number, damage: number, stagger: number, origin = e.p) {
@@ -246,12 +248,14 @@ export function rounds(g: Run, dt: number) {
     b.p.addScaledVector(b.v, dt)
     const wall = g.map.trace(before, b.p, b.radius * 0.48)
     const cold = b.style === 'ice'
-    if (wall < 1) {
-      g.sparks(before.lerp(b.p, wall), cold ? frost : red, 5, 3.4)
-      continue
+    // It goes as far as the wall, and hits whatever stands in front of that first.
+    if (wall < 1) b.p.lerpVectors(before, b.p, wall)
+    const fly = () => {
+      if (wall < 1) g.sparks(b.p, cold ? frost : red, 5, 3.4)
+      else g.projectiles[keep++] = b
     }
     if (b.p.distanceToSquared(chest) > 100) {
-      g.projectiles[keep++] = b
+      fly()
       continue
     }
     // The Barrier holds only so many at once: a guardian's fire wears it down twice as fast.
@@ -286,7 +290,7 @@ export function rounds(g: Run, dt: number) {
       g.sparks(point, cold ? frost : red, 7)
       continue
     }
-    g.projectiles[keep++] = b
+    fly()
   }
   // A shot sent back that brings a guardian down clears every other out of the air at once.
   g.projectiles.length = min(keep, g.projectiles.length)
@@ -328,7 +332,8 @@ export function hazards(g: Run, dt: number) {
     g.hazards[keep++] = h
     if (f < 0) continue
     const [from, to] = hazardLine(h, g.map)
-    if (previous < h.warn) {
+    // One with no warning goes off on its first step.
+    if (previous < h.warn || !previous) {
       const blast = h.kind === 'blast'
       g.cue(h.kind === 'wall' ? 'grind' : blast ? 'blast' : 'shock', from, 1.1)
       g.sparks(from, red, blast ? 25 : 8, blast ? 9 : 6)
@@ -349,7 +354,7 @@ export function hazards(g: Run, dt: number) {
     if (h.kind === 'ray' || h.kind === 'sweep') {
       if (!touchesPilot(from, to, g.p, h.radius) || g.map.trace(from, g.chest) < 0.98) continue
       h.hit = true
-      g.damage(h.power, from)
+      g.damage(h.power, from, false, h.by)
       continue
     }
     const q = pointOn(from, to, g.p)
@@ -370,7 +375,7 @@ export function hazards(g: Run, dt: number) {
       g.kick.addScaledVector(pushed, 19)
     }
     h.hit = true
-    g.damage(h.power, from)
+    g.damage(h.power, from, false, h.by)
   }
   g.hazards.length = min(keep, g.hazards.length)
 }

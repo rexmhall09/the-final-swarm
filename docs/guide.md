@@ -340,7 +340,7 @@ what it is, what it costs, and why a press would fail when it would.
   from above. You can shoot them while they do.
 - Off the causeway the sea monster keeps shooting at you, as far as 77 metres, while it has a clear line.
 - **Drone hunters** go for your drones, not for you, and are rare: one place in each area from the island on, and one pack
-  in four. The island's Shrike dives on them, the halls' data swarm jams them, the main room's Loose crane carries one
+  in four. The island's Shrike dives on them, the halls' data swarm grinds one down, the main room's Loose crane carries one
   off, and the ship's Leech hangs on and drains. Shoot it and it lets go (`raiders.ts`).
 - Out in the open an enemy sees you as soon as you can see it (78 metres, as far as enemies are drawn), harvesters
   included, and until then it walks about its ground, so

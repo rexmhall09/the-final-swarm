@@ -180,6 +180,8 @@ export type Hazard = {
   duration: number
   hit: boolean
   angle: number
+  // Whose it is, for the screen that says what ended the run.
+  by?: string
   // A regular enemy's: no line is drawn before it fires.
   quiet?: boolean
 }
@@ -1190,6 +1192,8 @@ export class Run {
       e.action !== 'volley' &&
       (e.cycle === 0 || e.cd < 1.62) &&
       e.stun <= 0 &&
+      // What bursts on it or burns it comes from no side at all.
+      distance(e.p, origin) > 0.05 &&
       cos(bearing(e.p, origin) - e.yaw) > 0.44
     ) {
       n *= 0.2

@@ -2,7 +2,8 @@ import { Area, Bot, Up } from './ids'
 import { aimAssist, coolShot, exclusive, GROWTH, reachPerStack } from './catalog'
 import { crack } from './strains'
 import { elite } from './elite'
-import { haul, pursue } from './encounters'
+import { haul } from './encounters'
+import { slips } from './oddities'
 import { better, bubble, master, mastered, wards, weight } from './levels'
 import { mend } from './loadout'
 import { alone, bonus } from './teams'
@@ -48,7 +49,7 @@ function clamber(g: Run, l: Ladder, toward: number, dt: number) {
   g.grounded = g.flying = g.runningLeap = false
   g.velocity.set(0, 0, 0)
   g.kick.setScalar(0)
-  g.jumps = g.hoverTime = g.lifter = 0
+  g.jumps = g.hoverTime = g.lifter = g.stint = 0
   rested(g)
   g.flightBase = p.y
   g.carry = mix(g.carry, 0, clamp(dt * 9))
@@ -507,25 +508,14 @@ function lance(g: Run, input: Intent) {
 // What a lance does to the body it hits: anything but a guardian reels and is thrown back along the shot; a guardian
 // is only dragged for a moment.
 function stagger(g: Run, e: Enemy, line: V, k = 1) {
-  if (e.life <= 0) return
+  if (e.life <= 0 || slips(e)) return
   if (e.boss) {
     e.slow = max(e.slow, 1.4 * k)
     return
   }
   e.stun = max(e.stun, 1.3 * k)
   if (!e.mobile) return
-  const to = e.p.clone().addScaledVector(line.clone().setY(0).normalize(), LANCE.shove * k)
-  if (e.flying) {
-    e.p.lerpVectors(e.p, to, g.map.trace(e.p, to, 0.3) * 0.95)
-    return
-  }
-  // A walker is thrown in short steps, each one a step it could have taken itself: never over a drop into the
-  // void, into a wall or up a ledge.
-  const angle = bearing(e.p, to),
-    offset = e.offset,
-    steps = 8
-  for (let i = 0; i < steps; i++) pursue(g, e, 1, (LANCE.shove * k) / steps, angle)
-  e.offset = offset
+  haul(g, e, e.p.clone().addScaledVector(line.clone().setY(0).normalize(), LANCE.shove * k), e.flying ? 0.95 : 1)
 }
 export function weapon(g: Run, input: Intent, dt: number) {
   const u = g.u
@@ -543,7 +533,7 @@ export function weapon(g: Run, input: Intent, dt: number) {
   // A quick tap of the trigger always fires once, even when it is let go before the gun is ready again.
   if (input.fire && !g.trigger) g.tap = 0.2
   g.trigger = input.fire
-  g.tap = max(0, g.tap - dt)
+  if (g.wind <= 0 && g.fireCd <= 0) g.tap = max(0, g.tap - dt)
   // The lance. A press a moment early waits; once it starts charging nothing else leaves the gun until it has.
   if (g.lanceCd > 0 && g.lanceCd <= dt) g.cue('ready', g.p, 0.5)
   g.lanceCd = max(0, g.lanceCd - dt)
