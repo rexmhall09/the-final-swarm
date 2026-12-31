@@ -200,6 +200,7 @@ export class Hangar {
       return
     }
     if (t.closest('.dock-clear')) {
+      this.coming = undefined
       const n = stowAll(g)
       return n ? this.done('Every drone is with your spares.') : this.no(this.clear, 'None can be taken out now.')
     }

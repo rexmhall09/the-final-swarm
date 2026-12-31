@@ -404,6 +404,8 @@ export const foeNames: Record<Kind, string> = {
   Core: 'Power core',
 }
 export const guardNames = ['', 'Bog monster', 'Living mast', 'Living racks', 'Remnant', 'Power core']
+/** What the drones leave alone until the scavenger has struck it: it is blind, and sleeps through anyone quiet. */
+export const spared = (e: Enemy) => e.type === 'Listener' && !e.roused
 export function warning(e: Enemy) {
   return e.action !== 'none' && e.elapsed < e.windup ? e.elapsed / e.windup : 0
 }
@@ -576,6 +578,8 @@ export class Run {
   order: Order = 'follow'
   prey?: Enemy
   post?: V
+  // The Remnant, while there is no drone to set on it: the first that flies is sent at it.
+  quarry?: Enemy
   guardian?: Enemy
   anchor?: Enemy
   // Where the last hit the scavenger dashed through came from, until the swarm answers it.
@@ -737,7 +741,7 @@ export class Run {
     this.stock = []
     this.clear = !m.area
     this.order = 'follow'
-    this.prey = this.post = undefined
+    this.prey = this.post = this.quarry = undefined
     this.near = this.seek = this.focus = this.guardian = this.anchor = this.evaded = undefined
     this.shake =
       this.chill =
@@ -1347,14 +1351,7 @@ export class Run {
   nearest(p: V, r: number, except?: Enemy, visible = true) {
     let found: Enemy | undefined
     for (const e of this.foes) {
-      if (
-        e === except ||
-        e.life <= 0 ||
-        e.hidden ||
-        (!e.alert && e.type === 'Harvester') ||
-        (e.type === 'Listener' && !e.roused)
-      )
-        continue
+      if (e === except || e.life <= 0 || e.hidden || (!e.alert && e.type === 'Harvester') || spared(e)) continue
       const d = p.distanceTo(e.p)
       if (d < r && (!visible || this.map.trace(p, e.p) > 0.985)) {
         found = e

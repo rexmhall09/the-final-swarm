@@ -251,6 +251,8 @@ function snapper(g: Run, e: Enemy, dt: number) {
       }
     }
     const f = release(e)
+    // Taken out of its grip, on the drones' screen or by a Fixer.
+    if (e.locked && (!e.locked.snared || !g.fleet.includes(e.locked))) e.locked = undefined
     if (e.locked) {
       e.locked.p.lerpVectors(e.target, plus(e.p, 0, 0.5), clamp((f - 0.25) / 0.75) ** 2)
       if (f >= 1) {

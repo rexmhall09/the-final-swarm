@@ -4,8 +4,8 @@ import { crack } from './strains'
 import { elite } from './elite'
 import { haul, pursue } from './encounters'
 import { better, bubble, master, mastered, wards, weight } from './levels'
-import { mend } from './loadout'
-import { alone, bonus } from './teams'
+import { mend, WARDED } from './loadout'
+import { alone, bonus, team } from './teams'
 import { hub, hunter, station } from './orders'
 import { BURN, SKY } from './stacks'
 import { blend } from '../render/paint'
@@ -13,7 +13,7 @@ import { refuge, remember, steady } from './footing'
 import { grit } from '../world/underfoot'
 import { V, abs, arc, atan2, bearing, clamp, cos, distance, heading, hypot, max, min, mix, PI, plus, sin } from './math'
 import { type Ladder, RUNGS } from '../ui/map'
-import { type Drone, type Enemy, type Intent, MARK, type Round, Run } from './session'
+import { type Drone, type Enemy, type Intent, MARK, type Round, Run, spared } from './session'
 
 const gold = 0xfff3a6,
   mint = 0x72fdd4,
@@ -731,13 +731,13 @@ function utility(g: Run, d: Drone, dt: number) {
       d.charge++
       if (d.charge % 4 === 1) {
         for (const other of g.fleet) if (other.hp > 0) other.shield = max(other.shield, 22)
-        g.shield = max(g.shield, min(g.shield + 14, 40))
+        g.shield = max(g.shield, min(g.shield + 14, WARDED))
         g.ring(d.p, blue, 9, 0.6)
         g.cue('block', d.p, 0.8)
       }
       let shots = 0
       for (const e of g.foes) {
-        if (shots >= (master(d) ? 6 : 3) || e.life <= 0 || e.hidden || distance(e.p, d.p) > 30) continue
+        if (shots >= (master(d) ? 6 : 3) || e.life <= 0 || e.hidden || spared(e) || distance(e.p, d.p) > 30) continue
         if (g.map.trace(d.p, e.p) < 0.985) continue
         g.beam(d.p, e.p, blue, 0.06, 0.12)
         g.hit(e, 9 * might(g, d), d.p)
@@ -902,7 +902,9 @@ function special(g: Run, d: Drone, e: Enemy) {
   if (n === Bot.Splitter) {
     g.beam(d.p, e.p, gold, 0.06, 0.1)
     g.hit(e, 8 * k, d.p)
-    for (const other of around(g, e.p, 9, e).slice(0, master(d) ? 4 : 2)) {
+    for (const other of around(g, e.p, 9, e)
+      .filter((o) => !spared(o))
+      .slice(0, master(d) ? 4 : 2)) {
       g.beam(e.p, other.p, gold, 0.04, 0.12)
       g.hit(other, 6 * k, e.p)
     }
@@ -952,7 +954,7 @@ function special(g: Run, d: Drone, e: Enemy) {
       g.hit(next, power, from)
       from = next.p
       if (!master(d)) power *= 0.8
-      const hop = around(g, from, 8).find((o) => !struck.includes(o))
+      const hop = around(g, from, 8).find((o) => !struck.includes(o) && !spared(o))
       if (hop) struck.push(hop)
     }
     g.cue('zap', d.p, 0.6)
@@ -1056,11 +1058,13 @@ function fireDrone(g: Run, d: Drone) {
     if (n === Bot.Harpoon && !e.boss && e.mobile) {
       const goal = e.p.clone().lerp(g.chest, 0.62)
       haul(g, e, goal, 0.97)
-      e.stun = master(d) ? 2 : 0.39
+      e.stun = max(e.stun, master(d) ? 2 : 0.39)
     } else if (n === Bot.Anchor) {
       if (e.boss) e.slow = max(e.slow, 1.4)
       else e.pin = 3.33
-      const o = master(d) ? around(g, d.p, range, e).find((x) => !x.boss && x.pin <= 0 && clear(x)) : undefined
+      const o = master(d)
+        ? around(g, d.p, range, e).find((x) => !x.boss && !spared(x) && x.pin <= 0 && clear(x))
+        : undefined
       if (o) {
         g.beam(d.p, o.p, blue, 0.07, 0.53)
         o.pin = 3.33
@@ -1117,7 +1121,7 @@ function salvage(g: Run, d: Drone, center: V, goal: V, dt: number) {
   if (distance(d.p, l.p) < 0.8 && Math.abs(d.p.y - l.p.y) < 1.6) {
     // Picked up: it is the scavenger's the moment the claw closes.
     g.stock.splice(g.stock.indexOf(l), 1)
-    g.scrap += (1 + g.u[Up.MoreScrapFromKills]) * (master(d) ? 2 : 1)
+    g.scrap += (1 + g.u[Up.MoreScrapFromKills] + (team(g, 'salvage') ? 1 : 0)) * (master(d) ? 2 : 1)
     g.cue('pickup', l.p, 0.65)
     g.sparks(l.p, 0xffb55f, 5, 2.7)
     g.beam(d.p, center, 0xffb55f, 0.02, 0.22)

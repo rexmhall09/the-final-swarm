@@ -5,7 +5,7 @@ import { haul } from './encounters'
 import { better, master } from './levels'
 import { hub, LEASH } from './orders'
 import { bonus } from './teams'
-import type { Drone, Enemy, Run } from './session'
+import { type Drone, type Enemy, type Run, spared } from './session'
 
 // The ten drones only the shop offers, one taken free at each crossing. Each does one thing no ordinary drone
 // does, or does it far harder: strong enough to be worth the choice, never enough to play the run alone. They are
@@ -125,7 +125,8 @@ function gannet(g: Run, d: Drone) {
   let e = ordered(g, d)
   if (!e)
     for (const o of g.foes)
-      if (o.life > 0 && !o.hidden && distance(o.p, at) < r && (!e || o.life > e.life) && sight(g, d.p, o)) e = o
+      if (o.life > 0 && !o.hidden && !spared(o) && distance(o.p, at) < r && (!e || o.life > e.life) && sight(g, d.p, o))
+        e = o
   if (!e) {
     d.cd = 0.25
     return
@@ -162,7 +163,7 @@ function flock(g: Run, d: Drone) {
   const list = prey
     ? [prey]
     : around(g, at, r)
-        .filter((e) => sight(g, d.p, e))
+        .filter((e) => !spared(e) && sight(g, d.p, e))
         .slice(0, master(d) ? 9 : 6)
   if (!list.length) {
     d.cd = 0.2
@@ -195,7 +196,7 @@ function kiln(g: Run, d: Drone, m: Mind, dt: number) {
       m.tick = 0.25
       const k = might(g, d) * 0.25
       for (const e of around(g, m.at, fire(d)))
-        if (!e.flying && Math.abs(e.p.y - m.at.y) < 4.5) g.hit(e, (e.boss ? 11 : 22) * k, m.at, false, false, true)
+        if (!e.flying && Math.abs(e.p.y - m.at.y) < 4.5) g.hit(e, (e.boss ? 11 : 22) * k, m.at)
     }
     return
   }
@@ -205,7 +206,7 @@ function kiln(g: Run, d: Drone, m: Mind, dt: number) {
     most = best && !best.flying ? 1e9 : 0
   if (best?.flying) best = undefined
   for (const e of around(g, at, r)) {
-    if (e.flying || !sight(g, d.p, e)) continue
+    if (e.flying || spared(e) || !sight(g, d.p, e)) continue
     let n = 0
     for (const o of g.foes) if (!o.flying && o.life > 0 && !o.hidden && distance(o.p, e.p) < fire(d)) n++
     if (n > most) {
@@ -323,7 +324,7 @@ function cairn(g: Run, d: Drone, m: Mind, dt: number) {
 function lodestone(g: Run, d: Drone) {
   if (d.cd > 0) return
   const { at, r } = beat(g, 16)
-  const near = around(g, at, r).filter((e) => e.alert && sight(g, d.p, e))
+  const near = around(g, at, r).filter((e) => e.alert && !spared(e) && sight(g, d.p, e))
   if (near.length < 2) {
     d.cd = 0.3
     return

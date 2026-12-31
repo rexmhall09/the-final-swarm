@@ -113,6 +113,8 @@ export class Lesson {
     this.looked = !!(practice & 4)
     this.posted = !!(practice & 8)
     this.recalled = !!(practice & 16)
+    // Back from the main menu the run still has the one that was hanging there; a saved one does not.
+    this.scout = g.foes.find((e) => e.tame && e.life > 0)
     if (at !== FIGHT && at !== SEND) return
     // The hunters it sent are among the foes the run was kept with, already awake.
     const sent = g.foes.filter((e) => e.type === 'Hunter' && e.alert)

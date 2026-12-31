@@ -40,7 +40,14 @@ export function recall(g: Run) {
 export function free(g: Run, e: Enemy) {
   const r = g.rigs.find((r) => r.freed < 0 && near(r, e.home))
   if (!r) return
+  const held = starved(g)
   r.freed = 0
+  // One that is awake was measured with this land under it, and feels it go. It keeps the share of life it had.
+  const b = g.boss,
+    k = starved(g) / held
+  if (b) {
+    for (const key of ['life', 'max', 'guard', 'swarm'] as const) b[key] *= k
+  }
   const left = g.rigs.filter((r) => r.freed < 0).length,
     at = new V(r.x, g.map.ground(r.x, r.z), r.z)
   g.ring(plus(at, 0, 0.3), 0xc8f58a, DRAIN, 1.7)
@@ -49,8 +56,13 @@ export function free(g: Run, e: Enemy) {
     g.hp = min(g.maxHP, g.hp + g.maxHP * GIFT)
     g.cue('heal', g.p, 1.1)
   }
-  if (left) return g.tell(`Land freed: ${g.rigs.length - left} of ${g.rigs.length}. The guardian is weaker`, 3.5)
-  g.tell(`All the land here is free. The guardian is ${Math.round(STARVED * 100)}% weaker`, 3.5)
+  // With the guardian already down there is nobody to be weaker.
+  if (left)
+    return g.tell(
+      `Land freed: ${g.rigs.length - left} of ${g.rigs.length}${g.clear ? '' : '. The guardian is weaker'}`,
+      3.5,
+    )
+  g.tell(`All the land here is free${g.clear ? '' : `. The guardian is ${Math.round(STARVED * 100)}% weaker`}`, 3.5)
   g.drop(g.map.footing(plus(at, 2.6, 0, 1.4)) ?? at, 'Upgrade', Math.floor(g.rnd() * g.u.length))
   g.stock[g.stock.length - 1].placed = true
 }

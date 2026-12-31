@@ -1,4 +1,4 @@
-import { Bot } from './ids'
+import { Bot, Up } from './ids'
 import { expect, test } from 'bun:test'
 import { exclusives } from './catalog'
 import { distance, heading, plus, V } from './math'
@@ -222,4 +222,32 @@ test('an EMP does nothing to a guardian: it stuns only what comes with one, and 
   steps(g, 30)
   expect(small.stun).toBeGreaterThan(1)
   expect([boss.stun > 0, boss.slow > 0]).toEqual([false, false])
+})
+
+test('what a Kiln burns down is no kill of the scavenger’s own', () => {
+  const g = quiet()
+  g.u[Up.KillsExplode] = 1
+  g.companion(Bot.Kiln, plus(g.p, 0, 2)).cd = 0
+  const [e, other] = pack(g, 2)
+  e.life = 1
+  other.life = other.max = 1e6
+  other.p.copy(plus(e.p, 5.2, 0, 0))
+  const before = other.life
+  for (let i = 0; i < 240 && e.life > 0; i++) steps(g, 1)
+  expect(e.life).toBeLessThanOrEqual(0)
+  expect(g.booms.some((b) => b.r === 1.9)).toBe(false)
+  expect(before - other.life).toBeLessThan(e.max * 0.1)
+})
+
+test('the Harpoon never cuts a stun short', () => {
+  const g = quiet(),
+    e = g.spawn('Soldier', plus(g.p, 0, 0, -12))
+  e.alert = true
+  e.stun = 2.3
+  const d = g.companion(Bot.Harpoon, g.chest)
+  d.cd = 0
+  const was = distance(e.p, g.p)
+  fleet(g, 1 / 60)
+  expect(distance(e.p, g.p)).toBeLessThan(was - 1)
+  expect(e.stun).toBeGreaterThan(2)
 })
