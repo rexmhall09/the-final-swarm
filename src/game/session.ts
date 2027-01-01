@@ -349,7 +349,7 @@ export const bodies: Record<Kind, [number, number, number, number]> = {
   Crawler: [157, 0.88, 0.71, 29],
   Guard: [357, 1.06, 1.46, 41],
   Soldier: [252, 0.9, 1.29, 43],
-  Harvester: [591, 1.63, 1.98, 23],
+  Harvester: [1182, 1.63, 1.98, 23],
   Peat: [495, 1.08, 0.98, 8],
   Nester: [351, 1.25, 5.4, 46],
   Wall: [517, 0.93, 0.85, 14],
