@@ -1,6 +1,7 @@
 import { Area, Bot } from './ids'
 import { named } from './strains'
 import { mastered, trick } from './levels'
+import { astray } from './retriever'
 import type { Landscape } from '../ui/map'
 import { V, abs, atan2, bearing, clamp, distance, heading, max, min, PI, plus, TAU } from './math'
 import { type Attack, type Enemy, type Round, type Hazard, type Sound, enraged, RAGE, Run } from './session'
@@ -279,7 +280,7 @@ export function rounds(g: Run, dt: number) {
       }
     }
     const drone = g.fleet.find(
-      (d) => d.hp > 0 && pointOn(before, b.p, d.p).distanceToSquared(d.p) < (0.36 + b.radius) ** 2,
+      (d) => d.hp > 0 && !astray(g, d) && pointOn(before, b.p, d.p).distanceToSquared(d.p) < (0.36 + b.radius) ** 2,
     )
     if (drone) {
       g.damageBot(drone, b.damage)

@@ -4,6 +4,7 @@ import { leap, pursue, recover } from './encounters'
 import { lens } from '../render/framing'
 import type { Kind } from '../ui/map'
 import { within } from './range'
+import { astray } from './retriever'
 import { aimFoot, begin, fan, impact, lift } from './ordnance'
 import { type Drone, type Enemy, release, type Run } from './session'
 
@@ -207,7 +208,7 @@ export function glance(g: Run, e: Enemy, n: number) {
 
 // ---- The drone snapper
 
-const edible = (d: Drone) => d.hp > 0 && !relic(d.type) && !d.snared
+const edible = (g: Run, d: Drone) => d.hp > 0 && !relic(d.type) && !d.snared && !astray(g, d)
 /** How long a swallowed drone lasts, in seconds, and how many go down before it is full. */
 export const DIGEST = 13
 export const FULL = 3
@@ -235,7 +236,7 @@ function snapper(g: Run, e: Enemy, dt: number) {
   if (d < 24 && (belly.length || g.fleet.length)) warn(g, e)
   if (e.action === 'grip') {
     const prey = e.locked,
-      gone = !prey || prey.hp <= 0 || prey.snared || !g.fleet.includes(prey)
+      gone = !prey || !edible(g, prey) || !g.fleet.includes(prey)
     if (e.elapsed < e.windup) {
       if (!gone) e.target.copy(prey.p)
       return
@@ -280,7 +281,7 @@ function snapper(g: Run, e: Enemy, dt: number) {
   if (belly.length < FULL)
     for (const o of g.fleet) {
       const r = o.p.distanceTo(e.p)
-      if (!edible(o) || r > near || g.map.trace(e.p, o.p) < 0.97) continue
+      if (!edible(g, o) || r > near || g.map.trace(e.p, o.p) < 0.97) continue
       prey = o
       near = r
     }

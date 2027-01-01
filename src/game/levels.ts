@@ -5,7 +5,7 @@ import type { Drone, Run } from './session'
 
 // Drone levels. Every drone starts at level 1 and can be raised four times on the Drones screen: levels 2 and 4 make it
 // better at its one job, level 3 gives it something new to do and level 5 makes that bigger. It is paid for in scrap, or
-// with other drones of the same type.
+// with other drones of the same type. The Retriever is the one exception: every level makes it faster (retriever.ts).
 // The scrap is the same scrap that builds new drones and buys cells, so raising one is a choice against a bigger fleet
 // and against the shop. What each level does is applied where the drone does its work (scavenger.ts, elite.ts,
 // ordnance.ts); this is the prices, the words and the rules.
@@ -192,6 +192,7 @@ export const gains: [string, string, string, string][] = [
     'Finds cells three times as often.',
     'Every kill drops three extra scrap.',
   ],
+  ['Flies 50% faster.', 'Flies twice as fast.', 'Flies two and a half times as fast.', 'Flies three times as fast.'],
 ]
 
 type Leveled = Pick<Drone, 'level'>

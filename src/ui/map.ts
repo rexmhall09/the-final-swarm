@@ -891,6 +891,13 @@ export class Landscape {
     }
     return floor
   }
+  /** The top of everything that stands within `r` of a point, roofs and all, or the ground. */
+  skyline(x: number, z: number, r: number) {
+    let top = this.ground(x, z)
+    for (const b of this.cells.get(bucket(x, z)) ?? [])
+      if (b.top > top && b.top > b.bottom && this.inside(b, x, z, r)) top = b.top
+    return top
+  }
   // Highest foot position that fits beneath the next overhead solid. Use
   // a circle in the block's own axes, as for sideways contact below.
   headroom(p: V, radius: number, height: number) {

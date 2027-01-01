@@ -3,9 +3,10 @@ import { Bot, Up } from './ids'
 // only guardians leave behind: those join for free, bring their own slot and cannot be lost.
 // Then three that fill gaps the rest leave: one for a good dodge, one for a crowd, one
 // against fire from every side. Last come the ten the shop alone offers, one taken free at each
-// crossing (elite.ts). They need a slot like any other.
+// crossing (elite.ts). They need a slot like any other. The Retriever, last of all, is an ordinary drone that is only
+// very hard to find.
 export const bots =
-  'Gunner|Heavy gunner|Rapid gunner|Healer|Fixer|Shield|Barrier|Salvage|Seeker|EMP|Slow field|Harpoon|Anchor|Lift|Booster|Splitter|Scatter|Lancer|Arc|Mortar|Mire|Beacon|Warden|Echo|Riposte|Thresher|Picket|Gannet|Starling|Kiln|Cairn|Lodestone|Hearth|Bothy|Swift|Rime|Magpie'.split(
+  'Gunner|Heavy gunner|Rapid gunner|Healer|Fixer|Shield|Barrier|Salvage|Seeker|EMP|Slow field|Harpoon|Anchor|Lift|Booster|Splitter|Scatter|Lancer|Arc|Mortar|Mire|Beacon|Warden|Echo|Riposte|Thresher|Picket|Gannet|Starling|Kiln|Cairn|Lodestone|Hearth|Bothy|Swift|Rime|Magpie|Retriever'.split(
     '|',
   )
 /** Drone slots a run starts with: how many may fly at once before any are bought, found or given. */
@@ -59,6 +60,7 @@ export const roles = [
   'Dashes recharge twice as fast and cut through foes.',
   'Your gun takes three times as long to overheat.',
   'Kills near you drop extra scrap, and sometimes a cell.',
+  'Roams the whole area for scrap you missed.',
 ]
 // How dear each drone is at a depot: helpers cost less, and the last three a little more.
 // In catalog order: the fifteen originals, the five later gunners, the four kept drones, the last three.
@@ -75,7 +77,7 @@ export const upgrades =
 export const bosses = ['', 'Bog', 'Mast', 'Halls', 'Remnant', 'Core']
 // What each drone is for, by type: its mark on a card and its place in a loadout's balance.
 export type Family = 'gun' | 'care' | 'guard' | 'salvage' | 'control' | 'move'
-export const kinds = 'gggccvvssxxxxmmgggggxgvggxv' + 'ggggxcvmgs'
+export const kinds = 'gggccvvssxxxxmmgggggxgvggxv' + 'ggggxcvmgs' + 's'
 const letters: Record<string, Family> = {
   g: 'gun',
   c: 'care',
@@ -95,7 +97,7 @@ export const families: Record<Family, string> = {
   move: 'Movement',
 }
 // How strong a drone is, so a better one can be told at a glance: the plain ones, those that hit or hold harder, the
-// shop's own, and what only a guardian leaves. The names follow what they do in a fight, not what they cost.
+// shop's own (and the Retriever, which is as hard to come by), and what only a guardian leaves. The names follow what they do in a fight, not what they cost.
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary'
 export const rarities: Record<Rarity, string> = {
   common: 'Common',
@@ -106,7 +108,13 @@ export const rarities: Record<Rarity, string> = {
 export const rarityOrder = Object.keys(rarities) as Rarity[]
 const plain = new Set(['Gunner', 'Rapid gunner', 'Healer', 'Fixer', 'Salvage', 'Seeker', 'Slow field', 'Booster'])
 export const rarity = (n: number): Rarity =>
-  guardianDrone(n) ? 'legendary' : exclusive(n) ? 'rare' : plain.has(bots[n]) ? 'common' : 'uncommon'
+  guardianDrone(n)
+    ? 'legendary'
+    : exclusive(n) || n === Bot.Retriever
+      ? 'rare'
+      : plain.has(bots[n])
+        ? 'common'
+        : 'uncommon'
 /** A drone's rarity and type, as every card and prompt gives them: "Rare defence". */
 export const standing = (n: number) => `${rarities[rarity(n)]} ${families[family(n)].toLowerCase()}`
 // What one stack adds, for the scavenger's gun and for the drones alike, so neither side of the shop is the better

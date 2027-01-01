@@ -21,7 +21,7 @@ without a browser, and a change to the picture can't change a fight.
 | `src/app` | Start-up, the frame loop, and drawing less sharply when frames are slow |
 | `src/game` | The rules: the run, the scavenger's movement, drones' jobs, enemies, shop prices, upgrades, saves |
 | `src/world` | The six areas and what stands on them. One file per place, laid out by hand |
-| `src/drones` | How the 37 friendly drones look |
+| `src/drones` | How the 38 friendly drones look |
 | `src/hero` | How the scavenger looks and moves |
 | `src/enemies` | How enemies and guardians look, and the guardians' attacks |
 | `src/render` | The shaders, light, camera and effects |

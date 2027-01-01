@@ -835,6 +835,51 @@ export const bodies = {
     })
     s.block(0, -0.06, 0.1, 0.34, 0.03, 0.05, STEEL, 0.008)
   },
+  // Retriever: the Salvage truck grown into a hauler: a tall cab, a deep skip behind it on a heavy frame, and the post
+  // its crane turns on between the two.
+  retriever: (s: Shell) => {
+    s.loft(
+      [
+        [-0.47, 0.13, 0.0, -0.1],
+        [-0.43, 0.17, 0.05, -0.13],
+        [-0.3, 0.185, 0.19, -0.14],
+        [-0.12, 0.185, 0.2, -0.14],
+        [-0.08, 0.17, 0.16, -0.12],
+      ],
+      {
+        belt: -0.01,
+        shoulder: [0.28, 0.45],
+        cuts: [-0.25],
+        ink: (zone, z) =>
+          zone === 'nose' ? STEEL : zone === 'deck' && z < -0.3 ? DARK : zone === 'shoulder' ? TRIM : undefined,
+      },
+    )
+    // The bumper, the frame under it all, and the skip: sides that lean out, a tailgate, a rim in hazard ochre.
+    s.block(0, -0.11, -0.47, 0.36, 0.06, 0.05, OCHRE, 0.012)
+    s.both((k) => s.block(k * 0.12, -0.14, 0.12, 0.06, 0.07, 0.9, SLATE_DK, 0.014))
+    s.block(0, -0.09, 0.25, 0.42, 0.05, 0.56, SLATE_DK, 0.012)
+    s.block(0, 0.06, -0.03, 0.46, 0.28, 0.035, SLATE, 0.008)
+    s.block(0, 0.05, 0.54, 0.46, 0.25, 0.035, [SLATE, SLATE, STEEL_LT, STEEL, TRIM, SLATE_DK], 0.008, -0.16)
+    s.both((k) => {
+      s.block(k * 0.235, 0.05, 0.25, 0.034, 0.27, 0.56, k > 0 ? TRIM : RUST, 0.01, 0, 0, k * -0.12)
+      s.block(k * 0.253, 0.19, 0.25, 0.05, 0.032, 0.6, OCHRE, 0.009)
+      for (const z of [0.03, 0.18, 0.33, 0.48])
+        s.block(k * 0.258, 0.045, z, 0.024, 0.25, 0.034, STEEL_LT, 0.006, 0, 0, k * -0.12)
+      // The arms its four ducts hang on.
+      s.tube([k * 0.14, -0.02, -0.18], [k * 0.38, 0.06, -0.24], 0.036, METAL, 0.028, 6)
+      s.tube([k * 0.2, -0.04, 0.38], [k * 0.38, 0.06, 0.42], 0.036, METAL, 0.028, 6)
+    })
+    s.at(0, 0.2, -0.05, 0, 0, 0, () => s.turn(drumOf(0.075, 0.07, METAL, STEEL_LT), 12))
+  },
+  // Its crane, from the post forward: an arm up, a jib out over the cab, and the ram that lifts it.
+  crane: (s: Shell) => {
+    s.tube([0, 0, 0], [0, 0.3, 0.08], 0.042, TRIM, 0.036, 6)
+    s.block(0, 0.3, 0.08, 0.1, 0.09, 0.1, METAL, 0.016)
+    s.block(0, 0.325, -0.24, 0.06, 0.075, 0.64, TRIM, 0.012, 0.06)
+    for (const z of [-0.1, -0.26, -0.42]) s.block(0, 0.328, z, 0.066, 0.034, 0.05, DARK, 0.006, 0.06)
+    s.tube([0, 0.08, 0], [0, 0.3, -0.16], 0.02, BRIGHT, 0.02, 6)
+    s.block(0, 0.34, -0.56, 0.08, 0.07, 0.07, OCHRE, 0.014)
+  },
   hook: (s: Shell) => {
     const line: P[] = [
       [0, 0, 0],

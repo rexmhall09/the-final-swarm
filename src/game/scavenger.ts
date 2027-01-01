@@ -8,6 +8,7 @@ import { better, bubble, FRAIL, FRAILER, master, mastered, trick, wards, weight 
 import { mend, WARDED } from './loadout'
 import { alone, bonus, team } from './teams'
 import { hub, hunter, station } from './orders'
+import { retrieve } from './retriever'
 import { BURN, SKY } from './stacks'
 import { blend } from '../render/paint'
 import { refuge, remember, steady } from './footing'
@@ -1203,6 +1204,7 @@ export function fleet(g: Run, dt: number) {
     d.pulse = max(0, d.pulse - dt * 3.5)
     d.cd -= dt
     if (d.snared) continue
+    if (d.type === Bot.Retriever && retrieve(g, d, center, dt)) continue
     // The Lift drone that has the scavenger (move) leaves the formation to take them by the pack. One coming in to
     // relieve another flies to it rather than appearing there.
     if (d.type === Bot.Lift && g.carry > 0.02 && !carrier && d.holding) {

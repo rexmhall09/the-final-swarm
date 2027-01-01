@@ -1,6 +1,7 @@
 import { Bot } from './ids'
 import { bots, families, family, type Family, rarity, rarityOrder, relic } from './catalog'
 import { bubble, wards } from './levels'
+import { recallRetriever } from './retriever'
 import type { Drone, Run } from './session'
 
 // The loadout: every drone the run owns is either flying with the scavenger (the fleet, as many as there are slots)
@@ -21,6 +22,7 @@ export function equip(g: Loadout, d: Drone) {
   g.hold.splice(i, 1)
   d.p.copy(g.p).y += 2
   d.target = d.fetch = d.left = undefined
+  recallRetriever(d)
   d.snared = d.holding = false
   d.fetching = d.charge = d.pulse = d.hurt = d.death = 0
   // A long rest is not cut short by a trip to the hold.
