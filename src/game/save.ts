@@ -1,4 +1,4 @@
-import { Bot, Up } from './ids'
+import { Area, Bot, Up } from './ids'
 import { recall } from './blight'
 import { bots, exclusive, relic, upgrades } from './catalog'
 import { mind } from './elite'
@@ -59,10 +59,18 @@ const life = (n: number) => Math.max(0.001, cut(n))
 const spot = (p: V) => [cut(p.x), cut(p.y), cut(p.z)]
 // Enough of a place to tell that an update has rebuilt it since.
 const sign = (m: Landscape) => [cut(m.length), m.stock.length, m.camps.length, m.blocks.length].join()
-// The one rebuilding a run is carried through rather than begun again: the moor's three harvesters became six, with
-// nothing that stood there before moved. Both ends are named, so once either is not this moor the rule for any other
-// rebuilt place holds. `camps` and `rigs` are how many there were: the new ones come after them.
-const GREW = { area: 1, from: '615.234,45,44,736', to: '615.234,45,47,743', camps: 44, rigs: 3 }
+// A run is carried through two kinds of rebuilding rather than begun again. One is a single new find: the
+// Retriever's wreck, on the moor and in the halls.
+const ADDED: [area: number, from: string, to: string][] = [
+  [Area.Moor, '615.234,45,47,743', '615.234,46,47,743'],
+  [Area.Halls, '413.312,31,20,365', '413.312,32,20,365'],
+]
+const added = (s: Data, m: Landscape) =>
+  ADDED.some(([area, from, to]) => m.area === area && s.sign === from && sign(m) === to)
+const wreck = (m: Landscape) => m.stock.find(([, , kind, n]) => kind === 'Repair' && n === Bot.Retriever)!
+// The other is the moor's: its three harvesters became six, with nothing that stood there before moved. Both ends are
+// named, so once either is not this moor the rule for any other rebuilt place holds. `camps` and `rigs` are how many there were: the new ones come after them.
+const GREW = { area: 1, from: '615.234,45,44,736', to: '615.234,46,47,743', camps: 44, rigs: 3 }
 const grew = (s: Data, m: Landscape) => m.area === GREW.area && s.sign === GREW.from && sign(m) === GREW.to
 
 /** The run as text, or nothing if there is no run to go back to. */
@@ -221,7 +229,10 @@ function read(s: Data, maps: (() => Landscape)[]): Kept {
   }
   // A place rebuilt by an update is begun again from its start, with everything the run owns.
   if (s.sign === sign(m)) place(g, m, s)
-  else if (grew(s, m)) {
+  else if (added(s, m)) {
+    place(g, m, s)
+    g.lay(wreck(m))
+  } else if (grew(s, m)) {
     place(g, m, s, GREW.camps)
     enlarge(g, m)
   }
@@ -352,6 +363,7 @@ function place(g: Run, m: Landscape, s: Data, camps = m.camps.length) {
 // the new ones count as freed too, so the crate is not paid twice and the guardian stays as weak as it was. Otherwise
 // the new ones are still to come.
 function enlarge(g: Run, m: Landscape) {
+  g.lay(wreck(m))
   recall(g)
   const fresh = g.rigs.slice(GREW.rigs)
   const working = g.rigs.slice(0, GREW.rigs).some((r) => r.freed < 0)

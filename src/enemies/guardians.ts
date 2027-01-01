@@ -27,6 +27,7 @@ import { within } from '../game/range'
 import { frenzy, leap, pursue, recover } from '../game/encounters'
 import { course } from '../game/nav'
 import { unleash } from '../game/orders'
+import { astray } from '../game/retriever'
 
 // Every guardian, and the sea monster at the crossing, has its own set of attacks, each with a wind-up that shows
 // what is coming. None of them can be waited out from the air or from far off: each one has an answer to a
@@ -215,7 +216,7 @@ export function crossing(g: Run, e: Enemy, dt: number) {
       // In turn: a grab at the scavenger, a grab at a drone, spouts, a slam. A scavenger up in the air is grabbed.
       const k = airborne(e) ? 0 : e.cycle % 4
       if (k < 2) {
-        const fleet = g.fleet.filter((d) => d.hp > 0 && !relic(d.type))
+        const fleet = g.fleet.filter((d) => d.hp > 0 && !relic(d.type) && !astray(g, d))
         e.locked = k === 1 ? fleet[Math.floor(g.rnd() * fleet.length)] : undefined
         begin(g, e, 'grip', 1.41, 2.05, e.locked?.p ?? g.chest, 'suck')
         e.special = e.life
@@ -259,8 +260,8 @@ export function crossing(g: Run, e: Enemy, dt: number) {
     if (e.elapsed < e.windup * 0.75) e.target.copy(d?.p ?? g.chest)
     return
   }
-  // A drone shot down, or stowed in the hold since, is out of its reach.
-  const lost = !!d && (d.hp <= 0 || !g.fleet.includes(d))
+  // A drone shot down, stowed in the hold or flown off since is out of its reach.
+  const lost = !!d && (d.hp <= 0 || !g.fleet.includes(d) || (!d.snared && astray(g, d)))
   if (!e.dashHit) {
     e.dashHit = true
     if ((!d && (g.dash > 0 || distance(e.target, g.p) > 3.27 || abs(e.target.y - g.chest.y) > 3.5)) || lost) {

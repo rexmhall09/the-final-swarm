@@ -48,7 +48,7 @@ import {
 import { more } from './crewMore'
 import { elite } from './crewElite'
 
-// The thirty-seven friendly drones, drawn from primitives each frame: the first fourteen here, the rest in
+// The thirty-eight friendly drones, drawn from primitives each frame: the first fourteen here, the rest in
 // crewMore.ts, the shop's ten in crewElite.ts, all from the parts in crewKit.ts. The scavenger is drawn in hero.ts.
 // Nothing is kept between calls except where each one's skids rest (`footOf`): every pose is worked out from
 // the pose it is given.
@@ -96,13 +96,14 @@ const LAMPS = [
   0xe4fff4, // swift: wind
   0xcff4ff, // rime: frost
   0x6f9dff, // magpie: sheen
+  0xc8f04a, // retriever: lime, as the salvage drone's
 ]
 // The coat each drone's ducts, stripe and fins are painted in: its job's colour as enamel rather than light.
 const COATS = [
   0xd8a437, 0xcf6f2c, 0xd9d24a, 0x4fae7c, 0x2f9f8d, 0x4c95c9, 0x3f6cc0, 0xa3b23a, 0x33a6b4, 0x8359b8, 0x6674c0,
   0x2a9d92, 0x5fa477, 0x86b4cc, 0x3b79c6, 0xd49c40, 0xcf6a2d, 0xa5b84a, 0x5a82c8, 0xbf5230, 0x5d7b3a, 0xb5382c,
   0x3c8a9c, 0x417a75, 0xb9b2cc, 0xc9607c, 0x73bccb, 0xe0a040, 0x7d6aa8, 0xa5452a, 0x8f8468, 0x8a5fb4, 0xc8902f,
-  0x5c93b0, 0x7fb5a5, 0x9ec7d6, 0x3f62a0,
+  0x5c93b0, 0x7fb5a5, 0x9ec7d6, 0x3f62a0, 0x8fb02c,
 ]
 // What a raised drone is trimmed in: brass fittings at level 2, its tools and mounts in gold with them at level 3, black
 // enamel over a black frame at level 4, and gold enamel at level 5. Its own coat stays as it is, so it is still known by
@@ -238,6 +239,8 @@ function rig(draw: Draw, pose: BotPose, type: number, drop: number) {
       return anchor()
     case Bot.Lift:
       return lift(pitch, bank)
+    case Bot.Retriever:
+      return retriever()
     default:
       if (type < Bot.Gannet) more(type)
       else elite(type)
@@ -505,6 +508,51 @@ function salvage() {
   part('cylinder', SLATE_DK, 0, -line - 0.02, 0, 0.17, 0.05, 0.17)
   part('cylinder', COPPER, 0, -line - 0.055, 0, 0.13, 0.03, 0.13)
   glow('cylinder', K.L, 0, -line - 0.073, 0, 0.14, 0.01, 0.14)
+  pop()
+}
+
+// Retriever: the Salvage truck grown into a hauler on four ducts: a tall cab, a skip heaped with what it has found, and a
+// crane that reaches out over the cab. The claw hanging from it drops, closes and comes up full.
+function retriever() {
+  const p = K.p
+  const t = K.t
+  const live = K.live
+  const shut = smooth(0, 0.6, p)
+  body('retriever')
+  visor(0.1, -0.35, 0.27, 0.1)
+  for (let k = -1; k <= 1; k += 2) {
+    glow('box', K.L, k * 0.12, -0.05, -0.475, 0.07, 0.045, 0.012)
+    rotor(k * 0.5, 0.08, -0.25, 0.4, 0, k, 0.03, k * 0.05)
+    rotor(k * 0.5, 0.08, 0.43, 0.4, 0, -k, 0.03, k * 0.05)
+  }
+  glow('box', K.L, 0, 0.09, 0.57, 0.24, 0.03, 0.012, -0.16)
+  // What it has gathered so far.
+  part('box', RUST, -0.1, 0.13, 0.12, 0.18, 0.17, 0.2, 0.4, 0.6, 0.2)
+  part('oct', STEEL_LT, 0.09, 0.15, 0.2, 0.24, 0.24, 0.24, 0.3)
+  part('hex', OCHRE, -0.08, 0.15, 0.36, 0.2, 0.09, 0.2, 0.5, 0.2, 0.3)
+  part('cylinder', COPPER, 0.06, 0.2, 0.34, 0.07, 0.36, 0.07, 0.9, 0.3, 0.4)
+  push()
+  shift(0, 0.22, -0.05)
+  turn(0, 0.12 * sin(t * 0.7) * live * (1 - p))
+  model('crane', IVORY)
+  model('craneTrim', K.C)
+  glow('orb', sin(t * 4) > 0.2 && live > 0 ? K.L : mix(INNARD, K.L, 0.3), 0, 0.37, 0.08, 0.05, 0.05, 0.05)
+  shift(0, 0.32, -0.56)
+  turn(sin(t * 1.9) * 0.1 * live, 0, cos(t * 1.5) * 0.1 * live)
+  const line = droop(0.2, 0.26) + 0.24 * sin(Math.PI * min(1, p * 1.2)) * live
+  part('cylinder', INNARD, 0, -line / 2, 0, 0.018, line, 0.018)
+  shift(0, -line, 0)
+  part('cylinder', METAL, 0, -0.02, 0, 0.13, 0.07, 0.13)
+  glow('cylinder', K.L, 0, -0.02, 0, 0.14, 0.02, 0.14)
+  for (let i = 0; i < 3; i++) {
+    push()
+    turn(0, (i * TAU) / 3)
+    shift(0, -0.04, -0.045)
+    turn(-PI / 2 + lerp(0.55, 0.12, shut), 0, PI / 2)
+    model('hook', METAL, 0, 0, 0, 0.95)
+    pop()
+  }
+  if (shut > 0.3 && live > 0) part('box', RUST, 0, -0.13, 0, 0.1 * shut, 0.1 * shut, 0.1 * shut, 0.4, 0.6)
   pop()
 }
 

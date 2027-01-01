@@ -67,9 +67,9 @@ test('every drone draws in every state, within its budget and its size', () => {
       expect(s.far).toBeLessThan(o.death ? 2.5 : o.offline ? 1.6 : 1.45)
     }
   }
-  expect(bots.length).toBe(37)
+  expect(bots.length).toBe(38)
   // A type past the catalog is drawn as the last one rather than as nothing.
-  expect(sketch(40).count).toBe(sketch(36).count)
+  expect(sketch(40).count).toBe(sketch(37).count)
 })
 
 test('no two drones are made of the same parts, and acting changes every one', () => {

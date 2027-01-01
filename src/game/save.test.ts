@@ -345,10 +345,12 @@ test('a run on the moor of three harvesters goes on where it was, with the three
   const s = old.partway,
     n = carried(s)
   // Raise this with GREW in save.ts if the moor is changed again, or the runs it carries begin again.
-  expect(JSON.parse(keep(n, plain)!).sign).toBe('615.234,45,47,743')
+  expect(JSON.parse(keep(n, plain)!).sign).toBe('615.234,46,47,743')
   expect<number[]>(n.p.toArray()).toEqual(s.p)
   expect([n.scrap, n.cells, n.u[Up.FasterFire], n.t]).toEqual([77, s.cells, 3, s.t])
   expect(n.fleet.map((d) => d.type)).toEqual([0, 3, 8])
+  // Everything that lay there, and the Retriever's wreck, which was not there yet.
+  expect(n.stock.pop()).toMatchObject({ kind: 'Repair', n: Bot.Retriever, placed: true })
   expect(n.stock.map((l) => [l.kind, l.n, ...l.p.toArray()])).toEqual(
     s.stock.map(([kind, n, p]) => [kind, n, ...(p as number[])]) as never,
   )
@@ -375,7 +377,7 @@ test('with all three freed the old moor is finished: no more work, no second cra
   expect(n.rigs.every((r) => r.freed >= 0)).toBe(true)
   expect(rigCamps(n)).toBe(0)
   expect(n.survey.sites.filter((p) => p.kind === 'rig').map((p) => siteState(n, p))).toEqual(Array(6).fill('Freed'))
-  expect(n.stock.length).toBe(s.stock.length)
+  expect(n.stock.length).toBe(s.stock.length + 1)
   const boss = n.guardian!,
     fresh = boss.max / boss.swarm
   n.fleet.length = 0

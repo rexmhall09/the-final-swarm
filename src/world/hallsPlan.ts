@@ -467,6 +467,8 @@ export const hallsPlan: Plan = {
     [56, 56, 'Cell', 1],
     [-88, 168, 'Upgrade', Up.BetterCrates],
     [-34, 137, 'Scrap', 0],
+    // A Retriever left in the far corner of the annex.
+    [-102, 114, 'Repair', Bot.Retriever],
   ],
   camps: [
     [-14, -52, 'Soldier', 2],

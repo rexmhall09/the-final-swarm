@@ -271,7 +271,7 @@ It is four pages, one thing to decide on each, and one button that goes on to th
 
 ## Scrap, cells and finds
 
-- **Scrap** comes from kills. Walk over it, or let a Salvage drone fly out and bring it in. It pays for building and
+- **Scrap** comes from kills. Walk over it, or let a Salvage drone or a Retriever bring it in. It pays for building and
   trading for drones, and for upgrading them.
 - **Power cells** come from some kills, from guardians and from clearing an area. They pay for upgrades, hacks and
   repairs.
@@ -310,7 +310,8 @@ what it is, what it costs, and why a press would fail when it would.
 - **Every drone can be upgraded four times, to level 5**, on the Drones screen, for scrap or with more of the same drone.
   Press a drone to see what its next level does and what it costs. Level 2 makes it half as good again at its one job, and
   level 4 twice as good as it began. Level 3 gives it something new: the Gunner shoots two enemies at once, the Barrier
-  sends shots back, the Fixer saves a drone from being destroyed, and so on for all 37. Level 5 makes that bigger.
+  sends shots back, the Fixer saves a drone from being destroyed, and so on. Level 5 makes that bigger. The
+  Retriever is the exception: every level makes it faster, and nothing else.
   - **Upgrade** pays in scrap. Level 2 costs 15 for a Common drone, 20 Uncommon, 25 Rare and 30 Legendary; level 3 costs
     twice that, level 4 three times and level 5 four times.
   - **Combine** uses up others of the same type instead: one for level 2, two for level 3, three for level 4 and four for
@@ -332,12 +333,19 @@ what it is, what it costs, and why a press would fail when it would.
   long guns hang high and behind. Scatter, Arc, Harpoon and Anchor go out to meet the nearest enemy. EMP and Slow
   field circle you. The Seeker flies ahead toward the cell or crate it has found. Salvage flies out to scrap and
   brings it back.
+- **The Retriever** leaves you and roams the whole area for scrap you missed. From wherever it is it goes to the nearest
+  piece nobody else has gone for, then the next, and comes back when there is none left. The scrap is yours the moment
+  it picks it up. Outdoors it flies over the hills, ruins and roofs; indoors it goes round the walls and through the
+  doors. A piece it cannot get to it leaves alone for a minute. While one is flying, scrap never fades, however far off.
+  Out of your sight nothing hunts it, hits it or wakes because of it, and orders don't reach it. At level 1 it covers
+  six metres a second, at level 5 eighteen. It is Rare, and found only as a wreck, in two places far off the way: on the
+  moor and in the halls. The rules are in `retriever.ts`.
 - Every drone shows its **rarity** and its **type** wherever it is offered or listed. Rarity is how strong it is: Common,
-  Uncommon, Rare (the shop's own) and Legendary (what a guardian leaves). Types are Attack, Healing, Defence, Control,
+  Uncommon, Rare (the shop's own, and the Retriever) and Legendary (what a guardian leaves). Types are Attack, Healing, Defence, Control,
   Salvage and Movement. The spares are listed rarest first.
 - **The EMP** does nothing to a guardian.
 - **The Kiln** sets the ground alight, so it goes for enemies on foot and never touches flyers.
-- **37 drone types** in all: 23 ordinary, four left by guardians and ten from the shop.
+- **38 drone types** in all: 24 ordinary, four left by guardians and ten from the shop.
 
 ## Enemies
 

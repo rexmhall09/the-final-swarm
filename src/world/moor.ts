@@ -691,4 +691,7 @@ function dress(m: Landscape) {
   // A harvester gone down in the west pool, and what came here before: bones on the floor of the hollow.
   m.prop('hulk', -44, 428, 3.2, 1.75, 3.2, 2, true)
   m.prop('bones', -34, 392, 1.3, 0.6, 3.4, 1.2)
+
+  // A Retriever down among the standing stones, far behind where the road begins.
+  m.cache([-82, -92, 'Repair', Bot.Retriever])
 }

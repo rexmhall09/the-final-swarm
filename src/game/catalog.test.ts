@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { aimAssist, bosses, bots, cost, given, upgrades } from './catalog'
 import { stackText } from './stacks'
 test('all drone and upgrade names are distinct', () => {
-  expect(new Set(bots).size).toBe(37)
+  expect(new Set(bots).size).toBe(38)
   expect(new Set(upgrades).size).toBe(36)
   expect(bosses.slice(1)).toHaveLength(5)
 })

@@ -50,6 +50,7 @@ export enum Bot {
   Swift,
   Rime,
   Magpie,
+  Retriever,
 }
 
 /** The upgrades, in the order of `upgrades` in catalog.ts: `run.u[Up.DoubleJump]` is how many the run holds. */

@@ -9,12 +9,13 @@ import { disgorge, glance, repay, slips } from './oddities'
 import { fallen, named, shell, type Strain } from './strains'
 import { better, FRAIL, mastered, spentOn, trick, weight } from './levels'
 import type { Order, Press } from './orders'
+import { astray, recallRetriever, type Trip } from './retriever'
 import { blastShare } from './stacks'
 import { cache, type Spoils, spoils } from './spoils'
 import { FollowCamera } from '../render/follow'
 import { ENTRANCE, remains } from './showdown'
 import type { Spot } from './footing'
-import type { Camp, Kind, Ladder, Landscape, Stock } from '../ui/map'
+import type { Cache, Camp, Kind, Ladder, Landscape, Stock } from '../ui/map'
 import { V, PI, max, min, cos, sin, distance, clamp, plus, bearing, seeded, heading, TAU } from './math'
 
 // A guardian's ground: it wakes only for a scavenger within this far of its home and is only hurt from there.
@@ -153,6 +154,8 @@ export type Loot = {
   age: number
   uid: number /** Put there by the place itself, not dropped: it never fades. */
   placed?: boolean
+  // Until when Retrievers leave it alone, having found no way to it.
+  spurned?: number
 }
 type Beam = { a: V; b: V; via?: V; c: number; width: number; duration: number; life: number }
 type Burst = { p: V; c: number; n: number; force: number }
@@ -313,7 +316,7 @@ export interface Drone {
   p: V
   uid: number
   type: number
-  // 1 to 3 (levels.ts).
+  // 1 to 5 (levels.ts).
   level: number
   hp: number
   shield: number
@@ -328,11 +331,15 @@ export interface Drone {
   snared: boolean
   charge: number
   target?: Enemy
-  // The scrap a Salvage drone has gone out for.
+  // The scrap a Salvage drone or a Retriever has gone out for.
   fetch?: Loot
   // How long it has been after that piece, and a piece it gave up on and leaves alone for a while.
   fetching?: number
   left?: Loot
+  // A Retriever's way there or back, the one it is still working out, and when it next looks for scrap (retriever.ts).
+  trip?: Trip
+  plan?: Generator<number, V[] | undefined>
+  look?: number
   // A Lift drone's part in a flight: whether it has the scavenger now, and whether its stint is spent until they land.
   holding?: boolean
   spent?: boolean
@@ -790,20 +797,14 @@ export class Run {
     this.trod.clear()
     this.pack = 0
     this.shelter = 0
-    for (const [x, s, kind, n, up] of m.stock) {
-      this.drop(m.at(x, s), kind, n, true)
-      const l = this.stock[this.stock.length - 1]
-      // What the place itself holds waits to be found.
-      l.placed = true
-      if (!up) continue
-      l.p.y = m.floorBelow(x, m.ground(x, -s) + up, -s) + 0.58
-    }
+    for (const find of m.stock) this.lay(find)
     for (const d of [...this.fleet, ...this.hold]) forget(d)
     for (const d of this.fleet) {
       d.p.copy(this.p).y += 2
       d.snared = false
       d.target = d.fetch = d.left = undefined
       d.fetching = 0
+      recallRetriever(d)
     }
     if (this.area) this.guardian = this.spawn(bosses[m.area] as Kind, m.boss, true)
     this.camera(1)
@@ -890,6 +891,14 @@ export class Run {
     const p = placed || kind === 'Scrap' || kind === 'Cell' ? at.clone() : this.open(at)
     p.y = max(this.map.ground(p.x, p.z), this.map.water(p.x, p.z)) + 0.58
     this.stock.push({ p, kind, n, age: 0, uid: ++this.uid })
+  }
+  /** Puts out one of the finds a place is laid out with. It waits to be found. */
+  lay([x, s, kind, n, up]: Cache) {
+    const m = this.map
+    this.drop(m.at(x, s), kind, n, true)
+    const l = this.stock[this.stock.length - 1]
+    l.placed = true
+    if (up) l.p.y = m.floorBelow(x, m.ground(x, -s) + up, -s) + 0.58
   }
   /** The nearest place to `at` with room to stand, so that what is dropped there can be picked up. */
   open(at: V) {
@@ -1011,7 +1020,8 @@ export class Run {
       if (l.kind !== 'Siege') l.age += dt
       const d = center.distanceTo(l.p)
       if (raw || l.kind === 'Hack') {
-        if (l.age > 135 && d > 75 && !l.placed) {
+        // Scrap lies for as long as there is a Retriever to go and get it.
+        if (l.age > 135 && d > 75 && !l.placed && !(scrap && this.counts[Bot.Retriever])) {
           this.stock.splice(i, 1)
           continue
         }
@@ -1109,7 +1119,7 @@ export class Run {
   }
   damageBot(d: Drone, power: number) {
     // What a guardian leaves behind cannot be broken.
-    if (d.hp <= 0 || relic(d.type) || !this.fleet.includes(d)) return
+    if (d.hp <= 0 || relic(d.type) || !this.fleet.includes(d) || astray(this, d)) return
     // Each level makes it a quarter tougher.
     power /= 1 + 0.25 * (d.level - 1)
     d.hp -= max(0, power - d.shield)

@@ -182,7 +182,7 @@ test('every drone has a rarity that follows where it comes from, and the hold li
   for (const n of bots.keys()) {
     const r = rarity(n)
     expect(r === 'legendary').toBe(guardianDrone(n))
-    expect(r === 'rare').toBe(exclusive(n))
+    expect(r === 'rare').toBe(exclusive(n) || n === Bot.Retriever)
   }
   expect(standing(bots.indexOf('Healer'))).toBe('Common healing')
   const hold = [0, 27, 1, 21, 3].map((type) => ({ type }) as Drone)

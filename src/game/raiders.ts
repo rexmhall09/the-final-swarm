@@ -1,6 +1,7 @@
 import { bearing, distance, heading, max, min, plus, type V } from './math'
 import { relic } from './catalog'
 import { pursue } from './encounters'
+import { astray } from './retriever'
 import type { Kind } from '../ui/map'
 import type { Drone, Enemy, Run } from './session'
 
@@ -19,12 +20,12 @@ const red = 0xff5a3c,
   amber = 0xffb04a,
   sick = 0xc8ff5a
 
-const huntable = (d: Drone) => d.hp > 0 && !relic(d.type)
+const huntable = (g: Run, d: Drone) => d.hp > 0 && !relic(d.type) && !astray(g, d)
 function nearest(g: Run, at: V, taken = false) {
   let found: Drone | undefined,
     near = 1e9
   for (const d of g.fleet) {
-    if (!huntable(d) || (taken && (d.snared || g.foes.some((f) => f.life > 0 && f.locked === d)))) continue
+    if (!huntable(g, d) || (taken && (d.snared || g.foes.some((f) => f.life > 0 && f.locked === d)))) continue
     const r = d.p.distanceToSquared(at)
     if (r < near) {
       near = r

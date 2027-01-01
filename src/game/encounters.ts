@@ -30,6 +30,7 @@ import { chosen, named, strive, thrown } from './strains'
 import { enlist, listen, odd, odds, petrified } from './oddities'
 import { siege } from './alarm'
 import { letGo, raid, raiders } from './raiders'
+import { astray } from './retriever'
 
 function place(g: Run, kind: Kind, base: V, n: number, yaw: number, reinforcement = false) {
   // `near` is how much of its way out from the middle of the pack the next one stands.
@@ -642,8 +643,8 @@ export function regular(g: Run, e: Enemy, dt: number) {
       )
       if (ready && d < 32 && g.map.trace(e.p, g.chest) > 0.96) {
         const intercept = g.chest.clone().addScaledVector(g.velocity, g.area > Area.Moor ? 0.45 : 0.14)
-        const target =
-          g.area > Area.Moor && e.uid % 3 === 0 && g.fleet.length ? g.fleet[e.uid % g.fleet.length].p : intercept
+        const drone = g.area > Area.Moor && e.uid % 3 === 0 ? g.fleet[e.uid % g.fleet.length] : undefined
+        const target = drone && !astray(g, drone) ? drone.p : intercept
         begin(g, e, 'volley', 0.57, 0.16, target, 'target')
       }
       break
@@ -697,7 +698,7 @@ export function regular(g: Run, e: Enemy, dt: number) {
       break
     case 'Swarm': {
       const victim = g.fleet
-        .filter((b) => b.hp > 0 && !relic(b.type))
+        .filter((b) => b.hp > 0 && !relic(b.type) && !astray(g, b))
         .sort((a, b) => a.p.distanceToSquared(e.p) - b.p.distanceToSquared(e.p))[0]
       const point = victim?.p ?? g.chest
       pursue(g, e, dt, 6.48, bearing(e.p, point), point.y - g.p.y)
